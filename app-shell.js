@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "77";
+var SURUM = "78";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -204,15 +204,13 @@ var SAYFALAR = [
      (Üretim · Zaman ve duruş · Ekip · Kuyular · Maliyet · Matkap ve
      malzeme), üstte şantiye ve dönem. Şeridin ilk üyesi; yetkisi
      Şantiye karşılaştırma'nınki ("santiyeler"). */
-  {k:"analiz", d:"analiz.html", ad:"Analiz", i:"grafik", g:"Analizler",
-                 cift:"analiz", bas:1, sekme:"Analiz", yetki:"santiyeler"},
-  {k:"santiyeler", d:"santiyeler.html", ad:"Şantiye karşılaştırma", i:"grafik", g:"Analizler",
-                 /* Sekme adı, açılan sayfanın başlığıyla aynı (25 Kasım,
-                    menü yürüyüşü sınaması yakaladı: sekme "Şantiyeler",
-                    sayfa "Şantiye karşılaştırma" diyordu). */
-                 cift:"analiz", sekme:"Şantiye karşılaştırma"},
-  {k:"sirket",   d:"sirket.html",    ad:"Şirket performansı", i:"grafik", g:"Analizler",
-                 cift:"analiz", sekme:"Şirket performansı"},
+  /* Sürüm 78 · 165. dosya · Tayfun: "Analizin altında Analizler yazmışız.
+     Tek bir ana başlık 'Analizler' yapalım, alt başlık olmasın."
+     Tek satır; grup adıyla aynı olduğu için grup başlığı çizilmiyor.
+     Şantiye karşılaştırma kalktı (160 — kuyu bitiş tahmini Analizler ›
+     Kuyular'da); Şirket performansı Analizler › Kârlılık sekmesi oldu.
+     santiyeler.html ve sirket.html yalnız yönlendiriyor. */
+  {k:"analiz", d:"analiz.html", ad:"Analizler", i:"grafik", g:"Analizler", yetki:"santiyeler"},
   /* Sürüm 73 · 144. dosya: Günlük rapor'un altındaki bölümler
      "Şantiye ayrıntısı" sekmesine taşınmıştı. Sürüm 76'da içeriği
      Analiz'in sekmelerine dağıldı (vardiya dökümü → Üretim, kuyu kesiti
@@ -826,7 +824,8 @@ function ustKur(){
      önce biri "Personel", öteki "Maaş tablosu" diyordu). */
   var bas = (s && s.cift)
     ? SAYFALAR.filter(function(x){ return x.cift === s.cift && x.bas; })[0] : null;
-  $("#sp-yol").textContent = s ? (s.g + " / " + ((bas || s).ad)) : "";
+  /* Grup adı sayfa adıyla aynıysa kırıntı yazılmaz ("Analizler / Analizler") */
+  $("#sp-yol").textContent = s && s.g !== (bas || s).ad ? (s.g + " / " + ((bas || s).ad)) : "";
   /* Kiracı logosu artık yan bara basılmıyor — orası ürünün.
      Basılı evrakta duruyor (antet). Beyaz etiket istenirse buraya
      ayar olarak döner. */

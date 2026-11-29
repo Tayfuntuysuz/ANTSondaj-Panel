@@ -7,7 +7,7 @@ try{var _t=localStorage.getItem("sp_tema"),_y=localStorage.getItem("sp_yazi");
 if(_t)document.documentElement.setAttribute("data-tema",_t);
 if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Collarlog · Analiz</title>
+<title>Collarlog · Analizler</title>
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="logo/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="logo/png/apple-touch-icon.png">
@@ -16,21 +16,56 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=77">
+<link rel="stylesheet" href="app.css?v=78">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
    tek cümlelik sonuç. Bütün grafikler HTML/CSS: kütüphane yok. */
-.an-ust{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.an-ust .field{margin:0;min-width:200px}
-.an-ust .field.dar{min-width:170px}
+/* Sürüm 78 · 165. dosya: filtre çubuğu ve sekmeler tek yapışık blok —
+   aşağı inince üst çubuğun altında kalır. Filtreler küçük kutu (etiket
+   kutunun içinde); sekmeler altı çizgili (yuvarlak düğmeler filtre gibi
+   görünüyordu). Kuyular sekmesinde sağda "Kuyu kesiti" seçici. */
+.an-cubuk{position:sticky;top:var(--ust-y,60px);z-index:4;background:var(--bg);margin:-6px -4px 14px;padding:8px 4px 0;
+  border-bottom:1px solid var(--line)}
+.an-cubuk.golge{box-shadow:0 8px 12px -12px rgba(0,0,0,.45)}
+.an-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .an-ust .bos{flex:1}
-.an-ust .hint{font-size:12px;color:var(--ink-3);align-self:center}
-.sekmeler{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.sekmeler button{border:1px solid var(--line);background:var(--card);color:var(--ink-2);
-  font:inherit;font-size:13.5px;padding:7px 14px;border-radius:999px;cursor:pointer}
-.sekmeler button[aria-pressed="true"]{background:var(--nav);border-color:var(--nav);color:#fff;font-weight:600}
-:root[data-tema="koyu"] .sekmeler button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06141b}
+.fs{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:0 4px 0 10px;height:34px;font-size:13px;min-width:0}
+.fs label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:0;white-space:nowrap}
+.fs select,.fs input{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);height:32px;padding:0 4px;
+  min-width:0;max-width:260px;box-shadow:none;outline:none;cursor:pointer;width:auto}
+.fs input[type=date]{max-width:150px}
+.fs:focus-within{border-color:var(--accent)}
+.fs.kuyu{border-color:var(--accent)}
+.fs[hidden],.an-ozet[hidden]{display:none}
+.tarih{font-size:12.5px;color:var(--ink-2);background:var(--line-soft);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.an-ozet{display:none}
+.sekmeler{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-bottom:-1px}
+.sekmeler::-webkit-scrollbar{display:none}
+.sekmeler button{border:0;border-bottom:2.5px solid transparent;background:none;color:var(--ink-2);
+  font:inherit;font-size:14px;font-weight:500;padding:8px 14px 9px;cursor:pointer;white-space:nowrap}
+.sekmeler button:hover{color:var(--ink)}
+.sekmeler button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--vurgu-gun)}
+/* ⓘ açıklama düğmesi ve penceresi (165) */
+.bi{all:unset;cursor:pointer;flex:none;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ink-3);color:var(--ink-3);
+  font:700 11px/14px Georgia,serif;font-style:italic;text-align:center;box-sizing:border-box;text-transform:none;letter-spacing:0}
+.bi:hover,.bi[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.bi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.an-g{position:relative}
+.an-g>h3:has(.bi){padding-right:26px}
+.an-g>h3 .bi{position:absolute;top:13px;right:14px}
+.an-k{position:relative}
+.an-k .bi{position:absolute;top:10px;right:10px;width:15px;height:15px;font-size:10px;line-height:12px}
+.an-k.ana .bi{border-color:var(--nav-ink-2);color:var(--nav-ink-2)}
+.an-k>span{padding-right:20px}
+.bilgi{position:fixed;z-index:50;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:14px 16px 12px;font-size:13px;line-height:1.5}
+.bilgi[hidden]{display:none}
+.bilgi h4{margin:0 26px 8px 0;font-size:14px}
+.bilgi dl{margin:0} .bilgi dt{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-top:8px}
+.bilgi dd{margin:2px 0 0}
+.bilgi .kapat{all:unset;cursor:pointer;position:absolute;top:8px;right:10px;font-size:20px;line-height:1;color:var(--ink-3);padding:2px 4px}
 .an-kutular{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
 .an-k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow);min-width:0}
 .an-k>span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
@@ -91,7 +126,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .isi .z{text-align:center;padding:7px 0;border-radius:4px;font-variant-numeric:tabular-nums;font-size:12.5px}
 .isi .t{text-align:right;align-self:center;font-weight:600;font-variant-numeric:tabular-nums}
 /* kuyular */
-.ky{display:grid;grid-template-columns:minmax(90px,120px) minmax(70px,96px) minmax(0,1fr) minmax(96px,auto) minmax(84px,auto);gap:9px 10px;align-items:center;font-size:13.5px}
+.ky{display:grid;grid-template-columns:minmax(90px,120px) minmax(70px,110px) minmax(0,1fr) minmax(96px,auto) minmax(150px,auto) minmax(92px,auto);gap:9px 10px;align-items:center;font-size:13.5px}
+/* app.css'teki Günlük rapor ".ky" telefon düzeni buraya sızmasın */
+.an-g .ky{grid-template-areas:none;padding:0} .an-g .ky > *{grid-area:auto;min-width:0}
+.ky .th{font-size:12.5px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.ky .h.h{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.ky .th b{color:var(--ink);font-weight:600}
+.an-tahmin{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:12.5px;color:var(--ink-2);display:grid;gap:4px}
+.an-tahmin b{color:var(--ink)}
 .ky .mk{color:var(--ink-2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ky .de{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ky .de em{font-style:normal;color:var(--ink-3)}
@@ -101,20 +143,38 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .pp{font-size:11.5px;border-radius:999px;padding:2px 8px;font-weight:600;white-space:nowrap;justify-self:start}
 .pp.o{background:var(--good-soft);color:var(--good)} .pp.s{background:var(--warn-soft);color:var(--warn)} .pp.k{background:var(--bad-soft);color:var(--bad)}
 .pp.n{background:var(--line-soft);color:var(--ink-2)}
+.pp.b{background:var(--yumusak);color:var(--accent)}
 .an-bos{padding:28px 18px;text-align:center;color:var(--ink-2)}
 .an-tablo table{font-size:13px}
 .an-tablo td.num,.an-tablo th.num{text-align:right}
+/* başlık hücresi kendi sütununa hizalı: metin sola, sayı sağa (165) */
+.an-tablo th,.an-tablo td{text-align:left} .an-tablo th:has(.num),.an-tablo td:has(> .num),.an-tablo th.num,.an-tablo td.num{text-align:right}
+.an-tablo tr[data-kuyu]{cursor:pointer}
+.an-tablo tr[data-kuyu]:hover td,.ky>[data-kuyu]:hover{background:var(--yumusak)}
+.an-tablo tr.secili td{background:var(--warn-soft)}
+.ky>[data-kuyu]{cursor:pointer}
 .an-dip{margin-top:16px;font-size:12px;color:var(--ink-3);max-width:90ch}
 .an-sekme[hidden]{display:none}
 .tumu{all:unset;cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8px;display:inline-block}
 .yukleniyor .an-iz,.yukleniyor .an-kutular{opacity:.45;transition:opacity .15s}
 @media (max-width:980px){ .an-kutular{grid-template-columns:1fr 1fr} .an-iz{grid-template-columns:minmax(0,1fr)} }
+/* Telefonda filtre tek satır özete kapanır: "Amasya · Son 12 ay ▾" (165) */
+@media (max-width:640px){
+  .an-ozet{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 12px;font-size:14px;font-weight:600;margin-bottom:8px}
+  .an-ozet span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .an-ozet i{font-style:normal;color:var(--ink-3)}
+  .an-cubuk:not(.acik) .an-ust{display:none}
+  .an-ust .fs{flex:1 1 100%} .an-ust .fs select{max-width:none;flex:1} .an-ust .bos{display:none}
+  .fs.kuyu{order:5}
+  .bilgi{left:8px !important;right:8px;top:auto !important;bottom:8px;width:auto;border-radius:14px}
+}
 @media (max-width:560px){
-  .an-ust .field,.an-ust .field.dar{min-width:0;flex:1 1 140px}
   .an-k b{font-size:22px} .an-k.ana b{font-size:24px}
   .yat{grid-template-columns:minmax(70px,96px) minmax(0,1fr) auto;font-size:12.5px}
-  .ky{grid-template-columns:minmax(70px,1fr) minmax(0,1.2fr) auto;}
-  .ky .mk,.ky .gz{display:none}
+  .ky{grid-template-columns:auto minmax(0,1fr);}
+  .ky .mk,.ky .gz,.ky .th,.ky .de{display:none}
+  .ky b{white-space:nowrap} .ky .pp{white-space:normal;justify-self:end;text-align:right} .ky .dr{text-align:right}
   .dik .c b{display:none}
 }
 </style>
@@ -122,13 +182,19 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <body>
 
 <div id="sp-icerik">
-  <div class="an-ust">
-    <div class="field"><label for="f-proje">Şantiye</label><select id="f-proje"></select></div>
-    <div class="field dar"><label for="f-donem">Dönem</label><select id="f-donem"></select></div>
-    <span class="hint" id="donem-yazi"></span>
-    <span class="bos"></span>
+  <div class="an-cubuk" id="cubuk">
+    <button type="button" class="an-ozet" id="an-ozet" aria-expanded="false"><span id="ozet-yazi">Filtre</span><i>▾</i></button>
+    <div class="an-ust">
+      <div class="fs"><label for="f-proje">Şantiye</label><select id="f-proje"></select></div>
+      <div class="fs"><label for="f-donem">Dönem</label><select id="f-donem"></select></div>
+      <div class="fs" id="fs-bas" hidden><label for="f-bas">Başlangıç</label><input type="date" id="f-bas"></div>
+      <div class="fs" id="fs-bit" hidden><label for="f-bit">Bitiş</label><input type="date" id="f-bit"></div>
+      <span class="tarih" id="donem-yazi"></span>
+      <span class="bos"></span>
+      <div class="fs kuyu" id="fs-kuyu" hidden><label for="k-sec">Kuyu kesiti</label><select id="k-sec"><option value="">Kuyu seçin</option></select></div>
+    </div>
+    <div class="sekmeler" id="sekmeler" role="tablist"></div>
   </div>
-  <div class="sekmeler" id="sekmeler" role="tablist"></div>
   <div id="msg"></div>
   <div id="govde">
     <section class="an-sekme" data-sekme="uretim"></section>
@@ -137,13 +203,15 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
     <section class="an-sekme" data-sekme="kuyular" hidden></section>
     <section class="an-sekme" data-sekme="maliyet" hidden></section>
     <section class="an-sekme" data-sekme="matkap" hidden></section>
+    <section class="an-sekme" data-sekme="karlilik" hidden></section>
   </div>
   <p class="an-dip" id="dip"></p>
+  <div class="bilgi" id="bilgi" role="dialog" aria-modal="false" hidden></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=77"></script>
-<script src="kart.js?v=77"></script>
+<script src="app-shell.js?v=78"></script>
+<script src="kart.js?v=78"></script>
 <script>
 (function(){
 "use strict";
@@ -155,11 +223,13 @@ function tl0(n){ return SP.tl(n, 0); }
 function tlm(n){ return SP.money(n); }
 var AYLAR = SP.AYLAR, AY3 = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
 var HG = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
-var SEKMELER = [["uretim","Üretim"],["zaman","Zaman ve duruş"],["ekip","Ekip"],
-                ["kuyular","Kuyular"],["maliyet","Maliyet"],["matkap","Matkap ve malzeme"]];
+/* Sürüm 78 · 165. dosya: sekme adları Tayfun'un onayladığı gibi. Kârlılık
+   eski Şirket performansı sayfası; yalnız "sirket" yetkisi olana. */
+var SEKMELER = [["uretim","Üretim"],["zaman","Kule Verimliliği"],["ekip","Personel Performansı"],
+                ["kuyular","Kuyular"],["maliyet","Maliyet"],["matkap","Malzemeler"],["karlilik","Kârlılık"]];
 var sb = null, MASTER = null, D = null, SEKME = "uretim", SIRA = 0;
 
-SP.boot({sayfa:"analiz", esanahtar:["santiyeler"], baslik:"Analiz", hazir:function(){
+SP.boot({sayfa:"analiz", esanahtar:["santiyeler"], baslik:"Analizler", hazir:function(){
   sb = SP.sb;
   kur();
 }});
@@ -171,6 +241,7 @@ function adresYaz(){
   if(SEKME !== "uretim") q.set("sekme", SEKME);
   if($("#f-proje").value) q.set("proje", $("#f-proje").value);
   if($("#f-donem").value !== DONEMLER[0].k) q.set("donem", $("#f-donem").value);
+  if($("#f-donem").value === "ozel"){ q.set("bas", $("#f-bas").value); q.set("bit", $("#f-bit").value); }
   var s = q.toString();
   history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
 }
@@ -194,13 +265,32 @@ function donemleriKur(){
   DONEMLER.push({k:"son90", ad:"Son 90 gün", bas:iso(g90), bit:iso(bugun)});
   DONEMLER.push({k:"yil", ad:y + " yılı (bugüne kadar)", bas:y + "-01-01", bit:iso(bugun)});
   DONEMLER.push({k:"12ay", ad:"Son 12 ay", bas:iso(new Date(y, m - 11, 1)), bit:iso(bugun)});
+  /* serbest dönem (159): en çok bir yıl — analiz() daha uzununu reddeder */
+  DONEMLER.push({k:"ozel", ad:"Tarih seç…", bas:null, bit:null});
   $("#f-donem").innerHTML = DONEMLER.map(function(d){
     return '<option value="' + d.k + '">' + esc(d.ad) + '</option>'; }).join("");
 }
-function donem(){ var k = $("#f-donem").value; return DONEMLER.filter(function(d){ return d.k === k; })[0] || DONEMLER[0]; }
+function donem(){
+  var k = $("#f-donem").value;
+  if(k === "ozel") return {k:"ozel", ad:"Seçilen tarihler", bas:$("#f-bas").value, bit:$("#f-bit").value};
+  return DONEMLER.filter(function(d){ return d.k === k; })[0] || DONEMLER[0];
+}
+function ozelGoster(){
+  var o = $("#f-donem").value === "ozel";
+  $("#fs-bas").hidden = !o; $("#fs-bit").hidden = !o;
+  if(o && !$("#f-bas").value){ var d = DONEMLER.filter(function(x){ return x.k === "son30"; })[0]; $("#f-bas").value = d.bas; $("#f-bit").value = d.bit; }
+}
+/* telefonda kapalı filtrenin özeti */
+function ozetYaz(){
+  var ps = $("#f-proje"), ds = $("#f-donem");
+  $("#ozet-yazi").textContent = (ps.selectedIndex >= 0 ? ps.options[ps.selectedIndex].text : "") + " · " +
+    (ds.value === "ozel" ? SP.trd($("#f-bas").value) + " – " + SP.trd($("#f-bit").value) : (ds.selectedIndex >= 0 ? ds.options[ds.selectedIndex].text : ""));
+}
 
 function kur(){
   donemleriKur();
+  var izin = (SP.erisim || {}).sayfalar || {};
+  if(!izin.sirket) SEKMELER = SEKMELER.filter(function(s){ return s[0] !== "karlilik"; });
   $("#sekmeler").innerHTML = SEKMELER.map(function(s){
     return '<button type="button" role="tab" data-s="' + s[0] + '" aria-pressed="false">' + s[1] + '</button>'; }).join("");
   $$("#sekmeler button").forEach(function(b){ b.addEventListener("click", function(){ sekmeAc(b.dataset.s); }); });
@@ -212,23 +302,54 @@ function kur(){
       return '<option value="' + p.id + '">' + esc(p.site_name || p.name) + '</option>'; }).join("");
     var p = qp("proje"); if(p && ps.some(function(x){ return x.id === p; })) $("#f-proje").value = p;
     var d = qp("donem"); if(d && DONEMLER.some(function(x){ return x.k === d; })) $("#f-donem").value = d;
+    if(d === "ozel"){ $("#f-bas").value = qp("bas") || ""; $("#f-bit").value = qp("bit") || ""; }
+    ozelGoster();
     var s = qp("sekme"); sekmeAc(SEKMELER.some(function(x){ return x[0] === s; }) ? s : "uretim", true);
     yukle();
   });
   $("#f-proje").addEventListener("change", yukle);
-  $("#f-donem").addEventListener("change", yukle);
+  $("#f-donem").addEventListener("change", function(){ ozelGoster(); yukle(); });
+  $("#f-bas").addEventListener("change", yukle);
+  $("#f-bit").addEventListener("change", yukle);
+  $("#an-ozet").addEventListener("click", function(){
+    var a = $("#cubuk").classList.toggle("acik"); this.setAttribute("aria-expanded", String(a)); });
+  $("#k-sec").addEventListener("change", function(){ kuyuCiz(true); });
+  /* yapışık çubuk üst çubuğun hemen altında dursun */
+  /* Üstte yapışık duran kabuk parçalarının (masaüstünde üst çubuk; telefonda
+     menü şeridi + üst çubuk) altına otur. Yalnız çubukla aynı sütundakiler. */
+  var ustAyar = function(){
+    var c = $("#cubuk"), cr = c.getBoundingClientRect(), y = 0;
+    $$(".sp-side,.sp-top").forEach(function(el){
+      var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if(cs.position !== "sticky" || r.right <= cr.left || r.left >= cr.right) return;
+      y = Math.max(y, (parseFloat(cs.top) || 0) + el.offsetHeight);
+    });
+    document.documentElement.style.setProperty("--ust-y", y + "px");
+    c.classList.toggle("golge", scrollY > 40); };
+  addEventListener("scroll", ustAyar, {passive:true}); addEventListener("resize", ustAyar); ustAyar(); setTimeout(ustAyar, 600);
+  bilgiKur();
 }
 
 function sekmeAc(s, sessiz){
   SEKME = s;
   $$("#sekmeler button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.s === s)); });
   $$(".an-sekme").forEach(function(x){ x.hidden = x.dataset.sekme !== s; });
+  $("#fs-kuyu").hidden = s !== "kuyular";
+  bilgiKapat();
+  /* dar ekranda seçili sekme şeridin görünen yerinde dursun */
+  var sr = $("#sekmeler"), ab = sr.querySelector('[aria-pressed="true"]');
+  if(ab && sr.scrollWidth > sr.clientWidth) sr.scrollLeft = ab.offsetLeft - (sr.clientWidth - ab.offsetWidth) / 2;
   if(!sessiz){ adresYaz(); if(D) ciz(); }
 }
 
 function yukle(){
   var d = donem(), sira = ++SIRA;
-  adresYaz();
+  adresYaz(); ozetYaz();
+  if(d.k === "ozel"){
+    var hata = !d.bas || !d.bit ? "Başlangıç ve bitiş tarihini seçin." : d.bas > d.bit ? "Başlangıç bitişten sonra olamaz." :
+      (new Date(d.bit) - new Date(d.bas)) / 864e5 > 366 ? "Dönem en çok bir yıl olabilir." : "";
+    if(hata){ SP.msg($("#msg"), hata, "warn"); return; }
+  }
   $("#donem-yazi").textContent = SP.trd(d.bas) + " – " + SP.trd(d.bit);
   $("#govde").classList.add("yukleniyor");
   SP.msg($("#msg"), D ? "" : "Hesaplanıyor…");
@@ -247,14 +368,20 @@ function yukle(){
 }
 
 /* ---------- çizim yardımcıları ---------- */
-function kutu(baslik, deger, alt, ana){
-  return '<div class="an-k' + (ana ? ' ana' : '') + '"><span>' + baslik + '</span><b>' + deger + '</b>' +
+/* Her kutunun ve kartın sağ üstünde ⓘ — metni BILGI sözlüğünden; anahtar
+   başlığın kendisi (ya da "anahtar" verildiyse o). Sözlükte yoksa düğme yok. */
+function biDugme(anahtar){
+  return BILGI[anahtar] ? '<button type="button" class="bi" data-bilgi="' + esc(anahtar) + '" aria-label="' + esc(anahtar) + ' — açıklama" aria-expanded="false">i</button>' : '';
+}
+function kutu(baslik, deger, alt, ana, anahtar){
+  return '<div class="an-k' + (ana ? ' ana' : '') + '"><span>' + baslik + '</span>' + biDugme(anahtar || baslik) + '<b>' + deger + '</b>' +
          (alt ? '<i>' + alt + '</i>' : '') + '</div>';
 }
 function kart(baslik, sonuc, govde, opt){
   opt = opt || {};
+  var bk = biDugme(opt.bilgi || baslik);
   return '<div class="an-g' + (opt.tam ? ' tam' : '') + '"' + (opt.id ? ' id="' + opt.id + '"' : '') + '><h3>' + baslik +
-         (opt.ek ? '<em>' + opt.ek + '</em>' : '') + '</h3>' +
+         (opt.ek ? '<em>' + opt.ek + '</em>' : '') + bk + '</h3>' +
          (sonuc ? '<p class="sonuc">' + sonuc + '</p>' : '') + govde +
          (opt.not ? '<div class="not">' + opt.not + '</div>' : '') + '</div>';
 }
@@ -335,6 +462,116 @@ function tumuBagla(kok){
     $$("[data-fazla]", b.parentNode).forEach(function(x){ x.hidden = false; }); b.remove(); }); });
 }
 
+/* ---------- ⓘ açıklamalar (165) ----------
+   Her satır: [ne gösterir, nasıl hesaplanır, nasıl okunur]. İlk taslak;
+   Tayfun okuyup düzeltecek. Metni değiştirmek için yalnız burası. */
+var BILGI = {
+  /* Üretim */
+  "Delinen metre": ["Seçilen dönemde bütün kulelerin deldiği toplam metre.", "Vardiyalardaki manevra metrelerinin toplamı. İptal edilen kuyunun metresi ayrıca yazılır.", "Önceki eşit uzunluktaki dönemle kıyas altta. Düşüş varsa Kule Verimliliği sekmesinde duruşlara bakın."],
+  "Vardiya başı metraj": ["Bir vardiyada ortalama kaç metre delindiği.", "Toplam metre ÷ vardiya sayısı.", "Zemin ve çapa göre değişir; aynı şantiyenin önceki dönemiyle kıyaslamak en doğrusu."],
+  "Delgi hızı (m/saat)": ["Matkabın kuyuda gerçekten delerken ilerleme hızı.", "Toplam metre ÷ delgi saati (manevra başlangıç–bitiş saatlerinden).", "Düşük hız sert zemin, aşınmış matkap ya da ekip farkına işaret eder. Vardiya başı metraj düşük ama hız normalse kayıp duruşlardadır."],
+  "Çalışan kule": ["Dönemde en az bir vardiyası olan kule sayısı.", "Vardiya kayıtlarındaki farklı kuleler.", "Kule sayısı artmadan metre artıyorsa verim artıyordur."],
+  "Metraj trendi": ["Gün gün (uzun dönemde hafta hafta) delinen metre; gündüz ve gece ayrı.", "Vardiyaların metresi rapor gününe göre toplanır. Kesikli çizgi dönem ortalaması.", "Ortalamanın belirgin altında kalan günler/haftalar duruş ya da eksik kayıt olabilir."],
+  "Kule bazında metraj": ["Her kulenin dönemde deldiği metre ve vardiya başı metresi.", "Kulenin vardiyalarındaki manevra metreleri.", "Kırmızı: ortalamanın %70'inin altında kalan kule. Kule Verimliliği'nde o kulenin duruşlarına bakın."],
+  "Aylık ilerleme": ["Kule kule, ay ay delinen metre.", "Kulenin o aydaki vardiya metreleri.", "Koyu hücre çok metre. Bir kulenin satırında açık renk ay o kulenin durduğu ya da az çalıştığı aydır."],
+  "Haftalık ilerleme": ["Kule kule, hafta hafta delinen metre.", "Kulenin o haftadaki vardiya metreleri.", "Bir kule önceki haftaya göre %40'tan fazla gerilediyse üstte yazılır. Yarım hafta tam haftayla kıyaslanmaz."],
+  "Aylık metraj": ["Son 12 ayın aylık toplam metresi.", "Seçilen dönemden bağımsız, hep son 12 ay.", "Mevsim etkisini ve genel gidişi görmek için."],
+  "Delgi programına göre metraj": ["Metrenin hangi programa (maden arama, maden planlama…) gittiği.", "Kuyunun programına göre toplanır.", "Kuyuya program yazılmamışsa “program yazılmamış” görünür — Proje tanımları'ndan girilir."],
+  "Vardiya dökümü": ["Seçilen şantiyenin dönemdeki bütün vardiyaları.", "Vardiya kayıtları.", "Satıra basınca vardiya kartı açılır; yönetici oradan düzeltebilir."],
+  /* Kule Verimliliği */
+  "Kule kullanım oranı": ["Vardiya süresinin yüzde kaçında gerçekten delgi yapıldığı.", "Delgi saati ÷ vardiya süresi (şantiyenin vardiya düzeninden).", "%75 üstü iyi kabul edilir. Düşükse duruş nedenlerine ve kaydı eksik saate bakın."],
+  "Toplam duruş": ["Dönemde arıza ve beklemede geçen toplam saat.", "Vardiyalarda yazılan arıza + bekleme saatleri.", "Önceki dönemle kıyas altta; artış varsa Duruş nedenleri kartı hangi sebepten geldiğini söyler."],
+  "En büyük duruş nedeni": ["En çok saat kaybettiren duruş sebebi.", "Duruş saatleri sebebe göre toplanır.", "Aynı sebep her dönem başta geliyorsa kalıcı bir sorun vardır (ör. su, yedek parça)."],
+  "Kaydı eksik saat": ["Vardiya süresinin hiçbir işe (delgi, duruş, diğer) yazılmamış kısmı.", "Vardiya süresi − (delgi + duruş + diğer işler).", "Yüksekse şefin kaydı eksik giriyordur; oranlar güvenilir olmaz."],
+  "Zaman dağılımı": ["Her kulenin vardiya süresinin delgi, duruş, diğer işler ve kayıtsız saat arasında dağılımı.", "Kule kule saatlerin vardiya süresine oranı.", "Mavi pay ne kadar uzunsa kule o kadar verimli. Kırmızı pay duruş."],
+  "Duruş nedenleri": ["Duruş saatlerinin sebeplere göre dağılımı ve bekleme notlarında en sık geçenler.", "Vardiyalarda yazılan arıza/bekleme saatleri, sebebe göre.", "İlk iki üç sebep genelde kaybın çoğunu açıklar; önce onlara odaklanın."],
+  "Gün ve vardiyaya göre duruş": ["Haftanın hangi günü, gündüz mü gece mi daha çok duruş olduğu.", "Vardiya başına ortalama duruş saati.", "Koyu hücre fazla kayıp. Belli bir gün/vardiya sürekli koyuysa (ör. Pazartesi sabahı) planlama sorunu olabilir."],
+  "Ortalamanın üzerinde duruş · kule ve sondör": ["Şirket ortalamasının 1,5 katından fazla duruşu olan kuleler ve sondörler.", "Kulede: duruş saati ÷ vardiya süresi. Sondörde: duruşlu vardiya oranı.", "Kesikli çizgi şirket ortalaması. Listede olmak her zaman kusur değildir (arızalı kule, zor zemin); sebebe bakın."],
+  /* Personel Performansı */
+  "Çalışan sondör": ["Dönemde manevra yapan sondör sayısı.", "Manevra kayıtlarındaki farklı sondörler.", ""],
+  "Sondör başına": ["Bir sondörün dönemde ortalama deldiği metre.", "Toplam metre ÷ sondör sayısı.", "Vardiya sayıları farklıysa vardiya başı metraj daha adil kıyastır."],
+  "Vardiya başına en yüksek": ["En az 3 vardiyası olan sondörler arasında vardiya başına en çok metre delen.", "Sondörün metresi ÷ vardiya sayısı.", ""],
+  "Giriş gecikmesi": ["Vardiya bittikten sonra kaydın panele ortalama kaç saatte girildiği.", "Kayıt zamanı − vardiya bitişi.", "6 saati geçen şantiye kırmızı. Geç giren kayıt Günlük rapor'u eksik gösterir."],
+  "Sondör bazında metraj": ["Her sondörün dönemde deldiği metre ve vardiya başı metresi.", "Manevrayı yapan sondöre yazılan metre; iptal edilen kuyular hariç.", "Kırmızı: ortalamanın %60'ının altında. Vardiya sayısı az olan sondörü vardiya başı metreyle değerlendirin."],
+  "Rapor giriş gecikmesi": ["Şantiye şantiye, vardiya kaydının ortalama kaç saat sonra girildiği.", "Kayıt zamanı − vardiya bitişi.", "6 saati geçenler kırmızı."],
+  "Aylık sondör metrajı": ["Sondör sondör, ay ay delinen metre.", "Manevrayı yapan sondöre yazılan metre.", "Koyu hücre çok metre. Boş ay o sondörün izinde ya da başka işte olduğu aydır."],
+  "Haftalık sondör metrajı": ["Sondör sondör, hafta hafta delinen metre.", "Manevrayı yapan sondöre yazılan metre.", "Koyu hücre çok metre."],
+  "Sondör performans tablosu": ["Her sondörün vardiya, metre, hız ve duruş özeti.", "m/vardiya = metre ÷ vardiya; m/saat = metre ÷ delgi saati; duruşlu vardiya = duruş yazılan vardiyaların oranı.", "Duruşlu vardiya %20'yi geçerse kırmızı."],
+  /* Kuyular */
+  "Açık kuyu": ["Durumu delgide ya da planlı olan kuyular.", "Kuyu kayıtları.", "30 gündür vardiyası olmayan açık kuyu ayrıca “Kapatılmamış kuyular” kartında listelenir."],
+  "Dönemde biten": ["Seçilen dönemde tamamlanan kuyular ve toplam derinlikleri.", "Kuyunun teslim (bitiş) tarihi döneme düşenler.", ""],
+  "Dönem metresi": ["Dönemde kuyularda delinen toplam metre.", "Kuyu kuyu dönem vardiyalarının metresi.", ""],
+  "Vardiyası olmayan aktif kuyu": ["Açık olup 3–30 gündür vardiyası girilmeyen kuyular.", "Son vardiya günü ile dönemin son veri günü arası.", "Kule başka kuyuya geçtiyse ya da arızadaysa normaldir. 30 günü geçen kuyu “Kapatılmamış” sayılır."],
+  "Kuyu durumları": ["Delgisi süren kuyuların derinliği, planı, durumu ve tahmini bitişi.", "Derinlik / planlanan; turuncu kısım son çalışılan günün metresi. Tahmini bitiş son 7 günün hızıyla (yetmezse kuyunun ortalamasıyla).", "Aktif: son 3 günde vardiya var · Aktif · N gündür vardiya yok: 3–30 gün · Bitmek üzere: planın %90'ı. Satıra basınca kesit açılır."],
+  "Kapatılmamış kuyular": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü.", "Büyük ihtimalle bitti ama kapatılmadı. Bittiyse kuyunun durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
+  "Tamamlanan kuyular": ["Dönemde biten kuyuların özeti.", "Başlangıç = ilk vardiya, Süre = başlangıçtan bitişe takvim günü, m/vardiya = derinlik ÷ vardiya sayısı.", "Plana göre: planlanandan fazla (+) ya da eksik (−) delinen metre. Satıra basınca kesit açılır."],
+  "Kuyu kesiti": ["Seçilen kuyunun çap geçişleri, derinliği ve matkap zinciri.", "Manevra kayıtları ve matkap girişleri.", "Zincirde kırmızı satır: matkabın giriş metresi bir öncekinin çıkışıyla tutmuyor — kayıt hatası olabilir."],
+  /* Maliyet */
+  "Toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı.", "Gelirle kıyas Kârlılık sekmesinde."],
+  "Metre başı maliyet": ["Bir metre delmenin ortalama maliyeti.", "Toplam maliyet ÷ delinen metre.", "Şantiyeler arası kıyasta zemin ve çap farkını unutmayın. Birim fiyatın altında kalmalı."],
+  "Mazot": ["Metre başına yakılan mazot.", "Kulelere yazılan litre ÷ metre.", "Ani artış kaçak, arıza ya da yanlış kayıt olabilir."],
+  "En büyük kalem": ["Maliyetin en büyük parçası.", "Gider kalemlerinin toplamları.", ""],
+  "Maliyet dağılımı": ["Maliyetin kalemlere dağılımı.", "Harcama kategorileri + mazot + işçilik + merkez payı.", "Altta harcamaların nakit (şef) ve banka (muhasebe) ayrımı."],
+  "Metre başı maliyet kırılımı": ["Tek şantiyede metre başı maliyetin kalemlere ayrılışı.", "Her kalem ÷ delinen metre.", ""],
+  "Yakıt verimliliği (L/m)": ["Kule kule metre başına yakılan mazot.", "Kuleye yazılan litre ÷ kulenin metresi.", "Kırmızı: ortalamanın 1,3 katından fazla yakan kule."],
+  "Mazot dağılımı (kule / araç)": ["Mazotun kulelere ve araçlara dağılımı.", "Yakıt kayıtları, tutar ve litre.", "Araç payı yüksekse servis ve taşıma planına bakın."],
+  "Şantiye bazında maliyet": ["Şantiye şantiye maliyet kalemleri ve metre başı maliyet.", "Mazot + harcama + işçilik + merkez payı.", "Merkez ofis payı kule-gün oranında dağıtılır (77)."],
+  /* Malzemeler */
+  "Çalışan matkap": ["Dönemde kullanılan matkap sayısı.", "Matkap giriş/çıkış kayıtları.", ""],
+  "Ortalama ömür": ["Biten ya da matris döken matkapların ortalama deldiği metre.", "Çıkış metresi − giriş metresi.", "Marka karşılaştırması kartında marka marka."],
+  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Şirket tanımları › Matkap'tan girilir."],
+  "Malzeme değeri": ["Tüketilen malzemenin alış fiyatıyla değeri.", "Tüketim × alış fiyatı.", "Bilgi içindir; parası harcamalarda olduğu için maliyete ikinci kez eklenmez."],
+  "Matkap ömrü (m)": ["Her matkabın bu kullanımda deldiği metre.", "Çıkış − giriş metresi; takılı olanlarda bugünkü derinlik − giriş.", "Kırmızı: ortalama ömrün yarısına varmadan biten."],
+  "Marka karşılaştırması": ["Marka ve çapa göre ortalama ömür ve metre başı maliyet.", "Çıkan matkapların ortalaması.", "Az sayıda matkapla yapılan kıyas yanıltıcı olabilir — matkap sayısına bakın."],
+  "Matkap çıkış nedenleri": ["Matkapların neden söküldüğü.", "Çıkışta yazılan durum.", "Matris döktü ve kuyuda kaldı oranı yüksekse zemin ya da kullanım sorunu."],
+  "Kuyudaki matkaplar": ["Şu an kulelerde takılı olan matkaplar.", "Çıkışı yazılmamış matkap kayıtları.", ""],
+  "Malzeme tüketimi": ["Dönemde tüketilen malzemeler ve 100 metre başına miktar.", "Vardiyalarda yazılan tüketim.", "100 m başına miktar şantiyeler arası kıyas içindir."],
+  "Şantiye bazında tüketim (100 m başına)": ["Ana malzemelerin şantiye şantiye 100 metre başına tüketimi.", "Tüketim ÷ metre × 100.", "Kırmızı: ortalamanın 1,3 katından fazla tüketen şantiye."],
+  "Stok durumu": ["Seçilen şantiyenin malzeme stok hareketi.", "Giriş − çıkış.", ""],
+  /* Kârlılık */
+  "Brüt marj": ["Gelirden maliyet düşüldükten sonra kalan.", "Hakediş geliri − toplam maliyet; oran = marj ÷ gelir.", "%30 üstü iyi, %10 altı zayıf kabul edilir (sektöre göre değişir)."],
+  "Hakediş geliri": ["Dönemde yapılan işin fiyat listesine göre değeri.", "Her manevra çap ve derinlik kademesindeki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular girmez.", "Fiyat listesi girilmemiş projede gelir sıfır görünür."],
+  "Kâr · toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik + merkez ofis payı.", ""],
+  "Metre başı kâr": ["Bir metreden kalan kâr.", "Metre başı gelir − metre başı maliyet.", ""],
+  "Proje bazında kârlılık": ["Proje proje gelir, maliyet ve marj.", "Gelir fiyat listesinden; maliyet mazot + harcama + işçilik + merkez payı.", "Marj %30 üstü yeşil, %10–30 turuncu, %10 altı kırmızı."],
+  "Gelir ve maliyet": ["Her projenin geliri ve maliyeti yan yana.", "Proje bazında kârlılık tablosundan.", ""],
+  "Brüt marj oranı": ["Her projede gelirin yüzde kaçının kâr kaldığı.", "Marj ÷ gelir.", ""],
+  "Maliyet kırılımı": ["Şirketin toplam maliyetinin kalemlere dağılımı.", "Yakıt, işçilik, merkez ofis, nakit ve banka harcamaları.", ""],
+  "Aylık gelir ve maliyet": ["Yıl içinde ay ay gelir ve maliyet.", "Bütün projelerin toplamı.", "Ay seçiliyse yalnız o ay görünür; bütün yılı görmek için dönemde yılı seçin."],
+  "İşveren bazında kârlılık": ["İşveren işveren birim fiyat, metre başı maliyet ve marj.", "Ortalama birim fiyat = gelir ÷ metre.", "Metre başı kâr düşük işverenin fiyatı yeniden konuşulmalı."],
+  "Proje bazında aylık metraj": ["Proje proje, ay ay delinen metre.", "Vardiya metreleri.", ""]
+};
+var BILGI_ACIK = null;
+function bilgiKur(){
+  document.addEventListener("click", function(e){
+    var b = e.target.closest && e.target.closest(".bi");
+    if(b){ e.preventDefault(); e.stopPropagation(); if(BILGI_ACIK === b) bilgiKapat(); else bilgiAc(b); return; }
+    if(BILGI_ACIK && !e.target.closest("#bilgi")) bilgiKapat();
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") bilgiKapat(); });
+  addEventListener("scroll", function(){ if(BILGI_ACIK && innerWidth > 640) bilgiKapat(); }, {passive:true});
+}
+function bilgiAc(b){
+  bilgiKapat();
+  var k = b.dataset.bilgi, x = BILGI[k], p = $("#bilgi");
+  if(!x) return;
+  var bas = ["Ne gösterir", "Nasıl hesaplanır", "Nasıl okunur"];
+  p.innerHTML = '<button type="button" class="kapat" aria-label="Kapat">×</button><h4>' + esc(k) + '</h4><dl>' +
+    x.map(function(t, i){ return t ? '<dt>' + bas[i] + '</dt><dd>' + esc(t) + '</dd>' : ''; }).join("") + '</dl>';
+  p.querySelector(".kapat").addEventListener("click", bilgiKapat);
+  p.hidden = false; b.setAttribute("aria-expanded", "true"); BILGI_ACIK = b;
+  if(innerWidth > 640){
+    var r = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    var left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
+    var top = r.bottom + 8; if(top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    p.style.left = left + "px"; p.style.top = top + "px";
+  }
+}
+function bilgiKapat(){
+  if(BILGI_ACIK){ BILGI_ACIK.setAttribute("aria-expanded", "false"); BILGI_ACIK = null; }
+  var p = $("#bilgi"); if(p) p.hidden = true;
+}
+
 /* ---------- çiz ---------- */
 var CIZILDI = {};
 function ciz(){
@@ -343,6 +580,7 @@ function ciz(){
   if(CIZILDI[SEKME]) return;
   CIZILDI[SEKME] = true;
   var o = D.ozet || {};
+  if(SEKME === "karlilik"){ karlilik(kok); dipYaz(); return; }
   if(!o.vardiya && SEKME !== "maliyet" && SEKME !== "kuyular"){
     kok.innerHTML = '<div class="an-g">' + bos("Bu dönemde " + ($("#f-proje").value ? "bu şantiyede " : "") +
       "vardiya kaydı yok. Başka bir dönem seçin.") + '</div>';
@@ -357,8 +595,9 @@ function dipYaz(){
     uretim: "Metre manevra kayıtlarından. İptal edilen kuyunun metresi üretime girer, sondör karnesine girmez. Delgi hızı = metre ÷ delgi saati.",
     zaman: "Vardiya süresi şantiyenin vardiya düzeninden. Delgi saati manevra saatlerinden (saat yazılmamışsa vardiyadan öbür işler düşülür). Duruş = bekleme + arıza. Kayıtsız = hiçbir işe yazılmamış saat.",
     ekip: "Sondör karnesi manevrayı yapan sondöre yazılır; iptal edilen kuyular hariç. Giriş gecikmesi: vardiyanın bitişinden kaydın girilmesine kadar geçen süre.",
-    kuyular: "Açık kuyular ve dönemde biten ya da çalışılan kuyular. \"Duruyor\": son 3 günde vardiyası yok.",
-    maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Şirket performansı'yla aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
+    kuyular: "Açık kuyular ve dönemde biten ya da çalışılan kuyular. Aktif: son 3 günde vardiyası var. Kapatılmamış: 30 günden uzun süredir vardiyası yok. Tahmini bitiş son 7 günün hızıyla.",
+    karlilik: "Gelir, projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
+    maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
     matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Şirket tanımları › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
   };
   $("#dip").textContent = t[SEKME] || "";
@@ -385,14 +624,14 @@ function uretim(kok){
   var h = '<div class="an-kutular">' +
     kutu("Delinen metre", tl0(o.metre) + '<small> m</small>', (fark(o.metre, o.onceki && o.onceki.metre, "m") || '') +
       (Number(o.iptal) > 0 ? '<br>' + tl0(o.iptal) + ' m iptal edilen kuyuda' : ''), true) +
-    kutu("Vardiya başına", tl(o.m_vardiya) + '<small> m</small>', fark(o.m_vardiya, o.onceki && o.onceki.m_vardiya, "m")) +
-    kutu("Delgi hızı", tl(o.m_saat, 2) + '<small> m/saat</small>', tl0(o.delgi) + ' saat delgi') +
+    kutu("Vardiya başı metraj", tl(o.m_vardiya) + '<small> m</small>', fark(o.m_vardiya, o.onceki && o.onceki.m_vardiya, "m")) +
+    kutu("Delgi hızı (m/saat)", tl(o.m_saat, 2) + '<small> m/saat</small>', tl0(o.delgi) + ' saat delgi') +
     kutu("Çalışan kule", tl0(o.kule), tl0(o.vardiya) + ' vardiya · ' + tl0(o.santiye) + ' şantiye') + '</div>';
   h += '<div class="an-iz">';
-  h += kart("Günlük metraj" + (haftalik ? " · haftalık" : ""),
+  h += kart("Metraj trendi" + (haftalik ? " · haftalık" : ""),
     enIyiGun ? 'En yüksek ' + (haftalik ? 'hafta ' : 'gün ') + esc(enIyiGun.uzun) + ': ' + tl0(enIyiGun.g + enIyiGun.c) + ' m · gündüz ' + tl0(o.gunduz) + ' m, gece ' + tl0(o.gece) + ' m' : '',
-    dikey(seri, {sonVurgu:true}), {tam:true, ek:'<span class="lj g"></span>gündüz<span class="lj c"></span>gece<span class="lj s"></span>son ' + (haftalik ? 'hafta' : 'gün')});
-  h += kart("Kulelere göre metre",
+    dikey(seri, {sonVurgu:true}), {tam:true, bilgi:"Metraj trendi", ek:'<span class="lj g"></span>gündüz<span class="lj c"></span>gece<span class="lj s"></span>son ' + (haftalik ? 'hafta' : 'gün')});
+  h += kart("Kule bazında metraj",
     ku.length ? esc(ku[0].kod) + ' önde (' + tl0(ku[0].metre) + ' m)' + (ku.length > 1 ? '; en az ' + esc(ku[ku.length - 1].kod) + ' (' + tl0(ku[ku.length - 1].metre) + ' m)' : '') : '',
     yatay(ku.map(function(k){ return {ad:k.kod, alt:k.santiye, deger:k.metre, sinif:Number(k.metre) < ortKule * 0.7 ? 'r' : '',
       de:'<b>' + tl0(k.metre) + ' m</b> <small>' + tl(k.m_vardiya) + ' m/vrd</small>'}; }), {ort:ortKule, sinir:10}),
@@ -427,12 +666,12 @@ function uretim(kok){
   /* aylar */
   var aylar = (D.aylik || []);
   var enAy = aylar.slice().sort(function(a, b){ return b.metre - a.metre; })[0];
-  h += kart("Aylara göre metraj", enAy && Number(enAy.metre) > 0 ? 'Son 12 ayın en yüksek ayı ' + AYLAR[Number(enAy.ay.slice(5, 7)) - 1] + ' ' + enAy.ay.slice(0, 4) + ' (' + tl0(enAy.metre) + ' m)' : '',
+  h += kart("Aylık metraj", enAy && Number(enAy.metre) > 0 ? 'Son 12 ayın en yüksek ayı ' + AYLAR[Number(enAy.ay.slice(5, 7)) - 1] + ' ' + enAy.ay.slice(0, 4) + ' (' + tl0(enAy.metre) + ' m)' : '',
     dikey(aylar.map(function(a){ return {e:ayAd(a.ay), uzun:AYLAR[Number(a.ay.slice(5, 7)) - 1] + ' ' + a.ay.slice(0, 4), g:Number(a.metre), c:0}; }), {tek:true, sonVurgu:true}),
     {ek:'son 12 ay'});
   var prg = D.programlar || [], prgTop = prg.reduce(function(t, x){ return t + Number(x.metre); }, 0);
   var prgYok = prg.length === 1 && prg[0].program === 'program yazılmamış';
-  h += kart("Programlara göre delgi", prgYok ? 'Bu dönemin kuyularına program (maden arama / planlama) yazılmamış'
+  h += kart("Delgi programına göre metraj", prgYok ? 'Bu dönemin kuyularına program (maden arama / planlama) yazılmamış'
       : prg.length ? 'Metrenin ' + yuzde(prg[0].metre / (prgTop || 1) * 100) + '’i ' + esc(prg[0].program) : '',
     yatay(prg.map(function(x){ return {ad:x.program, deger:x.metre, de:'<b>' + tl0(x.metre) + ' m</b> <small>' + yuzde(x.metre / (prgTop || 1) * 100) + '</small>'}; })),
     {ek:'maden arama · maden planlama'});
@@ -492,13 +731,13 @@ function zaman(kok){
   var h = '<div class="an-kutular">' +
     kutu("Kule kullanım oranı", yuzde(o.kullanim), 'delgi ' + tl0(o.delgi) + ' sa / vardiya süresi ' + tl0(o.sure) + ' sa', true) +
     kutu("Toplam duruş", tl0(o.durus) + '<small> saat</small>', fark(o.durus, o.onceki && o.onceki.durus, "sa", true) || ('vardiya süresinin ' + yuzde(o.durus_payi))) +
-    kutu("En çok kaybettiren", enSebep ? esc(enSebep.sebep) : '—', enSebep ? tl0(enSebep.saat) + ' saat · ' + enSebep.adet + ' kez' : 'duruş yazılmamış') +
-    kutu("Kayıtsız saat", tl0(o.kayitsiz) + '<small> saat</small>', 'vardiya süresinin ' + yuzde(o.sure > 0 ? o.kayitsiz / o.sure * 100 : null) + '’i hiçbir işe yazılmamış') + '</div>';
+    kutu("En büyük duruş nedeni", enSebep ? esc(enSebep.sebep) : '—', enSebep ? tl0(enSebep.saat) + ' saat · ' + enSebep.adet + ' kez' : 'duruş yazılmamış') +
+    kutu("Kaydı eksik saat", tl0(o.kayitsiz) + '<small> saat</small>', 'vardiya süresinin ' + yuzde(o.sure > 0 ? o.kayitsiz / o.sure * 100 : null) + '’i hiçbir işe yazılmamış') + '</div>';
   /* kule kule zaman */
   ku.sort(function(a, b){ return (b.durus / (b.sure || 1)) - (a.durus / (a.sure || 1)); });
   var enCok = ku[0];
   h += '<div class="an-iz">';
-  h += kart("Zaman nereye gitti?",
+  h += kart("Zaman dağılımı",
     enCok && enCok.durus > 0 ? esc(enCok.kod) + ' zamanının ' + yuzde(enCok.durus / enCok.sure * 100) + '’ini duruşta geçirdi' : 'Duruş yazılmamış',
     '<div class="yat">' + ku.map(function(k){
       var s = Number(k.sure) || 1, p = function(x){ return (Number(x) || 0) / s * 100; };
@@ -509,7 +748,7 @@ function zaman(kok){
         '<div class="de">' + yuzde(p(k.delgi)) + ' <small>delgi</small></div>';
     }).join("") + '</div>',
     {tam:true, ek:'<span class="lj d"></span>delgi<span class="lj r"></span>duruş<span class="lj o"></span>diğer işler<span class="lj k"></span>kayıtsız'});
-  h += kart("Duruş sebepleri", enSebep ? esc(enSebep.sebep) + ' duruşun ' + yuzde(enSebep.saat / (o.durus || 1) * 100) + '’i' : '',
+  h += kart("Duruş nedenleri", enSebep ? esc(enSebep.sebep) + ' duruşun ' + yuzde(enSebep.saat / (o.durus || 1) * 100) + '’i' : '',
     yatay(sb_.map(function(x){ return {ad:x.sebep, deger:x.saat, sinif:'r', de:'<b>' + saat(x.saat) + '</b> <small>' + x.adet + ' kez</small>'}; }), {bos:"Bu dönemde duruş yazılmamış."}) +
     ((D.bekleme_notlari || []).length ? '<h3 style="margin:16px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)">Bekleme notlarında en çok geçenler</h3>' +
       yatay(D.bekleme_notlari.map(function(x){ return {ad:x.not, deger:x.saat, sinif:'r', de:saat(x.saat) + ' <small>' + x.adet + ' kez</small>'}; })) : ''));
@@ -517,7 +756,7 @@ function zaman(kok){
   var vards = ["gunduz","gece"], enb = 0, bul = function(g, v){ return hr.filter(function(x){ return x.hg === g && x.vardiya === v; })[0]; };
   hr.forEach(function(x){ enb = Math.max(enb, Number(x.ort) || 0); });
   var top = hr.slice().sort(function(a, b){ return b.ort - a.ort; })[0];
-  h += kart("Haftanın günü × vardiya", top && Number(top.ort) > 0 ? HG[top.hg - 1] + ' ' + (top.vardiya === 'gece' ? 'gecesi' : 'gündüzü') + ' en çok kaybettiren: vardiya başına ' + tl(top.ort) + ' saat' : 'Duruş yazılmamış',
+  h += kart("Gün ve vardiyaya göre duruş", top && Number(top.ort) > 0 ? HG[top.hg - 1] + ' ' + (top.vardiya === 'gece' ? 'gecesi' : 'gündüzü') + ' en çok kaybettiren: vardiya başına ' + tl(top.ort) + ' saat' : 'Duruş yazılmamış',
     '<div class="isi" style="grid-template-columns:70px repeat(7,minmax(34px,1fr))"><span></span>' + HG.map(function(g){ return '<span class="h">' + g + '</span>'; }).join("") +
     vards.map(function(v){ return '<span class="ad">' + (v === 'gece' ? 'Gece' : 'Gündüz') + '</span>' + [1,2,3,4,5,6,7].map(function(g){
       var x = bul(g, v), val = x ? Number(x.ort) : 0;
@@ -530,11 +769,11 @@ function zaman(kok){
   var sdOrt = sd.length ? sd.reduce(function(t, s){ return t + (s.durus_payi || 0); }, 0) / sd.length : 0;
   var sdFazla = sd.filter(function(s){ return (s.durus_payi || 0) > sdOrt * 1.5 && (s.durus_payi || 0) >= 10; })
                   .sort(function(a, b){ return b.durus_payi - a.durus_payi; });
-  h += kart("Ortalamadan fazla kaybedenler", (fazla.length + sdFazla.length) ? (fazla.length + sdFazla.length) + ' kayıt şirket ortalamasının 1,5 katından fazla duruşta' : 'Ortalamadan belirgin fazla kaybeden yok',
+  h += kart("Ortalamanın üzerinde duruş · kule ve sondör", (fazla.length + sdFazla.length) ? (fazla.length + sdFazla.length) + ' kayıt şirket ortalamasının 1,5 katından fazla duruşta' : 'Ortalamadan belirgin fazla kaybeden yok',
     (fazla.length ? yatay(fazla.map(function(k){ return {ad:k.kod, alt:'kule', deger:k.durus / k.sure * 100, sinif:'r', de:'<b>' + yuzde(k.durus / k.sure * 100) + '</b> <small>' + saat(k.durus) + '</small>'}; }), {ort:ortPay * 100}) : '') +
     (sdFazla.length ? '<div style="margin-top:10px"></div>' + yatay(sdFazla.slice(0, 6).map(function(s){ return {ad:s.ad, alt:'sondör · ' + s.vardiya + ' vardiya', deger:s.durus_payi, sinif:'r', de:'<b>' + yuzde(s.durus_payi) + '</b> <small>vardiyası duruşlu</small>'}; }), {ort:sdOrt}) : '') +
     ((fazla.length + sdFazla.length) ? '' : bos("Bütün kuleler ve sondörler ortalamaya yakın.")),
-    {ek:'şirket: vardiya süresinin ' + yuzde(ortPay * 100) + '’i duruş'});
+    {tam:true, ek:'şirket: vardiya süresinin ' + yuzde(ortPay * 100) + '’i duruş'});
   h += '</div>';
   kok.innerHTML = h;
 }
@@ -551,18 +790,18 @@ function ekip(kok){
     kutu("Vardiya başına en yüksek", enIyi ? tl(enIyi.m_vardiya) + '<small> m</small>' : '—', enIyi ? esc(enIyi.ad) + ' · ' + enIyi.vardiya + ' vardiya' : '') +
     kutu("Giriş gecikmesi", ggOrt == null ? '—' : tl(ggOrt) + '<small> saat</small>', 'vardiya bitişinden kayda ortalama') + '</div>';
   h += '<div class="an-iz">';
-  h += kart("Sondörler", sd.length ? esc(sd[0].ad) + ' önde: ' + tl0(sd[0].metre) + ' m, vardiya başına ' + tl(sd[0].m_vardiya) + ' m' : '',
+  h += kart("Sondör bazında metraj", sd.length ? esc(sd[0].ad) + ' önde: ' + tl0(sd[0].metre) + ' m, vardiya başına ' + tl(sd[0].m_vardiya) + ' m' : '',
     yatay(sd.map(function(s){ return {ad:s.ad, alt:s.vardiya + ' vardiya', deger:s.metre, sinif:Number(s.metre) < ort * 0.6 ? 'r' : '',
       de:'<b>' + tl0(s.metre) + ' m</b> <small>' + tl(s.m_vardiya) + ' m/vrd</small>'}; }), {ort:ort, sinir:12, bos:"Bu dönemde sondör kaydı yok."}),
     {ek:'┄ ortalama ' + tl0(ort) + ' m'});
   var ggEn = gg[0];
-  h += kart("Vardiya giriş gecikmesi", ggEn ? esc(ggEn.santiye) + ' kaydı en geç giriyor: ortalama ' + tl(ggEn.ort_saat) + ' saat' : '',
+  h += kart("Rapor giriş gecikmesi", ggEn ? esc(ggEn.santiye) + ' kaydı en geç giriyor: ortalama ' + tl(ggEn.ort_saat) + ' saat' : '',
     yatay(gg.map(function(x){ return {ad:x.santiye, alt:x.vardiya + ' vardiya', deger:x.ort_saat, sinif:x.ort_saat > 6 ? 'r' : '',
       de:'<b>' + tl(x.ort_saat) + ' sa</b>' + (x.gec ? ' <small>' + x.gec + ' kayıt 6 saatten geç</small>' : '')}; }), {bos:"Bu dönemde kayıt yok."}),
     {ek:'kırmızı = 6 saatten geç'});
   var kov = D.kovalar || [], siz = D.sondor_izgara || [], ay = D.donem.izgara === "ay", enb = 0;
   siz.forEach(function(r){ kov.forEach(function(k){ enb = Math.max(enb, Number((r.kovalar || {})[k] || 0)); }); });
-  h += kart(ay ? "Sondörler ay ay" : "Sondörler hafta hafta", "",
+  h += kart(ay ? "Aylık sondör metrajı" : "Haftalık sondör metrajı", "",
     siz.length ? '<div class="scroll"><div class="isi" style="grid-template-columns:minmax(120px,170px) repeat(' + kov.length + ',minmax(46px,1fr)) 70px">' +
       '<span></span>' + kov.map(function(k, i){ return '<span class="h">' + (ay ? ayAd(k) : (i + 1) + '. hafta<br><small>' + gunAd(k) + '</small>') + '</span>'; }).join("") +
       '<span class="h" style="text-align:right">Toplam</span>' +
@@ -574,7 +813,7 @@ function ekip(kok){
         }).join("") + '<span class="t"' + f + '>' + tl0(r.toplam) + '</span>'; }).join("") + '</div></div>' +
       (siz.length > 12 ? '<button class="tumu" type="button" data-tumu>Tümü (' + siz.length + ') →</button>' : '')
     : bos("Bu dönemde sondör kaydı yok."), {tam:true, ek:'iptal edilen kuyular hariç · koyu = çok metre'});
-  h += kart("Sondör tablosu", "", '<div class="an-tablo">' + SP.tablo([
+  h += kart("Sondör performans tablosu", "", '<div class="an-tablo">' + SP.tablo([
       ["Sondör", function(s){ return esc(s.ad); }],
       ['<span class="num">Vardiya</span>', function(s){ return '<span class="num">' + s.vardiya + '</span>'; }],
       ['<span class="num">Metre</span>', function(s){ return '<span class="num"><b>' + tl(s.metre) + '</b></span>'; }],
@@ -588,71 +827,160 @@ function ekip(kok){
 }
 
 /* ===== KUYULAR ===== */
+/* 164. dosya · Tayfun: "Duruyor yerine aktif yazmak daha doğru olmaz mı?"
+   Etiketler: Aktif · Aktif · N gündür vardiya yok (3–30 gün, turuncu) ·
+   Bitmek üzere (planın %90'ı) · Bitti GG.AA · Kapatılmamış (30+ gün;
+   asıl listede değil, ayrı kartta ve Ay kapanışında). */
+var KAPATILMAMIS = 30;
+function kapatilmamis(k){ return (k.durum === "planned" || k.durum === "drilling") && k.durgun_gun != null && k.durgun_gun >= KAPATILMAMIS; }
 function kuyuDurum(k){
-  if(k.durum === "completed" || k.durum === "finished" || (k.bitis && k.durum !== "drilling" && k.durum !== "planned")) return ['o', 'bitti' + (k.bitis ? ' ' + gunAd(k.bitis) : '')];
-  if(k.durum === "cancelled") return ['n', 'iptal'];
-  if(k.durum === "planned" && !Number(k.derinlik)) return ['n', 'başlamadı'];
-  if(k.durgun_gun != null && k.durgun_gun >= 3) return ['k', k.durgun_gun + ' gündür duruyor'];
-  if(k.plan > 0 && k.derinlik / k.plan >= 0.9) return ['s', 'bitmek üzere'];
-  return ['o', 'sürüyor'];
+  if(k.durum === "completed" || k.durum === "finished" || (k.bitis && k.durum !== "drilling" && k.durum !== "planned")) return ['o', 'Bitti' + (k.bitis ? ' ' + gunAd(k.bitis) : '')];
+  if(k.durum === "cancelled") return ['n', 'İptal'];
+  if(k.durum === "planned" && !Number(k.derinlik)) return ['n', 'Başlamadı'];
+  if(kapatilmamis(k)) return ['k', 'Kapatılmamış'];
+  if(k.durgun_gun != null && k.durgun_gun >= 3) return ['s', 'Aktif · ' + k.durgun_gun + ' gündür vardiya yok'];
+  if(k.plan > 0 && k.derinlik / k.plan >= 0.9) return ['b', 'Bitmek üzere'];
+  return ['o', 'Aktif'];
 }
 function kuyular(kok){
   var kw = D.kuyular || [];
   var acik = kw.filter(function(k){ return k.durum === "planned" || k.durum === "drilling"; });
   var biten = kw.filter(function(k){ return k.durum === "completed" && k.bitis && k.bitis >= D.donem.bas && k.bitis <= D.donem.bit; })
                 .sort(function(a, b){ return b.bitis.localeCompare(a.bitis); });
-  var duran = acik.filter(function(k){ return k.durgun_gun != null && k.durgun_gun >= 3 && Number(k.derinlik) > 0; });
-  var calisan = acik.filter(function(k){ return Number(k.derinlik) > 0; });
+  var unutulan = acik.filter(function(k){ return Number(k.derinlik) > 0 && kapatilmamis(k); })
+                .sort(function(a, b){ return String(a.son_vardiya || "").localeCompare(String(b.son_vardiya || "")); });
+  var calisan = acik.filter(function(k){ return Number(k.derinlik) > 0 && !kapatilmamis(k); });
+  var vardiyasiz = calisan.filter(function(k){ return k.durgun_gun != null && k.durgun_gun >= 3; });
   var bitecek = calisan.filter(function(k){ return k.plan > 0 && k.derinlik / k.plan >= 0.9; });
+  var bitM = biten.reduce(function(t, k){ return t + Number(k.derinlik || 0); }, 0);
   var h = '<div class="an-kutular">' +
-    kutu("Açık kuyu", tl0(acik.length), tl0(calisan.length) + ' kuyuda delgi başladı', true) +
-    kutu("Dönemde biten", tl0(biten.length), tl0(biten.reduce(function(t, k){ return t + Number(k.derinlik || 0); }, 0)) + ' m teslim edildi') +
+    kutu("Açık kuyu", tl0(calisan.length), tl0(calisan.length - vardiyasiz.length) + ' kuyuda son 3 günde vardiya var', true) +
+    kutu("Dönemde biten", tl0(biten.length), tl0(bitM) + ' m teslim edildi') +
     kutu("Dönem metresi", tl0(kw.reduce(function(t, k){ return t + Number(k.donem_metre || 0); }, 0)) + '<small> m</small>', tl0(kw.filter(function(k){ return k.donem_metre > 0; }).length) + ' kuyuda çalışıldı') +
-    kutu("Duran kuyu", tl0(duran.length), duran.length ? '<span class="kotu">3 gün ve üstü vardiyasız</span>' : 'hepsi çalışıyor') + '</div>';
-  var gos = calisan.slice().sort(function(a, b){ return (b.son_gun || "").localeCompare(a.son_gun || ""); });
+    kutu("Vardiyası olmayan aktif kuyu", tl0(vardiyasiz.length), (vardiyasiz.length ? '<span class="kotu">3–30 gündür vardiya yok</span>' : 'hepsinde vardiya var') +
+      (unutulan.length ? '<br><span class="kotu">+ ' + unutulan.length + ' kapatılmamış (30 gün+)</span>' : '')) + '</div>';
+  var gos = calisan.slice().sort(function(a, b){ return (b.son_gun || b.son_vardiya || "").localeCompare(a.son_gun || a.son_vardiya || ""); });
   h += '<div class="an-iz">';
-  h += kart("Kuyular nerede?",
-    calisan.length + ' açık kuyuda delgi var' + (bitecek.length ? '; ' + bitecek.length + ' tanesi bitmek üzere' : '') + (duran.length ? '; ' + duran.length + ' tanesi duruyor' : ''),
-    gos.length ? '<div class="ky">' + gos.map(function(k, i){
+  h += kart("Kuyu durumları",
+    calisan.length + ' açık kuyuda delgi var' + (bitecek.length ? '; ' + bitecek.length + ' tanesi bitmek üzere' : '') +
+      (vardiyasiz.length ? '; ' + vardiyasiz.length + ' tanesinde 3 gündür vardiya yok' : ''),
+    gos.length ? '<div class="ky"><span class="h">Kuyu</span><span class="h mk">Kule</span><span class="h gz">Derinlik / plan</span><span class="h de" style="text-align:right">metre</span>' +
+      '<span class="h th">Tahmini bitiş</span><span class="h dr">Durum</span>' + gos.map(function(k, i){
       var pl = Number(k.plan) || 0, de = Number(k.derinlik) || 0, son = Number(k.son_gun_metre) || 0;
-      var enb = Math.max(pl, de) || 1, ds = kuyuDurum(k), f = i >= 12;
-      return '<div' + (f ? ' data-fazla hidden' : '') + '><b>' + esc(k.kod) + '</b></div>' +
-        '<div class="mk"' + (f ? ' data-fazla hidden' : '') + ' title="' + esc(k.santiye) + '">' + esc(k.kule || k.santiye || '') + '</div>' +
-        '<div class="ib"' + (f ? ' data-fazla hidden' : '') + ' title="' + tl(de) + ' / ' + (pl ? tl0(pl) : '?') + ' m"><i style="width:' + ((de - son) / enb * 100) + '%"></i>' +
+      var enb = Math.max(pl, de) || 1, ds = kuyuDurum(k), f = i >= 12 ? ' data-fazla hidden' : '', dk = ' data-kuyu="' + k.id + '"';
+      return '<div' + f + dk + '><b>' + esc(k.kod) + '</b></div>' +
+        '<div class="mk"' + f + dk + ' title="' + esc(k.santiye) + '">' + esc(k.kule || k.santiye || '') + '</div>' +
+        '<div class="ib gz"' + f + dk + ' title="' + tl(de) + ' / ' + (pl ? tl0(pl) : '?') + ' m"><i style="width:' + ((de - son) / enb * 100) + '%"></i>' +
           (son > 0 ? '<b style="left:' + ((de - son) / enb * 100) + '%;width:' + (son / enb * 100) + '%"></b>' : '') + '</div>' +
-        '<div class="de"' + (f ? ' data-fazla hidden' : '') + '>' + tl0(de) + ' <em>/ ' + (pl ? tl0(pl) : '?') + ' m</em></div>' +
-        '<span class="pp ' + ds[0] + '"' + (f ? ' data-fazla hidden' : '') + '>' + ds[1] + '</span>';
-    }).join("") + '</div>' + (gos.length > 12 ? '<button class="tumu" type="button" data-tumu>Tümü (' + gos.length + ') →</button>' : '')
+        '<div class="de"' + f + dk + '>' + tl0(de) + ' <em>/ ' + (pl ? tl0(pl) : '?') + ' m</em></div>' +
+        '<div class="th"' + f + dk + ' data-tahmin="' + k.id + '">' + (pl ? '…' : '<span title="planlanan derinlik girilmemiş">plan yok</span>') + '</div>' +
+        '<span class="pp ' + ds[0] + '"' + f + dk + '>' + ds[1] + '</span>';
+    }).join("") + '</div>' + (gos.length > 12 ? '<button class="tumu" type="button" data-tumu>Tümü (' + gos.length + ') →</button>' : '') +
+      '<div class="an-tahmin" id="an-tahmin" hidden></div>'
     : bos("Delgisi süren kuyu yok."),
-    {tam:true, ek:'<span class="lj d"></span>önceki<span class="lj s"></span>son çalışılan gün'});
-  h += kart("Biten kuyular", biten.length ? biten.length + ' kuyu bitti, ' + tl0(biten.reduce(function(t, k){ return t + Number(k.derinlik || 0); }, 0)) + ' m' : 'Bu dönemde biten kuyu yok',
+    {tam:true, ek:'<span class="lj d"></span>önceki<span class="lj s"></span>son çalışılan gün · satıra basınca kesit açılır'});
+  if(unutulan.length){
+    h += kart("Kapatılmamış kuyular", unutulan.length + ' açık kuyuda ' + KAPATILMAMIS + ' günden uzun süredir vardiya yok — bittiyse kapatın',
+      tabloS([
+        ["Kuyu", function(k){ return '<b>' + esc(k.kod) + '</b>'; }],
+        ["Şantiye", function(k){ return esc(k.santiye); }],
+        ["Kule", function(k){ return esc(k.kuleler || k.kule || "—"); }],
+        ['<span class="num">Derinlik</span>', function(k){ return '<span class="num">' + tl0(k.derinlik) + (k.plan ? ' / ' + tl0(k.plan) : '') + ' m</span>'; }],
+        ["Son vardiya", function(k){ return k.son_vardiya ? SP.trd(k.son_vardiya) : '—'; }],
+        ['<span class="num">Vardiyasız</span>', function(k){ return '<span class="num kotu">' + k.durgun_gun + ' gün</span>'; }]
+      ], unutulan, "", 10), {tam:true, ek:'Ay kapanışında da listelenir'});
+  }
+  h += kart("Tamamlanan kuyular", biten.length ? biten.length + ' kuyu tamamlandı, toplam ' + tl0(bitM) + ' m' : 'Bu dönemde tamamlanan kuyu yok',
     tabloS([
-      ["Kuyu", function(k){ return '<b>' + esc(k.kod) + '</b><div class="hint">' + esc(k.santiye) + '</div>'; }],
-      ['<span class="num">Derinlik</span>', function(k){ return '<span class="num">' + tl0(k.derinlik) + ' m</span>' + (k.plan && Math.abs(k.plan - k.derinlik) > 1 ? '<div class="hint num">plan ' + tl0(k.plan) + '</div>' : ''); }],
-      ["Bitiş", function(k){ return SP.trd(k.bitis); }]
-    ], biten, "Bu dönemde biten kuyu yok.", 10));
-  /* kuyu kesiti ve matkap zinciri — Şantiye ayrıntısı'ndan */
-  var secenek = kw.filter(function(k){ return Number(k.derinlik) > 0; });
-  h += kart("Kuyu kesiti",
-    '', '<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><div class="field" style="margin:0;min-width:220px"><label for="k-sec">Kuyu</label><select id="k-sec"><option value="">— kuyu seçin —</option>' +
-      secenek.map(function(k){ return '<option value="' + k.id + '">' + esc(k.kod) + ' · ' + esc(k.santiye) + ' · ' + tl0(k.derinlik) + ' m</option>'; }).join("") +
-    '</select></div><span class="capler"><span><i class="cap-pq"></i>PQ</span><span><i class="cap-hq"></i>HQ</span><span><i class="cap-nq"></i>NQ</span><span><i class="cap-pw"></i>PW</span></span></div>' +
-    '<div class="kesitalan"><div id="k-cizim"><div class="hint">Kuyu seçin.</div></div><div id="k-bilgi"></div></div><div id="matkap-zincir" style="margin-top:16px"></div>',
-    {tam:true, ek:'kesit, çap geçişleri ve matkap zinciri'});
+      ["Kuyu", function(k){ return '<b>' + esc(k.kod) + '</b>'; }],
+      ["Şantiye", function(k){ return esc(k.santiye); }],
+      ["Kule", function(k){ return esc(k.kuleler || k.kule || "—"); }],
+      ['<span class="num">Planlanan</span>', function(k){ return '<span class="num">' + (k.plan ? tl0(k.plan) + ' m' : '—') + '</span>'; }],
+      ['<span class="num">Derinlik</span>', function(k){ return '<span class="num"><b>' + tl0(k.derinlik) + ' m</b></span>'; }],
+      ['<span class="num">Plana göre</span>', function(k){ if(!k.plan) return '<span class="num">—</span>'; var f = Number(k.derinlik) - Number(k.plan);
+          return '<span class="num' + (Math.abs(f) < 1 ? '' : f > 0 ? ' iyi' : ' kotu') + '">' + (Math.abs(f) < 1 ? 'tam' : (f > 0 ? '+' : '−') + tl0(Math.abs(f)) + ' m') + '</span>'; }],
+      ["Başlangıç", function(k){ return k.ilk_gun ? SP.trd(k.ilk_gun) : '—'; }],
+      ["Bitiş", function(k){ return SP.trd(k.bitis); }],
+      ['<span class="num">Süre</span>', function(k){ if(!k.ilk_gun) return '—';
+          return '<span class="num">' + (Math.round((new Date(k.bitis) - new Date(k.ilk_gun)) / 864e5) + 1) + ' gün</span>'; }],
+      ['<span class="num">Vardiya</span>', function(k){ return '<span class="num">' + (k.vardiya_say || '—') + '</span>'; }],
+      ['<span class="num">m / vardiya</span>', function(k){ return '<span class="num">' + (k.vardiya_say ? tl(k.derinlik / k.vardiya_say) : '—') + '</span>'; }]
+    ], biten, "Bu dönemde tamamlanan kuyu yok.", 10),
+    {tam:true, ek:'satıra basınca kesit açılır'});
+  h += kart("Kuyu kesiti", '', '<div id="k-bos" class="an-bos">Yukarıdaki <b>Kuyu kesiti</b> seçicisinden ya da listelerde bir satıra basarak kuyu seçin.</div>' +
+    '<div id="k-dolu" hidden><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b id="k-ad" style="font-size:15px"></b>' +
+    '<span class="capler"><span><i class="cap-pq"></i>PQ</span><span><i class="cap-hq"></i>HQ</span><span><i class="cap-nq"></i>NQ</span><span><i class="cap-pw"></i>PW</span></span></div>' +
+    '<div class="kesitalan"><div id="k-cizim"></div><div id="k-bilgi"></div></div><div id="matkap-zincir" style="margin-top:16px"></div></div>',
+    {tam:true, id:"kart-kesit", ek:'kesit, çap geçişleri ve matkap zinciri'});
   h += '</div>';
   kok.innerHTML = h;
-  $("#k-sec").addEventListener("change", kuyuCiz);
+  /* tamamlanan tablosunun satırları da kesit açar */
+  $$("tbody tr", kok).forEach(function(tr){
+    var kod = (tr.querySelector("td b") || {}).textContent;
+    var k = kod && kw.filter(function(x){ return x.kod === kod && Number(x.derinlik) > 0; })[0];
+    if(k) tr.dataset.kuyu = k.id;
+  });
+  $$("[data-kuyu]", kok).forEach(function(x){ x.addEventListener("click", function(){ $("#k-sec").value = x.dataset.kuyu; kuyuCiz(true); }); });
+  /* üst çubuktaki kuyu seçici: Delgide / Tamamlanan */
+  var secenek = kw.filter(function(k){ return Number(k.derinlik) > 0; });
+  var hepsi = !$("#f-proje").value;
+  var grup = function(ad, l){ return l.length ? '<optgroup label="' + ad + '">' + l.map(function(k){
+    return '<option value="' + k.id + '">' + esc(k.kod) + ' — ' + tl0(k.derinlik) + (k.plan ? ' / ' + tl0(k.plan) : '') + ' m' + (hepsi ? ' · ' + esc(k.santiye) : '') + '</option>'; }).join("") + '</optgroup>' : ''; };
+  var ks = $("#k-sec"), once = ks.value;
+  ks.innerHTML = '<option value="">Kuyu seçin</option>' + grup("Delgide", secenek.filter(function(k){ return k.durum !== "completed"; })) +
+    grup("Tamamlanan", secenek.filter(function(k){ return k.durum === "completed"; }));
+  ks.value = once && secenek.some(function(k){ return k.id === once; }) ? once : "";
+  if(ks.value) kuyuCiz(false);
+  tahminYukle();
+}
+/* 160 · kuyu bitiş tahmini Şantiye karşılaştırma'dan taşındı: son 7 günün
+   hızıyla (o hafta metre yoksa kuyunun ortalamasıyla). */
+function tahminYukle(){
+  var pid = $("#f-proje").value;
+  (pid ? sb.rpc("kuyu_bitis_tahmini", {p_project:pid}) : sb.rpc("kuyu_bitis_tahmini_hepsi", {})).then(function(r){
+    var liste = r.error ? [] : (pid ? [r.data] : (r.data || []));
+    var kuyu = {}, satir = [];
+    liste.forEach(function(x){
+      (x && x.kuyular || []).forEach(function(k){ kuyu[k.id] = k; });
+      var p = x && x.proje; if(!p) return;
+      if(p.bitis || p.hiz) satir.push('<div><b>' + esc(p.ad) + '</b> · taahhüt ' + tl0(p.taahhut) + ' m, delinen ' + tl0(p.delinen) + ' m' +
+        (p.hiz ? ' · son 7 gün ' + tl(p.hiz) + ' m/gün' : '') +
+        (p.bitis ? ' → bu hızla bitiş <b>' + SP.trd(p.bitis) + '</b>' : '') +
+        (p.fark_gun != null ? ' · sözleşmeden <span class="' + (p.fark_gun >= 0 ? 'iyi' : 'kotu') + '">' + Math.abs(p.fark_gun) + ' gün ' + (p.fark_gun >= 0 ? 'önde' : 'geride') + '</span>' : '') + '</div>');
+    });
+    $$("[data-tahmin]").forEach(function(c){
+      var k = kuyu[c.dataset.tahmin]; if(!k || c.querySelector("[title]")) return;
+      c.innerHTML = k.tahmin ? '<b>' + SP.trd(k.tahmin) + '</b>' + (k.kaynak === "ortalama" ? ' <small title="son 7 günde metre yok: kuyunun ortalamasıyla">ort.</small>' : '')
+                             : '<span title="hız hesaplanamadı">—</span>';
+    });
+    $$("[data-tahmin]").forEach(function(c){ if(c.textContent === "…") c.textContent = "—"; });
+    var t = $("#an-tahmin");
+    if(t && (satir.length || Object.keys(kuyu).length)){
+      t.innerHTML = satir.join("") + '<div class="hint">Tahmini bitiş yaklaşıktır: son 7 günün hızıyla; o hafta metre yoksa kuyunun ortalamasıyla (“ort.”). Planlanan derinliği girilmemiş kuyuya tahmin yapılmaz.</div>';
+      t.hidden = false; }
+  });
 }
 var MATKAP_DURUM = {bitti:"Bitti", matris_doktu:"Matris döktü", kullanilir:"Kullanılır", cap_dusuldu:"Çap düşüldü", kuyuda_kaldi:"Kuyuda kaldı"};
-function kuyuCiz(){
+function kuyuCiz(kaydir){
+  if(!$("#kart-kesit")) return;
   var id = $("#k-sec").value;
   matkapZinciri(id);
-  if(!id){ $("#k-cizim").innerHTML = '<div class="hint">Kuyu seçin.</div>'; $("#k-bilgi").innerHTML = ''; return; }
+  $("#k-bos").hidden = !!id; $("#k-dolu").hidden = !id;
+  $$("[data-kuyu]").forEach(function(x){ x.classList.toggle("secili", x.dataset.kuyu === id); });
+  if(!id) return;
+  var kk = (D.kuyular || []).filter(function(k){ return k.id === id; })[0];
+  $("#k-ad").textContent = kk ? kk.kod + ' · ' + kk.santiye : '';
+  /* seçilen kuyunun kesitine kay; kesit yüklenince bir kez daha (yükseklik değişir) */
+  var git = function(){ var c = $("#kart-kesit"); if(!c) return;
+    scrollTo({top: c.getBoundingClientRect().top + scrollY - $("#cubuk").getBoundingClientRect().bottom - 8, behavior:"instant"}); };
+  $("#k-dolu").style.minHeight = "70vh";
+  if(kaydir) git();
   $("#k-cizim").innerHTML = '<div class="hint">Yükleniyor…</div>';
   sb.rpc("well_profile", {p_well:id}).then(function(r){
     if(r.error || !r.data){ $("#k-cizim").innerHTML = '<div class="hint">Kesit okunamadı.</div>'; return; }
     var p = r.data;
     $("#k-cizim").innerHTML = SP.kuyuKesiti(p);
+    $("#k-dolu").style.minHeight = ""; if(kaydir) setTimeout(git, 30);
     var oran = (p.planlanan && Number(p.planlanan) > 0) ? Math.min(100, Number(p.derinlik) / Number(p.planlanan) * 100) : null;
     $("#k-bilgi").innerHTML = '<div class="an-kutular" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
         kutu("Mevcut derinlik", tl(p.derinlik) + '<small> m</small>') + kutu("Planlanan", p.planlanan == null ? '—' : tl0(p.planlanan) + '<small> m</small>') +
@@ -705,7 +1033,7 @@ function maliyet(kok){
     kutu("En büyük kalem", enKalem ? esc(enKalem.kalem) : '—', enKalem ? tlm(enKalem.tutar) + ' · ' + yuzde(enKalem.tutar / (top || 1) * 100) : '') + '</div>';
   h += '<div class="an-iz">';
   var hy = m.harcama_yontem || {};
-  h += kart("Para nereye gitti?", 'Toplam ' + tlm(top) + (enKalem ? ' · en büyük kalem ' + esc(enKalem.kalem).toLocaleLowerCase("tr") : ''),
+  h += kart("Maliyet dağılımı", 'Toplam ' + tlm(top) + (enKalem ? ' · en büyük kalem ' + esc(enKalem.kalem).toLocaleLowerCase("tr") : ''),
     yatay(kl.map(function(k){ return {ad:k.kalem, deger:k.tutar, de:'<b>' + tlm(k.tutar) + '</b> <small>' + yuzde(k.tutar / (top || 1) * 100) + '</small>'}; }), {sinir:10}),
     {not:(Number(hy.nakit) + Number(hy.banka) > 0 ? 'Harcamaların ' + tlm(hy.nakit) + '’si nakit (şef girer), ' + tlm(hy.banka) + '’si banka (muhasebe girer).' : '')});
   if(st.length > 1){
@@ -716,22 +1044,22 @@ function maliyet(kok){
       {ek:'┄ şirket ortalaması'});
   } else {
     var s0 = st[0] || {};
-    h += kart("Metre başına kırılım", s0.m_maliyet != null ? esc(s0.ad) + ': metre başı ' + tlm(s0.m_maliyet) : '',
+    h += kart("Metre başı maliyet kırılımı", s0.m_maliyet != null ? esc(s0.ad) + ': metre başı ' + tlm(s0.m_maliyet) : '',
       yatay([["Mazot", s0.mazot], ["Harcamalar", s0.harcama], ["İşçilik", s0.iscilik], ["Merkez ofis payı", s0.merkez]].filter(function(x){ return Number(x[1]) > 0; })
         .map(function(x){ return {ad:x[0], deger:x[1], de:'<b>' + tlm(s0.metre > 0 ? x[1] / s0.metre : 0) + '</b> <small>/m</small>'}; })));
   }
   var kuL = ku.filter(function(k){ return k.lt_m != null; }).sort(function(a, b){ return b.lt_m - a.lt_m; });
   var ortL = metre > 0 ? litre / metre : 0;
-  h += kart("Mazot · litre / metre", kuL.length ? 'Metre başına ortalama ' + tl(ortL, 2) + ' lt; en çok yakan ' + esc(kuL[0].kod) : 'Kuleye yazılmış mazot yok',
+  h += kart("Yakıt verimliliği (L/m)", kuL.length ? 'Metre başına ortalama ' + tl(ortL, 2) + ' lt; en çok yakan ' + esc(kuL[0].kod) : 'Kuleye yazılmış mazot yok',
     yatay(kuL.map(function(k){ return {ad:k.kod, alt:tl0(k.litre) + ' lt', deger:k.lt_m, sinif:k.lt_m > ortL * 1.3 ? 'r' : '', de:'<b>' + tl(k.lt_m, 2) + '</b> <small>lt/m</small>'}; }), {ort:ortL, sinir:10, bos:"Kuleye yazılmış mazot yok."}),
     {ek:'┄ ortalama'});
   var yk = m.yakit || [], ykK = yk.filter(function(x){ return x.kule; }), ykA = yk.filter(function(x){ return !x.kule; });
   var ykTop = yk.reduce(function(t, x){ return t + Number(x.tutar); }, 0), ykATop = ykA.reduce(function(t, x){ return t + Number(x.tutar); }, 0);
-  h += kart("Mazot kime gitti?", yk.length ? 'Mazotun ' + yuzde((ykTop - ykATop) / (ykTop || 1) * 100) + '’i kulelere, ' + yuzde(ykATop / (ykTop || 1) * 100) + '’i araçlara' : 'Mazot kaydı yok',
+  h += kart("Mazot dağılımı (kule / araç)", yk.length ? 'Mazotun ' + yuzde((ykTop - ykATop) / (ykTop || 1) * 100) + '’i kulelere, ' + yuzde(ykATop / (ykTop || 1) * 100) + '’i araçlara' : 'Mazot kaydı yok',
     yatay(yk.map(function(x){ return {ad:x.ad, alt:x.kule ? 'kule' : 'araç', deger:x.tutar, sinif:x.kule ? '' : 'v',
       de:'<b>' + tlm(x.tutar) + '</b> <small>' + tl0(x.litre) + ' lt</small>'}; }), {sinir:10, bos:"Mazot kaydı yok."}),
     {ek:'<span class="lj d"></span>kule<span class="lj s"></span>araç'});
-  h += kart("Şantiye şantiye maliyet", "", '<div class="an-tablo">' + SP.tablo([
+  h += kart("Şantiye bazında maliyet", "", '<div class="an-tablo">' + SP.tablo([
       ["Şantiye", function(s){ return esc(s.ad); }],
       ['<span class="num">Metre</span>', function(s){ return '<span class="num">' + tl0(s.metre) + '</span>'; }],
       ['<span class="num">Mazot</span>', function(s){ return '<span class="num">' + tlm(s.mazot) + '</span>'; }],
@@ -743,6 +1071,125 @@ function maliyet(kok){
     ], st, "Kayıt yok.") + '</div>', {tam:true});
   h += '</div>';
   kok.innerHTML = h;
+}
+
+/* ===== KÂRLILIK (eski Şirket performansı · 165) =====
+   company_overview ay ya da yıl hesaplar. Dönem bir aysa o ay, "bu yıl"sa
+   o yıl, "Son 30 gün" bu ay; öteki dönemlerde dönemin bittiği yıl —
+   kartın üstünde hangisinin gösterildiği yazar. Şantiye seçiliyse
+   kutular o projenin satırından, tablolar o projeye süzülür. */
+var KAR = null;
+function karDonem(){
+  var d = donem(), b = new Date();
+  if(/^\d{4}-\d{2}$/.test(d.k)) return {y:Number(d.k.slice(0, 4)), m:Number(d.k.slice(5, 7)), ad:AYLAR[Number(d.k.slice(5, 7)) - 1] + ' ' + d.k.slice(0, 4), tam:true};
+  if(d.k === "son30") return {y:b.getFullYear(), m:b.getMonth() + 1, ad:AYLAR[b.getMonth()] + ' ' + b.getFullYear(), tam:false};
+  var y = Number(String(d.bit || iso(b)).slice(0, 4));
+  return {y:y, m:null, ad:y + ' yılı', tam:d.k === "yil"};
+}
+function karlilik(kok){
+  var kd = karDonem(), anahtar = kd.y + '-' + (kd.m || '');
+  if(!KAR || KAR.anahtar !== anahtar){
+    kok.innerHTML = '<div class="an-g">' + bos("Kârlılık hesaplanıyor…") + '</div>';
+    var sira = SIRA;
+    sb.rpc("company_overview", {p_year:kd.y, p_month:kd.m}).then(function(r){
+      if(sira !== SIRA || SEKME !== "karlilik") { CIZILDI.karlilik = false; return; }
+      if(r.error){ kok.innerHTML = '<div class="an-g">' + bos("Kârlılık okunamadı: " + r.error.message) + '</div>'; CIZILDI.karlilik = false; return; }
+      KAR = {anahtar:anahtar, d:r.data}; karCiz(kok, kd);
+    });
+    return;
+  }
+  karCiz(kok, kd);
+}
+function yuzde1(v){ return v == null ? '—' : (v < 0 ? '−' : '') + '%' + tl(Math.abs(v), 1); }
+/* satır başına iki çubuk: gelir (lacivert) ve maliyet (turuncu); sağda gelir ve marj */
+function ikiCubuk(satir, bosYazi){
+  if(!satir.length) return bos(bosYazi);
+  var enb = Math.max.apply(null, satir.map(function(x){ return Math.max(Number(x.a) || 0, Number(x.b) || 0); }).concat([1]));
+  return '<div class="yat">' + satir.map(function(x){ var marj = Number(x.a || 0) - Number(x.b || 0);
+    return '<div class="ad" title="' + esc(x.ad) + '">' + esc(x.ad) + (x.alt ? '<small>' + esc(x.alt) + '</small>' : '') + '</div>' +
+      '<div style="display:grid;gap:3px"><div class="cb" title="gelir ' + tlm(x.a) + '"><i style="width:' + (Number(x.a || 0) / enb * 100) + '%"></i></div>' +
+      '<div class="cb" title="maliyet ' + tlm(x.b) + '"><i class="v" style="width:' + (Number(x.b || 0) / enb * 100) + '%"></i></div></div>' +
+      '<div class="de"><b>' + tlm(x.a) + '</b><br><small class="' + (marj >= 0 ? 'iyi' : 'kotu') + '">' + (marj >= 0 ? 'marj ' : 'zarar ') + tlm(Math.abs(marj)) + '</small></div>'; }).join("") + '</div>';
+}
+function karCiz(kok, kd){
+  var d = KAR.d || {}, t = d.toplam || {}, pr = d.projeler || [];
+  var ps = $("#f-proje"), sec = ps.value ? ps.options[ps.selectedIndex].text : null;
+  var tek = sec ? pr.filter(function(p){ return p.proje === sec; })[0] : null;
+  if(sec) pr = pr.filter(function(p){ return p.proje === sec; });
+  var x = sec ? (tek || {}) : t;
+  var marjY = x.marj_yuzde, gelir = Number(x.gelir || 0), metraj = Number(x.metraj || 0);
+  var mGelir = x.birim_fiyat, mMal = x.metre_maliyet, mKar = (mGelir == null || mMal == null) ? null : Number(mGelir) - Number(mMal);
+  var h = '';
+  if(!kd.tam) h += '<div class="msg" style="margin-bottom:12px">Kârlılık ay ya da yıl olarak hesaplanır — seçilen dönem yerine <b>' + esc(kd.ad) + '</b> gösteriliyor.</div>';
+  if(!gelir) h += '<div class="msg warn" style="margin-bottom:12px">Gelir hesaplanamadı: ' + (sec ? 'bu projenin' : 'projelerin') + ' fiyat listesi girilmemiş olabilir.</div>';
+  h += '<div class="an-kutular">' +
+    kutu("Brüt marj", tlm(x.marj || 0), (marjY == null ? '—' : '<span class="' + (marjY >= 10 ? 'iyi' : 'kotu') + '">%' + tl(marjY, 1) + '</span> marj') + ' · ' + esc(kd.ad), true) +
+    kutu("Hakediş geliri", tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje')) +
+    kutu("Toplam maliyet", tlm(x.maliyet || 0), 'işçilik ' + tlm(x.iscilik || 0) + ' · merkez ' + tlm((sec ? x.merkez_pay : x.merkez) || 0), false, "Kâr · toplam maliyet") +
+    kutu("Metre başı kâr", mKar == null ? '—' : tlm(mKar) + '<small> /m</small>', (mGelir == null ? '' : 'gelir ' + tlm(mGelir) + ' − maliyet ' + tlm(mMal) + ' /m')) + '</div>';
+  h += '<div class="an-iz">';
+  var marjSinif = function(p){ return p == null ? '' : (p >= 30 ? 'good' : (p >= 10 ? 'warn' : 'bad')); };
+  h += kart("Proje bazında kârlılık", pr.length ? (sec ? esc(sec) : pr.length + ' proje') + ' · ' + esc(kd.ad) : '',
+    '<div class="scroll an-tablo"><table><thead><tr><th>Proje</th><th>İşveren</th><th class="num">Metraj</th>' +
+      '<th class="num">Birim fiyat</th><th class="num">₺ / m maliyet</th>' +
+      '<th class="num">Gelir</th><th class="num">Maliyet</th><th class="num">Marj</th></tr></thead><tbody>' +
+      pr.map(function(r){ return '<tr><td><b>' + esc(r.proje) + '</b></td><td>' + esc(r.isveren || '—') + '</td>' +
+        '<td class="num">' + tl0(r.metraj) + ' m</td>' +
+        '<td class="num">' + (r.birim_fiyat == null ? '—' : tlm(r.birim_fiyat)) + '</td><td class="num">' + (r.metre_maliyet == null ? '—' : tlm(r.metre_maliyet)) + '</td>' +
+        '<td class="num">' + tlm(r.gelir) + '</td><td class="num">' + tlm(r.maliyet) + '</td>' +
+        '<td class="num"><b>' + tlm(r.marj) + '</b>' + (r.marj_yuzde == null ? '' : ' <span class="pill ' + marjSinif(r.marj_yuzde) + '">' + yuzde1(r.marj_yuzde) + '</span>') + '</td></tr>'; }).join("") +
+      '</tbody>' + (!sec && pr.length > 1 ? '<tfoot><tr><td>Toplam</td><td></td><td class="num">' + tl0(t.metraj) + ' m</td>' +
+        '<td class="num">' + (t.birim_fiyat == null ? '—' : tlm(t.birim_fiyat)) + '</td><td class="num">' + (t.metre_maliyet == null ? '—' : tlm(t.metre_maliyet)) + '</td>' +
+        '<td class="num">' + tlm(t.gelir) + '</td>' +
+        '<td class="num">' + tlm(t.maliyet) + '</td><td class="num"><b>' + tlm(t.marj) + '</b></td></tr></tfoot>' : '') + '</table></div>',
+    {tam:true});
+  h += kart("Gelir ve maliyet", '', ikiCubuk(pr.map(function(r){ return {ad:r.proje, alt:r.isveren || '', a:r.gelir, b:r.maliyet}; }), "Bu dönemde proje verisi yok."),
+    {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet'});
+  var mr = pr.filter(function(r){ return r.marj_yuzde != null; }).sort(function(a, b){ return b.marj_yuzde - a.marj_yuzde; });
+  h += kart("Brüt marj oranı", mr.length ? 'En kârlı ' + esc(mr[0].proje) + ' (%' + tl(mr[0].marj_yuzde, 1) + ')' : '',
+    yatay(mr.map(function(r){ return {ad:r.proje, deger:Math.max(0, r.marj_yuzde), sinif:r.marj_yuzde >= 30 ? 'y' : (r.marj_yuzde >= 10 ? 'v' : 'r'),
+      de:'<b>' + yuzde1(r.marj_yuzde) + '</b>'}; }), {enb:Math.max.apply(null, mr.map(function(r){ return r.marj_yuzde; }).concat([1])), bos:"Gelir hesaplanmamış."}),
+    {ek:'yeşil %30+ · turuncu %10–30 · kırmızı %10 altı'});
+  var mk = d.maliyet_kirilimi || {}, mkL;
+  if(sec && tek) mkL = [["Mazot", tek.yakit_tutar], ["İşçilik", tek.iscilik], ["Merkez ofis payı", tek.merkez_pay], ["Nakit harcama", tek.nakit], ["Banka harcama", tek.banka]];
+  else mkL = [["Mazot", mk.yakit], ["İşçilik", mk.iscilik], ["Merkez ofis payı", mk.merkez], ["Nakit harcama", mk.nakit], ["Banka harcama", mk.banka]];
+  mkL = mkL.filter(function(v){ return Number(v[1]) > 0; }).sort(function(a, b){ return b[1] - a[1]; });
+  var mkTop = mkL.reduce(function(s_, v){ return s_ + Number(v[1]); }, 0);
+  h += kart("Maliyet kırılımı", mkL.length ? esc(mkL[0][0]) + ' maliyetin ' + yuzde(mkL[0][1] / (mkTop || 1) * 100) + '’i' : '',
+    yatay(mkL.map(function(v){ return {ad:v[0], deger:v[1], de:'<b>' + tlm(v[1]) + '</b> <small>' + yuzde(v[1] / (mkTop || 1) * 100) + '</small>'}; }), {bos:"Maliyet kaydı yok."}));
+  var ay = (d.aylik || []).filter(function(a){ return Number(a.gelir) || Number(a.maliyet); });
+  h += kart("Aylık gelir ve maliyet", sec ? 'Şirket geneli · ' + kd.y : (kd.m ? 'Yıl içindeki seyir · ' + kd.y : ''),
+    ikiCubuk(ay.map(function(a){ return {ad:AYLAR[a.ay - 1], alt:tl0(a.metraj) + ' m', a:a.gelir, b:a.maliyet}; }), "Bu yıl için veri yok."), {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet'});
+  var isv = d.isverenler || [];
+  if(sec && tek) isv = isv.filter(function(r){ return r.isveren === tek.isveren; });
+  h += kart("İşveren bazında kârlılık", isv.length > 1 ? isv.length + ' işveren' : '',
+    tabloS([
+      ["İşveren", function(r){ return '<b>' + esc(r.isveren) + '</b>'; }],
+      ['<span class="num">Metraj</span>', function(r){ return '<span class="num">' + tl0(r.metraj) + ' m</span>'; }],
+      ['<span class="num">Ort. birim fiyat</span>', function(r){ return '<span class="num">' + (r.birim_fiyat == null ? '—' : tlm(r.birim_fiyat)) + '</span>'; }],
+      ['<span class="num">₺ / m maliyet</span>', function(r){ return '<span class="num">' + (r.metre_maliyet == null ? '—' : tlm(r.metre_maliyet)) + '</span>'; }],
+      ['<span class="num">₺ / m kâr</span>', function(r){ var k = (r.birim_fiyat == null || r.metre_maliyet == null) ? null : Number(r.birim_fiyat) - Number(r.metre_maliyet);
+          return '<span class="num"><b class="' + (k == null ? '' : k >= 0 ? 'iyi' : 'kotu') + '">' + (k == null ? '—' : tlm(k)) + '</b></span>'; }],
+      ['<span class="num">Gelir</span>', function(r){ return '<span class="num">' + tlm(r.gelir) + '</span>'; }],
+      ['<span class="num">Maliyet</span>', function(r){ return '<span class="num">' + tlm(r.maliyet) + '</span>'; }],
+      ['<span class="num">Marj</span>', function(r){ return '<span class="num">' + (r.marj_yuzde == null ? '—' : '%' + tl(r.marj_yuzde, 1)) + '</span>'; }]
+    ], isv, "Bu dönemde işveren verisi yok.", 10), {tam:true});
+  if(!kd.m){
+    var pa = d.proje_aylik || [];
+    if(sec) pa = pa.filter(function(r){ return r.proje === sec; });
+    var enbPa = 0; pa.forEach(function(r){ for(var i = 1; i <= 12; i++) enbPa = Math.max(enbPa, Number((r.aylar || {})[i] || 0)); });
+    h += kart("Proje bazında aylık metraj", kd.y + ' yılı',
+      pa.length ? '<div class="scroll"><div class="isi" style="grid-template-columns:minmax(120px,170px) repeat(12,minmax(46px,1fr)) 76px"><span></span>' +
+        AY3.map(function(a){ return '<span class="h">' + a + '</span>'; }).join("") + '<span class="h" style="text-align:right">Toplam</span>' +
+        pa.map(function(r){ return '<span class="ad" title="' + esc(r.proje) + '">' + esc(r.proje) + '</span>' +
+          [1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){ var v = Number((r.aylar || {})[i] || 0);
+            return '<span class="z" style="' + (v > 0 ? oranRenk(v / (enbPa || 1)) : 'background:var(--line-soft);color:var(--ink-3)') + '">' + (v > 0 ? tl0(v) : '—') + '</span>'; }).join("") +
+          '<span class="t">' + tl0(r.toplam) + '</span>'; }).join("") + '</div></div>' : bos("Bu yıl için veri yok."),
+      {tam:true, ek:'koyu = çok metre'});
+  }
+  h += '</div>';
+  kok.innerHTML = h;
+  tumuBagla(kok);
 }
 
 /* ===== MATKAP VE MALZEME ===== */
@@ -762,7 +1209,7 @@ function matkap(kok){
   h += '<div class="an-iz">';
   /* ömür */
   var omurSira = mk.slice().sort(function(a, b){ return (a.takili - b.takili) || (b.metre - a.metre); });
-  h += kart("Matkap ömrü", 'Bu dönemde ' + mk.length + ' matkap çalıştı; ' + takili.length + ' tanesi hâlâ takılı',
+  h += kart("Matkap ömrü (m)", 'Bu dönemde ' + mk.length + ' matkap çalıştı; ' + takili.length + ' tanesi hâlâ takılı',
     yatay(omurSira.map(function(b){ return {ad:(b.marka || 'marka yok') + ' · ' + (b.cap || ''), alt:(b.seri || '') + (b.kule ? ' · ' + b.kule : ''), deger:b.metre,
       sinif:b.takili ? 'v' : (ortOmur && b.metre < ortOmur * 0.5 && !b.takili ? 'r' : ''),
       de:'<b>' + tl0(b.metre) + ' m</b> <small>' + (b.takili ? 'takılı' : esc(CIKIS[b.durum] || b.durum || '')) + '</small>'}; }), {sinir:10, bos:"Bu dönemde matkap kaydı yok."}),
@@ -772,15 +1219,15 @@ function matkap(kok){
   cikan.forEach(function(b){ var k = (b.marka || 'marka yok') + ' · ' + (b.cap || '?'); var x = mr[k] = mr[k] || {ad:k, n:0, m:0, tl:[], }; x.n++; x.m += Number(b.metre); if(b.tl_m != null) x.tl.push(Number(b.tl_m)); });
   var mrL = Object.keys(mr).map(function(k){ var x = mr[k]; x.ort = x.m / x.n; x.tlm = x.tl.length ? x.tl.reduce(function(t, v){ return t + v; }, 0) / x.tl.length : null; return x; })
             .sort(function(a, b){ return b.ort - a.ort; });
-  h += kart("Marka kıyası", mrL.length ? esc(mrL[0].ad) + ' en uzun ömürlü: ortalama ' + tl0(mrL[0].ort) + ' m' : '',
+  h += kart("Marka karşılaştırması", mrL.length ? esc(mrL[0].ad) + ' en uzun ömürlü: ortalama ' + tl0(mrL[0].ort) + ' m' : '',
     yatay(mrL.map(function(x){ return {ad:x.ad, alt:x.n + ' matkap', deger:x.ort, de:'<b>' + tl0(x.ort) + ' m</b>' + (x.tlm != null ? ' <small>' + tlm(x.tlm) + '/m</small>' : '')}; }), {sinir:10, bos:"Bu dönemde çıkan matkap yok."}));
   /* çıkış sebebi */
   var cs = {}; cikan.forEach(function(b){ var k = CIKIS[b.durum] || 'Yazılmamış'; cs[k] = (cs[k] || 0) + 1; });
   var csL = Object.keys(cs).map(function(k){ return {ad:k, n:cs[k]}; }).sort(function(a, b){ return b.n - a.n; });
-  h += kart("Matkap neden çıktı?", csL.length ? esc(csL[0].ad) + ': ' + csL[0].n + ' matkap' : '',
+  h += kart("Matkap çıkış nedenleri", csL.length ? esc(csL[0].ad) + ': ' + csL[0].n + ' matkap' : '',
     yatay(csL.map(function(x){ return {ad:x.ad, deger:x.n, sinif:/Matris|Kuyuda/.test(x.ad) ? 'r' : '', de:'<b>' + x.n + '</b> <small>' + yuzde(x.n / cikan.length * 100) + '</small>'}; }), {bos:"Bu dönemde çıkan matkap yok."}));
   /* takılı matkaplar ve stok — Şantiye ayrıntısı'ndan */
-  h += kart("Takılı matkaplar", takili.length ? takili.length + ' matkap şu an kulelerde' : 'Takılı matkap yok',
+  h += kart("Kuyudaki matkaplar", takili.length ? takili.length + ' matkap şu an kulelerde' : 'Takılı matkap yok',
     tabloS([
       ["Matkap", function(b){ return esc(b.marka || '—') + ' · ' + esc(b.cap || '—') + '<div class="hint">' + esc(b.kule || '—') + ' · ' + SP.trd(b.takildi) + '</div>'; }],
       ['<span class="num">Bu kullanımda</span>', function(b){ return '<span class="num">' + tl0(b.metre) + ' m</span>'; }]
@@ -801,7 +1248,7 @@ function matkap(kok){
   if(!$("#f-proje").value && anaMlz.length){
     var stl = []; sk.forEach(function(x){ if(stl.indexOf(x.santiye) < 0) stl.push(x.santiye); });
     var bul = function(s, mm){ return sk.filter(function(x){ return x.santiye === s && x.malzeme === mm; })[0]; };
-    h += kart("100 metre başına tüketim · şantiye kıyası", "Ortalamanın 1,3 katından fazla tüketen kırmızı",
+    h += kart("Şantiye bazında tüketim (100 m başına)", "Ortalamanın 1,3 katından fazla tüketen kırmızı",
       '<div class="scroll an-tablo"><table><thead><tr><th>Şantiye</th>' + anaMlz.map(function(a){ return '<th class="num">' + esc(a) + '</th>'; }).join("") + '</tr></thead><tbody>' +
       stl.map(function(s){ return '<tr><td>' + esc(s) + '</td>' + anaMlz.map(function(a){
         var x = bul(s, a), hep = sk.filter(function(y){ return y.malzeme === a && y.yuz_m != null; });
@@ -809,7 +1256,7 @@ function matkap(kok){
         return '<td class="num' + (x && x.yuz_m > ort * 1.3 ? ' kotu' : '') + '">' + (x && x.yuz_m != null ? tl(x.yuz_m) : '—') + '</td>'; }).join("") + '</tr>'; }).join("") +
       '</tbody></table></div>', {tam:true});
   }
-  h += '<div class="an-g tam stok-yalniz" id="kart-stok"><h3>Stok durumu</h3><div id="stok">' +
+  h += '<div class="an-g tam stok-yalniz" id="kart-stok"><h3>Stok durumu' + biDugme("Stok durumu") + '</h3><div id="stok">' +
     ($("#f-proje").value ? '<div class="hint">Yükleniyor…</div>' : bos("Stok için bir şantiye seçin.")) + '</div></div>';
   h += '</div>';
   kok.innerHTML = h;
