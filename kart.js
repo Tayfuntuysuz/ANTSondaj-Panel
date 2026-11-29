@@ -32,7 +32,7 @@ function anTarih(s){
 }
 
 var GOREV = {formen:"Formen", yardimci:"Yardımcı personel", sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı",
-  alt_eleman:"İşçi", sofor:"Şoför", santiye_sefi:"Şantiye şefi",
+  alt_eleman:"İşçi", sofor:"Şoför", santiye_sefi:"Şantiye şefi", ofis:"Merkez ofis",
   destek:"Destek", diger:"Diğer"};
 var BEKLEME_AD = {su:"Su", musteri:"Müşteri", malzeme:"Malzeme / parça",
   hava:"Hava", yol:"Yol / erişim", diger:"Diğer", ariza:"Arıza",

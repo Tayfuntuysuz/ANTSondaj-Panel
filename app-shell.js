@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "76";
+var SURUM = "77";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -683,7 +683,7 @@ function esSeridiKur(){
    sessizce gizli kalır (fonksiyon bulunamaz → hiçbir şey çizilmez). */
 var UST_ROL = {manager:1, tenant_admin:1, owner:1, platform_admin:1, accountant:1};
 var UST_GOREV = {sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı", yardimci:"Yardımcı personel",
-  sofor:"Şoför", santiye_sefi:"Şantiye şefi", formen:"Formen", alt_eleman:"İşçi", isci:"İşçi"};
+  sofor:"Şoför", santiye_sefi:"Şantiye şefi", formen:"Formen", alt_eleman:"İşçi", isci:"İşçi", ofis:"Merkez ofis"};
 var UST_TUR = {ariza:"Arıza", sessiz:"Kayıt yok", kontrol:"Kontrol", bakim:"Bakım", belge:"Belge", onay:"Onay",
   ariza_yeni:"Arıza", ariza_bitti:"Çalışıyor", bildirim:"Sahadan"};
 /* Sürüm 72 · dil "Onay bekliyor / Onaylı" oldu. İki metin merkezden

@@ -2344,7 +2344,7 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=76"></script>
+<script src="kart.js?v=77"></script>
 <script>
 (function(){
 "use strict";
@@ -9291,7 +9291,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "76";
+var SURUM = "77";
 var ROL_AD = {site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -9301,7 +9301,7 @@ function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role ||
    bas harfi buyutulerek gosteriliyor. */
 var GOREV_AD = {santiye_sefi:"Şantiye şefi", sondor:"Sondör",
   sondor_yardimcisi:"Sondör yardımcısı", alt_eleman:"Alt eleman",
-  sofor:"Şoför", destek:"Destek", diger:"Diğer"};
+  sofor:"Şoför", ofis:"Merkez ofis", destek:"Destek", diger:"Diğer"};
 function gorevAdi(k){
   k = String(k || "").trim();
   if(!k) return "—";

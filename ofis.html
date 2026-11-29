@@ -16,7 +16,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=76">
+<link rel="stylesheet" href="app.css?v=77">
 </head>
 <body>
 
@@ -66,17 +66,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div class="scroll" id="giderler" style="margin-top:12px"></div>
     </div>
 
-    <div class="card">
-      <h3>Sözleşme bedelleri</h3>
-      <div class="note">Merkez ofis gideri projelere bu bedellerin oranında dağıtılır. Boş bırakılan projede o ayın hakediş geliri ağırlık olarak kullanılır.</div>
-      <div class="scroll" id="sozlesmeler"></div>
-      <button class="btn" id="btn-save-contracts" type="button" style="margin-top:12px">Sözleşme bedellerini kaydet</button>
-      <div id="s-msg"></div>
-    </div>
-
+    <!-- Sürüm 77 · 162. dosya · Tayfun: "Maliyete merkez ofisin yansıması
+         kule oranlı yapılsın." Dağıtım artık sözleşme bedeline değil
+         kule-güne göre; "Sözleşme bedelleri" kartı kalktı (sözleşme
+         tutarı Proje tanımları'nda). -->
     <div class="card">
       <h3>Aylık dağıtım</h3>
-      <div class="note">Her ayın merkez ofis gideri ve projelere düşen paylar</div>
+      <div class="note">Her ayın merkez ofis gideri şantiyelere <b>kule-gün</b> oranında dağıtılır: o ay şantiyede
+        kulelerin vardiya yaptığı gün sayısı. Ayın yarısında duran kule yarım sayılır.</div>
       <div id="dagitim"></div>
     </div>
 
@@ -110,7 +107,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=76"></script>
+<script src="app-shell.js?v=77"></script>
 <script>
 (function(){
 "use strict";
@@ -122,9 +119,9 @@ var AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos"
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
 function msg(el,t,k){ el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
 function iso(d){ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
-var GOREV={formen:"Formen", yardimci:"Yardımcı personel", santiye_sefi:"Şantiye şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",destek:"Destek",diger:"Diğer"};
+var GOREV={formen:"Formen", yardimci:"Yardımcı personel", santiye_sefi:"Şantiye şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",ofis:"Merkez ofis",destek:"Destek",diger:"Diğer"};
 
-var sb=null, DATA=null, SOZ=[];
+var sb=null, DATA=null;
 
 SP.boot({sayfa:"ofis", baslik:"Merkez ofis", hazir:function(){
   sb = SP.sb;
@@ -195,15 +192,6 @@ function render(){
       }).join("") + '</tbody><tfoot><tr><td colspan="4">Toplam</td><td class="num">'+money(d.toplam_gider)+'</td></tr></tfoot></table>')
     : '<div class="hint">Bu dönemde genel gider kaydı yok.</div>';
 
-  SOZ = d.sozlesmeler || [];
-  $("#sozlesmeler").innerHTML = SOZ.length ?
-    ('<table><thead><tr><th>Proje</th><th>Sözleşme bedeli (₺)</th></tr></thead><tbody>' +
-      SOZ.map(function(s,i){
-        return '<tr><td>'+esc(s.proje)+'</td><td><input data-i="'+i+'" type="number" inputmode="decimal" style="width:170px" value="'+
-          (s.tutar==null?"":s.tutar)+'" placeholder="girilmedi"></td></tr>';
-      }).join("") + '</tbody></table>')
-    : '<div class="hint">Aktif proje yok.</div>';
-
   var ay = d.aylar || [];
   $("#dagitim").innerHTML = ay.length ? ay.map(function(a){
     var pay = a.dagitim || [];
@@ -211,10 +199,10 @@ function render(){
     var agTop = pay.reduce(function(s,x){ return s + (Number(x.agirlik)||0); }, 0);
     return '<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:baseline">' +
       '<b>'+AYLAR[Number(String(a.ay).slice(5,7))-1]+' '+String(a.ay).slice(0,4)+'</b>' +
-      '<span class="hint">işçilik '+money(a.iscilik)+' + gider '+money(a.gider)+' = <b>'+money(a.toplam)+'</b> · '+a.proje+' proje</span></div>' +
+      '<span class="hint">işçilik '+money(a.iscilik)+' + gider '+money(a.gider)+' = <b>'+money(a.toplam)+'</b> · '+a.proje+' şantiye</span></div>' +
       (pay.length ? '<div class="bars" style="margin-top:8px">' + pay.map(function(x){
           var oran = agTop > 0 ? (Number(x.agirlik)||0)/agTop*100 : 0;
-          return '<div class="bar"><span>'+esc(x.proje)+'<small class="hint"> %'+tl(oran,1)+'</small></span>' +
+          return '<div class="bar"><span>'+esc(x.proje)+'<small class="hint"> %'+tl(oran,1)+' · '+tl(x.agirlik,0)+' kule-gün</small></span>' +
             '<span class="track"><i style="width:'+((Number(x.pay)||0)/(max||1)*100)+'%"></i></span>' +
             '<span class="val num">'+money(x.pay)+'</span></div>';
         }).join("") + '</div>'
@@ -226,7 +214,7 @@ function render(){
 $("#btn-add-person").addEventListener("click", function(){
   var name = $("#p-name").value.trim();
   if(!name){ msg($("#p-msg"), "Ad soyad girin.", "err"); return; }
-  sb.rpc("add_personnel", {p_name:name, p_kind:"destek", p_head_office:true, p_role:$("#p-role").value.trim()||null})
+  sb.rpc("add_personnel", {p_name:name, p_kind:"ofis", p_head_office:true, p_role:$("#p-role").value.trim()||null})
     .then(function(r){
       if(r.error){ msg($("#p-msg"), esc(r.error.message), "err"); return; }
       $("#p-name").value=""; $("#p-role").value="";
@@ -359,20 +347,6 @@ $("#iv-liste").addEventListener("click", function(ev){
   });
 });
 
-$("#btn-save-contracts").addEventListener("click", function(){
-  var jobs = [];
-  $$("#sozlesmeler input[data-i]").forEach(function(inp){
-    var s = SOZ[Number(inp.dataset.i)];
-    var v = inp.value === "" ? null : Number(inp.value);
-    if(Number(v) !== Number(s.tutar)) jobs.push(sb.rpc("set_contract_amount", {p_project:s.proje_id, p_amount:v}));
-  });
-  if(!jobs.length){ msg($("#s-msg"), "Değişiklik yok.", "ok"); return; }
-  Promise.all(jobs).then(function(res){
-    var hata = res.filter(function(x){ return x.error; });
-    msg($("#s-msg"), hata.length ? esc(hata[0].error.message) : (jobs.length+" proje güncellendi."), hata.length?"err":"ok");
-    if(!hata.length) load();
-  });
-});
 })();
 </script>
 </body>
