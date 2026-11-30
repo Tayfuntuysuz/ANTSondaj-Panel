@@ -16,7 +16,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=78">
+<link rel="stylesheet" href="app.css?v=79">
 </head>
 <body>
 
@@ -25,11 +25,11 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   <div id="scr-main">
     <div class="card">
       <h3>Maaşlar</h3>
-      <div class="note">Değişiklikler yeni geçerlilik tarihiyle kaydedilir; geçmiş dönemler eski maaşla hesaplanmaya devam eder.</div>
+      <div class="note">Ücretler <b>net</b> (çalışanın eline geçen) girilir. Bir ücreti değiştirince eskisi silinmez:
+        yeni ücret seçtiğiniz tarihten başlar, önceki aylar eski ücretle hesaplanmaya devam eder.</div>
       <div class="row">
-        <div class="field"><label for="f-date">Hangi tarihteki maaşlar</label><input id="f-date" type="date"></div>
-        <div class="field"><label for="f-valid">Yeni kayıtların geçerlilik tarihi</label><input id="f-valid" type="date"></div>
-        <button class="btn ghost" id="btn-reload" type="button">Yenile</button>
+        <div class="field"><label for="f-date">Listelenen tarih</label><input id="f-date" type="date"></div>
+        <div class="field"><label for="f-valid">Değişiklikler şu tarihten geçerli</label><input id="f-valid" type="date"></div>
         <button class="btn" id="btn-save-all" type="button">Değişiklikleri kaydet</button>
       </div>
       <div id="msg"></div>
@@ -44,10 +44,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
             <option value="">Tüm personel</option>
             <option value="santiye_sefi">Şantiye şefleri</option>
             <option value="sondor">Sondörler</option>
-            <option value="formen">Formenler</option>
-            <option value="yardimci">Yardımcı personel</option>
+            <option value="yardimci">Yardımcılar</option>
             <option value="sofor">Şoförler</option>
-            <option value="destek">Destek personeli</option>
           </select></div>
         <div class="field"><label for="z-pct">Yüzde</label><input id="z-pct" type="number" inputmode="decimal" style="width:100px" placeholder="25"></div>
         <div class="field"><label for="z-date">Geçerlilik</label><input id="z-date" type="date"></div>
@@ -58,7 +56,17 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
     <div class="card">
       <h3>Personel maaş listesi</h3>
-      <div class="note">Tutarı değiştirip "Değişiklikleri kaydet" deyin. Katsayı, işverene maliyeti (SGK vb.) için çarpandır.</div>
+      <div class="note">Net ücreti değiştirip yukarıdaki "Değişiklikleri kaydet"e basın.
+        <b>İşveren katsayısı</b>: net ücretin şirkete toplam maliyetini bulmak için çarpan
+        (SGK işveren payı, vergiler vb.). Örnek: net ₺50.000, katsayı 1,6 → işverene maliyet ₺80.000.
+        İşçilik maliyeti ve kârlılık bu maliyetle hesaplanır; puantajdaki "hak edilen" ise net ücretle.</div>
+      <div class="row" id="filtre">
+        <div class="field grow"><label for="t-ara">Ara</label><input id="t-ara" type="search" placeholder="Ad soyad"></div>
+        <div class="field"><label for="t-santiye">Şantiye</label><select id="t-santiye"><option value="">Hepsi</option><option value="-">Merkez ofis</option></select></div>
+        <div class="field"><label for="t-gorev">Görev</label><select id="t-gorev"><option value="">Hepsi</option></select></div>
+        <div class="field"><label for="t-eksik"><input id="t-eksik" type="checkbox"> Yalnız ücreti girilmemiş</label></div>
+      </div>
+      <div id="t-say" class="note"></div>
       <div class="scroll" id="tablo"></div>
     </div>
 
@@ -77,7 +85,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=78"></script>
+<script src="app-shell.js?v=79"></script>
 <script>
 (function(){
 "use strict";
@@ -87,10 +95,10 @@ var tl=function(n,d){ d=(d===undefined?2:d); return Number(n||0).toLocaleString(
 var money=function(n){ return "₺"+Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:0}); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
 function msg(el,t,k){ el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
-var GOREV={formen:"Formen", yardimci:"Yardımcı personel", santiye_sefi:"Şantiye şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",ofis:"Merkez ofis",destek:"Destek",diger:"Diğer"};
+var GOREV={yardimci:"Yardımcı", santiye_sefi:"Şantiye şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",ofis:"Merkez ofis",destek:"Destek",diger:"Diğer"};
 function iso(d){ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 
-var sb=null, ROWS=[];
+var sb=null, ROWS=[], EV={}, SANTIYE={};
 
 SP.boot({sayfa:"maaslar", baslik:"Maaş tablosu", hazir:function(){
   sb = SP.sb;
@@ -107,9 +115,16 @@ function boot(){
     if(!r.error && r.data){
       var sel = $("#c-project");
       (r.data.projects||[]).forEach(function(p){
-        var o=document.createElement("option"); o.value=p.id; o.textContent=(p.site_name||p.name); sel.appendChild(o); });
+        SANTIYE[p.id] = p.site_name||p.name;
+        var o=document.createElement("option"); o.value=p.id; o.textContent=(p.site_name||p.name); sel.appendChild(o);
+        var o2=o.cloneNode(true); $("#t-santiye").appendChild(o2); });
     }
-    loadTable();
+    /* 171. dosya: şantiye süzgeci için kişinin bugünkü ataması. */
+    sb.from("project_assignments").select("personnel_id,project_id,from_date,to_date").then(function(a){
+        ((a && a.data) || []).forEach(function(x){
+          if((!x.from_date || x.from_date <= today) && (!x.to_date || x.to_date >= today)) EV[x.personnel_id] = x.project_id; });
+        loadTable();
+      });
   });
 }
 
@@ -122,18 +137,40 @@ function loadTable(){
     render();
   });
 }
-$("#btn-reload").addEventListener("click", loadTable);
 $("#f-date").addEventListener("change", loadTable);
+["#t-ara","#t-santiye","#t-gorev","#t-eksik"].forEach(function(k){
+  $(k).addEventListener(k === "#t-ara" ? "input" : "change", suz); });
+
+/* Süzgeç satırları gizler, yeniden çizmez — süzgeci değiştirmek
+   girilmiş ama kaydedilmemiş tutarları silmesin. */
+function suz(){
+  var ara = $("#t-ara").value.trim().toLocaleLowerCase("tr"), sa = $("#t-santiye").value,
+      go = $("#t-gorev").value, ek = $("#t-eksik").checked, n = 0;
+  $$("#tablo tbody tr").forEach(function(tr){
+    var r = ROWS[Number(tr.dataset.i)];
+    var ok = (!ara || String(r.name).toLocaleLowerCase("tr").indexOf(ara) >= 0) &&
+             (!sa || (sa === "-" ? r.merkez : EV[r.personnel_id] === sa)) &&
+             (!go || r.kind === go) && (!ek || r.amount == null);
+    tr.hidden = !ok; if(ok) n++;
+  });
+  $("#t-say").textContent = n === ROWS.length ? ROWS.length + " kişi" : n + " / " + ROWS.length + " kişi gösteriliyor";
+}
 
 function render(){
   if(!ROWS.length){ $("#tablo").innerHTML = '<div class="note">Personel bulunamadı.</div>'; return; }
   var eksik = ROWS.filter(function(r){ return r.amount == null; }).length;
-  var html = '<table><thead><tr><th>Ad Soyad</th><th>Görev</th><th>Tür</th><th>Tutar (brüt)</th>' +
-    '<th>Katsayı</th><th>İşverene maliyet</th><th>Geçerlilik</th><th>Geçmiş</th></tr></thead><tbody>';
+  var gs = $("#t-gorev"), secili = gs.value, var_ = {};
+  ROWS.forEach(function(r){ var_[r.kind] = 1; });
+  gs.innerHTML = '<option value="">Hepsi</option>' + Object.keys(var_).map(function(k){
+    return '<option value="'+esc(k)+'">'+esc(GOREV[k]||k)+'</option>'; }).join("");
+  gs.value = var_[secili] ? secili : "";
+  var html = '<table><thead><tr><th>Ad Soyad</th><th>Görev</th><th>Şantiye</th><th>Tür</th><th>Net ücret</th>' +
+    '<th title="Net ücretin şirkete maliyeti için çarpan (SGK işveren payı vb.)">İşveren katsayısı</th><th>İşverene maliyet</th><th>Geçerlilik</th><th>Geçmiş</th></tr></thead><tbody>';
   ROWS.forEach(function(r, i){
     html += '<tr data-i="'+i+'">' +
       '<td>'+esc(r.name)+'</td>' +
       '<td class="hist">'+(GOREV[r.kind]||r.kind)+'</td>' +
+      '<td class="hist">'+(r.merkez ? 'Merkez ofis' : esc(SANTIYE[EV[r.personnel_id]] || '—'))+'</td>' +
       '<td><select data-f="wage_type"><option value="aylik"'+(r.wage_type==="gunluk"?"":" selected")+'>Aylık</option>' +
           '<option value="gunluk"'+(r.wage_type==="gunluk"?" selected":"")+'>Günlük</option></select></td>' +
       '<td><input data-f="amount" type="number" inputmode="decimal" value="'+(r.amount==null?"":r.amount)+'" placeholder="girilmedi"></td>' +
@@ -145,6 +182,7 @@ function render(){
   });
   html += '</tbody></table>';
   $("#tablo").innerHTML = html;
+  suz();
   if(eksik) msg($("#msg"), eksik + " kişinin maaşı girilmemiş. İşçilik maliyeti bu kişiler için sıfır sayılır.", "warn");
 }
 

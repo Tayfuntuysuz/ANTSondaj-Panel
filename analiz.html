@@ -16,7 +16,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=78">
+<link rel="stylesheet" href="app.css?v=79">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -153,6 +153,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .an-tablo tr[data-kuyu]:hover td,.ky>[data-kuyu]:hover{background:var(--yumusak)}
 .an-tablo tr.secili td{background:var(--warn-soft)}
 .ky>[data-kuyu]{cursor:pointer}
+/* Kuyular beş kutu = süzgeç (169) */
+.kf5{grid-template-columns:1.3fr repeat(4,1fr)}
+.an-k.kf{cursor:pointer}
+.an-k.kf:hover{border-color:var(--accent)}
+.an-k.kf.sec{outline:2.5px solid var(--vurgu-gun);outline-offset:-2.5px}
+.an-k.kf.uyar{background:var(--bad-soft);border-color:var(--bad)}
+.kl td{vertical-align:middle}
+@media (max-width:980px){ .kf5{grid-template-columns:1fr 1fr} .kf5 .ana{grid-column:1/-1} }
 .an-dip{margin-top:16px;font-size:12px;color:var(--ink-3);max-width:90ch}
 .an-sekme[hidden]{display:none}
 .tumu{all:unset;cursor:pointer;color:var(--accent);font-size:12.5px;margin-top:8px;display:inline-block}
@@ -210,8 +218,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=78"></script>
-<script src="kart.js?v=78"></script>
+<script src="app-shell.js?v=79"></script>
+<script src="kart.js?v=79"></script>
 <script>
 (function(){
 "use strict";
@@ -476,7 +484,7 @@ var BILGI = {
   "Aylık ilerleme": ["Kule kule, ay ay delinen metre.", "Kulenin o aydaki vardiya metreleri.", "Koyu hücre çok metre. Bir kulenin satırında açık renk ay o kulenin durduğu ya da az çalıştığı aydır."],
   "Haftalık ilerleme": ["Kule kule, hafta hafta delinen metre.", "Kulenin o haftadaki vardiya metreleri.", "Bir kule önceki haftaya göre %40'tan fazla gerilediyse üstte yazılır. Yarım hafta tam haftayla kıyaslanmaz."],
   "Aylık metraj": ["Son 12 ayın aylık toplam metresi.", "Seçilen dönemden bağımsız, hep son 12 ay.", "Mevsim etkisini ve genel gidişi görmek için."],
-  "Delgi programına göre metraj": ["Metrenin hangi programa (maden arama, maden planlama…) gittiği.", "Kuyunun programına göre toplanır.", "Kuyuya program yazılmamışsa “program yazılmamış” görünür — Proje tanımları'ndan girilir."],
+  "Delgi programına göre metraj": ["Metrenin hangi programa (maden arama, maden planlama…) gittiği.", "Kuyunun programına göre toplanır.", "Kuyuya program yazılmamışsa “program yazılmamış” görünür — Kayıtlar › Projeler'den girilir."],
   "Vardiya dökümü": ["Seçilen şantiyenin dönemdeki bütün vardiyaları.", "Vardiya kayıtları.", "Satıra basınca vardiya kartı açılır; yönetici oradan düzeltebilir."],
   /* Kule Verimliliği */
   "Kule kullanım oranı": ["Vardiya süresinin yüzde kaçında gerçekten delgi yapıldığı.", "Delgi saati ÷ vardiya süresi (şantiyenin vardiya düzeninden).", "%75 üstü iyi kabul edilir. Düşükse duruş nedenlerine ve kaydı eksik saate bakın."],
@@ -502,6 +510,12 @@ var BILGI = {
   "Dönemde biten": ["Seçilen dönemde tamamlanan kuyular ve toplam derinlikleri.", "Kuyunun teslim (bitiş) tarihi döneme düşenler.", ""],
   "Dönem metresi": ["Dönemde kuyularda delinen toplam metre.", "Kuyu kuyu dönem vardiyalarının metresi.", ""],
   "Vardiyası olmayan aktif kuyu": ["Açık olup 3–30 gündür vardiyası girilmeyen kuyular.", "Son vardiya günü ile dönemin son veri günü arası.", "Kule başka kuyuya geçtiyse ya da arızadaysa normaldir. 30 günü geçen kuyu “Kapatılmamış” sayılır."],
+  "Şantiyedeki kuyular": ["Şantiyenin (ya da bütün şantiyelerin) bütün kuyuları, döneme bakmadan.", "Kuyu kayıtları durumlarına göre: tamamlandı · açık · iptal · planlı.", "Basınca liste seçilen dönemin bütün kuyularını gösterir."],
+  "Delgide": ["Vardiyası süren açık kuyular.", "Durumu delgide/planlı, derinliği olan ve 30 günden kısa süredir vardiyası olan kuyular.", "Basınca liste yalnız delgidekileri gösterir; tahmini bitiş tarihleri listede."],
+  "Bu dönemde tamamlanan": ["Seçilen dönemde biten kuyular ve toplam derinlikleri.", "Kuyunun bitiş (teslim) tarihi döneme düşenler.", "Basınca liste yalnız bunları gösterir: başlangıç, süre, vardiya ve m/vardiya ile."],
+  "Bu dönemde iptal": ["Seçilen dönemde iptal edilen kuyular.", "Durumu iptal, bitiş tarihi döneme düşenler.", "İptal edilen kuyunun metresi üretime girer, sondör karnesine girmez."],
+  "Kapatılmamış": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü ile bugün arası.", "Olmamalı: kuyu ya tamamlanmış ya iptal edilmiş ya da vardiyası sürüyordur. Bittiyse durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
+  "Kuyu listesi": ["Seçilen dönemin kuyuları tek listede: delgide, tamamlanan, iptal ve kapatılmamış.", "Başlangıç = ilk vardiya; m/vardiya = derinlik ÷ vardiya sayısı; tahmini bitiş son 7 günün hızıyla.", "Üstteki kutulara basınca liste süzülür. Satıra basınca kuyunun kesiti açılır."],
   "Kuyu durumları": ["Delgisi süren kuyuların derinliği, planı, durumu ve tahmini bitişi.", "Derinlik / planlanan; turuncu kısım son çalışılan günün metresi. Tahmini bitiş son 7 günün hızıyla (yetmezse kuyunun ortalamasıyla).", "Aktif: son 3 günde vardiya var · Aktif · N gündür vardiya yok: 3–30 gün · Bitmek üzere: planın %90'ı. Satıra basınca kesit açılır."],
   "Kapatılmamış kuyular": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü.", "Büyük ihtimalle bitti ama kapatılmadı. Bittiyse kuyunun durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
   "Tamamlanan kuyular": ["Dönemde biten kuyuların özeti.", "Başlangıç = ilk vardiya, Süre = başlangıçtan bitişe takvim günü, m/vardiya = derinlik ÷ vardiya sayısı.", "Plana göre: planlanandan fazla (+) ya da eksik (−) delinen metre. Satıra basınca kesit açılır."],
@@ -519,7 +533,7 @@ var BILGI = {
   /* Malzemeler */
   "Çalışan matkap": ["Dönemde kullanılan matkap sayısı.", "Matkap giriş/çıkış kayıtları.", ""],
   "Ortalama ömür": ["Biten ya da matris döken matkapların ortalama deldiği metre.", "Çıkış metresi − giriş metresi.", "Marka karşılaştırması kartında marka marka."],
-  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Şirket tanımları › Matkap'tan girilir."],
+  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Kayıtlar › Kadro ve ekipman › Matkap'tan girilir."],
   "Malzeme değeri": ["Tüketilen malzemenin alış fiyatıyla değeri.", "Tüketim × alış fiyatı.", "Bilgi içindir; parası harcamalarda olduğu için maliyete ikinci kez eklenmez."],
   "Matkap ömrü (m)": ["Her matkabın bu kullanımda deldiği metre.", "Çıkış − giriş metresi; takılı olanlarda bugünkü derinlik − giriş.", "Kırmızı: ortalama ömrün yarısına varmadan biten."],
   "Marka karşılaştırması": ["Marka ve çapa göre ortalama ömür ve metre başı maliyet.", "Çıkan matkapların ortalaması.", "Az sayıda matkapla yapılan kıyas yanıltıcı olabilir — matkap sayısına bakın."],
@@ -595,10 +609,10 @@ function dipYaz(){
     uretim: "Metre manevra kayıtlarından. İptal edilen kuyunun metresi üretime girer, sondör karnesine girmez. Delgi hızı = metre ÷ delgi saati.",
     zaman: "Vardiya süresi şantiyenin vardiya düzeninden. Delgi saati manevra saatlerinden (saat yazılmamışsa vardiyadan öbür işler düşülür). Duruş = bekleme + arıza. Kayıtsız = hiçbir işe yazılmamış saat.",
     ekip: "Sondör karnesi manevrayı yapan sondöre yazılır; iptal edilen kuyular hariç. Giriş gecikmesi: vardiyanın bitişinden kaydın girilmesine kadar geçen süre.",
-    kuyular: "Açık kuyular ve dönemde biten ya da çalışılan kuyular. Aktif: son 3 günde vardiyası var. Kapatılmamış: 30 günden uzun süredir vardiyası yok. Tahmini bitiş son 7 günün hızıyla.",
+    kuyular: "Şantiyedeki kuyular döneme bakmadan bütün kuyulardır; liste seçilen dönemin kuyularını gösterir: delgide olanlar, dönemde tamamlanan ya da iptal edilenler, 30 günden uzun süredir vardiyası olmayan (kapatılmamış) açık kuyular. Tahmini bitiş son 7 günün hızıyla.",
     karlilik: "Gelir, projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
     maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
-    matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Şirket tanımları › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
+    matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Kayıtlar › Kadro ve ekipman › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
   };
   $("#dip").textContent = t[SEKME] || "";
 }
@@ -842,96 +856,79 @@ function kuyuDurum(k){
   if(k.plan > 0 && k.derinlik / k.plan >= 0.9) return ['b', 'Bitmek üzere'];
   return ['o', 'Aktif'];
 }
+/* Sürüm 79 · 169. dosya · Tayfun: "Kuyular ekranı 3'e bölünmüş, karmaşık.
+   Şantiyede kaç kuyu var, kaçı aktif delgide, kaçı tamamlanmış belli
+   olmuyor." Üstte beş kutu — sayım ve aynı zamanda süzgeç; altta tek
+   "Kuyu listesi" (eski Kuyu durumları + Kapatılmamış + Tamamlanan). */
+var KF = "hepsi";
 function kuyular(kok){
-  var kw = D.kuyular || [];
-  var acik = kw.filter(function(k){ return k.durum === "planned" || k.durum === "drilling"; });
-  var biten = kw.filter(function(k){ return k.durum === "completed" && k.bitis && k.bitis >= D.donem.bas && k.bitis <= D.donem.bit; })
-                .sort(function(a, b){ return b.bitis.localeCompare(a.bitis); });
-  var unutulan = acik.filter(function(k){ return Number(k.derinlik) > 0 && kapatilmamis(k); })
-                .sort(function(a, b){ return String(a.son_vardiya || "").localeCompare(String(b.son_vardiya || "")); });
-  var calisan = acik.filter(function(k){ return Number(k.derinlik) > 0 && !kapatilmamis(k); });
-  var vardiyasiz = calisan.filter(function(k){ return k.durgun_gun != null && k.durgun_gun >= 3; });
-  var bitecek = calisan.filter(function(k){ return k.plan > 0 && k.derinlik / k.plan >= 0.9; });
-  var bitM = biten.reduce(function(t, k){ return t + Number(k.derinlik || 0); }, 0);
-  var h = '<div class="an-kutular">' +
-    kutu("Açık kuyu", tl0(calisan.length), tl0(calisan.length - vardiyasiz.length) + ' kuyuda son 3 günde vardiya var', true) +
-    kutu("Dönemde biten", tl0(biten.length), tl0(bitM) + ' m teslim edildi') +
-    kutu("Dönem metresi", tl0(kw.reduce(function(t, k){ return t + Number(k.donem_metre || 0); }, 0)) + '<small> m</small>', tl0(kw.filter(function(k){ return k.donem_metre > 0; }).length) + ' kuyuda çalışıldı') +
-    kutu("Vardiyası olmayan aktif kuyu", tl0(vardiyasiz.length), (vardiyasiz.length ? '<span class="kotu">3–30 gündür vardiya yok</span>' : 'hepsinde vardiya var') +
-      (unutulan.length ? '<br><span class="kotu">+ ' + unutulan.length + ' kapatılmamış (30 gün+)</span>' : '')) + '</div>';
-  var gos = calisan.slice().sort(function(a, b){ return (b.son_gun || b.son_vardiya || "").localeCompare(a.son_gun || a.son_vardiya || ""); });
+  var kw = (D.kuyular || []).filter(function(k){ return Number(k.derinlik) > 0 || k.durum === "completed" || k.durum === "cancelled"; });
+  var drm = function(k){ return k.durum === "completed" ? "bitti" : k.durum === "cancelled" ? "iptal" : kapatilmamis(k) ? "kapat" : "delgi"; };
+  var donemde = function(k){ return k.bitis && k.bitis >= D.donem.bas && k.bitis <= D.donem.bit; };
+  var liste = kw.filter(function(k){ var x = drm(k); return x === "delgi" || x === "kapat" || donemde(k); });
+  var say = {delgi:0, bitti:0, iptal:0, kapat:0}; liste.forEach(function(k){ say[drm(k)]++; });
+  var bitM = liste.filter(function(k){ return drm(k) === "bitti"; }).reduce(function(t, k){ return t + Number(k.derinlik || 0); }, 0);
+  var bitecek = liste.filter(function(k){ return drm(k) === "delgi" && k.plan > 0 && k.derinlik / k.plan >= 0.9; }).length;
+  var kutuF = function(f, baslik, deger, alt, sinif){
+    return '<div role="button" tabindex="0" aria-pressed="' + (KF === f) + '" class="an-k kf' + (sinif ? ' ' + sinif : '') + (KF === f ? ' sec' : '') + '" data-kf="' + f + '"><span>' + baslik + '</span>' +
+      biDugme(baslik) + '<b>' + deger + '</b><i>' + alt + '</i></div>'; };
+  var h = '<div class="an-kutular kf5">' +
+    kutuF("hepsi", "Şantiyedeki kuyular", '<span id="kf-toplam">…</span>', '<span id="kf-toplam-alt">sayılıyor</span>', 'ana') +
+    kutuF("delgi", "Delgide", tl0(say.delgi), bitecek ? bitecek + ' tanesi bitmek üzere' : 'vardiyası süren') +
+    kutuF("bitti", "Bu dönemde tamamlanan", tl0(say.bitti), tl0(bitM) + ' m') +
+    kutuF("iptal", "Bu dönemde iptal", tl0(say.iptal), say.iptal ? 'formasyon / terk' : 'yok') +
+    kutuF("kapat", "Kapatılmamış", tl0(say.kapat), say.kapat ? '<span class="kotu">30+ gün vardiyasız — kontrol edin</span>' : '<span class="iyi">yok</span>', say.kapat ? 'uyar' : '') + '</div>';
+  var sira = {kapat:0, delgi:1, bitti:2, iptal:3};
+  var gos = liste.filter(function(k){ return KF === "hepsi" || drm(k) === KF; }).sort(function(a, b){
+    return (sira[drm(a)] - sira[drm(b)]) || String(b.bitis || b.son_vardiya || "").localeCompare(String(a.bitis || a.son_vardiya || "")); });
+  var etiket = function(k){ var x = drm(k);
+    if(x === "kapat") return ['k', 'Kapatılmamış · ' + k.durgun_gun + ' gün'];
+    if(x === "bitti") return ['o', 'Tamamlandı'];
+    if(x === "iptal") return ['n', 'İptal'];
+    var d = kuyuDurum(k); return [d[0] === 'o' ? 'b' : d[0], d[1] === 'Aktif' ? 'Delgide' : d[1].replace('Aktif ·', 'Delgide ·')]; };
+  var baslik = {hepsi:'Bu dönemin kuyuları', delgi:'Delgideki kuyular', bitti:'Bu dönemde tamamlanan kuyular', iptal:'Bu dönemde iptal edilen kuyular', kapat:'Kapatılmamış kuyular'}[KF];
   h += '<div class="an-iz">';
-  h += kart("Kuyu durumları",
-    calisan.length + ' açık kuyuda delgi var' + (bitecek.length ? '; ' + bitecek.length + ' tanesi bitmek üzere' : '') +
-      (vardiyasiz.length ? '; ' + vardiyasiz.length + ' tanesinde 3 gündür vardiya yok' : ''),
-    gos.length ? '<div class="ky"><span class="h">Kuyu</span><span class="h mk">Kule</span><span class="h gz">Derinlik / plan</span><span class="h de" style="text-align:right">metre</span>' +
-      '<span class="h th">Tahmini bitiş</span><span class="h dr">Durum</span>' + gos.map(function(k, i){
-      var pl = Number(k.plan) || 0, de = Number(k.derinlik) || 0, son = Number(k.son_gun_metre) || 0;
-      var enb = Math.max(pl, de) || 1, ds = kuyuDurum(k), f = i >= 12 ? ' data-fazla hidden' : '', dk = ' data-kuyu="' + k.id + '"';
-      return '<div' + f + dk + '><b>' + esc(k.kod) + '</b></div>' +
-        '<div class="mk"' + f + dk + ' title="' + esc(k.santiye) + '">' + esc(k.kule || k.santiye || '') + '</div>' +
-        '<div class="ib gz"' + f + dk + ' title="' + tl(de) + ' / ' + (pl ? tl0(pl) : '?') + ' m"><i style="width:' + ((de - son) / enb * 100) + '%"></i>' +
-          (son > 0 ? '<b style="left:' + ((de - son) / enb * 100) + '%;width:' + (son / enb * 100) + '%"></b>' : '') + '</div>' +
-        '<div class="de"' + f + dk + '>' + tl0(de) + ' <em>/ ' + (pl ? tl0(pl) : '?') + ' m</em></div>' +
-        '<div class="th"' + f + dk + ' data-tahmin="' + k.id + '">' + (pl ? '…' : '<span title="planlanan derinlik girilmemiş">plan yok</span>') + '</div>' +
-        '<span class="pp ' + ds[0] + '"' + f + dk + '>' + ds[1] + '</span>';
-    }).join("") + '</div>' + (gos.length > 12 ? '<button class="tumu" type="button" data-tumu>Tümü (' + gos.length + ') →</button>' : '') +
-      '<div class="an-tahmin" id="an-tahmin" hidden></div>'
-    : bos("Delgisi süren kuyu yok."),
-    {tam:true, ek:'<span class="lj d"></span>önceki<span class="lj s"></span>son çalışılan gün · satıra basınca kesit açılır'});
-  if(unutulan.length){
-    h += kart("Kapatılmamış kuyular", unutulan.length + ' açık kuyuda ' + KAPATILMAMIS + ' günden uzun süredir vardiya yok — bittiyse kapatın',
-      tabloS([
-        ["Kuyu", function(k){ return '<b>' + esc(k.kod) + '</b>'; }],
-        ["Şantiye", function(k){ return esc(k.santiye); }],
-        ["Kule", function(k){ return esc(k.kuleler || k.kule || "—"); }],
-        ['<span class="num">Derinlik</span>', function(k){ return '<span class="num">' + tl0(k.derinlik) + (k.plan ? ' / ' + tl0(k.plan) : '') + ' m</span>'; }],
-        ["Son vardiya", function(k){ return k.son_vardiya ? SP.trd(k.son_vardiya) : '—'; }],
-        ['<span class="num">Vardiyasız</span>', function(k){ return '<span class="num kotu">' + k.durgun_gun + ' gün</span>'; }]
-      ], unutulan, "", 10), {tam:true, ek:'Ay kapanışında da listelenir'});
-  }
-  h += kart("Tamamlanan kuyular", biten.length ? biten.length + ' kuyu tamamlandı, toplam ' + tl0(bitM) + ' m' : 'Bu dönemde tamamlanan kuyu yok',
-    tabloS([
-      ["Kuyu", function(k){ return '<b>' + esc(k.kod) + '</b>'; }],
-      ["Şantiye", function(k){ return esc(k.santiye); }],
-      ["Kule", function(k){ return esc(k.kuleler || k.kule || "—"); }],
-      ['<span class="num">Planlanan</span>', function(k){ return '<span class="num">' + (k.plan ? tl0(k.plan) + ' m' : '—') + '</span>'; }],
-      ['<span class="num">Derinlik</span>', function(k){ return '<span class="num"><b>' + tl0(k.derinlik) + ' m</b></span>'; }],
-      ['<span class="num">Plana göre</span>', function(k){ if(!k.plan) return '<span class="num">—</span>'; var f = Number(k.derinlik) - Number(k.plan);
-          return '<span class="num' + (Math.abs(f) < 1 ? '' : f > 0 ? ' iyi' : ' kotu') + '">' + (Math.abs(f) < 1 ? 'tam' : (f > 0 ? '+' : '−') + tl0(Math.abs(f)) + ' m') + '</span>'; }],
-      ["Başlangıç", function(k){ return k.ilk_gun ? SP.trd(k.ilk_gun) : '—'; }],
-      ["Bitiş", function(k){ return SP.trd(k.bitis); }],
-      ['<span class="num">Süre</span>', function(k){ if(!k.ilk_gun) return '—';
-          return '<span class="num">' + (Math.round((new Date(k.bitis) - new Date(k.ilk_gun)) / 864e5) + 1) + ' gün</span>'; }],
-      ['<span class="num">Vardiya</span>', function(k){ return '<span class="num">' + (k.vardiya_say || '—') + '</span>'; }],
-      ['<span class="num">m / vardiya</span>', function(k){ return '<span class="num">' + (k.vardiya_say ? tl(k.derinlik / k.vardiya_say) : '—') + '</span>'; }]
-    ], biten, "Bu dönemde tamamlanan kuyu yok.", 10),
-    {tam:true, ek:'satıra basınca kesit açılır'});
-  h += kart("Kuyu kesiti", '', '<div id="k-bos" class="an-bos">Yukarıdaki <b>Kuyu kesiti</b> seçicisinden ya da listelerde bir satıra basarak kuyu seçin.</div>' +
+  h += kart("Kuyu listesi", baslik + ': ' + gos.length + (KF === "hepsi" ? ' · ' + say.delgi + ' delgide, ' + say.bitti + ' tamamlandı' + (say.iptal ? ', ' + say.iptal + ' iptal' : '') + (say.kapat ? ', ' + say.kapat + ' kapatılmamış' : '') : ''),
+    gos.length ? '<div class="scroll an-tablo"><table class="kl"><thead><tr><th>Kuyu</th><th>Kule</th><th>Durum</th><th style="min-width:180px">Derinlik / plan</th>' +
+      '<th>Başlangıç → son vardiya</th><th class="num">Vardiya</th><th class="num">m / vardiya</th><th>Tahmini bitiş</th></tr></thead><tbody>' +
+      gos.map(function(k, i){ var e = etiket(k), x = drm(k), pl = Number(k.plan) || 0, de = Number(k.derinlik) || 0, enb = Math.max(pl, de) || 1;
+        var son = k.bitis || k.son_vardiya, sure = k.ilk_gun && son ? Math.round((new Date(son) - new Date(k.ilk_gun)) / 864e5) + 1 : null;
+        return '<tr data-kuyu="' + k.id + '"' + (x === "kapat" ? ' class="uyari"' : '') + (i >= 15 ? ' data-fazla hidden' : '') + '><td><b>' + esc(k.kod) + '</b>' + ($("#f-proje").value ? '' : '<div class="hint">' + esc(k.santiye) + '</div>') + '</td>' +
+          '<td>' + esc(k.kuleler || k.kule || '—') + '</td><td><span class="pp ' + e[0] + '">' + e[1] + '</span></td>' +
+          '<td><div style="display:flex;align-items:center;gap:8px"><div class="ib" style="flex:1"><i style="width:' + (de / enb * 100) + '%"></i></div><span class="num" style="white-space:nowrap">' + tl0(de) + ' <span class="hint">/ ' + (pl ? tl0(pl) : '?') + ' m</span></span></div></td>' +
+          '<td style="white-space:nowrap">' + (k.ilk_gun ? gunAd(k.ilk_gun) + ' → ' + gunAd(son) + ' <span class="hint">' + sure + ' gün</span>' : '—') + '</td>' +
+          '<td class="num">' + (k.vardiya_say || '—') + '</td>' +
+          '<td class="num">' + (k.vardiya_say ? tl(de / k.vardiya_say) : '—') + '</td>' +
+          '<td>' + (x === "bitti" || x === "iptal" ? '<span class="hint">—</span>' : x === "kapat" ? '<span class="kotu">kapatılmalı</span>' : '<span data-tahmin="' + k.id + '">' + (pl ? '…' : 'plan yok') + '</span>') + '</td></tr>'; }).join("") +
+      '</tbody></table></div>' + (gos.length > 15 ? '<button class="tumu" type="button" data-tumu>Tümü (' + gos.length + ') →</button>' : '') + '<div class="an-tahmin" id="an-tahmin" hidden></div>'
+    : bos(KF === "kapat" ? "Kapatılmamış kuyu yok." : "Bu süzgeçte kuyu yok."),
+    {tam:true, ek:'kutulara basınca süzülür · satıra basınca kesit açılır'});
+  h += kart("Kuyu kesiti", '', '<div id="k-bos" class="an-bos">Yukarıdaki <b>Kuyu kesiti</b> seçicisinden ya da listede bir satıra basarak kuyu seçin.</div>' +
     '<div id="k-dolu" hidden><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b id="k-ad" style="font-size:15px"></b>' +
     '<span class="capler"><span><i class="cap-pq"></i>PQ</span><span><i class="cap-hq"></i>HQ</span><span><i class="cap-nq"></i>NQ</span><span><i class="cap-pw"></i>PW</span></span></div>' +
     '<div class="kesitalan"><div id="k-cizim"></div><div id="k-bilgi"></div></div><div id="matkap-zincir" style="margin-top:16px"></div></div>',
     {tam:true, id:"kart-kesit", ek:'kesit, çap geçişleri ve matkap zinciri'});
   h += '</div>';
   kok.innerHTML = h;
-  /* tamamlanan tablosunun satırları da kesit açar */
-  $$("tbody tr", kok).forEach(function(tr){
-    var kod = (tr.querySelector("td b") || {}).textContent;
-    var k = kod && kw.filter(function(x){ return x.kod === kod && Number(x.derinlik) > 0; })[0];
-    if(k) tr.dataset.kuyu = k.id;
-  });
-  $$("[data-kuyu]", kok).forEach(function(x){ x.addEventListener("click", function(){ $("#k-sec").value = x.dataset.kuyu; kuyuCiz(true); }); });
-  /* üst çubuktaki kuyu seçici: Delgide / Tamamlanan */
-  var secenek = kw.filter(function(k){ return Number(k.derinlik) > 0; });
-  var hepsi = !$("#f-proje").value;
+  tumuBagla(kok);
+  $$("[data-kf]", kok).forEach(function(b){
+    var sec = function(e){ if(e.target.closest(".bi")) return; KF = b.dataset.kf; kuyular(kok); };
+    b.addEventListener("click", sec);
+    b.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); sec(e); } }); });
+  $$("tr[data-kuyu]", kok).forEach(function(x){ x.addEventListener("click", function(){ $("#k-sec").value = x.dataset.kuyu; kuyuCiz(true); }); });
+  var secenek = kw.filter(function(k){ return Number(k.derinlik) > 0; }), hepsi = !$("#f-proje").value;
   var grup = function(ad, l){ return l.length ? '<optgroup label="' + ad + '">' + l.map(function(k){
     return '<option value="' + k.id + '">' + esc(k.kod) + ' — ' + tl0(k.derinlik) + (k.plan ? ' / ' + tl0(k.plan) : '') + ' m' + (hepsi ? ' · ' + esc(k.santiye) : '') + '</option>'; }).join("") + '</optgroup>' : ''; };
   var ks = $("#k-sec"), once = ks.value;
-  ks.innerHTML = '<option value="">Kuyu seçin</option>' + grup("Delgide", secenek.filter(function(k){ return k.durum !== "completed"; })) +
-    grup("Tamamlanan", secenek.filter(function(k){ return k.durum === "completed"; }));
+  ks.innerHTML = '<option value="">Kuyu seçin</option>' + grup("Delgide", secenek.filter(function(k){ return k.durum !== "completed"; })) + grup("Tamamlanan", secenek.filter(function(k){ return k.durum === "completed"; }));
   ks.value = once && secenek.some(function(k){ return k.id === once; }) ? once : "";
   if(ks.value) kuyuCiz(false);
   tahminYukle();
+  /* şantiyedeki bütün kuyular (döneme bakmadan) */
+  var q = sb.from("wells").select("status"); if($("#f-proje").value) q = q.eq("project_id", $("#f-proje").value);
+  q.then(function(r){ var l = r.data || [], c = {}; l.forEach(function(w){ c[w.status] = (c[w.status] || 0) + 1; });
+    var t = $("#kf-toplam"); if(!t) return; t.textContent = tl0(l.length);
+    $("#kf-toplam-alt").textContent = tl0(c.completed || 0) + ' tamamlandı · ' + tl0((c.drilling || 0)) + ' açık · ' + tl0(c.cancelled || 0) + ' iptal' + (c.planned ? ' · ' + c.planned + ' planlı' : ''); });
 }
 /* 160 · kuyu bitiş tahmini Şantiye karşılaştırma'dan taşındı: son 7 günün
    hızıyla (o hafta metre yoksa kuyunun ortalamasıyla). */
@@ -949,7 +946,7 @@ function tahminYukle(){
         (p.fark_gun != null ? ' · sözleşmeden <span class="' + (p.fark_gun >= 0 ? 'iyi' : 'kotu') + '">' + Math.abs(p.fark_gun) + ' gün ' + (p.fark_gun >= 0 ? 'önde' : 'geride') + '</span>' : '') + '</div>');
     });
     $$("[data-tahmin]").forEach(function(c){
-      var k = kuyu[c.dataset.tahmin]; if(!k || c.querySelector("[title]")) return;
+      var k = kuyu[c.dataset.tahmin]; if(!k || c.querySelector("[title]") || c.textContent === "plan yok") return;
       c.innerHTML = k.tahmin ? '<b>' + SP.trd(k.tahmin) + '</b>' + (k.kaynak === "ortalama" ? ' <small title="son 7 günde metre yok: kuyunun ortalamasıyla">ort.</small>' : '')
                              : '<span title="hız hesaplanamadı">—</span>';
     });
@@ -1241,7 +1238,7 @@ function matkap(kok){
       ['<span class="num">Alış fiyatı</span>', function(k){ return '<span class="num">' + (k.fiyat == null ? '<span class="hint">girilmemiş</span>' : tlm(k.fiyat)) + '</span>'; }],
       ['<span class="num">Değer</span>', function(k){ return '<span class="num">' + (k.tutar == null ? '—' : tlm(k.tutar)) + '</span>'; }]
     ], kl, "Bu dönemde malzeme tüketimi yazılmamış.") + '</div>',
-    {tam:true, not: mz.fiyatsiz ? 'Alış fiyatları Tanımlamalar › Şirket tanımları › Malzeme sekmesinden girilir.' : ''});
+    {tam:true, not: mz.fiyatsiz ? 'Alış fiyatları Kayıtlar › Kadro ve ekipman › Malzeme sekmesinden girilir.' : ''});
   /* şantiye kıyası */
   var sk = mz.santiyeler || [];
   var anaMlz = ["Karot kasası", "Bentonit", "Polimer"].filter(function(a){ return sk.some(function(x){ return x.malzeme === a; }); });

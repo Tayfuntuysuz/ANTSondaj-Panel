@@ -16,13 +16,28 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=78">
+<link rel="stylesheet" href="app.css?v=79">
 <style>
 <style>
-.sekmeler{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.sekmeler button{border:1px solid var(--line);background:var(--card);color:var(--ink-2);
-  border-radius:999px;padding:8px 15px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.sekmeler button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
+.sekmeler{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:-6px -4px 16px;padding:6px 4px 0;border-bottom:1px solid var(--line)}
+.sekmeler::-webkit-scrollbar{display:none}
+.sekmeler:empty,.sekmeler.tek{display:none}
+.sekmeler button{border:0;border-bottom:2.5px solid transparent;background:none;color:var(--ink-2);margin-bottom:-1px;
+  font:inherit;font-size:14px;font-weight:500;padding:8px 14px 9px;cursor:pointer;white-space:nowrap}
+.sekmeler button:hover{color:var(--ink)}
+.sekmeler button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--vurgu-gun)}
+.yp-ust{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.yp-ust a{color:var(--accent);text-decoration:none;font-size:13.5px;cursor:pointer}
+.yp-ust b{font-size:16px}
+.kd{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.kd .btn.onay{background:var(--bad);border-color:var(--bad);color:#fff}
+.card.duzenleniyor{outline:2px solid var(--vurgu-gun);outline-offset:-2px}
+.pasifler{margin-top:12px}
+.pasifler .tumu{all:unset;cursor:pointer;color:var(--accent);font-size:13px}
+.pasifler table{margin-top:8px}
+/* kayıt tablolarında metin sütunu sola, sayı sağa */
+.kayit-tablo th,.kayit-tablo td{text-align:left} .kayit-tablo td:last-child,.kayit-tablo th:last-child{text-align:right}
 .sechead{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px}
 .sechead h2{font-size:20px}
 .sechead span{font-size:12px;color:var(--ink-3)}
@@ -195,7 +210,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
           </select></div>
         <button class="btn" id="btn-personel-kaydet" type="button">Kaydet</button>
       </div>
-      <div class="not">Kişiyi şantiyeye almak için Proje tanımları › Yeni proje sihirbazının 7. adımını ya da
+      <div class="not">Kişiyi şantiyeye almak için Kayıtlar › Projeler › “+ Yeni proje” sihirbazının 7. adımını ya da
         şefin panelindeki saha ekibi kartını kullanın.</div>
       <div id="personel-msg"></div>
     </div>
@@ -367,6 +382,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
   </section>
 
   <section data-bol="yeni" hidden>
+    <!-- Sürüm 79 · 170: "Yeni proje" sekmesi kalktı; sihirbaz Projeler'deki
+         "+ Yeni proje" düğmesiyle aynı sayfada açılır. -->
+    <div class="yp-ust"><a id="yp-geri" href="#">← Projeler</a><b>Yeni proje</b></div>
     <div class="adimlar" id="adimlar"></div>
     <div class="card" data-adim="1">
       <h3>1 · İşveren</h3>
@@ -387,7 +405,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
       <div class="not">Hakediş bu fiyatlardan çıkar. Her kalem için sözleşmede ne yazıyorsa onu
         seçin: <b>ayrı ödenir</b> (fiyatıyla), <b>fiyata dahil</b> ya da <b>sözleşmede yok</b>.</div>
       <label class="anahtar"><input type="checkbox" id="y-fiyat-sonra"> Fiyatları sonra gireceğim
-        (Proje tanımları › Fiyatlar)</label>
+        (Projeler › Fiyatlar)</label>
       <div id="y-fiyat"></div>
     </div>
     <div class="card" data-adim="4" hidden>
@@ -406,7 +424,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
     </div>
     <div class="card" data-adim="6" hidden>
       <h3>6 · Makineler</h3>
-      <div class="not">Bu şantiyede çalışacak kuleler (Şirket tanımları'ndaki listeden). Makine başka
+      <div class="not">Bu şantiyede çalışacak kuleler (Kadro ve ekipman'daki listeden). Makine başka
         şantiyedeyse buraya alındığında oradaki görevi kapanır.</div>
       <div class="secimler" id="makine-sec"></div>
     </div>
@@ -452,7 +470,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=78"></script>
+<script src="app-shell.js?v=79"></script>
 <script>
 (function(){
 "use strict";
@@ -463,18 +481,23 @@ var AGAC = null, SIRKET = null, MF = null, MT = null;
 var KUYULAR = [], ADIM = 1, SIHIRBAZ_IS = null, YENI_FE = null, FIYAT_FE = null;
 var LOGO_YENI;                            /* undefined: değişmedi · null: kaldır · metin: yeni */
 /* 144. dosyadaki panel.html gibi: aynı dosya iki sayfa */
-var KIP = /[?&]bolum=sirket(&|$)/.test(location.search) ? "sirket" : "proje";
+/* Sürüm 79 · 170: "Kayıtlar" — Projeler (proje) · Kadro ve ekipman
+   (sirket) · Şirket bilgileri Ayarlar'dan açılır (bilgi). */
+var KIP = /[?&]bolum=bilgi(&|$)/.test(location.search) ? "bilgi" :
+          /[?&]bolum=sirket(&|$)/.test(location.search) ? "sirket" : "proje";
 var SEKMELER = {
-  sirket: [["sirket","Şirket bilgileri"],["personel","Personel"],["makineler","Makineler"],
+  bilgi:  [["sirket","Şirket bilgileri"]],
+  sirket: [["personel","Personel"],["makineler","Makineler"],
            ["araclar","Araç ve ekipman"],["malzeme","Malzeme"],["matkap","Matkap"],["listeler","Seçim listeleri"]],
-  proje:  [["projeler","Projeler"],["yeni","Yeni proje"],["fiyatlar","Fiyatlar"]]
+  proje:  [["projeler","Projeler"],["fiyatlar","Fiyatlar"]]
 };
 var ROL = "", YAZAR = false, FIYAT_YAZAR = false;
-document.title = "Collarlog · " + (KIP === "sirket" ? "Şirket tanımları" : "Proje tanımları");
+var KIP_AD = {bilgi:"Şirket bilgileri", sirket:"Kadro ve ekipman", proje:"Projeler"}[KIP];
+document.title = "Collarlog · " + KIP_AD;
 document.body.classList.add("kip-" + KIP);
 
-SP.boot({ sayfa: KIP === "sirket" ? "tanimlar" : "anaveri",
-          baslik: KIP === "sirket" ? "Şirket tanımları" : "Proje tanımları", hazir:function(){
+SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar" : "anaveri",
+          baslik: KIP_AD, hazir:function(){
   sb = SP.sb;
   ROL = (SP.erisim && SP.erisim.rol) || "";
   YAZAR = SP.girebilir() && ["manager","tenant_admin","platform_admin"].indexOf(ROL) > -1;
@@ -487,8 +510,9 @@ SP.boot({ sayfa: KIP === "sirket" ? "tanimlar" : "anaveri",
        sunucu da reddediyor; düğme baştan basılmasın. */
     msg($("#msg"), "Malzeme ve matkap alış fiyatlarını girebilirsiniz; öbür tanımları yalnız görüntüleyebilirsiniz.", "warn");
   }
-  if(KIP === "sirket"){
+  if(KIP === "bilgi"){
     sirketYukle();
+  } else if(KIP === "sirket"){
     yukle();
     belgeRozet();
   } else {
@@ -519,13 +543,14 @@ function sekmeleriCiz(){
     return '<button type="button" data-s="' + s[0] + '" aria-pressed="' + (i === 0) + '">' + esc(s[1]) +
       (s[0] === "araclar" ? ' <span class="pill bad" id="belge-rozet" hidden style="margin-inline-start:6px"></span>' : '') +
       '</button>'; }).join("");
+  $("#sekmeler").classList.toggle("tek", SEKMELER[KIP].length < 2);
   sekmeAc(SEKMELER[KIP][0][0]);
   $$("#sekmeler button").forEach(function(b){
     b.addEventListener("click", function(){ sekmeAc(b.dataset.s); window.scrollTo(0, 0); });
   });
 }
 function sekmeAc(s){
-  $$("#sekmeler button").forEach(function(o){ o.setAttribute("aria-pressed", String(o.dataset.s === s)); });
+  $$("#sekmeler button").forEach(function(o){ o.setAttribute("aria-pressed", String(o.dataset.s === (s === "yeni" ? "projeler" : s))); });
   $$("[data-bol]").forEach(function(x){ x.hidden = (x.dataset.bol !== s); });
   /* Sekmeye girildiğinde o sekmenin kendi verisi okunuyor. */
   if(s === "araclar") belgeYukle();
@@ -589,7 +614,7 @@ function secDoldur(sel, liste, alanAd, bos){
 }
 function kutuCiz(sel, liste, etiket, ad){
   var el = $(sel); if(!el) return;
-  if(!liste || !liste.length){ el.innerHTML = '<div class="hint">Önce '+ad+' tanımlayın (Şirket tanımları).</div>'; return; }
+  if(!liste || !liste.length){ el.innerHTML = '<div class="hint">Önce '+ad+' tanımlayın (Kayıtlar › Kadro ve ekipman).</div>'; return; }
   el.innerHTML = liste.map(function(x){
     return '<label><input type="checkbox" value="'+x.id+'"> '+esc(etiket(x))+'</label>'; }).join("");
   el.querySelectorAll("input").forEach(function(i){
@@ -611,20 +636,26 @@ function ciz(){
       ["Seri no", function(r){ return esc(r.serial_no || "—"); }],
       ["Şantiye", function(r){ return esc(r.santiye || "—"); }],
       ["Bakım",   function(r){ return '<span class="num">'+(r.maint_days||10)+'</span> gün / ' +
-                    '<span class="num">'+tl(r.maint_hours||250,0)+'</span> saat'; }]
+                    '<span class="num">'+tl(r.maint_hours||250,0)+'</span> saat'; }],
+      ["",       function(r){ return islem("makine", r.id); }]
     ], D.machines, "Makine tanımlanmamış.");
     $("#arac-tablo").innerHTML = tablo([
       ["Plaka / ad", function(r){ return "<b>"+esc(r.plate)+"</b>"; }],
       ["Tür",        function(r){ return esc(TUR_AD[r.fuel_class] || r.fuel_class || "—"); }],
       ["Şantiye",    function(r){ return r.santiye ? esc(r.santiye) :
-                        '<span class="hint">bağlı değil — her sahada görünür</span>'; }]
+                        '<span class="hint">bağlı değil — her sahada görünür</span>'; }],
+      ["",       function(r){ return islem("arac", r.id); }]
     ], D.vehicles, "Araç tanımlanmamış.");
     $("#personel-tablo").innerHTML = tablo([
       ["Ad soyad", function(r){ return "<b>"+esc(r.full_name)+"</b>"; }],
       ["Görev",    function(r){ return esc(GOREV_AD[r.kind] || r.kind || "—"); }],
       ["Şantiye",  function(r){ return r.santiye ? esc(r.santiye) :
-                      '<span class="hint">atanmamış</span>'; }]
+                      '<span class="hint">atanmamış</span>'; }],
+      ["",       function(r){ return islem("personel", r.id); }]
     ], D.personnel, "Personel tanımlanmamış.");
+    ["personel-tablo", "makine-tablo", "arac-tablo"].forEach(function(id){
+      var t = document.querySelector("#" + id + " table"); if(t) t.classList.add("kayit-tablo"); });
+    pasifSay();
     $("#program-liste").innerHTML = (D.programs||[]).map(function(p){
       return '<span class="sahaetiket" style="display:inline-block;margin:2px 4px 2px 0;' +
         'border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px">' +
@@ -707,7 +738,9 @@ function malzemeFiyatYukle(){
   });
 }
 function malzemeFiyatCiz(){
-  var s = MF.satirlar || [], stok = !!MF.stok, yaz = FIYAT_YAZAR && MF.yazabilir;
+  /* Sürüm 79 · 170: pasif malzeme listede yok (anaveri yalnız aktifleri verir) */
+  var aktif = {}; (D && D.materials || []).forEach(function(m){ aktif[m.id] = 1; });
+  var s = (MF.satirlar || []).filter(function(x){ return !D || !D.materials || aktif[x.id]; }), stok = !!MF.stok, yaz = FIYAT_YAZAR && MF.yazabilir;
   var fiyatsiz = s.filter(function(x){ return x.fiyat == null; }).length;
   msg($("#mf-uyari"), fiyatsiz ? "<b>Fiyatı girilmemiş " + fiyatsiz + " malzeme var.</b> Bunların tüketimi maliyette görünmez." : "",
       "warn");
@@ -723,7 +756,7 @@ function malzemeFiyatCiz(){
         '<td><input class="mf-fiyat" type="number" step="0.01" min="0" inputmode="decimal" placeholder="₺ / ' + esc(x.birim || "birim") + '"' + (yaz ? '' : ' disabled') + '></td>' +
         '<td><input class="mf-tarih" type="date" value="' + bugun() + '"' + (yaz ? '' : ' disabled') + '></td>' +
         (stok ? '<td class="stok-yalniz"><input class="mf-asgari" type="number" step="0.01" min="0" value="' + esc(x.asgari_stok == null ? "" : x.asgari_stok) + '"' + (yaz ? '' : ' disabled') + '></td>' : '') +
-        '<td><button class="btn gh sm mf-kaydet" type="button" data-fiyat="1"' + (yaz ? '' : ' disabled') + '>Kaydet</button></td></tr>';
+        '<td><div class="kd"><button class="btn gh sm mf-kaydet" type="button" data-fiyat="1"' + (yaz ? '' : ' disabled') + '>Kaydet</button>' + islem("malzeme", x.id) + '</div></td></tr>';
     }).join("") + '</tbody></table>' : '<div class="hint">Malzeme tanımlanmamış.</div>';
 }
 $("#malzeme-tablo").addEventListener("click", function(e){
@@ -1079,6 +1112,7 @@ $("#agac").addEventListener("click", function(e){
   else if(b.dataset.santiyeEkle){ sihirbazSifirla(isBul(b.dataset.santiyeEkle)); sekmeAc("yeni"); window.scrollTo(0, 0); }
 });
 $("#btn-yeni-proje").addEventListener("click", function(){ sihirbazSifirla(null); sekmeAc("yeni"); window.scrollTo(0, 0); });
+$("#yp-geri").addEventListener("click", function(e){ e.preventDefault(); sekmeAc("projeler"); window.scrollTo(0, 0); });
 
 /* ---------- ortak formlar: işveren · proje · şantiye ---------- */
 function sablonSecenek(){
@@ -1478,35 +1512,134 @@ $("#btn-fiyat-kaydet").addEventListener("click", function(){
 function kaydet(rpc, veri, msgSel, temizle){
   msg($(msgSel), "Kaydediliyor…");
   return sb.rpc(rpc, veri).then(function(r){
-    if(r.error){ msg($(msgSel), esc(r.error.message), "err"); return; }
+    if(r.error){ msg($(msgSel), esc(r.error.message), "err"); return false; }
     msg($(msgSel), "Kaydedildi.", "ok");
     (temizle||[]).forEach(function(s){ $(s).value = ""; });
-    return yukle();
+    return yukle().then(function(){ return true; });
+  });
+}
+/* ---------------- Sürüm 79 · 170: Düzenle · Pasife al · Geri al ----------------
+   Düzenle: kaydın bilgileri sekmenin üstündeki forma gelir, düğme
+   "Değişikliği kaydet" olur (Vazgeç ile çıkılır). Pasife al iki adım:
+   ilk basış "Emin misiniz?" sorar (tarayıcı penceresi açılmaz).
+   Kayıt silinmez; geçmiş vardiya ve raporlarda kalır. Değişiklikler
+   sunucuda kayda geçer (kim, ne zaman, eski → yeni). */
+var DUZEN = null;
+var TUR_BILGI = {
+  personel: {form:"#btn-personel-kaydet", msg:"#personel-msg", tablo:"personnel", liste:function(){ return D.personnel; },
+             ad:function(r){ return r.full_name; }, alanlar:"id, full_name, kind", baslik:"Personel tanımı"},
+  makine:   {form:"#btn-makine-kaydet", msg:"#makine-msg", tablo:"machines", liste:function(){ return D.machines; },
+             ad:function(r){ return r.code; }, alanlar:"id, code, model", baslik:"Makine tanımı"},
+  arac:     {form:"#btn-arac-kaydet", msg:"#arac-msg", tablo:"vehicles", liste:function(){ return D.vehicles; },
+             ad:function(r){ return r.plate; }, alanlar:"id, plate, fuel_class", baslik:"Araç ve ekipman tanımı"},
+  malzeme:  {form:"#btn-malzeme-kaydet", msg:"#malzeme-msg", tablo:"materials", liste:function(){ return D.materials; },
+             ad:function(r){ return r.name; }, alanlar:"id, name, unit", baslik:"Malzeme tanımı"}
+};
+function islem(tur, id){
+  if(!YAZAR) return "";
+  return '<span class="kd"><button class="btn gh sm" type="button" data-duzenle="' + tur + '" data-id="' + id + '">Düzenle</button>' +
+         '<button class="btn gh sm" type="button" data-pasif="' + tur + '" data-id="' + id + '">Pasife al</button></span>';
+}
+function formKarti(tur){ return $(TUR_BILGI[tur].form).closest(".card"); }
+function duzenBitir(){
+  if(!DUZEN) return;
+  var t = TUR_BILGI[DUZEN.tur], k = formKarti(DUZEN.tur);
+  k.classList.remove("duzenleniyor"); k.querySelector("h3").textContent = t.baslik;
+  $(t.form).textContent = "Kaydet";
+  var v = k.querySelector(".vazgec"); if(v) v.remove();
+  k.querySelectorAll("input:not([type=date]):not([type=file])").forEach(function(i){ if(i.id !== "m-gun" && i.id !== "m-saat") i.value = ""; });
+  DUZEN = null;
+}
+function duzenBasla(tur, id){
+  duzenBitir();
+  var r = (TUR_BILGI[tur].liste() || []).filter(function(x){ return x.id === id; })[0]; if(!r) return;
+  if(tur === "personel"){ $("#pe-ad").value = r.full_name || ""; $("#pe-gorev").value = r.kind || "sondor"; }
+  if(tur === "makine"){ $("#m-kod").value = r.code || ""; $("#m-model").value = r.model || ""; $("#m-seri").value = r.serial_no || "";
+    $("#m-plaka").value = r.plate || ""; $("#m-gun").value = r.maint_days || 10; $("#m-saat").value = r.maint_hours || 250; }
+  if(tur === "arac"){ $("#a-plaka").value = r.plate || ""; $("#a-tur").value = r.fuel_class || $("#a-tur").value; $("#a-proje").value = r.project_id || ""; }
+  if(tur === "malzeme"){ $("#ml-ad").value = r.name || ""; $("#ml-birim").value = r.unit || "adet"; $("#ml-kat").value = r.category || ""; }
+  DUZEN = {tur:tur, id:id};
+  var k = formKarti(tur), b = $(TUR_BILGI[tur].form);
+  k.classList.add("duzenleniyor"); k.querySelector("h3").textContent = "Düzenleniyor: " + TUR_BILGI[tur].ad(r);
+  b.textContent = "Değişikliği kaydet";
+  var v = document.createElement("button"); v.type = "button"; v.className = "btn gh vazgec"; v.textContent = "Vazgeç";
+  v.addEventListener("click", duzenBitir); b.after(v);
+  k.scrollIntoView({block:"start"}); window.scrollBy(0, -80);
+  msg($(TUR_BILGI[tur].msg), "");
+}
+function duzenId(tur){ return DUZEN && DUZEN.tur === tur ? DUZEN.id : null; }
+document.addEventListener("click", function(e){
+  var d = e.target.closest("[data-duzenle]");
+  if(d){ duzenBasla(d.dataset.duzenle, d.dataset.id); return; }
+  var p = e.target.closest("[data-pasif]");
+  if(p){
+    if(!p.classList.contains("onay")){ p.classList.add("onay"); p.textContent = "Emin misiniz?";
+      setTimeout(function(){ if(p.isConnected && p.classList.contains("onay")){ p.classList.remove("onay"); p.textContent = "Pasife al"; } }, 4000); return; }
+    durumYaz(p.dataset.pasif, p.dataset.id, false, p); return;
+  }
+  var g = e.target.closest("[data-geri]");
+  if(g) durumYaz(g.dataset.geri, g.dataset.id, true, g);
+  var ps = e.target.closest("[data-pasifler]");
+  if(ps) pasifGoster(ps.dataset.pasifler);
+});
+function durumYaz(tur, id, aktif, btn){
+  btn.disabled = true;
+  sb.rpc("kayit_durum", {p_tur:tur, p_id:id, p_aktif:aktif}).then(function(r){
+    btn.disabled = false;
+    if(r.error){ msg($(TUR_BILGI[tur].msg), esc(r.error.message), "err"); return; }
+    msg($(TUR_BILGI[tur].msg), aktif ? "Geri alındı; kayıt yeniden listede." : "Pasife alındı. Kayıt silinmedi; geçmiş raporlarda duruyor, “Pasifleri göster” ile görünür.", "ok");
+    if(DUZEN && DUZEN.id === id) duzenBitir();
+    yukle().then(function(){ if(tur === "malzeme"){ MF = null; malzemeFiyatYukle(); } var a = $("#pasif-" + tur); if(a && a.dataset.acik) pasifGoster(tur, true); });
+  }, function(err){ btn.disabled = false; hataYaz(TUR_BILGI[tur].msg, err); });
+}
+/* Pasif kayıtlar: sekmenin altında "Pasifleri göster (N)" */
+function pasifSay(){
+  Object.keys(TUR_BILGI).forEach(function(tur){
+    var t = TUR_BILGI[tur], kok = document.getElementById(tur === "personel" ? "personel-tablo" : tur === "makine" ? "makine-tablo" : tur === "arac" ? "arac-tablo" : "malzeme-tablo");
+    if(!kok) return;
+    var kutu = document.getElementById("pasif-" + tur);
+    if(!kutu){ kutu = document.createElement("div"); kutu.id = "pasif-" + tur; kutu.className = "pasifler"; kok.closest(".card").appendChild(kutu); }
+    sb.from(t.tablo).select("id", {count:"exact", head:true}).eq("is_active", false).then(function(r){
+      var n = r.count || 0;
+      if(!kutu.dataset.acik) kutu.innerHTML = n ? '<button class="tumu" type="button" data-pasifler="' + tur + '">Pasifleri göster (' + n + ') →</button>' : '';
+    });
+  });
+}
+function pasifGoster(tur, yenile){
+  var t = TUR_BILGI[tur], kutu = $("#pasif-" + tur);
+  kutu.dataset.acik = 1;
+  sb.from(t.tablo).select(t.alanlar).eq("is_active", false).then(function(r){
+    var l = (r.data || []).slice().sort(function(a, b){ return String(t.ad(a)).localeCompare(String(t.ad(b)), "tr"); });
+    kutu.innerHTML = l.length ? '<div class="hint">Pasif kayıtlar (' + l.length + ') — listelerde ve seçimlerde görünmez, geçmiş raporlarda durur.</div>' +
+      '<table class="kayit-tablo"><tbody>' + l.map(function(x){ return '<tr><td>' + esc(t.ad(x)) + '</td><td>' +
+        (YAZAR ? '<button class="btn gh sm" type="button" data-geri="' + tur + '" data-id="' + x.id + '">Geri al</button>' : '') + '</td></tr>'; }).join("") +
+      '</tbody></table>' : '<div class="hint">Pasif kayıt yok.</div>';
   });
 }
 $("#btn-makine-kaydet").addEventListener("click", function(){
   if(!$("#m-kod").value.trim()){ msg($("#makine-msg"), "Makine kodu zorunlu.", "err"); return; }
   kaydet("save_machine", {p_code:$("#m-kod").value.trim(), p_model:$("#m-model").value.trim(),
     p_serial:$("#m-seri").value.trim(), p_plate:$("#m-plaka").value.trim(),
-    p_maint_days:Number($("#m-gun").value)||10, p_maint_hours:Number($("#m-saat").value)||250},
-    "#makine-msg", ["#m-kod","#m-model","#m-seri","#m-plaka"]);
+    p_maint_days:Number($("#m-gun").value)||10, p_maint_hours:Number($("#m-saat").value)||250, p_id:duzenId("makine")},
+    "#makine-msg", ["#m-kod","#m-model","#m-seri","#m-plaka"]).then(function(ok){ if(ok) duzenBitir(); });
 });
 $("#btn-arac-kaydet").addEventListener("click", function(){
   if(!$("#a-plaka").value.trim()){ msg($("#arac-msg"), "Plaka ya da ad zorunlu.", "err"); return; }
   kaydet("save_vehicle", {p_plate:$("#a-plaka").value.trim(), p_kind:"arac",
-    p_fuel_class:$("#a-tur").value, p_project:$("#a-proje").value || null},
-    "#arac-msg", ["#a-plaka"]);
+    p_fuel_class:$("#a-tur").value, p_project:$("#a-proje").value || null, p_id:duzenId("arac")},
+    "#arac-msg", ["#a-plaka"]).then(function(ok){ if(ok) duzenBitir(); });
 });
 $("#btn-personel-kaydet").addEventListener("click", function(){
   if(!$("#pe-ad").value.trim()){ msg($("#personel-msg"), "Ad soyad zorunlu.", "err"); return; }
-  kaydet("add_personnel", {p_name:$("#pe-ad").value.trim(), p_kind:$("#pe-gorev").value},
-    "#personel-msg", ["#pe-ad"]);
+  var id = duzenId("personel");
+  (id ? kaydet("personel_duzenle", {p_id:id, p_ad:$("#pe-ad").value.trim(), p_kind:$("#pe-gorev").value}, "#personel-msg", ["#pe-ad"])
+      : kaydet("add_personnel", {p_name:$("#pe-ad").value.trim(), p_kind:$("#pe-gorev").value}, "#personel-msg", ["#pe-ad"])).then(function(ok){ if(ok) duzenBitir(); });
 });
 $("#btn-malzeme-kaydet").addEventListener("click", function(){
   if(!$("#ml-ad").value.trim()){ msg($("#malzeme-msg"), "Malzeme adı zorunlu.", "err"); return; }
   kaydet("save_material", {p_name:$("#ml-ad").value.trim(), p_unit:$("#ml-birim").value,
-    p_category:$("#ml-kat").value.trim() || null}, "#malzeme-msg", ["#ml-ad","#ml-kat"]).then(function(){
-      MF = null; malzemeFiyatYukle(); });
+    p_category:$("#ml-kat").value.trim() || null, p_id:duzenId("malzeme")}, "#malzeme-msg", ["#ml-ad","#ml-kat"]).then(function(ok){
+      if(!ok) return; duzenBitir(); MF = null; malzemeFiyatYukle(); });
 });
 $("#btn-program-kaydet").addEventListener("click", function(){
   var ad = $("#pr-ad").value.trim();

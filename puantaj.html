@@ -7,7 +7,7 @@ try{var _t=localStorage.getItem("sp_tema"),_y=localStorage.getItem("sp_yazi");
 if(_t)document.documentElement.setAttribute("data-tema",_t);
 if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Collarlog · Puantaj</title>
+<title>Collarlog · Puantaj ve maaş</title>
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="logo/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="logo/png/apple-touch-icon.png">
@@ -16,7 +16,15 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=78">
+<link rel="stylesheet" href="app.css?v=79">
+<style>
+  table.puantaj th.num{ text-align:end; }
+  table.puantaj tfoot td{ font-weight:600; border-top:2px solid var(--line, #ccc); }
+  table.puantaj tr.odunc td{ color:var(--muted, #667); }
+  table.puantaj tr.ara td{ background:var(--bg-2, #f3f6f9); padding:6px 12px; }
+  table.puantaj .lnk{ border:0; background:none; color:var(--vurgu, #1a6f8f); font-weight:600; cursor:pointer; padding:0; }
+  table.puantaj .pill{ font-size:.75em; padding:1px 7px; border-radius:99px; border:1px solid currentColor; margin-inline-start:6px; }
+</style>
 </head>
 <body>
 <!-- ============================================================
@@ -35,10 +43,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   <div class="card filters">
     <div class="row">
       <div class="field grow"><label for="f-project">Şantiye</label>
-        <select id="f-project"><option value="">— şantiye seçin —</option></select></div>
+        <select id="f-project"><option value="">— şantiye seçin —</option><option value="*">Bütün şantiyeler</option></select></div>
       <div class="field"><label for="f-year">Yıl</label><select id="f-year"></select></div>
       <div class="field"><label for="f-month">Ay</label><select id="f-month"></select></div>
-      <button class="btn" id="btn-load" type="button">Getir</button>
     </div>
   </div>
 
@@ -47,9 +54,12 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   <div id="sonuc" hidden>
     <div class="sechead"><h2 id="p-baslik">Puantaj</h2><span id="p-aralik"></span></div>
     <div class="card">
-      <div class="note">Çalışanlar vardiyadan sayılıyor: kuleye çıkan çalıştı,
-        çıkmayan sayılmaz. Şef, şoför ve aşçı vardiyaya girmeden tam gün sayılır.
-        İzin, rapor ve avans şefin puantaj ekranından geliyor.</div>
+      <div class="note">Gün sayıları vardiyadan geliyor: kuleye çıkan o gün çalıştı sayılır
+        (gündüz ve gece vardiyası ayrı gösterilir). Şef ve şoför vardiyaya girmeden tam gün sayılır.
+        İzin, rapor, ücretsiz izin ve avans şefin puantaj ekranından gelir.
+        <b>Hak edilen</b> net ücretten hesaplanır: aylık ücretlide ücretsiz izin dışındaki her gün
+        aylığın 1/(ayın gün sayısı) kadarı, günlük ücretlide çalışılan her gün bir yevmiye.
+        <b>Ödenecek</b> = hak edilen − avans. İşveren payı (SGK vb.) burada yok; o, işçilik maliyetinde.</div>
       <div id="p-msg"></div>
       <div class="scroll" id="attendance"></div>
     </div>
@@ -57,7 +67,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=78"></script>
+<script src="app-shell.js?v=79"></script>
 <script>
 (function(){
 "use strict";
@@ -70,13 +80,10 @@ var AYLAR = ["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUST
   .map(function(a){ return a[0] + a.slice(1).toLocaleLowerCase("tr"); });
 var sb = null;
 
-function table(el, cols, rows, empty){
-  if(!rows || !rows.length){ el.innerHTML = '<div class="note">' + empty + '</div>'; return; }
-  el.innerHTML = '<table><thead><tr>' + cols.map(function(c){ return '<th>' + c[0] + '</th>'; }).join("") +
-    '</tr></thead><tbody>' + rows.map(function(r){
-      return '<tr>' + cols.map(function(c){ return '<td>' + c[1](r) + '</td>'; }).join("") + '</tr>';
-    }).join("") + '</tbody></table>';
-}
+var GOREV = {santiye_sefi:"Şantiye şefi", sondor:"Sondör", yardimci:"Yardımcı", sondor_yardimcisi:"Sondör yrd.",
+  alt_eleman:"Alt eleman", sofor:"Şoför", ofis:"Merkez ofis", destek:"Destek", diger:"Diğer"};
+var sayi = function(n){ return '<span class="num">' + (Number(n) ? n : '—') + '</span>'; };
+var para = function(n){ return '<span class="num">' + (n == null ? '<span class="muted" title="Ücret tanımlı değil">ücret yok</span>' : (Number(n) ? money(n) : '—')) + '</span>'; };
 
 function donem(){
   var y = Number($("#f-year").value), m = Number($("#f-month").value);
@@ -84,34 +91,71 @@ function donem(){
   return { y:y, m:m, from:iso(new Date(y, m-1, 1)), to:iso(new Date(y, m, 0)) };
 }
 
+var istek = 0;
 function getir(){
   var proj = $("#f-project").value;
   /* Şantiye seçilmeden hiçbir şey çizilmiyor — ilk şantiyenin rakamları
-     kendiliğinden önüne düşmesin (59. ve 116. dosyaların kuralı). */
+     kendiliğinden önüne düşmesin (59. ve 116. dosyaların kuralı).
+     "Bütün şantiyeler" ayrıca seçilir (171. dosya). */
   $("#secim-yok").hidden = !!proj;
   $("#sonuc").hidden = !proj;
   if(!proj) return;
+  var tum = proj === "*";
   var p = donem();
-  var ad = $("#f-project").options[$("#f-project").selectedIndex].textContent;
-  $("#p-baslik").textContent = ad;
+  $("#p-baslik").textContent = $("#f-project").options[$("#f-project").selectedIndex].textContent;
   $("#p-aralik").textContent = AYLAR[p.m-1] + " " + p.y;
   $("#attendance").innerHTML = "";
   $("#p-msg").innerHTML = '<div class="msg">Yükleniyor…</div>';
-  sb.rpc("dashboard", {p_project:proj, p_from:p.from, p_to:p.to}).then(function(r){
+  var no = ++istek;
+  /* 171. dosya: kişi başına gün sayıları + hak edilen + ödenecek tek
+     sorguda (puantaj_maas). Eskiden dashboard → attendance idi; Vardiya
+     sütunu Çalıştı'nın aynısıydı, para hiç yoktu. */
+  sb.rpc("puantaj_maas", {p_proje: tum ? null : proj, p_bas:p.from, p_bit:p.to}).then(function(r){
+    if(no !== istek) return;
     if(r.error){ $("#p-msg").innerHTML = '<div class="msg bad">' + esc(r.error.message) + '</div>'; return; }
     $("#p-msg").innerHTML = "";
-    table($("#attendance"), [
-      ["Ad", function(r){ return esc(r.name); }],
-      ["Görev", function(r){ return esc(String(r.kind).replace(/_/g," ")); }],
-      ["Çalıştı", function(r){ return '<span class="num">' + r.calisti + '</span>'; }],
-      /* 71. dosya: gün sayısı yanında VARDİYA sayısı. Vardiyaya girmeden
-         çalışanlarda (şef, şoför, aşçı) sıfır — tam gün sayılıyorlar. */
-      ["Vardiya", function(r){ return '<span class="num">' + (Number(r.vardiya) ? r.vardiya : '—') + '</span>'; }],
-      ["İzin", function(r){ return '<span class="num">' + r.izin + '</span>'; }],
-      ["Rapor", function(r){ return '<span class="num">' + r.rapor + '</span>'; }],
-      ["Tek çalışma", function(r){ return '<span class="num">' + r.tek + '</span>'; }],
-      ["Avans", function(r){ return '<span class="num">' + (Number(r.avans) ? money(r.avans) : '—') + '</span>'; }]
-    ], (r.data && r.data.attendance) || [], "Bu dönemde puantaj kaydı yok.");
+    var d = r.data || {}, rows = d.kisiler || [], t = d.toplam || {};
+    if(!rows.length){ $("#attendance").innerHTML = '<div class="note">Bu dönemde puantaj kaydı yok.</div>'; return; }
+    var cols = [
+      ["Ad", function(r){ return esc(r.ad) + (r.odunc ? ' <span class="pill" title="Kendi şantiyesi: ' + esc(r.ev || "—") + '">ödünç</span>' : ''); }, "Toplam · " + t.kisi + " kişi"],
+      ["Görev", function(r){ return esc(GOREV[r.gorev] || r.gorev); }, ""],
+      ["Gündüz", function(r){ return sayi(r.gunduz); }, t.gunduz, "Gündüz vardiyasına çıktığı gün"],
+      ["Gece", function(r){ return sayi(r.gece); }, t.gece, "Gece vardiyasına çıktığı gün"],
+      ["Çalıştı", function(r){ return sayi(r.calisti); }, t.calisti, "Çalıştığı gün (vardiyası olmasa da sahada olan dahil)"],
+      ["İzin", function(r){ return sayi(r.izin); }, t.izin],
+      ["Rapor", function(r){ return sayi(r.rapor); }, t.rapor]
+    ];
+    /* Hiç kullanılmayan sütun çizilmez — tablo kartın içine sığsın */
+    if(Number(t.ucretsiz)) cols.push(["Ücretsiz izin", function(r){ return sayi(r.ucretsiz); }, t.ucretsiz]);
+    if(Number(t.tek)) cols.push(["Tek çalışma", function(r){ return sayi(r.tek); }, t.tek]);
+    /* Toplamı yalnız bu şantiyenin kadrosu için: ödünç gelenlerin kendi
+       şantiyesindeki günleri burada toplanmaz. */
+    if(!tum) cols.push(["Başka şantiyede", function(r){ return r.odunc ? '<span class="num hint">' + (r.baska || '—') + '</span>' : sayi(r.baska); },
+      rows.reduce(function(a, r){ return a + (r.odunc ? 0 : Number(r.baska || 0)); }, 0), "Bu şantiyenin kadrosundan, bu ay başka şantiyede geçirdiği gün"]);
+    cols.push(
+      ["Avans", function(r){ return '<span class="num">' + (Number(r.avans) ? money(r.avans) : '—') + '</span>'; }, money(t.avans)],
+      ["Hak edilen", function(r){ return para(r.hak); }, money(t.hak), "Net ücret üzerinden bu dönemde hak edilen"],
+      ["Ödenecek", function(r){ return '<b>' + para(r.odenecek) + '</b>'; }, '<b>' + money(t.odenecek) + '</b>', "Hak edilen − avans"]
+    );
+    var num = function(i){ return i >= 2; };
+    /* Başka şantiyeden bir-iki günlüğüne gelenler ayrı, kapalı bir
+       bölümde: kadro listesi kalabalıklaşmasın; toplamlara dahiller. */
+    var kendi = rows.filter(function(r){ return !r.odunc; }), gelen = rows.filter(function(r){ return r.odunc; });
+    var satir = function(r){ return '<tr' + (r.odunc ? ' class="odunc" hidden' : '') + '>' + cols.map(function(c){ return '<td>' + c[1](r) + '</td>'; }).join("") + '</tr>'; };
+    $("#attendance").innerHTML = '<table class="puantaj"><thead><tr>' + cols.map(function(c, i){
+        return '<th' + (num(i) ? ' class="num"' : '') + (c[3] ? ' title="' + esc(c[3]) + '"' : '') + '>' + c[0] + '</th>'; }).join("") +
+      '</tr></thead><tbody>' + kendi.map(satir).join("") +
+      (gelen.length ? '<tr class="ara"><td colspan="' + cols.length + '"><button type="button" class="lnk" id="odunc-ac">Başka şantiyeden ödünç gelenler · ' +
+        gelen.length + ' kişi, ' + gelen.reduce(function(a, r){ return a + Number(r.calisti || 0); }, 0) + ' gün ▾</button></td></tr>' + gelen.map(satir).join("") : '') +
+      '</tbody><tfoot><tr>' + cols.map(function(c, i){
+        return '<td>' + (num(i) ? '<span class="num">' + c[2] + '</span>' : c[2]) + '</td>'; }).join("") +
+      '</tr></tfoot></table>';
+    var ac = $("#odunc-ac");
+    if(ac) ac.addEventListener("click", function(){
+      var kapali = document.querySelector("#attendance tr.odunc").hidden;
+      document.querySelectorAll("#attendance tr.odunc").forEach(function(x){ x.hidden = !kapali; });
+      ac.textContent = ac.textContent.replace(/[▾▴]$/, kapali ? "▴" : "▾");
+    });
   });
 }
 
@@ -131,10 +175,9 @@ SP.boot({sayfa:"personel", baslik:"Puantaj", hazir:function(){
       var o = document.createElement("option"); o.value = p.id; o.textContent = (p.site_name || p.name); sel.appendChild(o); });
     /* Tek şantiyesi olan (ya da şantiyeye bağlı) kullanıcıya boş seçim
        sordurmanın anlamı yok — o tek şantiye seçili geliyor. */
-    if(sel.options.length === 2){ sel.selectedIndex = 1; getir(); }
+    if(sel.options.length === 3){ sel.remove(1); sel.selectedIndex = 1; getir(); }
   });
-  $("#btn-load").addEventListener("click", getir);
-  $("#f-project").addEventListener("change", getir);
+  ["#f-project", "#f-year", "#f-month"].forEach(function(k){ $(k).addEventListener("change", getir); });
 }});
 })();
 </script>

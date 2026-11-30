@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "78";
+var SURUM = "79";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -174,11 +174,11 @@ var SAYFALAR = [
      kalkınca ULAŞILAMAZ olmuştu — yalnız Genel bakış'ın dibinde,
      şantiye seçilip aşağı kaydırılınca görünüyordu. Artık kendi
      sayfası var (puantaj.html) ve Maaş tablosuyla tek satırda iki
-     sekme: Personel → [Puantaj | Maaş tablosu].
+     sekme: Personel → [Puantaj | Maaş tablosu]. Sürüm 79 (171): menü adı "Puantaj ve maaş".
      Yetki anahtarı "puantaj" (page_access'te var); menü anahtarı
      farklı, çünkü "puantaj" şefin SAHA panelindeki giriş satırı.
      Şef bu satırı görmüyor (haric): onun puantajı kendi ekranında. */
-  {k:"personel", yetki:"puantaj", d:"puantaj.html", ad:"Personel", i:"takvim",
+  {k:"personel", yetki:"puantaj", d:"puantaj.html", ad:"Puantaj ve maaş", i:"takvim",
                  g:"Finans", haric:{site_chief:1},
                  cift:"personel", bas:1, sekme:"Puantaj"},
   {k:"maaslar",  d:"maaslar.html",   ad:"Maaş tablosu",       i:"cuzdan", g:"Finans",
@@ -228,10 +228,17 @@ var SAYFALAR = [
      tanımlamaları, sözleşme vs. 2 bölüm var." Başlık "Tanımlamalar",
      iki satır; ikisi de yonetim.html, ayrı kip (?bolum=sirket).
      Şirket tanımlarına muhasebe de girer — alış fiyatlarını o yazar. */
-  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Şirket tanımları", i:"ofis", g:"Tanımlamalar"},
-  {k:"anaveri",  d:"yonetim.html",   ad:"Proje tanımları",    i:"ofis", g:"Tanımlamalar"},
+  /* Sürüm 79 · 170. dosya · Tayfun: "Şirket tanımlamaları saçma oldu…
+     ilk kayıtta 1 kere yapacak, sonrasında veri girişlerini
+     düzenleyebilmeli." · "Kadro ve ekipman daha iyi." Grup "Kayıtlar":
+     Projeler · Kadro ve ekipman. Şirket bilgileri Ayarlar'dan açılır
+     (menüde satırı yok — "gizli"; kırıntı "Ayarlar / Şirket bilgileri"). */
+  {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Kayıtlar"},
+  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Kadro ve ekipman", i:"ofis", g:"Kayıtlar"},
+  {k:"sirketbilgi", d:"yonetim.html?bolum=bilgi", ad:"Şirket bilgileri", i:"ofis", g:"Ayarlar",
+                 yetki:"tanimlar", gizli:1},
   {k:"kullanicilar", d:"kullanicilar.html", ad:"Kullanıcılar", i:"kisi",
-                 g:"Tanımlamalar", yok:1},
+                 g:"Kayıtlar", yok:1},
 
   /* AYARLAR — YENİ SATIR, ad değişikliği değil. Bugüne kadar ayarlara
      yalnız üst çubuktaki kullanıcı adına basarak giriliyordu; menüde
@@ -242,7 +249,7 @@ var SAYFALAR = [
   {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"}
 ];
 var GRUP_SIRA = ["Günlük","Ay sonu","Finans","Teklifler","Analizler",
-                 "Tanımlamalar","Ayarlar","Raporlarım"];
+                 "Kayıtlar","Ayarlar","Raporlarım"];
 
 /* ---------- durum ---------- */
 var sb = null, erisim = null, cfg = {url:"", key:""}, AYAR = {};
@@ -370,6 +377,13 @@ function ayarlarAc(){
             'Şifre değiştir</button></div>' +
           '<div id="ay-sifre-msg"></div>' +
         '</section>' +
+
+        /* Sürüm 79 · 170: Şirket bilgileri buradan (bir kere girilir, nadiren değişir) */
+        ((e.sayfalar || {}).tanimlar ? '<section class="ayar-blok"><h3>Şirket</h3>' +
+          '<div class="ayar-sat"><span class="k">Şirket bilgileri</span>' +
+            '<span class="v"><a class="btn gh sm" href="yonetim.html?bolum=bilgi">Aç</a></span></div>' +
+          '<div class="ayar-not">Ünvan, vergi no, adres, logo — hakediş ve raporların başlığında çıkar.</div>' +
+        '</section>' : '') +
 
         '<section class="ayar-blok"><h3>Dil ve bölge</h3>' +
           '<label class="ayar-not" for="ay-dil">Dil</label>' +
@@ -555,7 +569,7 @@ function menuSatirlari(){
   var izin = erisim.sayfalar || {};
   var ciftler = {}, satirlar = [];
   SAYFALAR.forEach(function(s){
-    if(s.yok) return;                 /* ekrani henuz yok */
+    if(s.yok || s.gizli) return;      /* ekrani henuz yok / menude satiri yok */
     /* "yalniz": satir yalnizca bu rollerde menude duruyor. Puantaj
        bunun tek ornegi — sef girer, ofis Personel ekranindan bakar. */
     if(s.yalniz && !s.yalniz[erisim.rol]) return;
