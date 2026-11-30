@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collarlog · Ayarlar</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16212A">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=80">
+<style>
+/* ============================================================
+   AYARLAR — ayrı sayfa (önizleme · 173. dosya)
+   Eskiden sağdan açılan dar bir pencereydi. Artık öbür sayfalar gibi:
+   solda bölümler, sağda kartlar. Tema seçimi kalktı (renkler cihazın
+   açık/koyu ayarını izler). Şirket bilgileri önce OKUNUR hâlde
+   görünür; Düzenle ile forma döner.
+   ============================================================ */
+.ay-duzen{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start;max-width:1120px}
+.ay-nav{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
+.ay-nav a{padding:9px 12px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-size:14px}
+.ay-nav a:hover{background:var(--card-2)}
+.ay-nav a.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.ay-kol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ay-kart{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 22px;scroll-margin-top:90px}
+.ay-kart > h2{font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.2px;margin:0 0 2px}
+.ay-kart > .alt{font-size:12.5px;color:var(--ink-3);margin-bottom:14px}
+/* şirket kimliği */
+.sk-ust{display:flex;gap:18px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+.sk-logo{width:76px;height:76px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;
+  background:var(--card-2);overflow:hidden;flex:none;font:700 26px "Barlow Condensed",sans-serif;color:var(--ink-3)}
+.sk-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.sk-ad{min-width:0;flex:1}
+.sk-ad b{display:block;font-size:19px;line-height:1.25}
+.sk-ad span{color:var(--ink-3);font-size:13px}
+.sk-dolu{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.sk-dolu i{display:block;width:110px;height:6px;border-radius:9px;background:var(--line-soft);overflow:hidden}
+.sk-dolu i b{display:block;height:100%;background:var(--warn)}
+.sk-dolu.tam i b{background:var(--good)}
+.sk-grup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;padding:16px 0 0}
+.sk-grup h4{grid-column:1/-1;margin:4px 0 10px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.sk-alan{padding:0 0 14px;min-width:0}
+.sk-alan.genis{grid-column:span 2}
+.sk-alan .k{font-size:12px;color:var(--ink-3);margin-bottom:3px}
+.sk-alan .v{font-size:14.5px;overflow-wrap:anywhere}
+.sk-alan .v.bos{color:var(--ink-3);font-style:italic;font-size:13.5px}
+.sk-ayrac{grid-column:1/-1;border-top:1px solid var(--line-soft);margin:2px 0 12px}
+/* belgede görünüşü */
+.antet{margin-top:6px;border:1px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--paper, var(--card-2));
+  display:flex;gap:14px;align-items:center}
+.antet .lg{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line-soft);
+  font:700 16px "Barlow Condensed",sans-serif;color:var(--ink-3);flex:none;overflow:hidden}
+.antet .lg img{max-width:100%;max-height:100%}
+.antet b{display:block;font-size:14px}
+.antet span{display:block;font-size:11.5px;color:var(--ink-3)}
+.antet .sag{margin-inline-start:auto;text-align:end;font-size:11px;color:var(--ink-3)}
+.sk-not{font-size:12px;color:var(--ink-3);margin:12px 0 4px}
+/* düzenleme formu */
+.sk-form{display:none}
+.sk-kat{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0 4px}
+.sk-kat b{font-size:18px;font-variant-numeric:tabular-nums}
+.sk-kat .k{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3)}
+.sk-kat .hint{flex:1;min-width:220px}
+.duzende .sk-oku{display:none}
+.duzende .sk-form{display:block}
+.sk-form .fsatir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.sk-form .genis{grid-column:span 2}
+.sk-form .dug{display:flex;gap:8px;margin-top:6px}
+.sk-logo-sec{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.sk-logo-sec .hint{margin-top:6px}
+/* satırlar */
+.ay-sat{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.ay-sat:first-of-type{border-top:0}
+.ay-sat .k{font-size:14px;flex:1;min-width:0}
+.ay-sat .k small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.ay-sat .v{font-size:14px;color:var(--ink-2);text-align:end}
+.anahtar2{position:relative;width:42px;height:24px;flex:none}
+.anahtar2 input{opacity:0;width:0;height:0}
+.anahtar2 span{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:.15s}
+.anahtar2 span:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.anahtar2 input:checked + span{background:var(--accent)}
+.anahtar2 input:checked + span:after{transform:translateX(18px)}
+.ay-kart .segment{max-width:260px}
+@media (max-width:860px){
+  .ay-duzen{grid-template-columns:1fr}
+  .ay-nav{position:static;flex-direction:row;overflow-x:auto;gap:4px}
+  .ay-nav a{white-space:nowrap}
+  .sk-grup,.sk-form .fsatir{grid-template-columns:1fr 1fr}
+  .sk-alan.genis,.sk-form .genis{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div id="sp-icerik">
+  <div class="ay-duzen">
+    <nav class="ay-nav" id="ay-nav">
+      <a href="#sirket" data-b="sirket">Şirket</a>
+      <a href="#hesap" data-b="hesap">Hesabım</a>
+      <a href="#gorunum" data-b="gorunum">Görünüm</a>
+      <a href="#bolge" data-b="bolge">Dil ve bölge</a>
+      <a href="#hakkinda" data-b="hakkinda">Hakkında</a>
+    </nav>
+    <div class="ay-kol">
+
+      <section class="ay-kart" id="sirket" hidden>
+        <h2>Şirket bilgileri</h2>
+        <div class="alt">Programı kullanan şirketin bilgileri. Hakediş, aylık rapor ve işveren panelinin başlığında çıkar.</div>
+        <div class="sk-oku">
+          <div class="sk-ust">
+            <div class="sk-logo" id="sk-logo"></div>
+            <div class="sk-ad"><b id="sk-unvan">—</b><span id="sk-kisa"></span>
+              <div class="sk-dolu" id="sk-dolu"></div></div>
+            <button class="btn gh" type="button" id="sk-duzenle">Düzenle</button>
+          </div>
+          <div class="sk-grup" id="sk-grup"></div>
+          <div id="sk-msg"></div>
+          <div class="sk-kat" id="sk-kat"></div>
+          <div class="sk-not">Belgelerde böyle görünür</div>
+          <div class="antet" id="sk-antet"></div>
+        </div>
+        <div class="sk-form">
+          <div class="sk-logo-sec">
+            <div class="sk-logo" id="sb-logo-kutu"></div>
+            <div>
+              <button class="btn gh sm" type="button" onclick="document.getElementById('sb-logo').click()">Logo seç</button>
+              <input type="file" id="sb-logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+              <button class="btn gh sm" id="btn-logo-kaldir" type="button">Logoyu kaldır</button>
+              <div class="hint">PNG, JPG, SVG ya da WEBP · en çok 300 KB</div>
+            </div>
+          </div>
+          <div class="fsatir">
+            <div class="field genis"><label for="sb-unvan">Unvan *</label><input id="sb-unvan"></div>
+            <div class="field"><label for="sb-kisa_ad">Kısa ad</label><input id="sb-kisa_ad"></div>
+          </div>
+          <div class="fsatir">
+            <div class="field"><label for="sb-vergi_dairesi">Vergi dairesi</label><input id="sb-vergi_dairesi"></div>
+            <div class="field"><label for="sb-vergi_no">Vergi no</label><input id="sb-vergi_no" inputmode="numeric"></div>
+            <div class="field"><label for="sb-mersis">MERSİS no</label><input id="sb-mersis" inputmode="numeric"></div>
+          </div>
+          <div class="fsatir">
+            <div class="field genis"><label for="sb-adres">Adres</label><input id="sb-adres"></div>
+            <div class="field"><label for="sb-ilce">İlçe</label><input id="sb-ilce"></div>
+          </div>
+          <div class="fsatir">
+            <div class="field"><label for="sb-il">İl</label><input id="sb-il"></div>
+            <div class="field"><label for="sb-telefon">Telefon</label><input id="sb-telefon" type="tel"></div>
+            <div class="field"><label for="sb-eposta">E-posta</label><input id="sb-eposta" type="email"></div>
+          </div>
+          <div class="fsatir">
+            <div class="field"><label for="sb-web">Web</label><input id="sb-web"></div>
+            <div class="field"><label for="sb-yetkili">Yetkili</label><input id="sb-yetkili"></div>
+            <div class="field"><label for="sb-yetkili_unvan">Yetkilinin unvanı</label><input id="sb-yetkili_unvan"></div>
+          </div>
+          <div class="fsatir">
+            <div class="field"><label for="sb-katsayi">İşveren katsayısı</label><input id="sb-katsayi" inputmode="decimal" placeholder="1,000"></div>
+            <div class="field genis hint" style="align-self:end;padding-bottom:8px">Net ücret × katsayı = şirkete maliyet (SGK işveren payı, vergiler). Oranı muhasebe verir; boşsa 1.
+              Kişide ayrı katsayı girilmediyse bütün ücretlere uygulanır.</div>
+          </div>
+          <div class="dug"><button class="btn" id="btn-sb-kaydet" type="button">Değişiklikleri kaydet</button>
+            <button class="btn gh" id="btn-sb-vazgec" type="button">Vazgeç</button></div>
+          <div id="sb-msg"></div>
+        </div>
+      </section>
+
+      <section class="ay-kart" id="moduller" hidden>
+        <h2>Modüller</h2>
+        <div class="alt">Şirketin kullandığı bölümler.</div>
+        <div class="ay-sat"><div class="k">Stok takibi<small>Açıkken şantiyeye gelen malzeme girilir, sarf stoktan düşer, asgari stok izlenir.
+          Kapalıyken yalnız tüketim ve maliyet tutulur; kayıtlar silinmez.</small></div>
+          <label class="anahtar2"><input type="checkbox" id="sb-stok"><span></span></label></div>
+        <div id="stok-msg"></div>
+      </section>
+
+      <section class="ay-kart" id="hesap">
+        <h2>Hesabım</h2>
+        <div class="alt">Bu oturumun sahibi.</div>
+        <div class="ay-sat"><div class="k">Ad soyad</div><div class="v" id="h-ad"></div></div>
+        <div class="ay-sat"><div class="k">E-posta</div><div class="v" id="h-posta"></div></div>
+        <div class="ay-sat"><div class="k">Rol</div><div class="v"><span class="pill" id="h-rol"></span></div></div>
+        <div class="ay-sat"><div class="k">Firma</div><div class="v" id="h-firma"></div></div>
+        <div class="ay-sat"><div class="k">Şifre<small>E-postanıza şifre yenileme bağlantısı gönderilir.</small></div>
+          <button class="btn gh sm" type="button" id="h-sifre">Şifre değiştir</button></div>
+        <div id="h-sifre-msg"></div>
+        <div class="ay-sat"><div class="k">Oturum</div><button class="btn gh sm" type="button" id="h-cikis">Çıkış yap</button></div>
+      </section>
+
+      <section class="ay-kart" id="gorunum">
+        <h2>Görünüm</h2>
+        <div class="alt">Renkler cihazınızın açık / koyu ayarını izler.</div>
+        <div class="ay-sat"><div class="k">Yazı boyutu<small>Yalnız bu cihazda geçerli.</small></div>
+          <div class="segment" data-seg="yazi"><button type="button" data-v="">Normal</button><button type="button" data-v="buyuk">Büyük</button></div></div>
+      </section>
+
+      <section class="ay-kart" id="bolge">
+        <h2>Dil ve bölge</h2>
+        <div class="alt">Sayı, para ve tarih biçimi.</div>
+        <div class="ay-sat"><div class="k">Dil</div><div class="v">Türkçe</div></div>
+        <div class="ay-sat"><div class="k">Para birimi</div><div class="v">Türk lirası (₺)</div></div>
+        <div class="ay-sat"><div class="k">Tarih biçimi</div><div class="v">GG.AA.YYYY</div></div>
+      </section>
+
+      <section class="ay-kart" id="hakkinda">
+        <h2>Hakkında</h2>
+        <div class="ay-sat"><div class="k">Collarlog</div><div class="v" id="hk-surum"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app-shell.js?v=80"></script>
+<script>
+(function(){
+"use strict";
+var $ = SP.$, esc = SP.esc, msg = SP.msg, sb = null, SIRKET = {}, LOGO_YENI;
+var ALAN = ["kisa_ad","vergi_dairesi","vergi_no","mersis","adres","il","ilce","telefon","eposta","web","yetkili","yetkili_unvan"];
+var bos = function(x){ return x == null || String(x).trim() === ""; };
+var deger = function(x){ return bos(x) ? '<div class="v bos">Girilmemiş</div>' : '<div class="v">' + esc(x) + '</div>'; };
+var bas = function(ad){ return String(ad || "").split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w[0]; }).join("").toLocaleUpperCase("tr"); };
+
+function ciz(){
+  var k = SIRKET.kimlik || {}, logo = SIRKET.logo;
+  var lg = logo ? '<img src="' + esc(logo) + '" alt="Şirket logosu">' : esc(bas(k.kisa_ad || SIRKET.unvan));
+  $("#sk-logo").innerHTML = lg;
+  $("#sk-unvan").textContent = SIRKET.unvan || "Unvan girilmemiş";
+  $("#sk-kisa").textContent = k.kisa_ad ? "Kısa ad: " + k.kisa_ad : "";
+  var dolu = ALAN.filter(function(a){ return !bos(k[a]); }).length + (SIRKET.unvan ? 1 : 0) + (logo ? 1 : 0), top = ALAN.length + 2;
+  var el = $("#sk-dolu"); el.className = "sk-dolu" + (dolu === top ? " tam" : "");
+  el.innerHTML = '<i><b style="width:' + Math.round(dolu / top * 100) + '%"></b></i>' +
+    (dolu === top ? 'Bilgiler tam' : dolu + ' / ' + top + ' alan dolu — eksikler belgelerin başlığında boş kalır');
+  var adres = [k.adres, [k.ilce, k.il].filter(Boolean).join(" / ")].filter(Boolean).join(", ");
+  var a = function(baslik, v, genis){ return '<div class="sk-alan' + (genis ? ' genis' : '') + '"><div class="k">' + baslik + '</div>' + deger(v) + '</div>'; };
+  $("#sk-grup").innerHTML =
+    '<h4>Resmî bilgiler</h4>' + a("Vergi dairesi", k.vergi_dairesi) + a("Vergi no", k.vergi_no) + a("MERSİS no", k.mersis) +
+    '<div class="sk-ayrac"></div><h4>İletişim</h4>' + a("Adres", adres, true) + a("Telefon", k.telefon) +
+    a("E-posta", k.eposta) + a("Web", k.web) + '<div class="sk-alan"></div>' +
+    '<div class="sk-ayrac"></div><h4>Yetkili</h4>' + a("Ad soyad", k.yetkili) + a("Unvanı", k.yetkili_unvan);
+  var kat = Number(SIRKET.katsayi || 1);
+  $("#sk-kat").innerHTML = '<span class="k">İşveren katsayısı</span><b>' + kat.toLocaleString("tr-TR", {minimumFractionDigits:3, maximumFractionDigits:3}) + '</b>' +
+    '<span class="hint">' + (SIRKET.katsayi_girildi ? 'Net ücret × ' + kat.toLocaleString("tr-TR", {maximumFractionDigits:3}) + ' = şirkete maliyet. İşçilik maliyeti, Kârlılık ve Maaş tablosu bununla hesaplanır.'
+      : '<span class="pill warn">girilmemiş</span> Maliyet ekranlarında işçilik net ücretle görünüyor (gerçeğin altında). Oranı muhasebeden öğrenip Düzenle ile girin.') + '</span>';
+  var vergi = [k.vergi_dairesi, k.vergi_no].filter(Boolean).join(" V.D. · ");
+  $("#sk-antet").innerHTML = '<div class="lg">' + lg + '</div><div><b>' + esc(SIRKET.unvan || "—") + '</b><span>' +
+    esc(adres || "adres girilmemiş") + '</span></div><div class="sag">' + esc(vergi || "vergi bilgisi girilmemiş") +
+    (k.telefon ? '<br>' + esc(k.telefon) : '') + '</div>';
+}
+function formDoldur(){
+  var k = SIRKET.kimlik || {};
+  $("#sb-unvan").value = SIRKET.unvan || "";
+  ALAN.forEach(function(a){ $("#sb-" + a).value = k[a] || ""; });
+  $("#sb-katsayi").value = SIRKET.katsayi_girildi ? String(SIRKET.katsayi).replace(".", ",") : "";
+  LOGO_YENI = undefined; logoKutu(SIRKET.logo);
+}
+function logoKutu(src){ $("#sb-logo-kutu").innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span style="font-size:12px;font-weight:400;font-family:inherit">Logo yok</span>'; }
+
+SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
+  sb = SP.sb;
+  $("#h-ad").textContent = e.kullanici || "—";
+  $("#h-posta").textContent = e.eposta || "—";
+  $("#h-rol").textContent = e.rol_adi || "—";
+  $("#h-firma").textContent = e.firma || "—";
+  $("#hk-surum").textContent = "Sürüm " + (SP.surum || "");
+  var y = ""; try{ y = localStorage.getItem("sp_yazi") || ""; }catch(_){}
+  document.querySelectorAll('[data-seg="yazi"] button').forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.v === y));
+    b.addEventListener("click", function(){
+      try{ if(b.dataset.v) localStorage.setItem("sp_yazi", b.dataset.v); else localStorage.removeItem("sp_yazi"); }catch(_){}
+      if(b.dataset.v) document.documentElement.setAttribute("data-yazi", b.dataset.v); else document.documentElement.removeAttribute("data-yazi");
+      document.querySelectorAll('[data-seg="yazi"] button').forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  /* Şirket ve Modüller yalnız Kayıtlar'a girebilen rollerde */
+  if((e.sayfalar || {}).tanimlar){
+    $("#sirket").hidden = false; $("#moduller").hidden = false;
+    var yazar = e.sayfalar.tanimlar === "gir" || e.sayfalar.tanimlar === "yaz";
+    sb.rpc("tanim_sirket").then(function(r){
+      if(r.error){ msg($("#sb-msg"), esc(r.error.message), "err"); return; }
+      SIRKET = r.data || {}; ciz(); $("#sb-stok").checked = !!SIRKET.stok;
+    });
+    if(!yazar){ $("#sk-duzenle").hidden = true; $("#sb-stok").disabled = true; }
+    $("#sk-duzenle").addEventListener("click", function(){ msg($("#sk-msg"), ""); formDoldur(); $("#sirket").classList.add("duzende"); $("#sb-unvan").focus(); });
+    $("#sb-logo").addEventListener("change", function(){
+      var f = this.files && this.files[0]; this.value = "";
+      if(!f) return;
+      if(!/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type)){ msg($("#sb-msg"), "Logo PNG, JPG, SVG ya da WEBP olmalı.", "err"); return; }
+      if(f.size > 300 * 1024){ msg($("#sb-msg"), "Logo 300 KB'ı geçmemeli (bu dosya " + Math.round(f.size / 1024) + " KB).", "err"); return; }
+      var ok = new FileReader();
+      ok.onload = function(){ LOGO_YENI = ok.result; logoKutu(LOGO_YENI); msg($("#sb-msg"), "Logo seçildi — kaydedince geçerli olur.", "warn"); };
+      ok.readAsDataURL(f);
+    });
+    $("#btn-logo-kaldir").addEventListener("click", function(){ LOGO_YENI = null; logoKutu(null); msg($("#sb-msg"), "Logo kaldırılacak — kaydedince geçerli olur.", "warn"); });
+    $("#btn-sb-kaydet").addEventListener("click", function(){
+      var b = this, p = {unvan: $("#sb-unvan").value.trim()};
+      if(!p.unvan){ msg($("#sb-msg"), "Unvan zorunlu.", "err"); $("#sb-unvan").focus(); return; }
+      ALAN.forEach(function(a){ p[a] = $("#sb-" + a).value.trim(); });
+      var kat = $("#sb-katsayi").value.trim().replace(",", ".");
+      if(kat !== "" && !(Number(kat) >= 1 && Number(kat) <= 5)){ msg($("#sb-msg"), "İşveren katsayısı 1 ile 5 arasında olmalı (ör. 1,45).", "err"); $("#sb-katsayi").focus(); return; }
+      p.katsayi = kat;
+      if(LOGO_YENI !== undefined) p.logo = LOGO_YENI;
+      b.disabled = true; msg($("#sb-msg"), "Kaydediliyor…");
+      sb.rpc("tanim_sirket_kaydet", {p:p}).then(function(r){
+        b.disabled = false;
+        if(r.error){ msg($("#sb-msg"), esc(r.error.message), "err"); return; }
+        SIRKET = r.data || {}; LOGO_YENI = undefined; ciz();
+        $("#sirket").classList.remove("duzende"); msg($("#sb-msg"), "");
+        msg($("#sk-msg"), "Kaydedildi.", "ok");
+      }, function(x){ b.disabled = false; msg($("#sb-msg"), esc(String(x && x.message || x)), "err"); });
+    });
+    $("#sb-stok").addEventListener("change", function(){
+      var c = this; c.disabled = true; msg($("#stok-msg"), "Kaydediliyor…");
+      sb.rpc("tanim_sirket_kaydet", {p:Object.assign({}, SIRKET.kimlik || {}, {unvan:SIRKET.unvan, stok:c.checked})}).then(function(r){
+        c.disabled = false;
+        if(r.error){ c.checked = !c.checked; msg($("#stok-msg"), esc(r.error.message), "err"); return; }
+        SIRKET = r.data || SIRKET;
+        msg($("#stok-msg"), "Stok takibi " + (SIRKET.stok ? "açık." : "kapalı.") + " Sayfaları yenileyince geçerli olur.", "ok");
+        document.body.classList.toggle("stoksuz", !SIRKET.stok);
+      });
+    });
+    $("#btn-sb-vazgec").addEventListener("click", function(){ $("#sirket").classList.remove("duzende"); msg($("#sb-msg"), ""); });
+  } else {
+    document.querySelector('#ay-nav a[data-b="sirket"]').remove();
+  }
+  $("#h-sifre").addEventListener("click", function(){
+    var m = $("#h-sifre-msg");
+    if(!e.eposta){ msg(m, "Şifre değişikliği için e-posta adresi bulunamadı.", "err"); return; }
+    msg(m, "Gönderiliyor…");
+    sb.auth.resetPasswordForEmail(e.eposta).then(function(r){
+      if(r.error) msg(m, esc(r.error.message), "err"); else msg(m, "Şifre bağlantısı e-postanıza gönderildi.", "ok");
+    }).catch(function(x){ msg(m, esc(String(x && x.message || x)), "err"); });
+  });
+  $("#h-cikis").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "index.html"; }); });
+  if(location.hash === "#sirket-duzenle") setTimeout(function(){ $("#sk-duzenle").click(); }, 600);
+  var nav = document.querySelectorAll("#ay-nav a");
+  var isaretle = function(){
+    var on = null; nav.forEach(function(a){ var s = document.getElementById(a.dataset.b);
+      if(s && !s.hidden && s.getBoundingClientRect().top < 160) on = a; });
+    nav.forEach(function(a){ a.classList.toggle("on", a === (on || nav[0])); });
+  };
+  addEventListener("scroll", isaretle, {passive:true}); isaretle();
+}});
+})();
+</script>
+</body>
+</html>

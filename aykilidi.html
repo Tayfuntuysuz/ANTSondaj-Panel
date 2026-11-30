@@ -2,9 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script>/* tema: sayfa boyanmadan once uygulanir, yoksa koyu temada beyaz parlama olur */
-try{var _t=localStorage.getItem("sp_tema"),_y=localStorage.getItem("sp_yazi");
-if(_t)document.documentElement.setAttribute("data-tema",_t);
+<script>/* yazı boyutu sayfa boyanmadan önce (sürüm 80 · 173: tema seçimi kalktı, renkler cihazı izler) */
+try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");
 if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collarlog · Ay Kapanışı</title>
@@ -16,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=79">
+<link rel="stylesheet" href="app.css?v=80">
 <style>
 /* Denetim ayrıntısı: uzun olabilir, kendi içinde kayıyor. */
 .liste{margin:6px 0 0;padding-inline-start:18px;font-size:12.5px;color:var(--ink-2);
@@ -58,6 +57,49 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .oz-sat .cb i{position:absolute;left:0;top:0;bottom:0;background:var(--cubuk,#5f7f9b);border-radius:0 4px 4px 0}
 .oz-sat .de{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 @media (max-width:760px){ .oz-kutu{grid-template-columns:1fr 1fr} .oz-iki{grid-template-columns:1fr} .dn-sat{flex-wrap:wrap} .dn-kart{padding-left:14px} }
+/* Sürüm 80 · 177: ilk ekran o ayın bütün şantiyeleri */
+.ak-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ak-ay{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px}
+.ak-ay b{min-width:120px;text-align:center;font-size:15px}
+.ak-ay button{border:0;background:none;font-size:19px;width:32px;height:32px;cursor:pointer;color:var(--ink-2);border-radius:7px}
+.ak-ay button:hover{background:var(--card-2)}
+.ak-ust .sur{font-size:13px;color:var(--ink-3)}
+.ak-ust .bos{flex:1}
+.ak-ust a{font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.ak-serit{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.ak-serit .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.ak-serit .k span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.ak-serit .k b{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ak-serit .k i{font-style:normal;font-size:12.5px;color:var(--ink-2)}
+.ak-serit .k i em{font-style:normal;font-weight:600}
+.ak-t{width:100%;table-layout:fixed}.ak-t th,.ak-t td{text-align:left;vertical-align:top;padding:11px 12px;white-space:normal !important;overflow:hidden}
+.ak-t td .ak-et{white-space:normal;max-width:100%}
+.ak-t col.c1{width:17%}.ak-t col.c2{width:10%}.ak-t col.c3{width:7%}.ak-t col.c4{width:auto}.ak-t col.c5{width:15%}.ak-t col.c6{width:10%}.ak-t col.c7{width:190px}
+.ak-toplu label{text-transform:none !important;letter-spacing:0 !important;font-weight:500 !important;font-size:13.5px !important}
+.ak-t td.n,.ak-t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ak-t td small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.ak-t tbody tr{border-top:1px solid var(--line-soft)}
+.ak-t tr.kapali td{color:var(--ink-3)}
+.ak-et{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;margin:0 4px 4px 0;background:var(--warn-soft);color:var(--ink);white-space:nowrap;text-decoration:none}
+a.ak-et:hover{text-decoration:underline}
+.ak-et.bilgi{background:var(--card-2);color:var(--ink-2)}
+.ak-d{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;white-space:nowrap}
+.ak-d.hazir{color:var(--good)}.ak-d.sorun{color:var(--warn)}.ak-d.kapali{color:var(--ink-3)}.ak-d.sur{color:var(--ink-2)}
+.ak-onay td{background:var(--accent-soft)}
+.ak-onay .row{align-items:flex-end;margin:0}
+.ak-toplu{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ak-toplu label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink-2);cursor:pointer}
+.ak-toplu label input{width:16px !important;height:16px;min-width:0 !important;min-height:0;margin:0;padding:0}
+.ak-bitti{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--good-soft, #e4f3ea);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:14px}
+.ak-geri{display:inline-block;margin:0 0 10px;font-weight:600;color:var(--accent);text-decoration:none;font-size:13.5px}
+@media (max-width:860px){ .ak-serit{grid-template-columns:1fr}
+  /* telefonda her şantiye bir kart: tablo yana taşmasın */
+  .ak-t,.ak-t tbody,.ak-t tr,.ak-t td{display:block;width:auto}
+  .ak-t thead,.ak-t colgroup{display:none}
+  .ak-t tbody tr{padding:8px 0}
+  .ak-t td{padding:3px 14px}.ak-t td.n{text-align:left}
+  .ak-t td:last-child{text-align:left !important;padding-top:8px}
+  .ak-t td:empty{display:none} }
 /* Ay sonu sırası (130. dosya): kapanış → rapor → hakediş */
 .ay-sira{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;margin:0 0 14px;padding:0;list-style:none;font-size:13.5px}
 .ay-sira li{display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
@@ -83,7 +125,23 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <li class="yakinda"><i>3</i>Hakediş <span class="hist">(yakında)</span></li>
     </ol>
 
-    <div class="card">
+    <!-- Sürüm 80 · 177: ilk ekran = o ayın bütün şantiyeleri -->
+    <div id="ak-ozet">
+      <div class="ak-ust">
+        <div class="ak-ay"><button type="button" id="ak-geri" aria-label="Önceki ay">‹</button><b id="ak-ay-ad"></b><button type="button" id="ak-ileri" aria-label="Sonraki ay">›</button></div>
+        <span class="sur" id="ak-sur"></span><span class="bos"></span>
+        <a href="#" id="ak-gecmis-ac">Geçmiş kapanışlar →</a>
+      </div>
+      <div id="ak-bitti"></div>
+      <div class="ak-serit" id="ak-serit"></div>
+      <div class="card" style="padding:0;overflow:hidden"><div class="scroll" id="ak-tablo"><div class="note" style="padding:16px">Yükleniyor…</div></div></div>
+      <div class="ak-toplu" id="ak-toplu"></div>
+      <div id="ak-msg"></div>
+    </div>
+    <div id="ak-detay" hidden>
+    <a href="#" class="ak-geri" id="ak-don"></a>
+    <div id="detay-msg"></div>
+    <div class="card" id="kart-gecmis">
       <h3>Ay kapanışı</h3>
       <div class="note">
         Vardiyalar gün gün onaylandığı için ay sonunda iş küçük: aşağıda ayı seçip
@@ -99,7 +157,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div id="msg"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="kart-oniki">
       <h3>Son on iki ay</h3>
       <div class="scroll" id="tablo"></div>
       <div class="note" style="margin-top:10px">
@@ -120,13 +178,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div id="denetim"></div>
       <div id="eylem"></div>
     </div>
+    </div>
 
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=79"></script>
-<script src="kart.js?v=79"></script>
+<script src="app-shell.js?v=80"></script>
+<script src="kart.js?v=80"></script>
 <script>
 (function(){
 "use strict";
@@ -167,30 +226,38 @@ function boot(){
     /* 57. dosya kararı: tek şantiyesi olan kullanıcıya seçici
        gösterilmiyor, şantiye kendiliğinden geliyor. */
     if(pr.length === 1){ sel.value = pr[0].id; $("#alan-proje").hidden = true; }
-    else if(pr.length){ sel.value = pr[0].id; }
+    else { var bos = document.createElement("option"); bos.value = ""; bos.textContent = "— şantiye seçin —"; sel.insertBefore(bos, sel.firstChild); sel.value = ""; }
     /* Genel bakış'taki "Sahadan bildirilenler" kartından "Ayı aç" ile
        gelindiğinde hangi şantiye olduğu adreste yazıyor (59. adım).
        Yönetici buraya varıp bir de listeden şantiye aramasın — hangi
        sahayı açacağını zaten bildirim söylüyor.
        ⚠ Adresten gelen kimlik DOĞRULANIYOR: listede yoksa yok sayılıyor,
        körlemesine `sel.value` yazmak seçiciyi boşa düşürürdü. */
+    var istek = null;
     try{
-      var istek = new URLSearchParams(location.search).get("proje");
-      if(istek && pr.some(function(p){ return p.id === istek; })) sel.value = istek;
+      istek = new URLSearchParams(location.search).get("proje");
+      if(istek && !pr.some(function(p){ return p.id === istek; })) istek = null;
     }catch(e){}
-    if(!pr.length){ msg($("#msg"), "Görebileceğiniz şantiye yok.", "warn"); return; }
+    AK_AY = varsayilanAy();
+    if(!pr.length){ $("#ak-tablo").innerHTML = '<div class="msg warn" style="margin:14px">Görebileceğiniz şantiye yok.</div>'; return; }
     /* Düzeltmeden dönüş (131. dosya): hangi ayın gözden geçirildiği
        adreste yazıyor; liste gelince o ay kendiliğinden açılır. */
     try{
       var q = new URLSearchParams(location.search), ia = q.get("ay");
-      if(ia && /^\d{4}-\d{2}$/.test(ia)) AC_AY = ia;
-      if(q.get("duzeltildi") === "1") msg($("#msg"), "Düzeltme kaydedildi. Denetim yeniden çalıştırıldı.", "ok");
+      if(ia && /^\d{4}-\d{2}$/.test(ia)) AK_AY = new Date(Number(ia.slice(0, 4)), Number(ia.slice(5, 7)) - 1, 1);
+      if(q.get("duzeltildi") === "1") msg($("#detay-msg"), "Düzeltme kaydedildi. Denetim yeniden çalıştırıldı.", "ok");
     }catch(e){}
-    listele();
+    /* Sürüm 80 · 177: ilk ekran bütün şantiyeler. Adreste şantiye varsa
+       (bildirimden "Ayı aç", düzeltmeden dönüş) doğrudan onun gözden
+       geçirmesi; tek şantiyesi olan kullanıcı da doğrudan kendi şantiyesine. */
+    if(istek) modDetay(istek, ayIsoD(AK_AY));
+    else if(pr.length === 1) modDetay(pr[0].id, ayIsoD(AK_AY));
+    else modOzet();
   });
 }
 
 $("#f-project").addEventListener("change", function(){
+  if(MOD !== "gecmis") return;
   $("#kart-denetim").hidden = true; listele();
 });
 $("#btn-reload").addEventListener("click", function(){
@@ -199,7 +266,7 @@ $("#btn-reload").addEventListener("click", function(){
 
 function listele(){
   var pid = $("#f-project").value;
-  if(!pid) return;
+  if(!pid){ $("#tablo").innerHTML = '<div class="note">Şantiye seçin.</div>'; return; }
   $("#tablo").innerHTML = '<div class="note">Yükleniyor…</div>';
   sb.rpc("ay_kilit_listesi", {p_project:pid, p_ay_sayisi:12}).then(function(r){
     if(r.error){ $("#tablo").innerHTML = '<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
@@ -208,7 +275,9 @@ function listele(){
     if(AC_AY){
       var hedef = SATIR.filter(function(s){ return String(s.ay).slice(0,7) === AC_AY; })[0];
       AC_AY = null;
-      if(hedef) denetimAc(hedef);
+      if(hedef){ if(AC_ISLEM === "ac" && hedef.kilit) acmaAc(hedef); else denetimAc(hedef); }
+      else if(MOD === "detay") msg($("#detay-msg"), "Bu ay son on iki ayın dışında; Geçmiş kapanışlar'dan bakın.", "warn");
+      AC_ISLEM = null;
     }
   });
 }
@@ -438,11 +507,10 @@ function kapatmaFormu(s, dolu){
       $("#btn-kapat").disabled = false;
       if(r.error){ msg($("#eylem-msg"), esc(r.error.message), "err"); return; }
       var ayP = String(s.ay).slice(0, 7).split("-");
-      msg($("#msg"), ayAdi(s.ay) + ' kapatıldı. Şef artık bu ayı değiştiremez. ' +
+      $("#kart-denetim").hidden = true;
+      bildir(ayAdi(s.ay) + ' · ' + esc($("#f-project").selectedOptions[0].textContent) + ' kapatıldı. Şef artık bu ayı değiştiremez. ' +
         '<a id="rapora-gec" href="rapor.html#' + encodeURIComponent($("#f-project").value + "|" + ayP[0] + "|" + Number(ayP[1])) +
         '">Sıradaki adım: ' + ayAdi(s.ay) + ' aylık raporu →</a>', "ok");
-      $("#kart-denetim").hidden = true;
-      listele();
     });
   });
 }
@@ -475,12 +543,155 @@ function acmaAc(s){
     sb.rpc("ay_ac", {p_project:$("#f-project").value, p_period:s.ay, p_reason:sebep}).then(function(r){
       $("#btn-ac").disabled = false;
       if(r.error){ msg($("#eylem-msg"), esc(r.error.message), "err"); return; }
-      msg($("#msg"), ayAdi(s.ay) + " açıldı. Şef bu aya yeniden kayıt girebilir.", "ok");
       $("#kart-denetim").hidden = true;
-      listele();
+      bildir(ayAdi(s.ay) + " · " + esc($("#f-project").selectedOptions[0].textContent) + " açıldı. Şef bu aya yeniden kayıt girebilir.", "ok");
     });
   });
 }
+/* ============================================================
+   İLK EKRAN · o ayın bütün şantiyeleri (sürüm 80 · 177)
+   ============================================================
+   Tayfun: "Ay sonu gelmiş, yönetici artık ay kapanışı yapacak. 5 tane
+   şantiyesi var. İlk açılması gereken, görmesi gereken sayfa…"
+   Açılışta kapanması gereken ay gelir (ayın 1–10'u geçen ay, sonrası bu
+   ay). Her şantiye bir satır: vardiya / metre, son giriş, eksikler,
+   hakediş hazırlığı, durum. Hazır olanlar tek düğmeyle kapanır;
+   sorunlu satır gözden geçirmeye, kapalı satır açmaya gider.
+   Eski 12 aylık tablo "Geçmiş kapanışlar"da.
+   ============================================================ */
+var MOD = "ozet", OZ = null, AK_AY = null, ONAY = null, SORUNLU = false, AC_ISLEM = null;
+var iki = function(n){ return (n < 10 ? "0" : "") + n; };
+var ayIsoD = function(d){ return d.getFullYear() + "-" + iki(d.getMonth() + 1) + "-01"; };
+var trdk = function(s){ return s ? String(s).slice(8, 10) + "." + String(s).slice(5, 7) : "—"; };
+function varsayilanAy(){ var d = new Date(); return d.getDate() <= 10 ? new Date(d.getFullYear(), d.getMonth() - 1, 1) : new Date(d.getFullYear(), d.getMonth(), 1); }
+var KISA = { ekipsiz_vardiya:"ekip girilmemiş", yakitsiz_vardiya:"yakıt kaydı yok", evraksiz_vardiya:"form no boş",
+  onaysiz_vardiya:"vardiya onay bekliyor", acik_ariza:"açık arıza", kapanmamis_kuyu:"kapatılmamış kuyu",
+  vardiyasiz_gun:"vardiyasız gün", sessiz_kuyu:"30+ gün vardiyasız kuyu" };
+function sorunSay(s){ return (s.eksikler || []).length + (s.puantaj_eksik ? 1 : 0) + (s.isveren_bekleyen ? 1 : 0) + (s.isveren_itiraz ? 1 : 0); }
+function durum(s){
+  if(s.kilit) return s.kilit.tur === "kesin" ? "kesin" : "kapali";
+  if(!OZ.bitti) return "sur";
+  return sorunSay(s) ? "sorun" : "hazir";
+}
+function modOzet(){
+  MOD = "ozet"; ONAY = null;
+  $("#ak-ozet").hidden = false; $("#ak-detay").hidden = true;
+  ozetYukle();
+}
+function modDetay(pid, ay, islem){
+  MOD = "detay"; ONAY = null;
+  $("#ak-ozet").hidden = true; $("#ak-detay").hidden = false;
+  $("#kart-gecmis").hidden = true; $("#kart-oniki").hidden = true;
+  $("#ak-don").textContent = "← " + ayAdi(ay) + " · bütün şantiyeler";
+  $("#f-project").value = pid; AC_AY = String(ay).slice(0, 7); AC_ISLEM = islem || null;
+  listele(); window.scrollTo(0, 0);
+}
+function modGecmis(){
+  MOD = "gecmis";
+  $("#ak-ozet").hidden = true; $("#ak-detay").hidden = false;
+  $("#kart-gecmis").hidden = false; $("#kart-oniki").hidden = false; $("#kart-denetim").hidden = true;
+  $("#ak-don").textContent = "← " + ayAdi(ayIsoD(AK_AY)) + " · bütün şantiyeler";
+  if(!$("#f-project").value && $("#f-project").options.length) $("#f-project").selectedIndex = 0;
+  listele(); window.scrollTo(0, 0);
+}
+/* Kapat / aç bittikten sonra: geçmiş ekranındaysa orada kal, değilse ilk ekrana dön */
+function bildir(h, k){
+  if(MOD === "gecmis"){ msg($("#msg"), h, k); listele(); return; }
+  modOzet(); msg($("#ak-msg"), h, k);
+}
+function ozetYukle(){
+  var ay = ayIsoD(AK_AY);
+  $("#ak-ay-ad").textContent = ayAdi(ay);
+  $("#ak-tablo").innerHTML = '<div class="note" style="padding:16px">Yükleniyor…</div>';
+  $("#ak-serit").innerHTML = ""; $("#ak-toplu").innerHTML = ""; $("#ak-bitti").innerHTML = "";
+  sb.rpc("ay_kapanis_ozet", {p_ay:ay}).then(function(r){
+    if(ay !== ayIsoD(AK_AY)) return;
+    if(r.error){ $("#ak-tablo").innerHTML = '<div class="msg err" style="margin:14px">' + esc(r.error.message) + '</div>'; return; }
+    OZ = r.data || {santiyeler:[]};
+    ozetCizA();
+  });
+}
+function ozetCizA(){
+  var l = OZ.santiyeler || [], say = {hazir:0, sorun:0, kapali:0, kesin:0, sur:0};
+  l.forEach(function(s){ s._d = durum(s); say[s._d]++; });
+  var ay = ayIsoD(AK_AY), metre = l.reduce(function(a, s){ return a + Number(s.metre || 0); }, 0),
+      once = l.reduce(function(a, s){ return a + Number(s.onceki_metre || 0); }, 0),
+      vrd = l.reduce(function(a, s){ return a + Number(s.vardiya || 0); }, 0);
+  $("#ak-sur").textContent = OZ.bitti ? "" : "Ay sürüyor — " + OZ.kalan_gun + " gün kaldı. Kapatma ay bitince.";
+  var kapanan = say.kapali + say.kesin;
+  $("#ak-bitti").innerHTML = l.length && kapanan === l.length ? '<div class="ak-bitti">✓ <b>' + ayAdi(ay) + ' kapandı — ' + kapanan + ' / ' + l.length + ' şantiye.</b>' +
+    '<a href="rapor.html">Aylık raporlar →</a><span class="hist">Hakediş (yakında)</span></div>' : '';
+  var fark = once > 0 ? (metre - once) / once * 100 : null;
+  $("#ak-serit").innerHTML =
+    '<div class="k"><span>' + l.length + ' şantiye</span><b>' + (OZ.bitti ? say.hazir + ' kapatılmaya hazır' : 'Ay sürüyor') + '</b><i>' +
+      [say.sorun ? '<em>' + say.sorun + '</em> şantiyede sorun var' : '', kapanan ? kapanan + ' kapalı' : '', say.sur ? say.sur + ' sürüyor' : ''].filter(Boolean).join(' · ') + '</i></div>' +
+    '<div class="k"><span>Ayın metresi</span><b>' + tl(metre, 0) + ' m</b><i>' + (fark == null ? 'önceki ayda kayıt yok' : (fark >= 0 ? '▲' : '▼') + ' %' + tl(Math.abs(fark), 0) + ' önceki aya göre') + '</i></div>' +
+    '<div class="k"><span>Vardiya</span><b>' + vrd + '</b><i>' + l.filter(function(s){ return s.vardiya; }).length + ' şantiyede çalışıldı</i></div>';
+  var sira = {sorun:0, hazir:1, sur:2, kapali:3, kesin:4};
+  var g = l.filter(function(s){ return !SORUNLU || s._d === "sorun"; }).sort(function(a, b){ return sira[a._d] - sira[b._d] || a.ad.localeCompare(b.ad, "tr"); });
+  var ayP = ay.slice(0, 7);
+  var h = '<table class="ak-t"><colgroup><col class="c1"><col class="c2"><col class="c3 gz"><col class="c4"><col class="c5 gz"><col class="c6"><col class="c7"></colgroup><thead><tr><th>Şantiye</th><th class="n">Vardiya · metre</th><th class="gz">Son giriş</th><th>Eksikler</th><th class="gz">Hakediş hazırlığı</th><th>Durum</th><th></th></tr></thead><tbody>';
+  g.forEach(function(s){
+    var f = Number(s.onceki_metre) > 0 ? Math.round((s.metre - s.onceki_metre) / s.onceki_metre * 100) : null;
+    var et = (s.eksikler || []).map(function(x){ return '<span class="ak-et">' + x.adet + ' ' + esc(KISA[x.kod] || x.baslik) + '</span>'; });
+    if(s.puantaj_eksik) et.push('<a class="ak-et" href="puantaj.html?proje=' + s.id + '&ay=' + ayP + '&g=uyari">puantajda ' + s.puantaj_eksik + ' kayıt yok</a>');
+    if(s.isveren_bekleyen) et.push('<span class="ak-et">' + s.isveren_bekleyen + ' vardiya işveren onayı bekliyor</span>');
+    if(s.isveren_itiraz) et.push('<span class="ak-et">işverenin ' + s.isveren_itiraz + ' vardiyaya itirazı var</span>');
+    var hz = [s.fiyat_listesi ? '<span class="ak-et bilgi">fiyat listesi var</span>' : '<span class="ak-et">fiyat listesi yok</span>'];
+    if(s.ucretsiz) hz.push('<a class="ak-et" href="maaslar.html">' + s.ucretsiz + ' kişinin ücreti girilmemiş</a>');
+    var d = s._d, dur = d === "hazir" ? '<span class="ak-d hazir">✓ Hazır</span>' : d === "sorun" ? '<span class="ak-d sorun">' + sorunSay(s) + ' sorun</span>' :
+      d === "sur" ? '<span class="ak-d sur">Sürüyor</span>' : '<span class="ak-d kapali">🔒 ' + (d === "kesin" ? 'Kesin' : 'Kapalı') + '</span><small>' + esc((s.kilit.kim || "—") + " · " + zaman(s.kilit.ne_zaman)) + '</small>';
+    var dg = !YAZABILIR ? '' : d === "hazir" ? '<button class="btn sm" type="button" data-k1="' + s.id + '">Kapat</button> <button class="btn gh sm" type="button" data-gz="' + s.id + '">Gözden geçir</button>' :
+      d === "kapali" ? '<button class="btn gh sm" type="button" data-ac1="' + s.id + '">Aç</button>' : d === "kesin" ? '' : '<button class="btn gh sm" type="button" data-gz="' + s.id + '">Gözden geçir</button>';
+    h += '<tr class="' + (d === "kapali" || d === "kesin" ? 'kapali' : '') + '"><td><b>' + esc(s.ad) + '</b><small>' + esc(s.sef || "şef atanmamış") + '</small></td>' +
+      '<td class="n">' + (s.vardiya || 0) + ' · ' + tl(s.metre, 0) + ' m' + (f == null ? '' : '<small>' + (f >= 0 ? '▲' : '▼') + ' %' + Math.abs(f) + '</small>') + '</td>' +
+      '<td class="gz">' + (s.son_giris ? trdk(s.son_giris) : '—') + '</td>' +
+      '<td>' + (et.join("") || '<span class="hist">—</span>') + '</td><td class="gz">' + hz.join("") + '</td><td>' + dur + '</td>' +
+      '<td style="white-space:nowrap;text-align:right">' + dg + '</td></tr>';
+    if(ONAY === s.id) h += onaySatir([s]);
+  });
+  if(!g.length) h += '<tr><td colspan="7" class="hist">' + (SORUNLU ? 'Sorunlu şantiye yok.' : 'Bu ayda şantiye yok.') + '</td></tr>';
+  $("#ak-tablo").innerHTML = h + '</tbody></table>';
+  var hazir = l.filter(function(s){ return s._d === "hazir"; });
+  $("#ak-toplu").innerHTML = (YAZABILIR && hazir.length > 1 ? '<button class="btn" type="button" id="ak-toplu-kapat">Hazır olan ' + hazir.length + ' şantiyeyi kapat</button>' : '') +
+    '<label><input type="checkbox" id="ak-sorunlu"' + (SORUNLU ? ' checked' : '') + '>Yalnız sorunlu olanlar</label>' +
+    (ONAY === "toplu" ? '<div class="card" style="flex-basis:100%;margin:0"><table class="ak-t"><tbody>' + onaySatir(hazir) + '</tbody></table></div>' : '');
+}
+function onaySatir(l){
+  return '<tr class="ak-onay"><td colspan="7"><div class="row"><div style="flex:1;min-width:240px"><b>' + ayAdi(ayIsoD(AK_AY)) + ' kapatılsın:</b> ' +
+    l.map(function(s){ return esc(s.ad); }).join(", ") + '<div class="hist">Kapatılan ayda şef kayıt değiştiremez; yönetici düzeltebilir. Kapatma iz kaydına yazılır.</div></div>' +
+    '<div class="field" style="min-width:220px"><label for="ak-sebep">Sebep</label><input id="ak-sebep" value="Ay sonu kapanışı"></div>' +
+    '<button class="btn" type="button" data-onayla="' + l.map(function(s){ return s.id; }).join(",") + '">Kapat</button> <button class="btn gh" type="button" data-vazgec>Vazgeç</button></div><div id="ak-onay-msg"></div></td></tr>';
+}
+function topluKapat(ids, b){
+  var ay = ayIsoD(AK_AY), sebep = ($("#ak-sebep").value || "").trim() || "Ay sonu kapanışı", hata = null, n = 0;
+  b.disabled = true; msg($("#ak-onay-msg"), "Kapatılıyor…");
+  var sira = Promise.resolve();
+  ids.forEach(function(id){ sira = sira.then(function(){ if(hata) return;
+    return sb.rpc("ay_kilitle", {p_project:id, p_period:ay, p_kind:"kapali", p_reason:sebep}).then(function(r){ if(r.error) hata = r.error; else n++; }); }); });
+  sira.then(function(){
+    ONAY = null;
+    var ayP = ay.slice(0, 7).split("-");
+    if(hata) bildir(n + " şantiye kapatıldı; sonra hata: " + esc(hata.message), "err");
+    else bildir(ayAdi(ay) + " · " + n + " şantiye kapatıldı. Şef artık bu ayı değiştiremez. <a href=\"rapor.html\">Sıradaki adım: aylık rapor →</a>", "ok");
+  });
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  if(e.target.id === "ak-geri"){ AK_AY = new Date(AK_AY.getFullYear(), AK_AY.getMonth() - 1, 1); ONAY = null; msg($("#ak-msg"), ""); ozetYukle(); return; }
+  if(e.target.id === "ak-ileri"){ AK_AY = new Date(AK_AY.getFullYear(), AK_AY.getMonth() + 1, 1); ONAY = null; msg($("#ak-msg"), ""); ozetYukle(); return; }
+  if(e.target.id === "ak-gecmis-ac"){ e.preventDefault(); modGecmis(); return; }
+  if(e.target.id === "ak-don"){ e.preventDefault(); modOzet(); return; }
+  if(e.target.id === "ak-toplu-kapat"){ ONAY = "toplu"; ozetCizA(); return; }
+  var b;
+  if((b = e.target.closest("[data-gz]"))){ modDetay(b.dataset.gz, ayIsoD(AK_AY)); return; }
+  if((b = e.target.closest("[data-ac1]"))){ modDetay(b.dataset.ac1, ayIsoD(AK_AY), "ac"); return; }
+  if((b = e.target.closest("[data-k1]"))){ ONAY = b.dataset.k1; ozetCizA(); return; }
+  if(e.target.closest("[data-vazgec]")){ ONAY = null; ozetCizA(); return; }
+  if((b = e.target.closest("[data-onayla]"))){ topluKapat(b.dataset.onayla.split(","), b); return; }
+});
+document.addEventListener("change", function(e){ if(e.target.id === "ak-sorunlu"){ SORUNLU = e.target.checked; ozetCizA(); } });
+
 })();
 </script>
 </body>

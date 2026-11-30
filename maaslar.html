@@ -2,9 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script>/* tema: sayfa boyanmadan once uygulanir, yoksa koyu temada beyaz parlama olur */
-try{var _t=localStorage.getItem("sp_tema"),_y=localStorage.getItem("sp_yazi");
-if(_t)document.documentElement.setAttribute("data-tema",_t);
+<script>/* yazı boyutu sayfa boyanmadan önce (sürüm 80 · 173: tema seçimi kalktı, renkler cihazı izler) */
+try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");
 if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collarlog · Maaş Tablosu</title>
@@ -16,244 +15,226 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=79">
+<link rel="stylesheet" href="app.css?v=80">
+<style>
+.sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
+.sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:15px !important;color:var(--ink-2);margin-bottom:-1px}
+.sp-serit a.on{border-bottom-color:var(--vurgu-gun, #e0782f) !important;font-weight:700 !important;color:var(--ink) !important;box-shadow:none !important}
+.pc-cubuk{border-bottom:0}
+.pc-cubuk{position:sticky;top:var(--ust-y,60px);z-index:4;background:var(--bg);margin:-6px -4px 14px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.pc-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pc-ust .bos{flex:1}
+.fs{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 4px 0 10px;height:34px;font-size:13px}
+.fs label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:0;white-space:nowrap}
+.fs select,.fs input{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);height:32px;padding:0 4px;box-shadow:none;outline:none;width:auto;min-width:0}
+.fs.ara input{width:170px}
+.pc-kutular{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pc-kutular .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.pc-kutular .k span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.pc-kutular .k b{display:block;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pc-kutular .k i{font-style:normal;font-size:12px;color:var(--ink-3)}
+.pc-kutular .k.uyar{border-color:#e9b25a;background:var(--warn-soft);cursor:pointer}
+.pc-kart{padding:0;overflow:hidden}
+.mt{width:100%}.mt th,.mt td{padding:11px 12px;text-align:left;vertical-align:middle}
+.mt td.n,.mt th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mt td small{display:block;color:var(--ink-3);font-size:11.5px}
+.mt tr.grup td{background:var(--card-2);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 12px}
+.mt .deg{font-size:12px;color:var(--good, #2e7d4f)}
+.mt tr.duz td{background:var(--accent-soft)}
+.mt tr.duz-alt td{background:var(--accent-soft);padding-top:0}
+.duz-f{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.duz-f .field{margin:0}.duz-f input{width:130px}
+.zam{margin-bottom:14px;border-color:var(--accent)}
+.zam-bas{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.zam-s{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.zam-s .field{margin:0}
+.mt tr.gecmis td{background:var(--card-2);padding-top:4px}
+.gc{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px}.gc span{color:var(--ink-3)}
+.mt-not{font-size:12.5px;color:var(--ink-3);margin:12px 2px 0;line-height:1.5}
+@media (max-width:900px){ .pc-kutular{grid-template-columns:1fr 1fr} .pc-cubuk{position:static} }
+@media (prefers-color-scheme:dark){ .pc-kutular .k.ana{background:#1a6f8f} }
+.zam-ozet{flex:1;min-width:220px;font-size:13px;background:var(--card-2);border-radius:8px;padding:8px 12px}
+</style>
 </head>
 <body>
-
-
 <div id="sp-icerik">
-  <div id="scr-main">
-    <div class="card">
-      <h3>Maaşlar</h3>
-      <div class="note">Ücretler <b>net</b> (çalışanın eline geçen) girilir. Bir ücreti değiştirince eskisi silinmez:
-        yeni ücret seçtiğiniz tarihten başlar, önceki aylar eski ücretle hesaplanmaya devam eder.</div>
-      <div class="row">
-        <div class="field"><label for="f-date">Listelenen tarih</label><input id="f-date" type="date"></div>
-        <div class="field"><label for="f-valid">Değişiklikler şu tarihten geçerli</label><input id="f-valid" type="date"></div>
-        <button class="btn" id="btn-save-all" type="button">Değişiklikleri kaydet</button>
-      </div>
-      <div id="msg"></div>
-    </div>
-
-    <div class="card">
-      <h3>Toplu zam</h3>
-      <div class="note">Seçilen gruba yüzde zam uygular; herkesin mevcut maaşı üzerinden yeni satır açar.</div>
-      <div class="row">
-        <div class="field"><label for="z-kind">Kime</label>
-          <select id="z-kind">
-            <option value="">Tüm personel</option>
-            <option value="santiye_sefi">Şantiye şefleri</option>
-            <option value="sondor">Sondörler</option>
-            <option value="yardimci">Yardımcılar</option>
-            <option value="sofor">Şoförler</option>
-          </select></div>
-        <div class="field"><label for="z-pct">Yüzde</label><input id="z-pct" type="number" inputmode="decimal" style="width:100px" placeholder="25"></div>
-        <div class="field"><label for="z-date">Geçerlilik</label><input id="z-date" type="date"></div>
-        <button class="btn" id="btn-raise" type="button">Zammı uygula</button>
-      </div>
-      <div id="zam-msg"></div>
-    </div>
-
-    <div class="card">
-      <h3>Personel maaş listesi</h3>
-      <div class="note">Net ücreti değiştirip yukarıdaki "Değişiklikleri kaydet"e basın.
-        <b>İşveren katsayısı</b>: net ücretin şirkete toplam maliyetini bulmak için çarpan
-        (SGK işveren payı, vergiler vb.). Örnek: net ₺50.000, katsayı 1,6 → işverene maliyet ₺80.000.
-        İşçilik maliyeti ve kârlılık bu maliyetle hesaplanır; puantajdaki "hak edilen" ise net ücretle.</div>
-      <div class="row" id="filtre">
-        <div class="field grow"><label for="t-ara">Ara</label><input id="t-ara" type="search" placeholder="Ad soyad"></div>
-        <div class="field"><label for="t-santiye">Şantiye</label><select id="t-santiye"><option value="">Hepsi</option><option value="-">Merkez ofis</option></select></div>
-        <div class="field"><label for="t-gorev">Görev</label><select id="t-gorev"><option value="">Hepsi</option></select></div>
-        <div class="field"><label for="t-eksik"><input id="t-eksik" type="checkbox"> Yalnız ücreti girilmemiş</label></div>
-      </div>
-      <div id="t-say" class="note"></div>
-      <div class="scroll" id="tablo"></div>
-    </div>
-
-    <div class="card">
-      <h3>İşçilik maliyeti</h3>
-      <div class="note">Puantaj ile maaşların kesişimi. Günlükçüde çalışılan gün, aylıkçıda ayın gün oranı esas alınır.</div>
-      <div class="row">
-        <div class="field"><label for="c-project">Proje</label><select id="c-project"></select></div>
-        <div class="field"><label for="c-from">Başlangıç</label><input id="c-from" type="date"></div>
-        <div class="field"><label for="c-to">Bitiş</label><input id="c-to" type="date"></div>
-        <button class="btn ghost" id="btn-cost" type="button">Hesapla</button>
-      </div>
-      <div id="cost-out" style="margin-top:12px"></div>
+  <!-- ============================================================
+       MAAŞ TABLOSU — sürüm 80 · 180. dosya
+       ============================================================
+       Maaş tablosuna dört şey için bakılır: kim ne kazanıyor, ücreti
+       girilmemiş kim var (işçilik maliyetinde 0 sayılıyor), ücret
+       değiştirmek / zam (geçerlilik tarihiyle, eskisi silinmeden) ve
+       şirkete maliyet (net × işveren katsayısı, 179).
+       Tablo OKUNUR; düzenleme satırın altında açılır. Eskiden bütün
+       liste baştan düzenleme kutusuydu, yanlışlıkla değişen tutar fark
+       edilmiyordu.
+       Katsayı: kişide boşsa şirket ayarı (Ayarlar › Şirket).
+       ============================================================ -->
+  <div class="pc-cubuk">
+    <div class="pc-ust">
+      <div class="fs ara"><label for="t-ara">Ara</label><input id="t-ara" type="search" placeholder="Ad soyad"></div>
+      <div class="fs"><label for="t-santiye">Şantiye</label><select id="t-santiye"><option value="">Hepsi</option><option value="-">Şantiyesiz</option></select></div>
+      <div class="fs"><label for="t-gorev">Görev</label><select id="t-gorev"><option value="">Hepsi</option></select></div>
+      <div class="fs"><label for="t-durum">Durum</label><select id="t-durum"><option value="">Hepsi</option><option value="yok">Ücreti girilmemiş</option><option value="yeni">Son 3 ayda değişen</option></select></div>
+      <span class="bos"></span>
+      <button class="btn gh sm" type="button" id="btn-zam-ac">Toplu zam</button>
+      <button class="btn gh sm" type="button" id="btn-excel">Excel'e aktar</button>
     </div>
   </div>
+  <div id="m-msg"></div>
+  <div class="pc-kutular" id="mk"></div>
+  <div class="card zam" id="zam" hidden>
+    <div class="zam-bas"><b>Toplu zam</b><span class="hint">Seçilen gruba yüzde zam. Her kişiye yeni ücret satırı açılır; eski ücretler silinmez.</span></div>
+    <div class="zam-s">
+      <div class="field"><label for="z-kind">Kime</label><select id="z-kind"><option value="">Herkes</option></select></div>
+      <div class="field"><label for="z-pct">Yüzde</label><input id="z-pct" type="number" step="0.1" value="" placeholder="25" style="width:90px"></div>
+      <div class="field"><label for="z-date">Geçerlilik</label><input id="z-date" type="date"></div>
+      <div class="zam-ozet" id="zam-ozet"></div>
+      <button class="btn" type="button" id="btn-zam">Zammı uygula</button><button class="btn gh" type="button" id="btn-zam-kapat">Vazgeç</button>
+    </div>
+    <div id="zam-msg"></div>
+  </div>
+  <div class="card pc-kart"><div class="scroll" id="tablo"><div class="hint" style="padding:16px">Yükleniyor…</div></div></div>
+  <div class="mt-not" id="mt-not"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=79"></script>
+<script src="app-shell.js?v=80"></script>
 <script>
 (function(){
 "use strict";
-var $=function(s){return document.querySelector(s);};
-var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
-var tl=function(n,d){ d=(d===undefined?2:d); return Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}); };
-var money=function(n){ return "₺"+Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:0}); };
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
-function msg(el,t,k){ el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
-var GOREV={yardimci:"Yardımcı", santiye_sefi:"Şantiye şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",ofis:"Merkez ofis",destek:"Destek",diger:"Diğer"};
-function iso(d){ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+var $ = function(s){ return document.querySelector(s); }, esc = SP.esc, msg = SP.msg, sb = null;
+var ROWS = [], EV = {}, SANT = {}, DUZ = null, GECMIS = null, KAT = 1, YAZAR = false;
+var money = function(n){ return "₺" + Number(n || 0).toLocaleString("tr-TR", {maximumFractionDigits:0}); };
+var kat = function(n){ return Number(n).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:3}); };
+var GOREV = {santiye_sefi:"Şantiye şefi", sondor:"Sondör", yardimci:"Yardımcı", sondor_yardimcisi:"Sondör yrd.", alt_eleman:"Alt eleman",
+  sofor:"Şoför", ofis:"Merkez ofis", formen:"Formen", destek:"Destek", diger:"Diğer"};
+var SIRA = {ofis:0, santiye_sefi:1, formen:2, sondor:3, yardimci:4, sondor_yardimcisi:4, sofor:5};
+var trd = function(s){ return s ? s.slice(8, 10) + "." + s.slice(5, 7) + "." + s.slice(0, 4) : "—"; };
+var iso = function(d){ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+var bugun = iso(new Date());
+var ayBasi = function(){ var d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth() + 1, 1)); };
+/* Günlükçüde aylık karşılık 26 gün (aylık özet için; puantaj gerçek günle hesaplar) */
+var aylik = function(r){ return r.amount == null ? 0 : r.wage_type === "gunluk" ? Number(r.amount) * 26 : Number(r.amount); };
+var uc = new Date(); uc.setMonth(uc.getMonth() - 3); var UC_AY = iso(uc);
 
-var sb=null, ROWS=[], EV={}, SANTIYE={};
-
-SP.boot({sayfa:"maaslar", baslik:"Maaş tablosu", hazir:function(){
-  sb = SP.sb;
-  if(!SP.girebilir()) SP.$$("button.btn").forEach(function(b){ if(b.id && b.id.indexOf("btn-")===0) b.disabled = true; });
-  boot();
-}});
-
-function boot(){
-  var today = iso(new Date());
-  var ayBasi = today.slice(0,8) + "01";
-  $("#f-date").value = today; $("#f-valid").value = ayBasi;
-  $("#z-date").value = ayBasi; $("#c-from").value = ayBasi; $("#c-to").value = today;
-  sb.rpc("bootstrap_data").then(function(r){
-    if(!r.error && r.data){
-      var sel = $("#c-project");
-      (r.data.projects||[]).forEach(function(p){
-        SANTIYE[p.id] = p.site_name||p.name;
-        var o=document.createElement("option"); o.value=p.id; o.textContent=(p.site_name||p.name); sel.appendChild(o);
-        var o2=o.cloneNode(true); $("#t-santiye").appendChild(o2); });
-    }
-    /* 171. dosya: şantiye süzgeci için kişinin bugünkü ataması. */
-    sb.from("project_assignments").select("personnel_id,project_id,from_date,to_date").then(function(a){
-        ((a && a.data) || []).forEach(function(x){
-          if((!x.from_date || x.from_date <= today) && (!x.to_date || x.to_date >= today)) EV[x.personnel_id] = x.project_id; });
-        loadTable();
-      });
-  });
-}
-
-function loadTable(){
-  msg($("#msg"), "Yükleniyor…");
-  sb.rpc("wage_table", {p_date:$("#f-date").value}).then(function(r){
-    if(r.error){ msg($("#msg"), esc(r.error.message), "err"); return; }
-    ROWS = r.data || [];
-    msg($("#msg"), "");
-    render();
-  });
-}
-$("#f-date").addEventListener("change", loadTable);
-["#t-ara","#t-santiye","#t-gorev","#t-eksik"].forEach(function(k){
-  $(k).addEventListener(k === "#t-ara" ? "input" : "change", suz); });
-
-/* Süzgeç satırları gizler, yeniden çizmez — süzgeci değiştirmek
-   girilmiş ama kaydedilmemiş tutarları silmesin. */
 function suz(){
-  var ara = $("#t-ara").value.trim().toLocaleLowerCase("tr"), sa = $("#t-santiye").value,
-      go = $("#t-gorev").value, ek = $("#t-eksik").checked, n = 0;
-  $$("#tablo tbody tr").forEach(function(tr){
-    var r = ROWS[Number(tr.dataset.i)];
-    var ok = (!ara || String(r.name).toLocaleLowerCase("tr").indexOf(ara) >= 0) &&
-             (!sa || (sa === "-" ? r.merkez : EV[r.personnel_id] === sa)) &&
-             (!go || r.kind === go) && (!ek || r.amount == null);
-    tr.hidden = !ok; if(ok) n++;
-  });
-  $("#t-say").textContent = n === ROWS.length ? ROWS.length + " kişi" : n + " / " + ROWS.length + " kişi gösteriliyor";
+  var a = $("#t-ara").value.trim().toLocaleLowerCase("tr"), sa = $("#t-santiye").value, g = $("#t-gorev").value, d = $("#t-durum").value;
+  return ROWS.filter(function(r){ return (!a || r.name.toLocaleLowerCase("tr").indexOf(a) >= 0) &&
+    (!sa || (sa === "-" ? !EV[r.personnel_id] : EV[r.personnel_id] === sa)) && (!g || r.kind === g) &&
+    (!d || (d === "yok" ? r.amount == null : (r.onceki && r.onceki.length && r.valid_from >= UC_AY))); });
 }
-
-function render(){
-  if(!ROWS.length){ $("#tablo").innerHTML = '<div class="note">Personel bulunamadı.</div>'; return; }
-  var eksik = ROWS.filter(function(r){ return r.amount == null; }).length;
-  var gs = $("#t-gorev"), secili = gs.value, var_ = {};
-  ROWS.forEach(function(r){ var_[r.kind] = 1; });
-  gs.innerHTML = '<option value="">Hepsi</option>' + Object.keys(var_).map(function(k){
-    return '<option value="'+esc(k)+'">'+esc(GOREV[k]||k)+'</option>'; }).join("");
-  gs.value = var_[secili] ? secili : "";
-  var html = '<table><thead><tr><th>Ad Soyad</th><th>Görev</th><th>Şantiye</th><th>Tür</th><th>Net ücret</th>' +
-    '<th title="Net ücretin şirkete maliyeti için çarpan (SGK işveren payı vb.)">İşveren katsayısı</th><th>İşverene maliyet</th><th>Geçerlilik</th><th>Geçmiş</th></tr></thead><tbody>';
-  ROWS.forEach(function(r, i){
-    html += '<tr data-i="'+i+'">' +
-      '<td>'+esc(r.name)+'</td>' +
-      '<td class="hist">'+(GOREV[r.kind]||r.kind)+'</td>' +
-      '<td class="hist">'+(r.merkez ? 'Merkez ofis' : esc(SANTIYE[EV[r.personnel_id]] || '—'))+'</td>' +
-      '<td><select data-f="wage_type"><option value="aylik"'+(r.wage_type==="gunluk"?"":" selected")+'>Aylık</option>' +
-          '<option value="gunluk"'+(r.wage_type==="gunluk"?" selected":"")+'>Günlük</option></select></td>' +
-      '<td><input data-f="amount" type="number" inputmode="decimal" value="'+(r.amount==null?"":r.amount)+'" placeholder="girilmedi"></td>' +
-      '<td><input data-f="factor" type="number" step="0.01" style="width:78px" value="'+(r.factor==null?"1":r.factor)+'"></td>' +
-      '<td class="num">'+(r.maliyet==null?"—":money(r.maliyet))+'</td>' +
-      '<td class="hist">'+(r.valid_from||"—")+'</td>' +
-      '<td class="hist">'+((r.onceki&&r.onceki.length)?(r.onceki.slice(0,2).map(function(h){
-            return h.tarih+": "+money(h.tutar); }).join("<br>")):"—")+'</td></tr>';
+function ciz(){
+  var l = suz(), ucretli = ROWS.filter(function(r){ return r.amount != null; }), yok = ROWS.length - ucretli.length;
+  var net = ucretli.reduce(function(a, r){ return a + aylik(r); }, 0), mal = ucretli.reduce(function(a, r){ return a + aylik(r) * (Number(r.factor) || 1); }, 0);
+  $("#mk").innerHTML = '<div class="k"><span>Personel</span><b>' + ROWS.length + '</b><i>' + ucretli.length + ' kişinin ücreti girili</i></div>' +
+    '<div class="k"><span>Aylık net ücret</span><b>' + money(net) + '</b><i>günlükçüler 26 günle</i></div>' +
+    '<div class="k"><span>İşverene aylık maliyet</span><b>' + money(mal) + '</b><i>şirket katsayısı ' + kat(KAT) + ' · Ayarlar › Şirket</i></div>' +
+    '<div class="k' + (yok ? ' uyar' : '') + '" id="k-yok"><span>Ücreti girilmemiş</span><b>' + yok + '</b><i>' + (yok ? 'basınca listelenir · işçilik maliyetinde 0 sayılır' : 'hepsi girili') + '</i></div>';
+  var kol = YAZAR ? 8 : 7;
+  var h = '<table class="mt"><thead><tr><th>Ad soyad</th><th>Şantiye</th><th>Tür</th><th class="n">Net ücret</th><th class="n">İşverene maliyet</th><th>Geçerli</th><th>Son değişiklik</th>' + (YAZAR ? '<th></th>' : '') + '</tr></thead><tbody>', son = null;
+  l.sort(function(a, b){ return ((SIRA[a.kind] == null ? 9 : SIRA[a.kind]) - (SIRA[b.kind] == null ? 9 : SIRA[b.kind])) || a.name.localeCompare(b.name, "tr"); }).forEach(function(r){
+    if(r.kind !== son){ son = r.kind; var grp = l.filter(function(x){ return x.kind === son; }), gu = grp.filter(function(x){ return x.amount != null; });
+      h += '<tr class="grup"><td colspan="' + kol + '">' + esc(GOREV[son] || son) + ' · ' + grp.length + ' kişi' + (gu.length ? ' · aylık ' + money(gu.reduce(function(a, x){ return a + aylik(x); }, 0)) : '') + '</td></tr>'; }
+    var o = (r.onceki || [])[0], fark = o && r.amount && Number(o.tutar) ? Math.round((r.amount / o.tutar - 1) * 100) : null;
+    var duz = DUZ === r.personnel_id, ozel = r.kisi_factor != null;
+    h += '<tr' + (duz ? ' class="duz"' : '') + '><td><b>' + esc(r.name) + '</b><small>' + esc(GOREV[r.kind] || r.kind) + '</small></td>' +
+      '<td>' + (EV[r.personnel_id] ? esc(SANT[EV[r.personnel_id]] || '—') : '<span class="hint">—</span>') + '</td>' +
+      '<td>' + (r.amount == null ? '—' : r.wage_type === "gunluk" ? 'Günlük' : 'Aylık') + '</td>' +
+      '<td class="n">' + (r.amount == null ? '<span class="pill warn">girilmemiş</span>' : '<b>' + money(r.amount) + '</b>') + '</td>' +
+      '<td class="n">' + (r.amount == null ? '—' : money(r.amount * (Number(r.factor) || 1)) + '<small>× ' + kat(r.factor || 1) + (ozel ? ' · kişiye özel' : '') + '</small>') + '</td>' +
+      '<td>' + trd(r.valid_from) + '</td>' +
+      '<td>' + (o ? '<span class="deg">' + (fark >= 0 ? '+' : '') + '%' + fark + '</span><small>önceki ' + money(o.tutar) + '</small>' : '<span class="hint">—</span>') + '</td>' +
+      (YAZAR ? '<td style="text-align:right;white-space:nowrap">' + (duz ? '' : '<button class="btn gh sm" type="button" data-duz="' + r.personnel_id + '">' + (r.amount == null ? 'Ücret gir' : 'Düzenle') + '</button> ') +
+        (r.onceki && r.onceki.length ? '<button class="btn gh sm" type="button" data-gecmis="' + r.personnel_id + '">Geçmiş (' + r.onceki.length + ')</button>' : '') + '</td>' : '') + '</tr>';
+    if(GECMIS === r.personnel_id) h += '<tr class="gecmis"><td colspan="' + kol + '"><div class="gc">' + [{tarih:r.valid_from, tutar:r.amount, tur:r.wage_type, not:"geçerli"}].concat(r.onceki || []).map(function(x){
+      return '<div><b>' + money(x.tutar) + '</b> <span>' + (x.tur === "gunluk" ? "günlük" : "aylık") + ' · ' + trd(x.tarih) + "'den" + (x.not ? ' · ' + esc(x.not) : '') + '</span></div>'; }).join("") + '</div></td></tr>';
+    if(duz) h += '<tr class="duz-alt"><td colspan="' + kol + '"><div class="duz-f">' +
+      '<div class="field"><label for="d-tur">Tür</label><select id="d-tur"><option value="aylik"' + (r.wage_type !== "gunluk" ? ' selected' : '') + '>Aylık</option><option value="gunluk"' + (r.wage_type === "gunluk" ? ' selected' : '') + '>Günlük</option></select></div>' +
+      '<div class="field"><label for="d-tutar">Yeni net ücret</label><input id="d-tutar" type="number" step="0.01" min="0" inputmode="decimal" value="' + (r.amount || '') + '"></div>' +
+      '<div class="field"><label for="d-kat">İşveren katsayısı</label><input id="d-kat" inputmode="decimal" placeholder="' + kat(KAT) + ' (şirket)" value="' + (ozel ? String(r.kisi_factor).replace(".", ",") : '') + '" style="width:130px"></div>' +
+      '<div class="field"><label for="d-tarih">Şu tarihten geçerli</label><input id="d-tarih" type="date" value="' + (r.amount == null ? (r.valid_from || bugun.slice(0, 8) + "01") : ayBasi()) + '" style="width:150px"></div>' +
+      '<span class="hint" style="flex:1;min-width:200px">Eski ücret silinmez; bu tarihten önceki günler eski ücretle hesaplanır. Katsayı boşsa şirket ayarı geçerli.</span>' +
+      '<button class="btn" type="button" data-kaydet="' + r.personnel_id + '">Kaydet</button><button class="btn gh" type="button" data-vaz>Vazgeç</button></div><div id="d-msg"></div></td></tr>';
   });
-  html += '</tbody></table>';
-  $("#tablo").innerHTML = html;
-  suz();
-  if(eksik) msg($("#msg"), eksik + " kişinin maaşı girilmemiş. İşçilik maliyeti bu kişiler için sıfır sayılır.", "warn");
+  $("#tablo").innerHTML = l.length ? h + '</tbody></table>' : '<div class="hint" style="padding:16px">Süzgece uyan kimse yok.</div>';
 }
-
-$("#btn-save-all").addEventListener("click", function(){
-  var valid = $("#f-valid").value;
-  if(!valid){ msg($("#msg"), "Geçerlilik tarihi seçin.", "err"); return; }
-  var jobs = [];
-  $$("#tablo tbody tr").forEach(function(tr){
-    var i = Number(tr.dataset.i), r = ROWS[i];
-    var amount = tr.querySelector("[data-f='amount']").value;
-    var type = tr.querySelector("[data-f='wage_type']").value;
-    var factor = Number(tr.querySelector("[data-f='factor']").value || 1);
-    if(amount === "") return;
-    var degisti = (Number(amount) !== Number(r.amount)) || (type !== r.wage_type) ||
-                  (factor !== Number(r.factor||1)) || (r.valid_from == null);
-    if(!degisti) return;
-    jobs.push(sb.rpc("set_wage", {p_person:r.personnel_id, p_type:type, p_amount:Number(amount),
-                                  p_from:valid, p_factor:factor, p_note:null}));
+function zamOzet(){
+  var p = Number(String($("#z-pct").value).replace(",", ".")) || 0, k = $("#z-kind").value;
+  var l = ROWS.filter(function(r){ return r.amount != null && (!k || r.kind === k); });
+  var art = l.reduce(function(a, r){ return a + aylik(r) * p / 100; }, 0);
+  $("#zam-ozet").innerHTML = p ? '<b>' + l.length + ' kişi</b> · aylık net ücret toplamı <b>+' + money(art) + '</b> artar · işverene maliyet +' + money(l.reduce(function(a, r){ return a + aylik(r) * p / 100 * (Number(r.factor) || 1); }, 0)) +
+    (ROWS.some(function(r){ return r.amount == null && (!k || r.kind === k); }) ? ' (ücreti girilmemiş kişiler dışarıda)' : '') : 'Yüzdeyi yazın.';
+}
+function yukle(){
+  return Promise.all([sb.rpc("wage_table", {p_date:bugun}), sb.rpc("isveren_katsayisi")]).then(function(r){
+    if(r[0].error){ $("#tablo").innerHTML = '<div class="msg err" style="margin:14px">' + esc(r[0].error.message) + '</div>'; return; }
+    ROWS = r[0].data || []; KAT = Number(r[1].data || 1);
+    $("#mt-not").innerHTML = 'Ücretler <b>net</b> girilir. <b>İşverene maliyet</b> = net × işveren katsayısı (şirket ayarı <b>' + kat(KAT) + '</b> · Ayarlar › Şirket; kişiye özel katsayı Düzenle’den). ' +
+      'İşçilik maliyeti ve Kârlılık bu rakamla; puantajdaki “ödenecek” net ücretle hesaplanır.';
+    var g = {}, sel = $("#t-gorev"), z = $("#z-kind");
+    ROWS.forEach(function(x){ g[x.kind] = 1; });
+    if(sel.options.length < 2) Object.keys(g).sort(function(a, b){ return (SIRA[a] == null ? 9 : SIRA[a]) - (SIRA[b] == null ? 9 : SIRA[b]); }).forEach(function(k){
+      [sel, z].forEach(function(s){ var o = document.createElement("option"); o.value = k; o.textContent = GOREV[k] || k; s.appendChild(o); }); });
+    ciz();
   });
-  if(!jobs.length){ msg($("#msg"), "Değişiklik yok.", "ok"); return; }
-  msg($("#msg"), jobs.length + " kayıt gönderiliyor…");
-  Promise.all(jobs).then(function(res){
-    var hata = res.filter(function(x){ return x.error; });
-    if(hata.length){ msg($("#msg"), esc(hata[0].error.message), "err"); return; }
-    msg($("#msg"), jobs.length + " maaş kaydedildi (" + valid + " tarihinden geçerli).", "ok");
-    loadTable();
-  });
-});
-
-$("#btn-raise").addEventListener("click", function(){
-  var pct = Number($("#z-pct").value), d = $("#z-date").value;
-  if(!pct || !d){ msg($("#zam-msg"), "Yüzde ve geçerlilik tarihi gerekli.", "err"); return; }
-  msg($("#zam-msg"), "Uygulanıyor…");
-  sb.rpc("raise_wages", {p_percent:pct, p_from:d, p_kind:$("#z-kind").value || null}).then(function(r){
-    if(r.error){ msg($("#zam-msg"), esc(r.error.message), "err"); return; }
-    msg($("#zam-msg"), r.data + " kişiye %" + pct + " zam uygulandı (" + d + " tarihinden geçerli).", "ok");
-    $("#f-date").value = d; loadTable();
-  });
-});
-
-$("#btn-cost").addEventListener("click", function(){
-  if(!$("#c-project").value){ msg($("#msg"), "Proje seçin.", "err"); return; }
-  $("#cost-out").innerHTML = '<div class="note">Hesaplanıyor…</div>';
-  sb.rpc("labor_cost", {p_project:$("#c-project").value, p_from:$("#c-from").value, p_to:$("#c-to").value})
-    .then(function(r){
-      if(r.error){ $("#cost-out").innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
-      var d = r.data;
-      var html = '<div class="tiles">' +
-        '<div class="tile"><div class="k">Toplam işçilik</div><div class="v num">'+money(d.toplam)+'</div></div>' +
-        '<div class="tile"><div class="k">Kişi</div><div class="v num">'+d.kisi+'</div></div>' +
-        '<div class="tile"><div class="k">Maaşı girilmemiş</div><div class="v num">'+d.maassiz+'</div></div>' +
-        '</div>';
-      if((d.gorev_bazli||[]).length){
-        html += '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Görev</th><th>Kişi</th><th>Maliyet</th></tr></thead><tbody>' +
-          d.gorev_bazli.map(function(x){
-            return '<tr><td>'+(GOREV[x.kind]||x.kind)+'</td><td class="num">'+x.kisi+'</td><td class="num">'+money(x.maliyet)+'</td></tr>';
-          }).join("") + '</tbody></table></div>';
-      }
-      if((d.satirlar||[]).length){
-        html += '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Ad</th><th>Tür</th><th>Tutar</th>' +
-          '<th>Çalıştı</th><th>Kayıtlı gün</th><th>Maliyet</th></tr></thead><tbody>' +
-          d.satirlar.map(function(x){
-            return '<tr><td>'+esc(x.name)+'</td><td>'+(x.wage_type==="gunluk"?"Günlük":"Aylık")+'</td>' +
-              '<td class="num">'+(x.amount==null?'<span class="pill warn">girilmedi</span>':money(x.amount))+'</td>' +
-              '<td class="num">'+x.calisti+'</td><td class="num">'+x.gun+'</td>' +
-              '<td class="num"><b>'+money(x.maliyet)+'</b></td></tr>';
-          }).join("") + '</tbody></table></div>';
-      }
-      $("#cost-out").innerHTML = html;
+}
+function excel(){
+  var yap = function(){
+    var b = [["Ad soyad", "Görev", "Şantiye", "Tür", "Net ücret", "İşveren katsayısı", "İşverene maliyet", "Geçerli"]];
+    suz().forEach(function(r){ b.push([r.name, GOREV[r.kind] || r.kind, EV[r.personnel_id] ? SANT[EV[r.personnel_id]] || "" : "", r.amount == null ? "" : r.wage_type === "gunluk" ? "günlük" : "aylık",
+      r.amount, r.amount == null ? null : Number(r.factor || 1), r.amount == null ? null : Math.round(r.amount * (Number(r.factor) || 1) * 100) / 100, r.valid_from || ""]); });
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b), "Maaş tablosu");
+    XLSX.writeFile(wb, "Maaş tablosu " + trd(bugun) + ".xlsx");
+  };
+  if(window.XLSX) return yap();
+  var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = yap; document.head.appendChild(sc);
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var d = e.target.closest("[data-duz]"); if(d){ DUZ = d.dataset.duz; GECMIS = null; ciz(); var t = $("#d-tutar"); if(t) t.focus(); return; }
+  var g = e.target.closest("[data-gecmis]"); if(g){ GECMIS = GECMIS === g.dataset.gecmis ? null : g.dataset.gecmis; ciz(); return; }
+  if(e.target.closest("[data-vaz]")){ DUZ = null; ciz(); return; }
+  var k = e.target.closest("[data-kaydet]");
+  if(k){
+    var tutar = Number($("#d-tutar").value), kt = $("#d-kat").value.trim().replace(",", "."), tarih = $("#d-tarih").value;
+    if(!(tutar > 0)){ msg($("#d-msg"), "Net ücreti yazın.", "err"); $("#d-tutar").focus(); return; }
+    if(kt !== "" && !(Number(kt) >= 1 && Number(kt) <= 5)){ msg($("#d-msg"), "Katsayı 1 ile 5 arasında olmalı (boşsa şirket ayarı).", "err"); return; }
+    if(!tarih){ msg($("#d-msg"), "Geçerlilik tarihini seçin.", "err"); return; }
+    k.disabled = true; msg($("#d-msg"), "Kaydediliyor…");
+    sb.rpc("set_wage", {p_person:k.dataset.kaydet, p_type:$("#d-tur").value, p_amount:tutar, p_from:tarih, p_factor:kt === "" ? null : Number(kt), p_note:null}).then(function(r){
+      if(r.error){ k.disabled = false; msg($("#d-msg"), esc(r.error.message), "err"); return; }
+      var ad = (ROWS.filter(function(x){ return x.personnel_id === k.dataset.kaydet; })[0] || {}).name;
+      DUZ = null; yukle().then(function(){ msg($("#m-msg"), esc(ad || "Ücret") + " kaydedildi — " + trd(tarih) + "'den geçerli." + (tarih > bugun ? " Bugün eski ücret gösteriliyor." : ""), "ok"); });
     });
+    return;
+  }
+  if(e.target.id === "btn-zam-ac"){ $("#zam").hidden = !$("#zam").hidden; if(!$("#z-date").value) $("#z-date").value = ayBasi(); zamOzet(); return; }
+  if(e.target.id === "btn-zam-kapat"){ $("#zam").hidden = true; return; }
+  if(e.target.id === "btn-excel"){ excel(); return; }
+  if(e.target.id === "btn-zam"){
+    var p = Number(String($("#z-pct").value).replace(",", ".")), dt = $("#z-date").value, kd = $("#z-kind").value;
+    if(!p){ msg($("#zam-msg"), "Yüzdeyi yazın.", "err"); return; }
+    if(!dt){ msg($("#zam-msg"), "Geçerlilik tarihini seçin.", "err"); return; }
+    var b = e.target; b.disabled = true; msg($("#zam-msg"), "Uygulanıyor…");
+    sb.rpc("raise_wages", {p_percent:p, p_from:dt, p_kind:kd || null}).then(function(r){
+      b.disabled = false;
+      if(r.error){ msg($("#zam-msg"), esc(r.error.message), "err"); return; }
+      $("#zam").hidden = true; yukle().then(function(){ msg($("#m-msg"), r.data + " kişiye %" + p + " zam — " + trd(dt) + "'den geçerli.", "ok"); });
+    });
+    return;
+  }
+  if(e.target.closest("#k-yok")){ $("#t-durum").value = "yok"; ciz(); }
 });
+["#t-santiye", "#t-gorev", "#t-durum"].forEach(function(k){ $(k).addEventListener("change", ciz); }); $("#t-ara").addEventListener("input", ciz);
+["#z-pct", "#z-kind"].forEach(function(k){ $(k).addEventListener("input", zamOzet); $(k).addEventListener("change", zamOzet); });
+SP.boot({sayfa:"maaslar", baslik:"Maaş tablosu", hazir:function(er, izin){
+  sb = SP.sb;
+  YAZAR = SP.girebilir();
+  if(!YAZAR){ $("#btn-zam-ac").hidden = true; }
+  Promise.all([sb.rpc("bootstrap_data"), sb.from("project_assignments").select("personnel_id,project_id,from_date,to_date")]).then(function(r){
+    ((r[0].data && r[0].data.projects) || []).forEach(function(p){ SANT[p.id] = p.site_name || p.name; var o = document.createElement("option"); o.value = p.id; o.textContent = SANT[p.id]; $("#t-santiye").appendChild(o); });
+    (r[1].data || []).forEach(function(x){ if((!x.from_date || x.from_date <= bugun) && (!x.to_date || x.to_date >= bugun) && x.personnel_id) EV[x.personnel_id] = x.project_id; });
+    yukle();
+  });
+}});
 })();
 </script>
 </body>

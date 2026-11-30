@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "79";
+var SURUM = "80";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -235,7 +235,7 @@ var SAYFALAR = [
      (menüde satırı yok — "gizli"; kırıntı "Ayarlar / Şirket bilgileri"). */
   {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Kayıtlar"},
   {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Kadro ve ekipman", i:"ofis", g:"Kayıtlar"},
-  {k:"sirketbilgi", d:"yonetim.html?bolum=bilgi", ad:"Şirket bilgileri", i:"ofis", g:"Ayarlar",
+  {k:"sirketbilgi", d:"ayarlar.html#sirket", ad:"Şirket bilgileri", i:"ofis", g:"Ayarlar",
                  yetki:"tanimlar", gizli:1},
   {k:"kullanicilar", d:"kullanicilar.html", ad:"Kullanıcılar", i:"kisi",
                  g:"Kayıtlar", yok:1},
@@ -243,8 +243,8 @@ var SAYFALAR = [
   /* AYARLAR — YENİ SATIR, ad değişikliği değil. Bugüne kadar ayarlara
      yalnız üst çubuktaki kullanıcı adına basarak giriliyordu; menüde
      hiç satırı yoktu, yani kimse bulamıyordu. Üstteki kısayol duruyor. */
-  {k:"ayarlar",  d:"#ayarlar",       ad:"Ayarlar",            i:"ayar",   g:"Ayarlar",
-                 eylem:"ayarlar", herkes:1},
+  /* Sürüm 80 · 173: Ayarlar sağdan açılan pencere değil, sayfa. */
+  {k:"ayarlar",  d:"ayarlar.html",   ad:"Ayarlar",            i:"ayar",   g:"Ayarlar", herkes:1},
 
   {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"}
 ];
@@ -265,7 +265,8 @@ function sil(k){ try{ localStorage.removeItem(k); }catch(e){} }
    Üç durum: "" (cihazı takip et) · "acik" · "koyu".
    Sayfa boyanmadan önce <head> içindeki küçük betik uygular; buradaki
    işlevler yalnız kullanıcı değiştirince çalışır. */
-function temaOku(){ return oku("sp_tema"); }
+function temaOku(){ return ""; }
+sil("sp_tema"); document.documentElement.removeAttribute("data-tema");
 function temaYaz(v){
   if(v){ yaz("sp_tema", v); document.documentElement.setAttribute("data-tema", v); }
   else { sil("sp_tema"); document.documentElement.removeAttribute("data-tema"); }
@@ -328,7 +329,7 @@ function kabukKur(){
   else { var d=document.createElement("div"); d.id="sp-icerik"; d.className="sp-icerik";
          $(".sp-main", s).appendChild(d); }
   $("#sp-icerik").classList.add("sp-icerik");
-  $("#sp-kisi").addEventListener("click", ayarlarAc);
+  $("#sp-kisi").addEventListener("click", function(){ location.href = "ayarlar.html"; });
   return s;
 }
 
@@ -346,98 +347,9 @@ function ayarSegment(ad, secenekler, simdi, uygula){
     }).join("") + '</div>';
 }
 
-function ayarlarAc(){
-  if($("#sp-ayar")) return;
-  var e = erisim || {};
-  var posta = e.eposta || OTURUM.email || "";
-  var d = document.createElement("div");
-  d.className = "ayar-ort"; d.id = "sp-ayar";
-  d.innerHTML =
-    '<div class="ayar-kut" role="dialog" aria-modal="true" aria-label="Ayarlar">' +
-      '<div class="ayar-bas"><h2>AYARLAR</h2>' +
-        '<button class="kapa" type="button" id="ay-kapa" aria-label="Kapat">×</button></div>' +
-      '<div class="ayar-govde">' +
-
-        '<section class="ayar-blok"><h3>Görünüm</h3>' +
-          ayarSegment("Tema", [["","Sistem"],["acik","Açık"],["koyu","Koyu"]], temaOku(), "tema") +
-          '<div style="height:14px"></div>' +
-          ayarSegment("Yazı boyutu", [["","Normal"],["buyuk","Büyük"]], yaziOku(), "yazi") +
-        '</section>' +
-
-        '<section class="ayar-blok"><h3>Hesap</h3>' +
-          '<div class="ayar-sat"><span class="k">Kullanıcı</span>' +
-            '<span class="v">'+esc(e.kullanici||"—")+'</span></div>' +
-          (posta ? '<div class="ayar-sat"><span class="k">E-posta</span>' +
-            '<span class="v">'+esc(posta)+'</span></div>' : "") +
-          '<div class="ayar-sat"><span class="k">Rol</span>' +
-            '<span class="v"><span class="pill">'+esc(e.rol_adi||"—")+'</span></span></div>' +
-          (e.firma ? '<div class="ayar-sat"><span class="k">Firma</span>' +
-            '<span class="v">'+esc(e.firma)+'</span></div>' : "") +
-          '<div style="margin-top:11px"><button class="btn gh sm" type="button" id="ay-sifre">' +
-            'Şifre değiştir</button></div>' +
-          '<div id="ay-sifre-msg"></div>' +
-        '</section>' +
-
-        /* Sürüm 79 · 170: Şirket bilgileri buradan (bir kere girilir, nadiren değişir) */
-        ((e.sayfalar || {}).tanimlar ? '<section class="ayar-blok"><h3>Şirket</h3>' +
-          '<div class="ayar-sat"><span class="k">Şirket bilgileri</span>' +
-            '<span class="v"><a class="btn gh sm" href="yonetim.html?bolum=bilgi">Aç</a></span></div>' +
-          '<div class="ayar-not">Ünvan, vergi no, adres, logo — hakediş ve raporların başlığında çıkar.</div>' +
-        '</section>' : '') +
-
-        '<section class="ayar-blok"><h3>Dil ve bölge</h3>' +
-          '<label class="ayar-not" for="ay-dil">Dil</label>' +
-          '<select id="ay-dil"><option value="tr-TR">Türkçe</option></select>' +
-        '</section>' +
-
-        '<section class="ayar-blok">' +
-          '<div style="display:flex;align-items:center;gap:10px">' +
-            '<div><div style="font-size:13.5px">Sürüm 2.0</div>' +
-            '<div class="hint">Sondaj Panel</div></div>' +
-            '<button class="btn gh sm teh" type="button" id="ay-cikis" ' +
-              'style="margin-inline-start:auto">Çıkış</button></div>' +
-        '</section>' +
-
-      '</div></div>';
-  document.body.appendChild(d);
-
-  var kapat = function(){ d.remove(); };
-  $("#ay-kapa", d).addEventListener("click", kapat);
-  d.addEventListener("click", function(ev){ if(ev.target === d) kapat(); });
-  document.addEventListener("keydown", function esc1(ev){
-    if(ev.key === "Escape"){ kapat(); document.removeEventListener("keydown", esc1); }
-  });
-
-  $$(".segment", d).forEach(function(seg){
-    seg.addEventListener("click", function(ev){
-      var b = ev.target.closest("button[data-v]"); if(!b) return;
-      var v = b.getAttribute("data-v");
-      if(seg.getAttribute("data-seg") === "tema") temaYaz(v); else yaziYaz(v);
-      $$("button", seg).forEach(function(x){
-        x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    });
-  });
-
-  var dsel = $("#ay-dil", d);
-  if(dsel){ dsel.value = BICIM.dil;
-    dsel.addEventListener("change", function(){ yaz("sp_dil", dsel.value); location.reload(); }); }
-
-  $("#ay-sifre", d).addEventListener("click", function(){
-    var m = $("#ay-sifre-msg", d);
-    if(!sb || !posta){ msg(m, "Şifre değişikliği için e-posta adresi bulunamadı.", "err"); return; }
-    msg(m, "Gönderiliyor…");
-    sb.auth.resetPasswordForEmail(posta).then(function(r){
-      if(r.error) msg(m, esc(r.error.message), "err");
-      else msg(m, "Şifre bağlantısı e-postanıza gönderildi.", "ok");
-    }).catch(function(x){ msg(m, esc(String(x && x.message || x)), "err"); });
-  });
-
-  $("#ay-cikis", d).addEventListener("click", function(){
-    if(!sb){ location.reload(); return; }
-    sb.auth.signOut().then(function(){ location.reload(); });
-  });
-}
-
+/* Sürüm 80 · 173: Ayarlar penceresi (ayarlarAc) kalktı; ayarlar.html
+   sayfası onun yerinde. Tema seçimi de kalktı: renkler cihazın açık /
+   koyu ayarını izler. Eskiden kaydedilmiş tema seçimi temizlenir. */
 function tamEkran(html){
   var d = document.createElement("div");
   d.className = "sp-tam"; d.innerHTML = html;
@@ -659,7 +571,7 @@ function menuKur(){
       var a = e.target.closest ? e.target.closest("a[data-eylem]") : null;
       if(!a) return;
       e.preventDefault();
-      if(a.getAttribute("data-eylem") === "ayarlar") ayarlarAc();
+      if(a.getAttribute("data-eylem") === "ayarlar") location.href = "ayarlar.html";
     });
   }
 }
@@ -870,6 +782,11 @@ function yetkiAl(){
     AYAR.anaSayfa = AYAR.sayfa;
     var izin = (erisim.sayfalar || {})[AYAR.sayfa];
     if(!izin){
+      /* Her rolün girdiği sayfa (Ayarlar) */
+      var hk = SAYFALAR.filter(function(x){ return x.k === AYAR.sayfa && x.herkes; })[0];
+      if(hk) izin = "gor";
+    }
+    if(!izin){
       var buSayfa = SAYFALAR.filter(function(x){ return x.k === AYAR.sayfa; })[0];
       if(buSayfa && buSayfa.yetki) izin = (erisim.sayfalar || {})[buSayfa.yetki];
     }
@@ -891,6 +808,7 @@ function yetkiAl(){
     bicimKur();
     $("#sp-shell").hidden = false;
     menuKur(); ustKur(); esSeridiKur();
+    if(erisim && !erisim.eposta && OTURUM.email) erisim.eposta = OTURUM.email;
     if(typeof AYAR.hazir === "function") AYAR.hazir(erisim, izin);
   }).catch(function(e){
     kurulumEkrani("Sunucuya ulaşılamadı: " + (e && e.message ? e.message : e) +
@@ -1113,7 +1031,7 @@ var API = {
   sayfaVar: function(k){ return !!(erisim && erisim.sayfalar && erisim.sayfalar[k]); },
   modulVar: function(m){ return !!(erisim && (erisim.moduller||[]).indexOf(m) > -1); },
   arac: function(html){ var e = $("#sp-arac"); if(e) e.innerHTML = html; },
-  ayarlar: ayarlarAc, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
+  ayarlar: function(){ location.href = "ayarlar.html"; }, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
   get bicim(){ return BICIM; },
   baslik: function(t){ AYAR.baslik = t; var e = $("#sp-baslik"); if(e) e.textContent = t; },
   /* Sürüm dışarıya da açık: düzenek "altbilgideki numara koddakiyle
