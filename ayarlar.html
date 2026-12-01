@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=80">
+<link rel="stylesheet" href="app.css?v=81">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -20,32 +20,36 @@
    ============================================================ */
 .ay-duzen{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start;max-width:1120px}
 .ay-nav{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
-.ay-nav a{padding:9px 12px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-size:14px}
+.ay-nav a{padding:9px 12px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-size:calc(var(--yazi, 14px) * 1)}
 .ay-nav a:hover{background:var(--card-2)}
 .ay-nav a.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
 .ay-kol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ay-ornek{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;color:var(--ink-2)}
+/* son bölüm de başa gelebilsin (184) */
+@media (min-width:861px){ .ay-kol::after{content:"";display:block;height:calc(100vh - 230px)} }
+
 .ay-kart{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 22px;scroll-margin-top:90px}
-.ay-kart > h2{font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.2px;margin:0 0 2px}
-.ay-kart > .alt{font-size:12.5px;color:var(--ink-3);margin-bottom:14px}
+.ay-kart > h2{font:600 calc(var(--yazi, 14px) * 1.286) "Barlow Condensed",sans-serif;letter-spacing:.2px;margin:0 0 2px}
+.ay-kart > .alt{font-size:calc(var(--yazi, 14px) * 0.893);color:var(--ink-3);margin-bottom:14px}
 /* şirket kimliği */
 .sk-ust{display:flex;gap:18px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
 .sk-logo{width:76px;height:76px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;
   background:var(--card-2);overflow:hidden;flex:none;font:700 26px "Barlow Condensed",sans-serif;color:var(--ink-3)}
 .sk-logo img{max-width:100%;max-height:100%;object-fit:contain}
 .sk-ad{min-width:0;flex:1}
-.sk-ad b{display:block;font-size:19px;line-height:1.25}
-.sk-ad span{color:var(--ink-3);font-size:13px}
-.sk-dolu{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--ink-2)}
+.sk-ad b{display:block;font-size:calc(var(--yazi, 14px) * 1.357);line-height:1.25}
+.sk-ad span{color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.929)}
+.sk-dolu{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:calc(var(--yazi, 14px) * 0.857);color:var(--ink-2)}
 .sk-dolu i{display:block;width:110px;height:6px;border-radius:9px;background:var(--line-soft);overflow:hidden}
 .sk-dolu i b{display:block;height:100%;background:var(--warn)}
 .sk-dolu.tam i b{background:var(--good)}
 .sk-grup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;padding:16px 0 0}
-.sk-grup h4{grid-column:1/-1;margin:4px 0 10px;font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.sk-grup h4{grid-column:1/-1;margin:4px 0 10px;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.9px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
 .sk-alan{padding:0 0 14px;min-width:0}
 .sk-alan.genis{grid-column:span 2}
-.sk-alan .k{font-size:12px;color:var(--ink-3);margin-bottom:3px}
-.sk-alan .v{font-size:14.5px;overflow-wrap:anywhere}
-.sk-alan .v.bos{color:var(--ink-3);font-style:italic;font-size:13.5px}
+.sk-alan .k{font-size:calc(var(--yazi, 14px) * 0.857);color:var(--ink-3);margin-bottom:3px}
+.sk-alan .v{font-size:calc(var(--yazi, 14px) * 1.036);overflow-wrap:anywhere}
+.sk-alan .v.bos{color:var(--ink-3);font-style:italic;font-size:calc(var(--yazi, 14px) * 0.964)}
 .sk-ayrac{grid-column:1/-1;border-top:1px solid var(--line-soft);margin:2px 0 12px}
 /* belgede görünüşü */
 .antet{margin-top:6px;border:1px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--paper, var(--card-2));
@@ -53,15 +57,15 @@
 .antet .lg{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line-soft);
   font:700 16px "Barlow Condensed",sans-serif;color:var(--ink-3);flex:none;overflow:hidden}
 .antet .lg img{max-width:100%;max-height:100%}
-.antet b{display:block;font-size:14px}
-.antet span{display:block;font-size:11.5px;color:var(--ink-3)}
-.antet .sag{margin-inline-start:auto;text-align:end;font-size:11px;color:var(--ink-3)}
-.sk-not{font-size:12px;color:var(--ink-3);margin:12px 0 4px}
+.antet b{display:block;font-size:calc(var(--yazi, 14px) * 1)}
+.antet span{display:block;font-size:calc(var(--yazi, 14px) * 0.821);color:var(--ink-3)}
+.antet .sag{margin-inline-start:auto;text-align:end;font-size:calc(var(--yazi, 14px) * 0.786);color:var(--ink-3)}
+.sk-not{font-size:calc(var(--yazi, 14px) * 0.857);color:var(--ink-3);margin:12px 0 4px}
 /* düzenleme formu */
 .sk-form{display:none}
 .sk-kat{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0 4px}
-.sk-kat b{font-size:18px;font-variant-numeric:tabular-nums}
-.sk-kat .k{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3)}
+.sk-kat b{font-size:calc(var(--yazi, 14px) * 1.286);font-variant-numeric:tabular-nums}
+.sk-kat .k{font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3)}
 .sk-kat .hint{flex:1;min-width:220px}
 .duzende .sk-oku{display:none}
 .duzende .sk-form{display:block}
@@ -73,9 +77,9 @@
 /* satırlar */
 .ay-sat{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line-soft)}
 .ay-sat:first-of-type{border-top:0}
-.ay-sat .k{font-size:14px;flex:1;min-width:0}
-.ay-sat .k small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
-.ay-sat .v{font-size:14px;color:var(--ink-2);text-align:end}
+.ay-sat .k{font-size:calc(var(--yazi, 14px) * 1);flex:1;min-width:0}
+.ay-sat .k small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:2px}
+.ay-sat .v{font-size:calc(var(--yazi, 14px) * 1);color:var(--ink-2);text-align:end}
 .anahtar2{position:relative;width:42px;height:24px;flex:none}
 .anahtar2 input{opacity:0;width:0;height:0}
 .anahtar2 span{position:absolute;inset:0;border-radius:99px;background:var(--line);cursor:pointer;transition:.15s}
@@ -191,12 +195,13 @@
         <div class="alt">Renkler cihazınızın açık / koyu ayarını izler.</div>
         <div class="ay-sat"><div class="k">Yazı boyutu<small>Yalnız bu cihazda geçerli.</small></div>
           <div class="segment" data-seg="yazi"><button type="button" data-v="">Normal</button><button type="button" data-v="buyuk">Büyük</button></div></div>
+        <div class="ay-ornek"><span class="hint">Böyle görünür:</span> Kasım 2026 · Amasya Şantiyesi · 94 vardiya · 856 m</div>
       </section>
 
       <section class="ay-kart" id="bolge">
         <h2>Dil ve bölge</h2>
-        <div class="alt">Sayı, para ve tarih biçimi.</div>
-        <div class="ay-sat"><div class="k">Dil</div><div class="v">Türkçe</div></div>
+        <div class="alt">Sayı, para ve tarih biçimi. Bilgi içindir; değiştirilecek bir ayar yok.</div>
+        <div class="ay-sat"><div class="k">Dil<small>Ofis ekranları şimdilik yalnız Türkçe. İşveren paneli, işverenin diline göre İngilizce de açılır.</small></div><div class="v">Türkçe</div></div>
         <div class="ay-sat"><div class="k">Para birimi</div><div class="v">Türk lirası (₺)</div></div>
         <div class="ay-sat"><div class="k">Tarih biçimi</div><div class="v">GG.AA.YYYY</div></div>
       </section>
@@ -210,7 +215,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=80"></script>
+<script src="app-shell.js?v=81"></script>
 <script>
 (function(){
 "use strict";
@@ -332,12 +337,29 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
   });
   $("#h-cikis").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "index.html"; }); });
   if(location.hash === "#sirket-duzenle") setTimeout(function(){ $("#sk-duzenle").click(); }, 600);
-  var nav = document.querySelectorAll("#ay-nav a");
+  /* Sürüm 81 · 184: basılan satır hemen işaretlenir ve bölüm başa gelir.
+     Eskiden işaret yalnız kaydırmaya bakıyordu; alttaki kısa bölümler başa
+     gelemediği için "Dil ve bölge"ye basınca "Hesabım" işaretli kalıyordu. */
+  var nav = document.querySelectorAll("#ay-nav a"), SECILEN = null, SEC_ZAMAN = 0;
+  var ustPay = function(){ var u = document.querySelector(".sp-top, #sp-ust, header"); return (u ? u.getBoundingClientRect().bottom : 70) + 24; };
+  var isaret = function(on){ nav.forEach(function(a){ a.classList.toggle("on", a === on); }); };
   var isaretle = function(){
-    var on = null; nav.forEach(function(a){ var s = document.getElementById(a.dataset.b);
-      if(s && !s.hidden && s.getBoundingClientRect().top < 160) on = a; });
-    nav.forEach(function(a){ a.classList.toggle("on", a === (on || nav[0])); });
+    if(SECILEN && Date.now() - SEC_ZAMAN < 1200) return isaret(SECILEN);
+    var on = null, pay = ustPay() + 40;
+    nav.forEach(function(a){ var s = document.getElementById(a.dataset.b);
+      if(s && !s.hidden && s.getBoundingClientRect().top < pay) on = a; });
+    /* en alttayken: basılan satır, yoksa son bölüm */
+    if(innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = SECILEN || nav[nav.length - 1];
+    isaret(on || nav[0]);
   };
+  nav.forEach(function(a){ a.addEventListener("click", function(e){
+    var s = document.getElementById(a.dataset.b); if(!s) return;
+    e.preventDefault(); SECILEN = a; SEC_ZAMAN = Date.now(); isaret(a);
+    history.replaceState(null, "", "#" + a.dataset.b);
+    scrollTo({top: scrollY + s.getBoundingClientRect().top - ustPay() + 12, behavior:"smooth"});
+  }); });
+  addEventListener("wheel", function(){ SECILEN = null; }, {passive:true});
+  addEventListener("touchmove", function(){ SECILEN = null; }, {passive:true});
   addEventListener("scroll", isaretle, {passive:true}); isaretle();
 }});
 })();

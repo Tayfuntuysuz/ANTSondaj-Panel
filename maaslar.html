@@ -15,30 +15,30 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=80">
+<link rel="stylesheet" href="app.css?v=81">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
-.sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:15px !important;color:var(--ink-2);margin-bottom:-1px}
+.sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
 .sp-serit a.on{border-bottom-color:var(--vurgu-gun, #e0782f) !important;font-weight:700 !important;color:var(--ink) !important;box-shadow:none !important}
 .pc-cubuk{border-bottom:0}
 .pc-cubuk{position:sticky;top:var(--ust-y,60px);z-index:4;background:var(--bg);margin:-6px -4px 14px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
 .pc-ust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pc-ust .bos{flex:1}
-.fs{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 4px 0 10px;height:34px;font-size:13px}
-.fs label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:0;white-space:nowrap}
-.fs select,.fs input{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);height:32px;padding:0 4px;box-shadow:none;outline:none;width:auto;min-width:0}
+.fs{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 4px 0 10px;height:34px;font-size:calc(var(--yazi, 14px) * 0.929)}
+.fs label{font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin:0;white-space:nowrap}
+.fs select,.fs input{border:0;background:transparent;font:inherit;font-size:calc(var(--yazi, 14px) * 0.964);font-weight:600;color:var(--ink);height:32px;padding:0 4px;box-shadow:none;outline:none;width:auto;min-width:0}
 .fs.ara input{width:170px}
 .pc-kutular{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .pc-kutular .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
-.pc-kutular .k span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
-.pc-kutular .k b{display:block;font-size:22px;margin-top:2px;font-variant-numeric:tabular-nums}
-.pc-kutular .k i{font-style:normal;font-size:12px;color:var(--ink-3)}
+.pc-kutular .k span{display:block;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.pc-kutular .k b{display:block;font-size:calc(var(--yazi, 14px) * 1.571);margin-top:2px;font-variant-numeric:tabular-nums}
+.pc-kutular .k i{font-style:normal;font-size:calc(var(--yazi, 14px) * 0.857);color:var(--ink-3)}
 .pc-kutular .k.uyar{border-color:#e9b25a;background:var(--warn-soft);cursor:pointer}
 .pc-kart{padding:0;overflow:hidden}
 .mt{width:100%}.mt th,.mt td{padding:11px 12px;text-align:left;vertical-align:middle}
 .mt td.n,.mt th.n{text-align:right;font-variant-numeric:tabular-nums}
-.mt td small{display:block;color:var(--ink-3);font-size:11.5px}
-.mt tr.grup td{background:var(--card-2);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 12px}
-.mt .deg{font-size:12px;color:var(--good, #2e7d4f)}
+.mt td small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.821)}
+.mt tr.grup td{background:var(--card-2);font-size:calc(var(--yazi, 14px) * 0.75);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 12px}
+.mt .deg{font-size:calc(var(--yazi, 14px) * 0.857);color:var(--good, #2e7d4f)}
 .mt tr.duz td{background:var(--accent-soft)}
 .mt tr.duz-alt td{background:var(--accent-soft);padding-top:0}
 .duz-f{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.duz-f .field{margin:0}.duz-f input{width:130px}
@@ -46,11 +46,11 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .zam-bas{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
 .zam-s{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.zam-s .field{margin:0}
 .mt tr.gecmis td{background:var(--card-2);padding-top:4px}
-.gc{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px}.gc span{color:var(--ink-3)}
-.mt-not{font-size:12.5px;color:var(--ink-3);margin:12px 2px 0;line-height:1.5}
+.gc{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:calc(var(--yazi, 14px) * 0.893)}.gc span{color:var(--ink-3)}
+.mt-not{font-size:calc(var(--yazi, 14px) * 0.893);color:var(--ink-3);margin:12px 2px 0;line-height:1.5}
 @media (max-width:900px){ .pc-kutular{grid-template-columns:1fr 1fr} .pc-cubuk{position:static} }
 @media (prefers-color-scheme:dark){ .pc-kutular .k.ana{background:#1a6f8f} }
-.zam-ozet{flex:1;min-width:220px;font-size:13px;background:var(--card-2);border-radius:8px;padding:8px 12px}
+.zam-ozet{flex:1;min-width:220px;font-size:calc(var(--yazi, 14px) * 0.929);background:var(--card-2);border-radius:8px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -96,7 +96,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=80"></script>
+<script src="app-shell.js?v=81"></script>
 <script>
 (function(){
 "use strict";
