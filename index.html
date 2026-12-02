@@ -1262,6 +1262,21 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
               <button type="button" class="chip" data-bk="operasyonel_degil" aria-pressed="false">Operasyonel olmayan</button>
             </div>
           </div>
+          <!-- Sürüm 84 (189, 207): operasyonel olmayan beklemenin SEBEBİ.
+               Hakedişte ücretli beklemeyi bu sebep belirler (fiyat
+               listesindeki "ücretli bekleme sebepleri"). Kayıtta `sebep`
+               alanına bu anahtar yazılır. -->
+          <div class="field" id="op-bekleme-neden-wrap" hidden><label>Bekleme sebebi</label>
+            <div class="secim" id="op-bekleme-neden">
+              <button type="button" class="chip" data-bn="musteri" aria-pressed="false">İşveren kaynaklı</button>
+              <button type="button" class="chip" data-bn="su" aria-pressed="false">Su temini</button>
+              <button type="button" class="chip" data-bn="malzeme" aria-pressed="false">İşverenin malzemesi</button>
+              <button type="button" class="chip" data-bn="hava" aria-pressed="false">Hava koşulları</button>
+              <button type="button" class="chip" data-bn="yol" aria-pressed="false">Yol / erişim</button>
+              <button type="button" class="chip" data-bn="diger" aria-pressed="false">Diğer</button>
+            </div>
+            <div class="hint">Yer teslimi, kuyu yeri, onay ya da talimat bekleniyorsa “İşveren kaynaklı”.</div>
+          </div>
           <div class="field" id="op-kuyu-wrap" hidden><label for="op-kuyu-durum">Kuyu durumu</label>
             <select id="op-kuyu-durum">
               <option value="kuyu_sonu">Kuyu sonu</option>
@@ -2370,8 +2385,8 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=83"></script>
-<script src="kart-duzenle.js?v=83"></script>
+<script src="kart.js?v=84"></script>
+<script src="kart-duzenle.js?v=84"></script>
 <script>
 (function(){
 "use strict";
@@ -5090,6 +5105,16 @@ var OPERASYONLAR = [];
    gelince dört alan hemen görünüyor ve şef fazladan tık yapmıyor. */
 var OP_TUR = "delgi";     /* giriş kutusunda seçili tür */
 var OP_BEKLEME = "";      /* operasyonel | operasyonel_degil */
+var OP_NEDEN = "";        /* sürüm 84: operasyonel olmayan beklemenin sebebi (musteri, su, malzeme, hava, yol, diger) */
+var BK_NEDEN_AD = {musteri:"işveren kaynaklı", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer"};
+function bkNedenCiz(){
+  var w = $("#op-bekleme-neden-wrap"); if(!w) return;
+  var acik = !!(OP_ALAN[OP_TUR] || {}).bekleme && OP_BEKLEME === "operasyonel_degil";
+  if(!acik) OP_NEDEN = "";
+  w.hidden = !acik;
+  $$("#op-bekleme-neden .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-bn") === OP_NEDEN ? "true" : "false"); });
+  $$("#op-bekleme-tur .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-bk") === OP_BEKLEME ? "true" : "false"); });
+}
 
 var OP_ADI = {
   delgi:"Delgi", muhafaza:"Muhafaza", bekleme:"Bekleme", ariza:"Arıza",
@@ -5148,6 +5173,7 @@ function opAlanCiz(){
       ? "İptal sebebini açıklamaya yazın." : "Kuyu sonu metrajı manevralardan geliyor.";
   }
   if(OP_TUR && OP_ALAN[OP_TUR].saat) saatAkisiCiz();
+  bkNedenCiz();
 }
 function opSureYaz(){
   var el = $("#op-sure"); if(!el) return;
@@ -5287,7 +5313,7 @@ function opCiz(){
     var alt = [];
     if(o.bas && o.bit) alt.push(saatKisa(o.bas) + "–" + saatKisa(o.bit) + " (" + tl(o.saat,1) + " sa)");
     if(o.tur === "muhafaza") alt.push(tl(o.from_m) + " → " + tl(o.to_m) + " m · " + (o.cap || "—"));
-    if(o.tur === "bekleme")  alt.push(o.sebep === "operasyonel" ? "operasyonel" : "operasyonel olmayan");
+    if(o.tur === "bekleme")  alt.push(o.sebep === "operasyonel" ? "operasyonel" : "operasyonel olmayan" + (BK_NEDEN_AD[o.sebep] ? " · " + BK_NEDEN_AD[o.sebep] : ""));
     if(o.tur === "kuyu_bitimi") alt.push(o.sebep === "kuyu_iptali" ? "kuyu iptali" : "kuyu sonu");
     if(o.tur === "delgi"){ var oz = delgiOzet(i); if(oz) alt.push(oz); }
     if(o.note) alt.push(o.note);
@@ -5345,7 +5371,11 @@ function opEkle(){
     if(o.to_m == null) eks.push("bitiş metre");
   }
   if(a.cap){ o.cap = $("#op-cap").value; if(!o.cap) eks.push("çap"); }
-  if(a.bekleme){ o.sebep = OP_BEKLEME; if(!o.sebep) eks.push("bekleme türü"); }
+  if(a.bekleme){
+    if(!OP_BEKLEME) eks.push("bekleme türü");
+    else if(OP_BEKLEME === "operasyonel_degil"){ o.sebep = OP_NEDEN; if(!OP_NEDEN) eks.push("bekleme sebebi"); }
+    else o.sebep = OP_BEKLEME;
+  }
   if(a.kuyu){ o.sebep = $("#op-kuyu-durum").value; }
   /* 103. dosya · açıklama tek ortak kutuya indi. Kuyu iptali onu
      ZORUNLU kılıyor: sebepsiz iptal altı ay sonra kimseye bir şey
@@ -5380,6 +5410,11 @@ $("#op-bekleme-tur").addEventListener("click", function(e){
   OP_BEKLEME = b.getAttribute("data-bk");
   $$("#op-bekleme-tur .chip").forEach(function(x){
     x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  OP_NEDEN = ""; bkNedenCiz();
+});
+$("#op-bekleme-neden").addEventListener("click", function(e){
+  var b = e.target.closest("[data-bn]"); if(!b) return;
+  OP_NEDEN = b.getAttribute("data-bn"); bkNedenCiz();
 });
 $("#op-kuyu-durum").addEventListener("change", opAlanCiz);
 /* 101. dosya · "Operasyon değiştir": tür seçiciyi açıp oraya kaydırıyor.
@@ -9374,7 +9409,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "83";
+var SURUM = "84";
 var ROL_AD = {site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "83";
+var SURUM = "84";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -158,8 +158,8 @@ var SAYFALAR = [
   /* 25 Kasım: ad "Hakediş"ten "Hakediş hazırla"ya döndü. 59. dosyanın
      kuralı: aynı kelime iki yerde geçiyor — Ay sonu'nda FİİL (hazırla),
      Finans'ta LİSTE (Hakedişler). Sürüm 65'te bunu atlamıştım. */
-  {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş hazırla",    i:"matkap", g:"Ay sonu",
-                 yakinda:1},
+  /* Sürüm 84: ekran yazıldı, "yakında" kalktı (207). */
+  {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş hazırla",    i:"matkap", g:"Ay sonu"},
 
   /* FİNANS — eski adı "Para". Hakedişler kayıt defteri: kesilmiş bütün
      hakedişler, durumlarıyla. Kendi yetki anahtarı (hakedisler) ekran
@@ -169,7 +169,7 @@ var SAYFALAR = [
      ekran yazılınca eklenecek; o zamana kadar hakediş HAZIRLAYABİLEN
      herkes görüyor (yetki:"hakedis"). */
   {k:"hakedisler", yetki:"hakedis", d:"hakedisler.html", ad:"Hakedişler", i:"fatura",
-                 g:"Finans", yakinda:1},
+                 g:"Finans"},
   /* ⚠ PERSONEL (25 Kasım, 114. dosya §2). Puantaj ofis menüsünden
      kalkınca ULAŞILAMAZ olmuştu — yalnız Genel bakış'ın dibinde,
      şantiye seçilip aşağı kaydırılınca görünüyordu. Artık kendi

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=83">
+<link rel="stylesheet" href="app.css?v=84">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -184,6 +184,16 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .ky b{white-space:nowrap} .ky .pp{white-space:normal;justify-self:end;text-align:right} .ky .dr{text-align:right}
   .dik .c b{display:none}
 }
+/* sürüm 84 (145): ciro ve kâr payı halkaları */
+.an-halka{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.an-halka svg{flex:0 0 auto;color:var(--ink)}
+.an-halka .lj-l{flex:1;min-width:190px;display:grid;gap:6px}
+.an-halka .lj-l div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:calc(var(--yazi, 14px) * 0.929)}
+.an-halka .lj-l i{width:12px;height:12px;border-radius:3px}
+.an-halka .lj-l span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-halka .lj-l b{font-variant-numeric:tabular-nums}
+.an-halka .lj-l small{grid-column:2 / 4;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:-2px}
+.an-zarar{margin-top:10px;color:var(--bad);font-size:calc(var(--yazi, 14px) * 0.929)}
 </style>
 </head>
 <body>
@@ -217,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=83"></script>
-<script src="kart.js?v=83"></script>
+<script src="app-shell.js?v=84"></script>
+<script src="kart.js?v=84"></script>
 <script>
 (function(){
 "use strict";
@@ -725,13 +735,9 @@ function vardiyalar(){
         $$(".vkart", box).forEach(function(x){ if(x !== k){ x.hidden = true; x.firstChild.innerHTML = ""; } });
         if(!k.hidden){ k.hidden = true; k.firstChild.innerHTML = ""; return; }
         k.hidden = false;
-        VKART.ac(sb, id, k.firstChild, function(){
-          var rol = (SP.erisim || {}).rol;
-          if(!/^(manager|tenant_admin|platform_admin)$/.test(rol || "")) return;
-          var dv = document.createElement("div"); dv.className = "vk-duzenle-alt";
-          dv.innerHTML = '<a class="btn ghost sm vk-duzenle" href="index.html?duzenle=' + esc(id) + '">Düzenle</a>';
-          k.firstChild.appendChild(dv);
-        });
+        /* Sürüm 84 (206): Analizler yalnız gösterir. Vardiya, Günlük rapor
+           ve Ay kapanışı'nda düzeltilir; buradaki "Düzenle" kalktı. */
+        VKART.ac(sb, id, k.firstChild);
       });
     });
   });
@@ -1107,6 +1113,26 @@ function ikiCubuk(satir, bosYazi){
       '<div class="cb" title="maliyet ' + tlm(x.b) + '"><i class="v" style="width:' + (Number(x.b || 0) / enb * 100) + '%"></i></div></div>' +
       '<div class="de"><b>' + tlm(x.a) + '</b><br><small class="' + (marj >= 0 ? 'iyi' : 'kotu') + '">' + (marj >= 0 ? 'marj ' : 'zarar ') + tlm(Math.abs(marj)) + '</small></div>'; }).join("") + '</div>';
 }
+/* Sürüm 84 (145): ciro ve kâr payı halkaları. Tayfun: "Cironun % kaçını hangi
+   proje, kârın % kaçını hangi projeler oluşturuyor, yuvarlak grafiklerde
+   gösterelim." Zarardaki proje halkaya girmez (eksi dilim olmaz), altında
+   kırmızıyla yazar. Altıdan fazla proje "Diğer"de toplanır. Proje rengi iki
+   halkada aynıdır (ada göre sabit). */
+var HALKA_RENK = ["#1c3557", "#e8721c", "#e8c26e", "#3d8b6d", "#6c8aa8", "#8b5fa8"], HALKA_DIGER = "#9aa7b3";
+function halka(dilim, renk, ortaUst, ortaAlt, bosYazi){
+  var l = dilim.filter(function(x){ return Number(x.v) > 0; }).sort(function(a, b){ return b.v - a.v; });
+  if(!l.length) return bos(bosYazi);
+  if(l.length > 6){ var bas = l.slice(0, 5), kal = l.slice(5); l = bas.concat([{ad:"Diğer (" + kal.length + " proje)", v:kal.reduce(function(a, x){ return a + Number(x.v); }, 0), diger:true}]); }
+  var top = l.reduce(function(a, x){ return a + Number(x.v); }, 0), R = 54, C = 2 * Math.PI * R, konum = 0;
+  var sv = '<svg viewBox="0 0 140 140" width="168" height="168" role="img" aria-label="' + esc(ortaAlt) + '"><g transform="rotate(-90 70 70)">' + l.map(function(x){
+      var uz = Number(x.v) / top * C, c = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + (x.diger ? HALKA_DIGER : renk[x.ad] || HALKA_DIGER) + '" stroke-width="20" stroke-dasharray="' + uz.toFixed(2) + ' ' + (C - uz).toFixed(2) +
+        '" stroke-dashoffset="' + (-konum).toFixed(2) + '"><title>' + esc(x.ad) + ' · ' + yuzde(Number(x.v) / top * 100) + '</title></circle>';
+      konum += uz; return c; }).join("") + '</g>' +
+    '<text x="70" y="67" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">' + esc(ortaUst) + '</text>' +
+    '<text x="70" y="82" text-anchor="middle" font-size="8.5" fill="currentColor" opacity=".6">' + esc(ortaAlt) + '</text></svg>';
+  return '<div class="an-halka">' + sv + '<div class="lj-l">' + l.map(function(x){
+      return '<div><i style="background:' + (x.diger ? HALKA_DIGER : renk[x.ad] || HALKA_DIGER) + '"></i><span title="' + esc(x.ad) + '">' + esc(x.ad) + '</span><b>' + yuzde(Number(x.v) / top * 100) + '</b><small>' + tlm(x.v) + '</small></div>'; }).join("") + '</div></div>';
+}
 function karCiz(kok, kd){
   var d = KAR.d || {}, t = d.toplam || {}, pr = d.projeler || [];
   var ps = $("#f-proje"), sec = ps.value ? ps.options[ps.selectedIndex].text : null;
@@ -1139,6 +1165,17 @@ function karCiz(kok, kd){
         '<td class="num">' + tlm(t.gelir) + '</td>' +
         '<td class="num">' + tlm(t.maliyet) + '</td><td class="num"><b>' + tlm(t.marj) + '</b></td></tr></tfoot>' : '') + '</table></div>',
     {tam:true});
+  if(!sec && pr.length){
+    var renk = {}; pr.map(function(r){ return r.proje; }).sort(function(x, y){ return String(x).localeCompare(String(y), "tr"); }).forEach(function(ad, i){ renk[ad] = HALKA_RENK[i % HALKA_RENK.length]; });
+    var karda = pr.filter(function(r){ return Number(r.marj) > 0; }), zarar = pr.filter(function(r){ return Number(r.marj) < 0 && Number(r.gelir) > 0 || Number(r.marj) < 0; });
+    var enCiro = pr.slice().sort(function(a_, b_){ return Number(b_.gelir || 0) - Number(a_.gelir || 0); })[0];
+    h += kart("Cironun projelere dağılımı", Number(t.gelir) > 0 && enCiro ? 'En büyük pay ' + esc(enCiro.proje) + ' (' + yuzde(Number(enCiro.gelir) / Number(t.gelir) * 100) + ')' : '',
+      '<div id="an-halka-ciro">' + halka(pr.map(function(r){ return {ad:r.proje, v:Number(r.gelir || 0)}; }), renk, tlm(t.gelir || 0), "toplam ciro", "Gelir hesaplanmamış: fiyat listesi girilmemiş olabilir.") + '</div>');
+    var kTop = karda.reduce(function(a_, r){ return a_ + Number(r.marj); }, 0);
+    h += kart("Kârın projelere dağılımı", karda.length ? karda.length + ' proje kârda' + (zarar.length ? ' · ' + zarar.length + ' proje zararda' : '') : '',
+      '<div id="an-halka-kar">' + halka(karda.map(function(r){ return {ad:r.proje, v:Number(r.marj)}; }), renk, tlm(kTop), "kârdaki projeler", "Bu dönemde kârda proje yok.") +
+      (zarar.length ? '<div class="an-zarar">' + zarar.map(function(r){ return '<div>Zararda: <b>' + esc(r.proje) + '</b> · −' + tlm(Math.abs(Number(r.marj))) + '</div>'; }).join("") + '</div>' : '') + '</div>');
+  }
   h += kart("Gelir ve maliyet", '', ikiCubuk(pr.map(function(r){ return {ad:r.proje, alt:r.isveren || '', a:r.gelir, b:r.maliyet}; }), "Bu dönemde proje verisi yok."),
     {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet'});
   var mr = pr.filter(function(r){ return r.marj_yuzde != null; }).sort(function(a, b){ return b.marj_yuzde - a.marj_yuzde; });

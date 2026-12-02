@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>/* yazı boyutu sayfa boyanmadan önce */
+try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");
+if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collarlog · Hakedişler</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="logo/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="logo/png/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16212A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=84">
+<style>
+/* ============================================================
+   HAKEDİŞLER (defter) · sürüm 84 (207)
+   Kesilmiş hakedişler ve durumları: kesildi → faturalandı → tahsil edildi.
+   Hazırlama Ay sonu › Hakediş hazırla'da; burası takip.
+   ============================================================ */
+.hd-ust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.hd-ust .bos{flex:1}
+.hd-ust select{width:auto;max-width:300px;flex:0 0 auto}
+.hd-kutu{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.hd-kutu .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.hd-kutu .k span{display:block;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.hd-kutu .k b{display:block;font-size:calc(var(--yazi, 14px) * 1.357);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd-kutu .k i{display:block;font-style:normal;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:2px}
+.hd-kutu .k.ana{background:var(--ink);border-color:var(--ink)}.hd-kutu .k.ana span,.hd-kutu .k.ana i{color:rgba(255,255,255,.72)}.hd-kutu .k.ana b{color:#fff}
+.hd-t{width:100%;border-collapse:collapse;font-size:calc(var(--yazi, 14px) * 0.964)}
+.hd-t th{font-size:calc(var(--yazi, 14px) * 0.75);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:left;padding:9px 12px;background:var(--card-2);white-space:nowrap}
+.hd-t td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:middle}
+.hd-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hd-t td small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:1px}
+.hd-t tr.sat{cursor:pointer}.hd-t tr.sat:hover td{background:var(--card-2)}
+.hd-t tr.sat.acik td{background:var(--card-2)}
+.hd-a{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-weight:600;font-size:calc(var(--yazi, 14px) * 0.857);white-space:nowrap}
+.hd-a.taslak{background:var(--card-2);color:var(--ink-3)}
+.hd-a.kesildi{background:var(--warn-soft);color:var(--warn)}
+.hd-a.fatura{background:var(--accent-soft, #e3eef5);color:var(--accent-ink)}
+.hd-a.kismi{background:var(--warn-soft);color:var(--warn)}
+.hd-a.tahsil{background:var(--good-soft);color:var(--good)}
+.hd-ic{padding:14px 16px 16px;background:var(--card-2);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.hd-ic h4{margin:0 0 8px;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.hd-ic .sira{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.hd-ic input,.hd-ic select{min-width:0}.hd-ic input.kisa{width:140px}.hd-ic input.uzun{flex:1;min-width:150px}
+.hd-ic .th{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.hd-ic .th:first-of-type{border-top:0}
+.hd-ic .th b{font-variant-numeric:tabular-nums}.hd-ic .th span{color:var(--ink-3)}.hd-ic .th .bos{flex:1}
+.hd-ic .alt{grid-column:1 / -1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.hd-ic .alt .bos{flex:1}.hd-ic .alt input{flex:1;min-width:220px}
+.hd-ic .msg{margin:6px 0 0}
+.hd-x{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:calc(var(--yazi, 14px) * 1.071);padding:0 6px;border-radius:6px}
+.hd-x:hover{background:var(--line);color:var(--bad)}
+.hd-bos{padding:22px 16px;color:var(--ink-3)}
+.hd-gec{color:var(--bad);font-weight:600}
+@media (max-width:860px){
+  .hd-ic{grid-template-columns:1fr}
+  .hd-t th:nth-child(4),.hd-t td:nth-child(4),.hd-t th:nth-child(5),.hd-t td:nth-child(5){display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="sp-icerik">
+  <div id="scr-main">
+    <div class="hd-ust">
+      <select id="hd-yil" class="sel" aria-label="Yıl"></select>
+      <select id="hd-proje" class="sel" aria-label="Şantiye"><option value="">Bütün şantiyeler</option></select>
+      <span class="bos"></span>
+      <a class="btn gh sm" href="hakedis.html" id="hd-hazirla">Hakediş hazırla →</a>
+    </div>
+    <div id="hd-msg" role="status"></div>
+    <div class="hd-kutu" id="hd-kutu"></div>
+    <section class="card" style="overflow:hidden"><div id="hd-liste"></div></section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app-shell.js?v=84"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+function msg(el, t, k){ if(el) el.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
+function tl(x){ return Number(x || 0).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function mik(x){ return Number(x || 0).toLocaleString("tr-TR", {maximumFractionDigits:1}); }
+function trG(d){ if(!d) return ""; var p = String(d).slice(0, 10).split("-"); return p[2] + "." + p[1] + "." + p[0]; }
+function bugun(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+var AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+var ASAMA = {taslak:"Taslak", kesildi:"Kesildi · fatura bekliyor", fatura:"Faturalandı", kismi:"Kısmi tahsilat", tahsil:"✓ Tahsil edildi"};
+var YONTEM = [["banka","Banka"],["nakit","Nakit"],["cek","Çek"],["senet","Senet"],["mahsup","Mahsup"]];
+var sb, D = null, ACIK = null, GERI = false;
+function ayAd(a){ return AYLAR[Number(String(a).slice(5, 7)) - 1] + " " + String(a).slice(0, 4); }
+
+function yukle(){
+  var y = $("#hd-yil").value, p = $("#hd-proje").value;
+  Promise.resolve(sb.rpc("hakedis_defteri", {p_yil:y ? Number(y) : null, p_proje:p || null})).then(function(r){
+    if(r.error){ msg($("#hd-msg"), esc(r.error.message), "err"); return; }
+    D = r.data; msg($("#hd-msg"), "");
+    var ys = (D.yillar || []).slice().sort().reverse(), sel = $("#hd-yil"), sec = sel.value;
+    if(sel.options.length !== ys.length + 1) sel.innerHTML = '<option value="">Bütün yıllar</option>' + ys.map(function(x){ return '<option value="' + x + '">' + x + '</option>'; }).join("");
+    sel.value = sec;
+    ciz();
+  });
+}
+function ciz(){
+  var t = D.toplam || {};
+  $("#hd-kutu").innerHTML =
+    '<div class="k"><span>Kesilen hakediş</span><b>' + (t.adet || 0) + '</b><i>' + (Number(t.taslak) ? t.taslak + ' taslak bekliyor' : 'taslak yok') + '</i></div>' +
+    '<div class="k"><span>Kesilen tutar (net)</span><b>' + tl(t.kesilen) + '</b><i>KDV hariç ' + tl(t.ara) + '</i></div>' +
+    '<div class="k"><span>Tahsil edilen</span><b>' + tl(t.tahsil) + '</b><i>' + (Number(t.faturasiz) ? t.faturasiz + ' hakediş fatura bekliyor' : 'fatura bekleyen yok') + '</i></div>' +
+    '<div class="k ana"><span>Kalan alacak</span><b id="hd-kalan">' + tl(t.kalan) + '</b><i>kesilmiş, tahsil edilmemiş</i></div>';
+  var l = D.satirlar || [];
+  if(!l.length){ $("#hd-liste").innerHTML = '<div class="hd-bos">Henüz hakediş yok. Ay kapandıktan sonra <a href="hakedis.html">Hakediş hazırla</a>\'dan kesilir.</div>'; return; }
+  var h = '<table class="hd-t" id="hd-t"><thead><tr><th>Dönem</th><th>Şantiye</th><th class="n">No</th><th class="n">Metre</th><th class="n">Tutar (KDV hariç)</th><th class="n">Net</th><th>Durum</th><th class="n">Kalan</th></tr></thead><tbody>';
+  l.forEach(function(s){
+    var acik = ACIK === s.id;
+    h += '<tr class="sat' + (acik ? ' acik' : '') + '" data-id="' + esc(s.id) + '" tabindex="0" aria-expanded="' + acik + '">' +
+      '<td><b>' + ayAd(s.ay) + '</b></td><td>' + esc(s.santiye) + '<small>' + esc(s.isveren || s.proje || "") + '</small></td>' +
+      '<td class="n">' + (s.no == null ? "—" : esc(s.no)) + '</td><td class="n">' + (s.metre == null ? "—" : mik(s.metre) + " m") + '</td>' +
+      '<td class="n">' + (s.ara == null ? "—" : tl(s.ara)) + '</td><td class="n">' + (s.net == null ? "—" : '<b>' + tl(s.net) + '</b>') + '</td>' +
+      '<td><span class="hd-a ' + s.asama + '">' + ASAMA[s.asama] + '</span>' + (s.fatura_no ? '<small>fatura ' + esc(s.fatura_no) + ' · ' + trG(s.fatura_tarihi) + '</small>' : '') + '</td>' +
+      '<td class="n">' + (s.durum === "taslak" ? "—" : Number(s.kalan) > 0.005 ? tl(s.kalan) + '<small' + (Number(s.gun) > 45 ? ' class="hd-gec"' : '') + '>' + (s.gun != null ? s.gun + ' gündür' : '') + '</small>' : '<span style="color:var(--good)">✓</span>') + '</td></tr>';
+    if(acik) h += '<tr><td colspan="8" style="padding:0">' + ic(s) + '</td></tr>';
+  });
+  $("#hd-liste").innerHTML = h + '</tbody></table>';
+}
+function ic(s){
+  var ay = String(s.ay).slice(0, 7), bag = 'hakedis.html?proje=' + esc(s.proje_id) + '&ay=' + ay;
+  if(s.durum === "taslak")
+    return '<div class="hd-ic"><div class="alt" style="border-top:0;padding-top:0"><span>Bu hakediş henüz kesilmedi; taslakta düzeltme, ek iş ya da kesinti var.</span><span class="bos"></span><a class="btn sm" href="' + bag + '">Hazırlamaya devam et</a></div></div>';
+  var mu = D.muhasebe, th = s.tahsilatlar || [];
+  var h = '<div class="hd-ic" id="hd-ic"><div><h4>Fatura</h4>';
+  if(mu) h += '<div class="sira"><input class="kisa" id="ft-no" placeholder="Fatura no" maxlength="40" value="' + esc(s.fatura_no || "") + '" aria-label="Fatura no">' +
+      '<input class="kisa" id="ft-tarih" type="date" value="' + esc(s.fatura_tarihi || bugun()) + '" aria-label="Fatura tarihi">' +
+      '<button type="button" class="btn sm" data-is="fatura">' + (s.fatura_no ? "Güncelle" : "Faturalandı") + '</button>' +
+      (s.fatura_no && !th.length ? '<button type="button" class="btn gh sm" data-is="fatura-kaldir">Kaldır</button>' : '') + '</div>';
+  else h += '<div>' + (s.fatura_no ? 'Fatura ' + esc(s.fatura_no) + ' · ' + trG(s.fatura_tarihi) : 'Fatura bilgisi girilmemiş.') + '</div>';
+  h += '<div id="ft-msg"></div><div style="margin-top:10px;color:var(--ink-3);font-size:.93em">Tutar ' + tl(s.ara) + ' · KDV ' + tl(s.kdv) + (Number(s.tevkifat) ? ' · tevkifat − ' + tl(s.tevkifat) : '') + (Number(s.kesinti) ? ' · kesinti − ' + tl(s.kesinti) : '') + ' · <b>net ' + tl(s.net) + '</b></div></div>';
+  h += '<div><h4>Tahsilat · ' + tl(s.tahsil) + ' / ' + tl(s.net) + '</h4>';
+  h += th.length ? th.map(function(t){ return '<div class="th" data-t="' + esc(t.id) + '"><span>' + trG(t.tarih) + '</span><b>' + tl(t.tutar) + '</b><span>' + esc((YONTEM.filter(function(y){ return y[0] === t.yontem; })[0] || ["", t.yontem])[1]) + (t["not"] ? ' · ' + esc(t["not"]) : '') + '</span><span class="bos"></span>' +
+      (mu ? '<button type="button" class="hd-x" data-tsil="' + esc(t.id) + '" title="Tahsilatı sil" aria-label="Tahsilatı sil">×</button>' : '') + '</div>'; }).join("")
+    : '<div style="color:var(--ink-3);margin-bottom:6px">Tahsilat girilmemiş.</div>';
+  if(mu && Number(s.kalan) > 0.005) h += '<div class="sira" style="margin-top:10px"><input class="kisa" id="th-tarih" type="date" value="' + bugun() + '" aria-label="Tahsilat tarihi">' +
+      '<input class="kisa" id="th-tutar" data-para placeholder="Tutar" value="' + esc(s.kalan) + '" aria-label="Tahsilat tutarı">' +
+      '<select id="th-yontem" aria-label="Ödeme yöntemi">' + YONTEM.map(function(y){ return '<option value="' + y[0] + '">' + y[1] + '</option>'; }).join("") + '</select>' +
+      '<input class="uzun" id="th-not" placeholder="Not (isteğe bağlı)" maxlength="200" aria-label="Not">' +
+      '<button type="button" class="btn sm" data-is="tahsilat">Tahsilat ekle</button></div>';
+  h += '<div id="th-msg"></div></div>';
+  h += '<div class="alt">';
+  if(GERI) h += '<input id="hd-geri-sebep" placeholder="Geri almanın sebebi (zorunlu) — iz kaydına yazılır" maxlength="300" aria-label="Geri almanın sebebi">' +
+      '<button type="button" class="btn teh sm" data-is="geri-onay">Hakedişi geri al</button><button type="button" class="btn gh sm" data-is="geri-vazgec">Vazgeç</button>';
+  else h += '<a class="btn gh sm" href="' + bag + '">Hakedişi aç (döküm, PDF)</a><span class="bos"></span>' + (D.yazabilir ? '<button type="button" class="btn teh sm" data-is="geri-ac">Geri al…</button>' : '');
+  return h + '<div id="hd-alt-msg" style="flex-basis:100%"></div></div></div>';
+}
+function cagir(ad, arg, el, kutu){
+  if(el) el.disabled = true;
+  Promise.resolve(sb.rpc(ad, arg)).then(function(r){
+    if(el) el.disabled = false;
+    if(r.error){ msg($(kutu), esc(r.error.message), "err"); return; }
+    GERI = false; yukle();
+  });
+}
+document.addEventListener("click", function(e){
+  var t = e.target, x;
+  if((x = t.closest("[data-tsil]"))){ cagir("hakedis_tahsilat_sil", {p_tahsilat:x.dataset.tsil}, x, "#th-msg"); return; }
+  var b = t.closest("[data-is]");
+  if(b){
+    var is = b.dataset.is;
+    if(is === "fatura"){
+      var no = $("#ft-no").value.trim(), ta = $("#ft-tarih").value;
+      if(!no){ msg($("#ft-msg"), "Fatura no yazın.", "err"); $("#ft-no").focus(); return; }
+      cagir("hakedis_fatura", {p_id:ACIK, p_no:no, p_tarih:ta || null}, b, "#ft-msg"); return;
+    }
+    if(is === "fatura-kaldir"){ cagir("hakedis_fatura", {p_id:ACIK, p_no:null, p_tarih:null}, b, "#ft-msg"); return; }
+    if(is === "tahsilat"){
+      var tu = Number(String($("#th-tutar").value).trim());
+      if(!(tu > 0) || !$("#th-tarih").value){ msg($("#th-msg"), "Tarih ve tutar zorunlu.", "err"); return; }
+      cagir("hakedis_tahsilat_ekle", {p_id:ACIK, p_tarih:$("#th-tarih").value, p_tutar:tu, p_yontem:$("#th-yontem").value, p_not:$("#th-not").value.trim() || null}, b, "#th-msg"); return;
+    }
+    if(is === "geri-ac"){ GERI = true; ciz(); var g = $("#hd-geri-sebep"); if(g) g.focus(); return; }
+    if(is === "geri-vazgec"){ GERI = false; ciz(); return; }
+    if(is === "geri-onay"){
+      var sv = ($("#hd-geri-sebep").value || "").trim();
+      if(!sv){ msg($("#hd-alt-msg"), "Geri almanın sebebini yazın; iz kaydına yazılır.", "err"); $("#hd-geri-sebep").focus(); return; }
+      cagir("hakedis_geri_al", {p_id:ACIK, p_sebep:sv}, b, "#hd-alt-msg"); return;
+    }
+    return;
+  }
+  if(t.closest(".hd-ic")) return;
+  var tr = t.closest("tr.sat"); if(tr){ ACIK = ACIK === tr.dataset.id ? null : tr.dataset.id; GERI = false; ciz(); }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && e.target.matches && e.target.matches("tr.sat")){ e.target.click(); }
+});
+$("#hd-yil").addEventListener("change", function(){ ACIK = null; yukle(); });
+$("#hd-proje").addEventListener("change", function(){ ACIK = null; yukle(); });
+
+SP.boot({sayfa:"hakedisler", baslik:"Hakedişler", hazir:function(){
+  sb = SP.sb;
+  var q = new URLSearchParams(location.search); if(q.get("ac")) ACIK = q.get("ac");
+  Promise.resolve(sb.rpc("bootstrap_data")).then(function(r){
+    var sel = $("#hd-proje");
+    ((r.data && r.data.projects) || []).slice().sort(function(a, c){ return String(a.site_name || a.name).localeCompare(String(c.site_name || c.name), "tr"); })
+      .forEach(function(p){ var o = document.createElement("option"); o.value = p.id; o.textContent = p.site_name || p.name; sel.appendChild(o); });
+    yukle();
+  });
+}});
+})();
+</script>
+</body>
+</html>

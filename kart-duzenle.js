@@ -36,7 +36,8 @@ function sayi(x){ var t = String(x == null ? "" : x).trim().replace(",", "."); r
 var CAPLAR = ["PQ","HQ","NQ","BQ","PQ3","HQ3","NQ3"];
 var OP_TUR = [["bekleme","Bekleme"],["takim","Takım çekme / indirme"],["temizlik","Temizlik"],["nakliye","Nakliye"],
               ["muhafaza","Muhafaza borusu"],["ariza","Arıza"],["kuyu_bitimi","Kuyu bitimi"],["delgi","Delgi"]];
-var OP_SEBEP = {bekleme:[["operasyonel","Operasyonel"],["operasyonel_degil","Operasyonel değil"]],
+var OP_SEBEP = {bekleme:[["operasyonel","Operasyonel"],["musteri","İşveren kaynaklı"],["su","Su temini"],["malzeme","İşverenin malzemesi"],
+                          ["hava","Hava koşulları"],["yol","Yol / erişim"],["diger","Diğer sebep"],["operasyonel_degil","Operasyonel değil (sebep yok)"]],
                 kuyu_bitimi:[["kuyu_sonu","Kuyu sonu"],["kuyu_iptali","Kuyu iptali"]]};
 var GOREV = [["sondor","Sondör"],["sondor_yardimcisi","Sondör yardımcısı"],["yardimci","Yardımcı personel"],["formen","Formen"],["sofor","Şoför"]];
 var BOLUM = {"Manevra":"manevra", "Operasyonlar":"operasyon", "Ekip":"ekip", "Mazot":"mazot", "Motor":"mazot",

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=83">
+<link rel="stylesheet" href="app.css?v=84">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -24,6 +24,12 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
    Üç düzey: engel (kırmızı) · uyarı (sarı) · bilgi (gri).
    ============================================================ */
 .ak-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+/* sürüm 84 (205): puantaj eksiği kişi listesi */
+.kl-pu{margin:2px 0 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kl-pk{display:flex;gap:12px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);background:var(--card)}
+.kl-pk:first-child{border-top:0}
+.kl-pk .a{flex:1;min-width:0}.kl-pk .a span{color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.893)}
+.kl-pk .a small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:2px}
 .ak-ay{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px}
 .ak-ay b{min-width:120px;text-align:center;font-size:calc(var(--yazi, 14px) * 1.071)}
 .ak-ay button{border:0;background:none;font-size:calc(var(--yazi, 14px) * 1.357);width:32px;height:32px;cursor:pointer;color:var(--ink-2);border-radius:7px}
@@ -192,7 +198,7 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <ol class="ay-sira" id="ay-sira" aria-label="Ay sonu sırası">
       <li class="on"><i>1</i>Ay kapanışı</li><li class="ok" aria-hidden="true">→</li>
       <li><i>2</i><a href="rapor.html" id="sira-rapor">Aylık rapor</a></li><li class="ok" aria-hidden="true">→</li>
-      <li class="yakinda"><i>3</i>Hakediş <span class="hist">(yakında)</span></li>
+      <li><i>3</i><a href="hakedis.html" id="sira-hakedis">Hakediş</a></li>
     </ol>
 
     <!-- İlk ekran: o ayın bütün şantiyeleri, sabit kontrol sütunları -->
@@ -234,9 +240,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=83"></script>
-<script src="kart.js?v=83"></script>
-<script src="kart-duzenle.js?v=83"></script>
+<script src="app-shell.js?v=84"></script>
+<script src="kart.js?v=84"></script>
+<script src="kart-duzenle.js?v=84"></script>
 <script>
 (function(){
 "use strict";
@@ -321,6 +327,7 @@ function goster(m){
 function modOzet(){ goster("ozet"); ONAY = null; DT = null; ozetYukle(); }
 function ozetYukle(){
   var ay = ayIsoD(AK_AY);
+  var sh0 = $("#sira-hakedis"); if(sh0) sh0.href = "hakedis.html?ay=" + String(ay).slice(0, 7);
   $("#ak-ay-ad").textContent = ayAdi(ay);
   $("#ak-tablo").innerHTML = '<div class="note" style="padding:16px">Yükleniyor…</div>';
   $("#ak-ilerle").innerHTML = ""; $("#ak-toplu").innerHTML = ""; $("#ak-bitti").innerHTML = ""; $("#ak-acik").innerHTML = "";
@@ -446,6 +453,7 @@ function modDetay(pid, ay, o){
 }
 function detayYukle(ilk){
   var pid = DT.pid, ay = DT.ay;
+  var sh1 = $("#sira-hakedis"); if(sh1) sh1.href = "hakedis.html?proje=" + pid + "&ay=" + String(ay).slice(0, 7);
   return Promise.resolve(ilk ? sb.rpc("isveren_sure_isle", {p_proje:pid}) : null).then(function(){
     return sb.rpc("ay_kapanis_durumu", {p_ay:ay, p_proje:pid});
   }).then(function(r){
@@ -562,9 +570,18 @@ function govde(k){
   if(k === "puantaj"){
     var pn = s.puantaj.n, pu = s.puantaj.ucretsiz;
     if(!pn && !pu) return '<div class="kl-bos">✓ Puantaj tam, ücretler girilmiş.</div>';
-    if(pn) h += '<div class="kl-duz"><div class="a"><b>Puantajda ' + pn + ' gün eksik</b><small>Kadroda olup o gün hiçbir kaydı (çalıştı, izinli, raporlu…) bulunmayan kişi-gün. Eksik gün, eksik yevmiye demektir.</small></div>' +
-      '<a class="btn gh sm" href="puantaj.html?proje=' + DT.pid + '&ay=' + ayP + '&g=uyari">Puantajda aç</a></div>';
-    if(pu) h += '<div class="kl-duz"><div class="a"><b>' + pu + ' kişinin ücreti girilmemiş</b><small>Ücreti olmayan kişi işçilik maliyetine girmez.</small></div>' +
+    /* Sürüm 84 (205): kim, hangi gün — Puantaj sayfasıyla aynı liste (puantaj_eksik). */
+    if(pn){
+      var pl = a.puantaj || [], GRV = {sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı", yardimci:"Yardımcı personel", formen:"Formen", sofor:"Şoför", santiye_sefi:"Şantiye şefi"};
+      h += '<div class="kl-duz"><div class="a"><b>Puantajda ' + pn + ' gün eksik</b><small>Kadroda olup o gün hiçbir kaydı (çalıştı, izinli, raporlu…) bulunmayan kişi-gün. Kayıtsız gün ücrete sayılmaz; şef puantajı tamamlarsa sayılır.</small></div>' +
+        '<a class="btn gh sm" href="puantaj.html?proje=' + DT.pid + '&ay=' + ayP + '&g=uyari">Puantajda aç</a></div>';
+      h += '<div class="kl-pu" id="kl-pu">' + pl.map(function(x){
+        var g = (x.gunler || []).map(function(d){ return Number(String(d).slice(8, 10)); });
+        return '<div class="kl-pk" data-kisi="' + esc(x.personnel_id) + '"><div class="a"><b>' + esc(x.ad) + '</b> <span>' + esc(GRV[x.gorev] || x.gorev || "") + '</span>' +
+          '<small>' + x.n + ' gün: ' + g.slice(0, 16).join(", ") + (g.length > 16 ? "…" : "") + (x.kayit ? '' : ' · bu ay bu şantiyede hiç kaydı yok') + (x.baska ? ' · ayrıca kadrosunda: ' + esc(x.baska) : '') + '</small></div>' +
+          '<a class="btn gh sm" href="puantaj.html?proje=' + DT.pid + '&ay=' + ayP + '&kisi=' + esc(x.personnel_id) + '">Çizelgede göster</a></div>'; }).join("") + '</div>';
+    }
+    if(pu) h += '<div class="kl-duz"><div class="a"><b>' + pu + ' kişinin ücreti girilmemiş</b><small>' + ((a.ucretsiz || []).map(function(x){ return esc(x.ad); }).join(", ") || "") + ' — ücreti olmayan kişi işçilik maliyetine girmez.</small></div>' +
       '<a class="btn gh sm" href="maaslar.html">Ücretleri aç</a></div>';
     return h;
   }

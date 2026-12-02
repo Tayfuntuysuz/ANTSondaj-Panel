@@ -34,8 +34,8 @@ function anTarih(s){
 var GOREV = {formen:"Formen", yardimci:"Yardımcı personel", sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı",
   alt_eleman:"İşçi", sofor:"Şoför", santiye_sefi:"Şantiye şefi", ofis:"Merkez ofis",
   destek:"Destek", diger:"Diğer"};
-var BEKLEME_AD = {su:"Su", musteri:"Müşteri", malzeme:"Malzeme / parça",
-  hava:"Hava", yol:"Yol / erişim", diger:"Diğer", ariza:"Arıza",
+var BEKLEME_AD = {su:"Su temini", musteri:"İşveren kaynaklı", malzeme:"İşverenin malzemesi",
+  hava:"Hava koşulları", yol:"Yol / erişim", diger:"Diğer", ariza:"Arıza",
   bekleme:"Bekleme", nakliye:"Nakliye", bakim:"Bakım"};
 /* 53. adımda `metraj` ve `manevra` eklendi: manevra_degistir() artık
    metraj değişikliğini de ize yazıyor. Önceden metraj izsiz
@@ -84,6 +84,8 @@ var OP_AD = {delgi:"Delgi", muhafaza:"Muhafaza borusu", bekleme:"Bekleme",
   temizlik:"Kuyu temizleme", kuyu_bitimi:"Kuyu bitimi",
   manevra:"Manevra", kuyu_hazirlik:"Kuyu hazırlık", bakim:"Bakım", diger:"Diğer"};
 var OP_SEBEP = {operasyonel:"operasyonel", operasyonel_degil:"operasyonel değil",
+  /* Sürüm 84 (189): operasyonel olmayan beklemenin sebebi — hakedişte ücretli beklemeyi bu belirler */
+  musteri:"işveren kaynaklı", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer sebep",
   kuyu_sonu:"kuyu sonu", kuyu_iptali:"kuyu iptali"};
 /* Sürüm 73 · 143. dosya · Tayfun: "Her operasyonun karşısında zaman
    aralığı yazıyor, delgi hariç. Delginin de yazması gerekiyor."

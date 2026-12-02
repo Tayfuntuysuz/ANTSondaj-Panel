@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=83">
+<link rel="stylesheet" href="app.css?v=84">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -145,8 +145,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=83"></script>
-<script src="kart.js?v=83"></script>
+<script src="app-shell.js?v=84"></script>
+<script src="kart.js?v=84"></script>
 <script>
 (function(){
 "use strict";
@@ -158,7 +158,7 @@ var GOREV = {santiye_sefi:"Şantiye şefi", sondor:"Sondör", yardimci:"Yardımc
   sofor:"Şoför", ofis:"Merkez ofis", destek:"Destek", diger:"Diğer"};
 var SIRA = {santiye_sefi:0, sondor:1, yardimci:2, sondor_yardimcisi:2, sofor:3};
 var KOD = {G:"Gündüz vardiyası", N:"Gece vardiyası", C:"Sahada", I:"İzin", R:"Rapor", U:"Ücretsiz izin", B:"Başka şantiyede", X:"Kayıt yok"};
-var bugun = new Date(), Y = bugun.getFullYear(), M = bugun.getMonth(), GORUNUM = "cizelge", V = null, ISTEK = 0, ODUNC_ACIK = false;
+var bugun = new Date(), Y = bugun.getFullYear(), M = bugun.getMonth(), GORUNUM = "cizelge", V = null, ISTEK = 0, ODUNC_ACIK = false, ISIK = null;
 var iso = function(d){ return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 function ayYaz(){ $("#ay-ad").textContent = AYLAR[M] + " " + Y; }
@@ -172,13 +172,25 @@ function yukle(){
   $("#pc-govde").innerHTML = '<div class="pc-bos">Yükleniyor…</div>'; $("#pc-kutular").innerHTML = "";
   Promise.all([
     sb.rpc("puantaj_maas", {p_proje: tum ? null : proj, p_bas:bas, p_bit:bit}),
-    sb.rpc("puantaj_cizelge", {p_proje: tum ? null : proj, p_bas:bas, p_bit:bit})
+    sb.rpc("puantaj_cizelge", {p_proje: tum ? null : proj, p_bas:bas, p_bit:bit}),
+    /* Sürüm 84 (205): puantaj eksiği — Ay kapanışı'yla AYNI liste */
+    sb.rpc("puantaj_eksik", {p_proje: tum ? null : proj, p_ay:bas})
   ]).then(function(r){
     if(no !== ISTEK) return;
     var hata = r[0].error || r[1].error;
     if(hata){ $("#pc-govde").innerHTML = '<div class="msg err" style="margin:14px">' + esc(hata.message) + '</div>'; return; }
     V = {pm:r[0].data || {kisiler:[], toplam:{}}, kod:(r[1].data || {}).kod || {}, gun:new Date(Y, M + 1, 0).getDate(), tum:tum,
-         ad:$("#f-project").selectedOptions[0].textContent};
+         ad:$("#f-project").selectedOptions[0].textContent, eksik:(r[2] && r[2].data && r[2].data.kisiler) || [], kadro:[]};
+    /* Kadroda olup bu ay bu şantiyede hiç kaydı olmayan kişi çizelgede yoktu:
+       Ay kapanışı sayıyor, burada görünmüyordu. Artık satırı var (hepsi "?"). */
+    var varOlan = {}; V.pm.kisiler.forEach(function(k){ varOlan[k.personnel_id] = 1; });
+    V.eksik.forEach(function(x){
+      if(varOlan[x.personnel_id]) return; varOlan[x.personnel_id] = 1;
+      var gunler = {}; (x.gunler || []).forEach(function(d){ gunler[Number(String(d).slice(8, 10))] = 1; });
+      var kod = ""; for(var d = 1; d <= V.gun; d++) kod += gunler[d] ? "." : "-";
+      V.kod[x.personnel_id] = kod;
+      V.kadro.push({personnel_id:x.personnel_id, ad:x.ad, gorev:x.gorev, kadro:true, calisti:0, izin:0, rapor:0});
+    });
     $("#btn-excel").disabled = !V.pm.kisiler.length;
     ciz();
   });
@@ -196,10 +208,13 @@ function suz(l){ var g = $("#f-gorev").value, a = $("#f-ara").value.trim().toLoc
 function sirala(l){ return l.slice().sort(function(a, b){ return ((SIRA[a.gorev] == null ? 9 : SIRA[a.gorev]) - (SIRA[b.gorev] == null ? 9 : SIRA[b.gorev])) || a.ad.localeCompare(b.ad, "tr"); }); }
 function uyarilar(){
   var u = [], sg = sonGun();
+  /* Boş gün: sunucunun listesi (puantaj_eksik) — Ay kapanışı'ndaki "N gün eksik" ile aynı sayı */
+  (V.eksik || []).forEach(function(x){
+    var bos = (x.gunler || []).map(function(d){ return Number(String(d).slice(8, 10)); });
+    u.push({e:"Boş gün", k:{ad:x.ad, personnel_id:x.personnel_id}, m:x.n + " günde hiçbir kayıt yok (" + bos.slice(0, 6).join(", ") + (bos.length > 6 ? "…" : "") + ". gün)",
+            c:"Çalıştı mı, izinli mi — şefin puantaja girmesi gerekiyor. Kayıtsız gün ücrete sayılmaz." + (x.kayit ? "" : " Kadroda; bu ay bu şantiyede hiç kaydı yok.") + (x.baska ? " Ayrıca kadrosunda: " + x.baska + "." : "")});
+  });
   V.pm.kisiler.filter(function(k){ return !k.odunc; }).forEach(function(k){
-    var bos = [];
-    for(var d = 1; d <= sg; d++) if(hucre(k, d) === "X") bos.push(d);
-    if(bos.length) u.push({e:"Boş gün", k:k, m:bos.length + " günde hiçbir kayıt yok (" + bos.slice(0, 6).join(", ") + (bos.length > 6 ? "…" : "") + ". gün)", c:"Çalıştı mı, izinli mi — şefin puantaja girmesi gerekiyor."});
     if(k.izin > 6) u.push({e:"İzin fazla", k:k, m:k.izin + " gün izin", c:"Ayda 6 günden fazla. İzin düzenleri tanımlanınca (Personel paketi) kişinin düzenine göre bakılacak."});
     if(k.ucret == null) u.push({e:"Ücret yok", k:k, m:"ücreti girilmemiş — hak edilen ve ödenecek hesaplanamıyor", c:"Maaş tablosundan girin."});
   });
@@ -224,7 +239,7 @@ function ciz(){
   for(var d = 1; d <= gun; d++) h += '<th class="' + (hs(d) ? 'hs' : '') + '">' + d + '<br>' + GUN[new Date(Y, M, d).getDay()] + '</th>';
   h += '<th class="t">Çalıştı</th><th class="t">İzin</th><th class="t">Rapor</th></tr></thead><tbody>';
   var satir = function(k, cls){
-    var s = '<tr data-kisi="' + k.personnel_id + '"' + (cls ? ' class="' + cls + '"' : '') + (cls && !ODUNC_ACIK ? ' hidden' : '') + '><td class="ad"><b>' + esc(k.ad) + '</b>' +
+    var s = '<tr data-kisi="' + k.personnel_id + '"' + (cls ? ' class="' + cls + '"' : '') + (cls === "odunc" && !ODUNC_ACIK ? ' hidden' : '') + '><td class="ad"><b>' + esc(k.ad) + '</b>' +
       (k.odunc ? '<small>ödünç · ' + esc(k.ev || "—") + '</small>' : '') + '</td>';
     for(var d = 1; d <= gun; d++){ var x = hucre(k, d);
       s += '<td class="g' + (hs(d) ? ' hs' : '') + '">' + (x ? '<i class="d-' + x + '" data-g="' + d + '" title="' + KOD[x] + ' · ' + d + ' ' + AYLAR[M] + '">' + (x === "X" ? "?" : "") + '</i>' : '') + '</td>'; }
@@ -235,6 +250,11 @@ function ciz(){
     if(k.gorev !== son){ son = k.gorev; h += '<tr class="grup"><td colspan="' + (gun + 4) + '">' + esc(GOREV[k.gorev] || k.gorev) + '</td></tr>'; }
     h += satir(k);
   });
+  var kd = sirala(suz(V.kadro || []));
+  if(kd.length){
+    h += '<tr class="grup kadro-bas"><td colspan="' + (gun + 4) + '">Kadroda · bu ay kaydı yok (' + kd.length + ' kişi)</td></tr>';
+    kd.forEach(function(k){ h += satir(k, "kadro"); });
+  }
   var g2 = sirala(suz(gelen));
   if(g2.length){
     h += '<tr class="odunc-bas"><td colspan="' + (gun + 4) + '"><button type="button" id="odunc-ac">Başka şantiyeden ödünç gelenler · ' + g2.length + ' kişi, ' +
@@ -244,6 +264,9 @@ function ciz(){
   h += '</tbody></table>';
   $("#pc-govde").innerHTML = '<div class="cz-sar">' + h + '</div>';
   barYuk();
+  /* Ay kapanışı'ndan "Çizelgede göster" ile gelindiyse o kişi vurgulanır */
+  if(ISIK){ var it = document.querySelector('.cz tr[data-kisi="' + ISIK + '"]'); ISIK = null;
+    if(it){ it.hidden = false; it.classList.add("isik"); it.scrollIntoView({block:"center"}); setTimeout(function(){ it.classList.remove("isik"); }, 3000); } }
 }
 function barYuk(){ var b = document.querySelector(".pc-cubuk"); document.documentElement.style.setProperty("--bar-alt", (b.getBoundingClientRect().height + parseFloat(getComputedStyle(b).top || 0)) + "px"); }
 addEventListener("resize", barYuk);
@@ -330,6 +353,7 @@ SP.boot({sayfa:"personel", baslik:"Puantaj", hazir:function(){
     if(q.get("ay") && /^\d{4}-\d{2}/.test(q.get("ay"))){ Y = Number(q.get("ay").slice(0, 4)); M = Number(q.get("ay").slice(5, 7)) - 1; }
     if(q.get("proje") && sel.querySelector('option[value="' + q.get("proje") + '"]')) sel.value = q.get("proje");
     if(q.get("g") === "uyari") gorunum("uyari");
+    if(q.get("kisi")) ISIK = q.get("kisi");
     sel.addEventListener("change", yukle); yukle();
   });
 }});
