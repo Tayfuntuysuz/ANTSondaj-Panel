@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "81";
+var SURUM = "82";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -659,6 +659,27 @@ function ustAraclarKur(){
             : l.map(satir).join(""))
         : '<div class="us bos">Dikkat isteyen bir şey yok.</div>') + '</div>';
     k.appendChild(z);
+    /* Sürüm 82 · 196, 197: okunmamış mesajlar zilin en üstünde. Okunana
+       kadar kalır (mesajı açınca okundu sayılır). Merkezde 92. adım
+       yoksa sessizce atlanır. */
+    var mesajN = 0;
+    Promise.resolve(sb.rpc("yazisma_kutusu")).then(function(m){
+      if(!m || m.error || !m.data) return;
+      var ml = (m.data.konular || []).filter(function(x){ return Number(x.yeni) > 0; });
+      if(!ml.length) return;
+      mesajN = ml.reduce(function(t, x){ return t + Number(x.yeni || 0); }, 0);
+      var u = $("#ust-uyari"), bos = u.querySelector(".us.bos"); if(bos) bos.remove();
+      u.insertAdjacentHTML("afterbegin", '<div class="ug">Mesajlar</div>' + ml.map(function(x){
+        var isv = x.kanal === "isveren", son = x.son || {};
+        var hedef = "panel.html?gun=" + encodeURIComponent(x.gun || "") + (x.kule ? "&ac=" + encodeURIComponent(x.kule) : "&santiye=" + encodeURIComponent(x.proje)) + "&yz=" + x.kanal;
+        return '<a class="us yeni" href="' + esc(hedef) + '"><span class="ut ' + (isv ? 'isveren' : 'mesaj') + '">' + (isv ? 'İşveren' : 'Şef') + '</span>' +
+          '<span class="ub">' + esc(x.saha || "") + (x.kule ? ' · ' + esc(x.kule) : '') + (x.gun ? ' · ' + esc(ustTarih(x.gun)) : '') +
+          '<small>' + esc((son.yazan ? son.yazan + ': ' : '') + (son.metin || "")) + '</small></span></a>'; }).join(""));
+      var n = $("#ust-zil-n"), zb = $("#ust-zil");
+      if(n) n.textContent = Number(n.textContent || 0) + mesajN;
+      else zb.insertAdjacentHTML("beforeend", '<b id="ust-zil-n">' + mesajN + '</b>');
+      zb.setAttribute("aria-label", "Uyarılar: " + $("#ust-zil-n").textContent);
+    });
     var gorulduMu = !haber.some(function(x){ return x.yeni; });
     $("#ust-zil").addEventListener("click", function(e){
       e.stopPropagation();
@@ -672,8 +693,9 @@ function ustAraclarKur(){
         sb.rpc("uyarilar_goruldu").then(function(g){
           if(g.error) return;
           var n = $("#ust-zil-n");
-          if(n){ if(isler.length) n.textContent = isler.length; else n.remove(); }
-          dugme.setAttribute("aria-label", "Uyarılar" + (isler.length ? ": " + isler.length : ""));
+          var kalan = isler.length + mesajN;
+          if(n){ if(kalan) n.textContent = kalan; else n.remove(); }
+          dugme.setAttribute("aria-label", "Uyarılar" + (kalan ? ": " + kalan : ""));
         });
       }
     });
@@ -1022,8 +1044,70 @@ function antet(sag){
     '<div class="sg">'+esc(sag||"")+'</div>';
 }
 
+/* ---------- sayı kutuları (Sürüm 82 · 188) ----------
+   Tayfun: "Kenarda minik oklar var, tıklayınca 0,01 TL artıp azalıyor.
+   Saçma sapan." Oklar app.css'te kalktı; burada iki şey daha:
+   1 · Fare tekerleği kutudaki sayıyı değiştirmez (kutu odaktayken
+       tekerlek dönerse odak bırakılır, sayfa kayar).
+   2 · Para kutusu (`data-para`): yazarken düz sayı, kutudan çıkınca
+       "18.500,00". Virgül de nokta da ondalık kabul edilir. Kutunun
+       `.value`'su HER ZAMAN düz sayıdır ("18500.5") — sayfaların okuma
+       ve kaydetme kodu değişmedi; biçim yalnız görüntü. */
+document.addEventListener("wheel", function(e){
+  var a = document.activeElement;
+  if(a && a === e.target && a.tagName === "INPUT" && (a.type === "number" || a.hasAttribute("data-para"))) a.blur();
+}, {passive:true});
+function paraDuz(x){
+  var t = String(x == null ? "" : x).replace(/[\s₺]/g, "");
+  if(t === "") return "";
+  var eksi = t.charAt(0) === "-"; t = t.replace(/[^0-9.,]/g, "");
+  if(t.indexOf(",") > -1) t = t.replace(/\./g, "").replace(",", ".");          /* 18.500,5 → 18500.5 */
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");            /* 18.500 → 18500 */
+  var p = t.split("."); if(p.length > 2) t = p.shift() + "." + p.join("");
+  if(t === "" || t === ".") return "";
+  return (eksi ? "-" : "") + t;
+}
+function paraYaz(ham){
+  if(ham === "" || ham == null || isNaN(Number(ham))) return ham || "";
+  return Number(ham).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function paraKur(el){
+  if(!el || el._para || el.tagName !== "INPUT") return; el._para = 1;
+  var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  /* Programın yazdığı değer düz sayıdır ("4700.50"): nokta HER ZAMAN
+     ondalık. Binlik sezgisi yalnız kullanıcının yazdığına uygulanır. */
+  var prog = function(x){ var t = String(x == null ? "" : x).trim().replace(",", "."); return t === "" || isNaN(Number(t)) ? "" : t; };
+  var ham = prog(d.get.call(el));
+  el.type = "text"; el.inputMode = "decimal"; el.autocomplete = "off";
+  var odakta = function(){ return document.activeElement === el; };
+  var goster = function(){ d.set.call(el, odakta() ? ham.replace(".", ",") : paraYaz(ham)); };
+  Object.defineProperty(el, "value", { configurable:true,
+    get:function(){ return odakta() ? paraDuz(d.get.call(el)) : ham; },
+    set:function(x){ ham = prog(x); goster(); } });
+  el.addEventListener("focus", function(){ d.set.call(el, ham.replace(".", ",")); try{ el.select(); }catch(e){} });
+  el.addEventListener("input", function(){ ham = paraDuz(d.get.call(el)); });
+  el.addEventListener("blur", function(){ ham = paraDuz(d.get.call(el)); d.set.call(el, paraYaz(ham)); });
+  goster();
+}
+function paraTara(kok){
+  if(!kok || !kok.querySelectorAll) return;
+  if(kok.matches && kok.matches("input[data-para]")) paraKur(kok);
+  Array.prototype.forEach.call(kok.querySelectorAll("input[data-para]"), paraKur);
+}
+(function(){
+  if(typeof MutationObserver === "undefined") return;
+  var basla = function(){
+    paraTara(document.body);
+    new MutationObserver(function(l){ l.forEach(function(m){
+      Array.prototype.forEach.call(m.addedNodes || [], function(n){ if(n.nodeType === 1) paraTara(n); }); }); })
+      .observe(document.body, {childList:true, subtree:true});
+  };
+  if(document.body) basla(); else document.addEventListener("DOMContentLoaded", basla);
+})();
+
 /* ---------- dışa açılan arayüz ---------- */
 var API = {
+  paraKur: paraKur, paraDuz: paraDuz, paraYaz: paraYaz,
   boot: boot, sb: null,
   get erisim(){ return erisim; },
   yetki: function(){ return AYAR.yetki; },

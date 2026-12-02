@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=81">
+<link rel="stylesheet" href="app.css?v=82">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -94,6 +94,12 @@
   .sk-grup,.sk-form .fsatir{grid-template-columns:1fr 1fr}
   .sk-alan.genis,.sk-form .genis{grid-column:1/-1}
 }
+/* Sürüm 82 · işveren onayı ve yazışma ayarları */
+.sk-yz{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sk-yz h4{margin:0;font-size:calc(var(--yazi, 14px) * 0.79);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.sk-yz-g{flex:none;white-space:nowrap}.sk-yz-g input{width:76px;text-align:right}
+.sk-yz .ay-sat{padding:10px 0}
+.pill.ok{background:var(--good-soft, #e4f3ea);color:var(--good, #1f7a45)}
 </style>
 </head>
 <body>
@@ -121,6 +127,16 @@
           <div class="sk-grup" id="sk-grup"></div>
           <div id="sk-msg"></div>
           <div class="sk-kat" id="sk-kat"></div>
+          <!-- Sürüm 82 · 196, 197: işveren onayı ve yazışma ayarları -->
+          <div class="sk-yz" id="sk-yz" hidden>
+            <h4>İşveren onayı ve yazışma</h4>
+            <div class="ay-sat"><div class="k">İşveren onay süresi<small>İşveren bir vardiyayı bu sürede onaylamaz ya da itiraz etmezse vardiya <b>onaylanmış sayılır</b> ve öyle işaretlenir.
+              İşverenin açık sorusu varken süre işlemez. Boş bırakılırsa süre yoktur. İşverene özel süre, işveren kartından girilir.</small></div>
+              <span class="sk-yz-g"><input id="yz-sure" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="—" aria-label="İşveren onay süresi (gün)"> gün</span></div>
+            <div class="ay-sat"><div class="k">Şantiye şefi işverene yanıt yazabilsin<small>Kapalıyken işverenin sorusunu şef de görür, yanıtı yönetici yazar.</small></div>
+              <label class="anahtar2"><input type="checkbox" id="yz-sef" aria-label="Şantiye şefi işverene yanıt yazabilsin"><span></span></label></div>
+            <div><button class="btn sm" type="button" id="yz-kaydet">Kaydet</button> <span id="yz-msg"></span></div>
+          </div>
           <div class="sk-not">Belgelerde böyle görünür</div>
           <div class="antet" id="sk-antet"></div>
         </div>
@@ -215,7 +231,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=81"></script>
+<script src="app-shell.js?v=82"></script>
 <script>
 (function(){
 "use strict";
@@ -285,6 +301,22 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
       SIRKET = r.data || {}; ciz(); $("#sb-stok").checked = !!SIRKET.stok;
     });
     if(!yazar){ $("#sk-duzenle").hidden = true; $("#sb-stok").disabled = true; }
+    /* Sürüm 82 · işveren onay süresi ve şefin işverene yanıtı (merkezde 92. adım yoksa gizli kalır) */
+    Promise.resolve(sb.rpc("yazisma_ayarlari")).then(function(r){
+      if(r.error || !r.data) return;
+      var d = r.data; $("#sk-yz").hidden = false;
+      $("#yz-sure").value = d.isveren_onay_suresi == null ? "" : d.isveren_onay_suresi; $("#yz-sef").checked = !!d.sef_isverene_yazar;
+      if(!d.yazabilir){ $("#yz-sure").disabled = true; $("#yz-sef").disabled = true; $("#yz-kaydet").hidden = true; }
+    });
+    $("#yz-kaydet").addEventListener("click", function(){
+      var b = this, sv = $("#yz-sure").value.trim(), n = sv === "" ? null : Number(sv);
+      if(n != null && !(Number.isInteger(n) && n >= 1 && n <= 60)){ $("#yz-msg").innerHTML = '<span class="pill bad">Süre 1 ile 60 gün arasında tam sayı olmalı.</span>'; return; }
+      b.disabled = true;
+      sb.rpc("yazisma_ayar_kaydet", {p_sef_yazar:$("#yz-sef").checked, p_sure:n}).then(function(r){
+        b.disabled = false;
+        $("#yz-msg").innerHTML = r.error ? '<span class="pill bad">' + esc(r.error.message) + '</span>' : '<span class="pill ok">Kaydedildi.</span>';
+      });
+    });
     $("#sk-duzenle").addEventListener("click", function(){ msg($("#sk-msg"), ""); formDoldur(); $("#sirket").classList.add("duzende"); $("#sb-unvan").focus(); });
     $("#sb-logo").addEventListener("change", function(){
       var f = this.files && this.files[0]; this.value = "";

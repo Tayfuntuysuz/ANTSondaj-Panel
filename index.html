@@ -844,6 +844,24 @@ body.ydz:not(.ydz-acik) #bantlar,body.ydz:not(.ydz-acik) .sekme-bas{display:none
 /* Sürüm 75 · 132: stok takibi kapalı firmada stok bantları gizli */
 body.stoksuz .adim-bant[data-kart="malzeme-4"],
 body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
+/* Sürüm 82 · yazışma şeridi ve paneli */
+.msj-serit{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;margin:0 0 10px;border-radius:12px;cursor:pointer;
+  background:var(--card-2, #eef2f6);color:inherit;font-size:14px}
+.msj-serit.yeni{background:#f6c87a;color:#3a2606}
+.msj-serit b{font-weight:700;display:block}.msj-serit span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msj-serit small{display:block;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis}.msj-serit i{font-style:normal;font-weight:700;white-space:nowrap}
+.msj-serit:focus-visible{outline:3px solid #156f8f;outline-offset:2px}
+.msj-perde{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90}
+.msj-panel{position:fixed;left:0;right:0;bottom:0;top:8vh;z-index:91;background:var(--card, #fff);color:var(--ink, #16202c);border-radius:16px 16px 0 0;display:flex;flex-direction:column;
+  box-shadow:0 -10px 36px rgba(15,23,42,.3);max-width:720px;margin:0 auto}
+.msj-panel[hidden],.msj-perde[hidden]{display:none}
+.msj-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line, #d5dde5)}
+.msj-ust b{font-size:17px}
+.msj-govde{flex:1;overflow:auto;padding:12px 16px 24px}
+.msj-konu{all:unset;box-sizing:border-box;display:block;width:100%;padding:11px 12px;margin-bottom:8px;border:1px solid var(--line, #d5dde5);border-radius:12px;cursor:pointer}
+.msj-konu.yeni{border-color:#c9701a;background:rgba(246,200,122,.25)}
+.msj-konu .kim{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.msj-konu b{display:block;margin:2px 0}.msj-konu small{display:block;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msj-geri{all:unset;cursor:pointer;color:#156f8f;font-weight:600;display:inline-block;margin-bottom:10px;padding:4px 0}
 </style>
 </head>
 <body>
@@ -962,6 +980,9 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 
   <!-- UYGULAMA -->
   <main id="scr-app" hidden>
+    <!-- Sürüm 82 · 196: yöneticiden (ve şirket ayarına göre işverenden) gelen
+         mesajlar. Okunana kadar durur; basınca yazışma açılır. -->
+    <button type="button" id="msj-serit" class="msj-serit" hidden></button>
 
     <!-- VARDİYA -->
     <section id="tab-vardiya">
@@ -2323,6 +2344,11 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
     </section>
   </main>
 
+  <div id="msj-perde" class="msj-perde" hidden></div>
+  <aside id="msj-panel" class="msj-panel" hidden role="dialog" aria-modal="true" aria-labelledby="msj-bas">
+    <div class="msj-ust"><b id="msj-bas">Yazışmalar</b><button type="button" id="msj-kapat" class="btn ghost">Kapat</button></div>
+    <div id="msj-govde" class="msj-govde"></div>
+  </aside>
   <nav class="tabs" id="tabs" hidden>
     <!-- Altı sekme, 79. dosyadaki sıra. Renk soldan sağa koyudan
          açığa. Bekleyen kalktı: yerini başlığın altındaki kuyruk
@@ -2344,7 +2370,8 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=81"></script>
+<script src="kart.js?v=82"></script>
+<script src="kart-duzenle.js?v=82"></script>
 <script>
 (function(){
 "use strict";
@@ -2645,8 +2672,64 @@ function loadMaster(force){
     MASTER = r.data;
     try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
     fillSelects();
+    mesajBak();
   });
 }
+/* ============================================================
+   YAZIŞMA (sürüm 82 · 196, 197)
+   ============================================================
+   Tayfun: "Yönetici vardiyayı incelerken anında mesaj yazabilmeli
+   vardiyanın şefine ve uyarı olarak şefin ekranına düşmeli."
+   Uygulama açılırken, bağlantı gelince ve üç dakikada bir sorulur.
+   Okunmamış mesaj varsa üstte turuncu şerit; basınca yazışmalar açılır,
+   konuya basınca mesajlar ve yanıt kutusu. Bağlantı yokken sorulmaz. */
+var MSJ = null, MSJ_KONU = null;
+function mesajBak(){
+  if(!sb || !navigator.onLine) return;
+  Promise.resolve(sb.rpc("yazisma_kutusu")).then(function(r){
+    if(!r || r.error || !r.data) return;
+    MSJ = r.data; mesajSerit();
+    if(!$("#msj-panel").hidden && !MSJ_KONU) mesajListe();
+  }, function(){});
+}
+function mesajKimden(k){ return k.kanal === "isveren" ? "İşveren" : "Yönetici"; }
+function mesajNe(k){
+  return [k.kuyu || k.baslik || k.saha, k.gun ? trd2(k.gun) : "", k.vardiya ? (/gece/i.test(k.vardiya) ? "gece" : "gündüz") : "", k.kule || ""].filter(Boolean).join(" · ");
+}
+function mesajSerit(){
+  var el = $("#msj-serit"), l = (MSJ && MSJ.konular) || [], n = Number((MSJ && MSJ.okunmamis) || 0);
+  if(!l.length){ el.hidden = true; return; }
+  var ilk = l[0];
+  el.hidden = false; el.classList.toggle("yeni", n > 0);
+  var yeniler = l.filter(function(x){ return x.yeni > 0; });
+  el.innerHTML = n ? '<span><b>' + n + ' yeni mesaj</b><small>' + esc(mesajKimden(yeniler[0] || ilk)) + (yeniler.length > 1 ? ' ve ' + (yeniler.length - 1) + ' konu daha' : ' · ' + mesajNe(yeniler[0] || ilk)) + '</small></span><i>Aç ›</i>'
+                   : '<span>Yazışmalar · ' + l.length + ' açık konu</span><i>Aç ›</i>';
+}
+function mesajListe(){
+  MSJ_KONU = null; $("#msj-bas").textContent = "Yazışmalar";
+  var l = (MSJ && MSJ.konular) || [];
+  $("#msj-govde").innerHTML = l.length ? l.map(function(k){ var son = k.son || {};
+    return '<button type="button" class="msj-konu' + (k.yeni ? ' yeni' : '') + '" data-konu="' + esc(k.konu) + '"><span class="kim">' + esc(mesajKimden(k)) + (k.yeni ? ' · ' + k.yeni + ' yeni' : '') +
+      (k.cozuldu ? ' · çözüldü' : '') + '</span><b>' + esc(mesajNe(k)) + '</b><small>' + esc((son.yazan ? son.yazan + ": " : "") + (son.metin || "")) + '</small></button>'; }).join("")
+    : '<div class="hint">Açık yazışma yok.</div>';
+}
+function mesajAc(){ $("#msj-panel").hidden = false; $("#msj-perde").hidden = false; mesajListe(); }
+function mesajKapat(){ $("#msj-panel").hidden = true; $("#msj-perde").hidden = true; MSJ_KONU = null; mesajBak(); }
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  if(e.target.closest("#msj-serit")){ mesajAc(); return; }
+  if(e.target.closest("#msj-kapat") || e.target.id === "msj-perde"){ mesajKapat(); return; }
+  if(e.target.closest("#msj-geri")){ mesajListe(); mesajBak(); return; }
+  var k = e.target.closest(".msj-konu");
+  if(k && window.VKDUZ){
+    var konu = ((MSJ && MSJ.konular) || []).filter(function(x){ return x.konu === k.dataset.konu; })[0] || {};
+    MSJ_KONU = k.dataset.konu; $("#msj-bas").textContent = mesajNe(konu) || "Yazışma";
+    $("#msj-govde").innerHTML = '<button type="button" id="msj-geri" class="lnk">‹ Bütün yazışmalar</button><div id="msj-kutu"></div>';
+    VKDUZ.yazisma(sb, $("#msj-kutu"), {konu:MSJ_KONU, kanal:konu.kanal || "ic", bitince:function(){ mesajBak(); }}).then(function(){ mesajBak(); });
+  }
+});
+setInterval(mesajBak, 180000);
+window.addEventListener("online", mesajBak);
 function opt(sel, items, labelFn, emptyLabel){
   var el = $(sel); if(!el) return;
   var cur = el.value; el.innerHTML = "";
@@ -9291,7 +9374,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "81";
+var SURUM = "82";
 var ROL_AD = {site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

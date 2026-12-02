@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=81">
+<link rel="stylesheet" href="app.css?v=82">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -44,9 +44,20 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .on-t{width:100%}.on-t th,.on-t td{padding:10px 12px;text-align:left;vertical-align:middle;border-top:1px solid var(--line-soft)}
 .on-t td.n{text-align:right;font-variant-numeric:tabular-nums}
 .on-d{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.on-yz{display:inline-block;margin-top:4px;font-size:calc(var(--yazi, 14px) * 0.86);color:var(--ink-2)}.on-yz.yeni{color:var(--accent);font-weight:700}
+.on-t td small{display:block;color:var(--ink-3);margin-top:2px}.on-soru td{background:var(--card-2)}.on-yzk{max-width:760px}
 .on-d.bekliyor{background:var(--warn-soft)}.on-d.onay{background:var(--good-soft, #e4f3ea);color:var(--good)}.on-d.itiraz{background:#f8d9d3;color:#8a2414}
 .on-t small{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
 .on-it td{background:var(--card-2)}.on-it textarea{width:100%;min-height:56px}
+@media (max-width:640px){
+  .on-t,.on-t tbody{display:block}.on-t thead{display:none}
+  .on-t tr{display:grid;grid-template-columns:1fr auto auto;gap:2px 12px;padding:12px 2px;border-top:1px solid var(--line-soft)}
+  .on-t td{border:0;padding:0}
+  .on-t td.n:nth-child(2):after{content:" " attr(data-e);color:var(--ink-3);font-size:12px}.on-t td.n:nth-child(3):after{content:" m";color:var(--ink-3);font-size:12px}
+  .on-t td:nth-child(4){grid-column:1/-1;margin-top:4px}
+  .on-t td:nth-child(5){grid-column:1/-1;text-align:left !important;white-space:normal !important;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .on-t tr.on-it{display:block;padding:10px 8px;background:var(--card-2)}.on-t tr.on-it td{display:block}
+}
 .ip-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--dolu-yazi)}
 
 /* ============================================================
@@ -400,7 +411,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=81"></script>
+<script src="app-shell.js?v=82"></script>
+<script src="kart-duzenle.js?v=82"></script>
 <script>
 (function(){
 "use strict";
@@ -417,6 +429,9 @@ var T={
  tr:{tOnay:"Vardiya onayı", onNot:"Yüklenicinin size açtığı vardiyaları gün gün onaylayın. Hakediş yalnız onaylı vardiyalardan hazırlanır. İtiraz ederseniz sebebini yazın; yüklenici görür. {t} tarihinden beri onayınız isteniyor.",
   onBekliyor:"Onay bekliyor", onOnay:"Onaylandı", onItiraz:"İtiraz edildi", onayla:"Onayla", itirazEt:"İtiraz et", geriAl:"Geri al",
   itirazSebep:"İtirazın sebebi", gonder:"İtirazı gönder", vazgec:"Vazgeç", onBos:"Onaya açılmış gün yok.", onGunAc:"Günlük raporu aç",
+  soruSor:"Soru sor", onYazismaAc:"Yazışma", onYazisma:"yazışma var", onYanitGeldi:"{n} yeni yanıt", onYanitBekliyor:"sorunuz yanıt bekliyor", onCozuldu:"yazışma kapandı",
+  onYzBaslik:"{t} · yükleniciyle yazışma", onKalan:"onay için kalan: {n} gün", onSureDurdu:"sorunuz açıkken süre işlemez", onSureyle:"süre doldu, onaylanmış sayıldı",
+  onSureNot:"Süre: bir gün {n} gün içinde onaylanmaz ya da itiraz edilmezse onaylanmış sayılır.", onItirazOn:"İtiraz:",
   onGun:"Gün", onVardiya:"Vardiya", onMetre:"Metre", onDurum:"Durum", onSebepYaz:"İtirazın sebebini yazın.",
   baslik:"İşveren Paneli", proje:"Proje", sahaProje:"Saha / proje", tGenel:"Genel durum", tKuyu:"Kuyular",
   tGun:"Günlük rapor", tRapor:"PDF rapor", tarih:"Tarih", getir:"Getir", oncekiGun:"Önceki gün", yazdir:"Yazdır / PDF",
@@ -485,6 +500,9 @@ var T={
  en:{tOnay:"Shift approval", onNot:"Approve the shifts the contractor has released to you, day by day. Invoices are prepared only from approved shifts. If you object, write the reason; the contractor will see it. Your approval is requested since {t}.",
   onBekliyor:"Awaiting approval", onOnay:"Approved", onItiraz:"Objected", onayla:"Approve", itirazEt:"Object", geriAl:"Undo",
   itirazSebep:"Reason for objection", gonder:"Send objection", vazgec:"Cancel", onBos:"No days released for approval.", onGunAc:"Open daily report",
+  soruSor:"Ask a question", onYazismaAc:"Messages", onYazisma:"messages", onYanitGeldi:"{n} new reply", onYanitBekliyor:"your question awaits a reply", onCozuldu:"thread closed",
+  onYzBaslik:"{t} · messages with contractor", onKalan:"time left to approve: {n} days", onSureDurdu:"the clock is paused while your question is open", onSureyle:"deadline passed, deemed approved",
+  onSureNot:"Deadline: a day not approved or objected to within {n} days is deemed approved.", onItirazOn:"Objection:",
   onGun:"Day", onVardiya:"Shifts", onMetre:"Metres", onDurum:"Status", onSebepYaz:"Write the reason for the objection.",
   baslik:"Client Panel", proje:"Project", sahaProje:"Site / project", tGenel:"Overview", tKuyu:"Holes",
   tGun:"Daily report", tRapor:"PDF report", tarih:"Date", getir:"Show", oncekiGun:"Previous day", yazdir:"Print / PDF",
@@ -655,33 +673,53 @@ function sekmeAc(s){
    İtiraz et (sebep zorunlu) / Geri al. Karar isveren_onaylari'na yazılır;
    yüklenici Ay kapanışında "işveren onayı bekleyen" ve itirazları görür.
    ============================================================ */
-var ONAY_GEREKLI=false, ONAY=null, ITIRAZ_GUN=null;
+/* Sürüm 82 · 197: işveren onaylamadan önce SORU SORAR / DÜZELTME İSTER
+   (yüklenici yanıtlar; yazışma o güne bağlı). Onay süresi tanımlıysa
+   bekleyen günün yanında "kalan N gün"; süre dolunca vardiya onaylanmış
+   sayılır ve öyle işaretlenir. Açık soru / itiraz varken süre işlemez. */
+var ONAY_GEREKLI=false, ONAY=null, ITIRAZ_GUN=null, ONAY_EK=null, SORU_GUN=null;
 function onayYukle(){
   ONAY=null; ITIRAZ_GUN=null;
-  return sb.rpc("isveren_onay_listesi",{p_proje:$("#f-proj").value}).then(function(r){
+  var pr=$("#f-proj").value;
+  return Promise.resolve(sb.rpc("isveren_sure_isle",{p_proje:pr})).then(function(){
+    return Promise.all([sb.rpc("isveren_onay_listesi",{p_proje:pr}), sb.rpc("isveren_gun_ek",{p_proje:pr})]);
+  }).then(function(c){
+    var r=c[0], ek=c[1];
     var d=(r && !r.error && r.data) || {gerekli:false};
+    ONAY_EK=(ek && !ek.error && ek.data) || {gunler:{}};
     ONAY_GEREKLI=!!d.gerekli; ONAY=d; sekmeleriUygula();
-    $("#onay-say").textContent=(d.gunler||[]).filter(function(g){ return g.durum==="bekliyor"; }).length || "";
+    var yeni=0; Object.keys(ONAY_EK.gunler||{}).forEach(function(k){ var x=ONAY_EK.gunler[k].konu; if(x) yeni+=Number(x.yeni||0); });
+    $("#onay-say").textContent=((d.gunler||[]).filter(function(g){ return g.durum==="bekliyor"; }).length + yeni) || "";
     if(SEKME==="onay") onayCiz();
   });
 }
 function onayCiz(){
   if(!ONAY){ $("#onay-out").innerHTML='<div class="hint">'+t("yukleniyor")+'</div>'; return; }
-  $("#onay-not").textContent=t("onNot",{t:trd(ONAY.bas)});
+  $("#onay-not").textContent=t("onNot",{t:trd(ONAY.bas)}) + (ONAY_EK && ONAY_EK.sure ? " " + t("onSureNot",{n:ONAY_EK.sure}) : "");
   var l=ONAY.gunler||[];
   if(!l.length){ $("#onay-out").innerHTML='<div class="hint">'+t("onBos")+'</div>'; return; }
   var DUR={bekliyor:"onBekliyor", onay:"onOnay", itiraz:"onItiraz"};
   $("#onay-out").innerHTML='<table class="on-t"><thead><tr><th>'+t("onGun")+'</th><th class="n">'+t("onVardiya")+'</th><th class="n">'+t("onMetre")+'</th><th>'+t("onDurum")+'</th><th></th></tr></thead><tbody>'+
     l.map(function(g){
-      var gn=String(g.gun).slice(0,10);
-      return '<tr><td><b>'+trd(gn)+'</b></td><td class="n">'+g.vardiya+'</td><td class="n">'+tl(g.metre,1)+'</td>'+
-        '<td><span class="on-d '+g.durum+'">'+t(DUR[g.durum])+'</span>'+(g.aciklama?'<small>'+esc(g.aciklama)+'</small>':'')+'</td>'+
+      var gn=String(g.gun).slice(0,10), ek=(ONAY_EK && ONAY_EK.gunler && ONAY_EK.gunler[gn]) || {}, kn=ek.konu;
+      var yz=kn ? '<span class="on-yz'+(kn.yeni?' yeni':'')+'">💬 '+(kn.yeni ? t("onYanitGeldi",{n:kn.yeni}) : kn.cozuldu ? t("onCozuldu") : kn.son_taraf==="isveren" ? t("onYanitBekliyor") : t("onYazisma"))+'</span>' : '';
+      return '<tr><td><b>'+trd(gn)+'</b></td><td class="n" data-e="'+t("onVardiya").toLocaleLowerCase(DIL==="en"?"en":"tr")+'">'+g.vardiya+'</td><td class="n">'+tl(g.metre,1)+'</td>'+
+        '<td><span class="on-d '+g.durum+'">'+t(DUR[g.durum])+'</span>'+
+          (g.durum==="onay" && ek.sureyle ? '<small>'+t("onSureyle")+'</small>' : '')+
+          (g.durum==="bekliyor" && ek.kalan!=null ? '<small>'+(kn && !kn.cozuldu ? t("onSureDurdu") : t("onKalan",{n:ek.kalan}))+'</small>' : '')+
+          (g.aciklama?'<small>'+esc(g.aciklama)+'</small>':'')+yz+'</td>'+
         '<td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" type="button" data-on-gun="'+gn+'">'+t("onGunAc")+'</button> '+
+        '<button class="btn ghost sm" type="button" data-on="soru-ac" data-g="'+gn+'">'+(kn ? t("onYazismaAc") : t("soruSor"))+'</button> '+
         (g.durum==="bekliyor" ? '<button class="btn sm" type="button" data-on="onay" data-g="'+gn+'">'+t("onayla")+'</button> <button class="btn ghost sm" type="button" data-on="itiraz-ac" data-g="'+gn+'">'+t("itirazEt")+'</button>'
           : '<button class="btn ghost sm" type="button" data-on="geri" data-g="'+gn+'">'+t("geriAl")+'</button>')+'</td></tr>'+
+        (SORU_GUN===gn ? '<tr class="on-it on-soru"><td colspan="5"><div class="on-yzk" id="on-yzk"></div></td></tr>' : '')+
         (ITIRAZ_GUN===gn ? '<tr class="on-it"><td colspan="5"><label for="on-sebep">'+t("itirazSebep")+'</label><textarea id="on-sebep"></textarea>'+
           '<div style="margin-top:8px"><button class="btn sm" type="button" data-on="itiraz" data-g="'+gn+'">'+t("gonder")+'</button> <button class="btn ghost sm" type="button" data-on="vazgec">'+t("vazgec")+'</button></div></td></tr>' : '');
     }).join("")+'</tbody></table>';
+  /* açık yazışma kutusu */
+  var yk=$("#on-yzk");
+  if(yk && window.VKDUZ) VKDUZ.yazisma(sb, yk, {kanal:"isveren", proje:$("#f-proj").value, gun:SORU_GUN, dil:DIL, baslik:t("onYzBaslik",{t:trd(SORU_GUN)}),
+    bitince:function(){ var g0=SORU_GUN; onayYukle().then(function(){ SORU_GUN=g0; onayCiz(); }); }});
 }
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
@@ -690,6 +728,8 @@ document.addEventListener("click", function(e){
   var b=e.target.closest("[data-on]"); if(!b) return;
   var is=b.dataset.on, g=b.dataset.g;
   if(is==="itiraz-ac"){ ITIRAZ_GUN=g; onayCiz(); var x=$("#on-sebep"); if(x) x.focus(); return; }
+  if(is==="soru-ac"){ SORU_GUN=(SORU_GUN===g ? null : g); ITIRAZ_GUN=null; onayCiz();
+    var ta=document.querySelector("#on-yzk textarea"); if(ta) setTimeout(function(){ ta.focus(); }, 200); return; }
   if(is==="vazgec"){ ITIRAZ_GUN=null; onayCiz(); return; }
   var sebep=is==="itiraz" ? ($("#on-sebep").value||"").trim() : null;
   if(is==="itiraz" && !sebep){ msg($("#onay-msg"), t("onSebepYaz"), "err"); return; }
@@ -698,7 +738,10 @@ document.addEventListener("click", function(e){
     b.disabled=false;
     if(r.error){ msg($("#onay-msg"), esc(r.error.message), "err"); return; }
     msg($("#onay-msg"), "");
-    onayYukle();
+    /* İtirazın sebebi yazışmaya da düşer: yüklenici oradan yanıtlar (197) */
+    var sonra = (is==="itiraz" && sebep) ? Promise.resolve(sb.rpc("yazisma_yaz",{p_kanal:"isveren", p_metin:t("onItirazOn")+" "+sebep,
+        p_shift:null, p_proje:$("#f-proj").value, p_gun:g, p_konu:null, p_baslik:null})) : Promise.resolve();
+    sonra.then(function(){ onayYukle(); });
   });
 });
 

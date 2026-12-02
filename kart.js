@@ -42,7 +42,8 @@ var BEKLEME_AD = {su:"Su", musteri:"Müşteri", malzeme:"Malzeme / parça",
    değişiyordu. */
 var DEGISEN_AD = {tarih:"Tarih", vardiya:"Vardiya", mazot:"Mazot",
   form_no:"Form no", kuyu:"Kuyu", kuyu_durumu:"Kuyu durumu",
-  metraj:"Metraj", manevra:"Manevra"};
+  metraj:"Metraj", manevra:"Manevra",
+  motor_sayac:"Motor sayacı", kule:"Kule", malzeme:"Malzeme", kaldirildi:"Kayıt"};
 var KUYU_DURUM = {kuyu_sonu:"Kuyu sonu", kuyu_iptali:"Kuyu iptali"};
 
 /* Bir bölüm: içi boşsa HİÇ çıkmıyor. "ARIZA —" satırı ekranda yer
@@ -179,8 +180,22 @@ function izIc(d){
       if(k === "metraj"){
         return "Metraj: " + tl(v.eski) + " m → " + tl(v.yeni) + " m";
       }
+      /* Sürüm 82 · 153: yönetici düzeltmesinin yeni izleri */
+      if(k === "sebep") return "";
+      if(k === "operasyon"){
+        return "Operasyonlar: " + (v.eski || []).length + " satır → " + (v.yeni || []).length + " satır";
+      }
+      if(k === "ekip"){
+        var es = v.eski || [], ye = v.yeni || [];
+        var cikan = es.filter(function(x){ return ye.indexOf(x) < 0; }), giren = ye.filter(function(x){ return es.indexOf(x) < 0; });
+        return "Ekip: " + [cikan.length ? "çıkan " + esc(cikan.join(", ")) : "", giren.length ? "giren " + esc(giren.join(", ")) : ""].filter(Boolean).join(" · ");
+      }
+      if(k === "zincir"){
+        return "Önceki vardiyanın düzeltmesiyle metreler " + (Number(v.yeni) > 0 ? "+" : "") + tl(v.yeni) + " m kaydırıldı";
+      }
       return (DEGISEN_AD[k] || k) + ": " + esc(String(v.eski == null ? "—" : v.eski)) +
-             " → " + esc(String(v.yeni == null ? "—" : v.yeni)); }).join(" · ");
+             " → " + esc(String(v.yeni == null ? "—" : v.yeni)); }).filter(Boolean).join(" · ");
+    if(deg.sebep) liste += (liste ? '<br>' : '') + 'Sebep: ' + esc(deg.sebep);
     return '<div class="vk-sat"><span>' + anTarih(x.ne_zaman) +
            (x.kim ? ' · ' + esc(x.kim) : '') + '</span></div>' +
            (liste ? '<div class="vk-kucuk">' + liste + '</div>' : ''); }).join("");
@@ -189,19 +204,24 @@ function izIc(d){
    yazılmaya devam ediyor: kullanıcı değişmemiş sanmasın. */
 function izNotu(d){
   return (d.duzeltmeler || []).length
-    ? '<div class="vk-kucuk">İz şu alanları tutuyor: tarih, vardiya, mazot, ' +
-      'form no, kuyu, kuyu durumu ve metraj. Ekip, malzeme ve kontrol ' +
-      'listesi değişikliği iz bırakmıyor.</div>' : "";
+    ? '<div class="vk-kucuk">Yönetici düzeltmeleri sebebiyle birlikte iz bırakır. ' +
+      'Şefin kendi formundan yaptığı ekip ve kontrol listesi değişikliği iz bırakmaz.</div>' : "";
 }
 
 function ciz(d){
   if(!d) return '<div class="vk-kart"><div class="vk-bos">Vardiya bulunamadı.</div></div>';
 
+  /* Sürüm 82 · 195 · Tayfun: "Gece ve gündüz vardiya şeritlerinin olduğu
+     kısım biraz daha belirgin olsun, bir başlık havasında." Kartın başı
+     renkli şerit: solda vardiya rozeti (satırdaki Gündüz / Gece
+     rozetleriyle aynı renk), kuyu adı büyük, altında tarih · kule · form. */
+  var gece = /gece/i.test(String(d.vardiya || ""));
   var ust =
-    '<div class="vk-ust">' +
-      '<div><b>' + esc(d.kuyu || "kuyu yok") + '</b> · ' + trd(d.tarih) +
-        ' · ' + esc(d.vardiya || "") + ' · ' + esc(d.makine || "") +
-        (d.fis_no ? ' · form ' + esc(d.fis_no) : '') + '</div>' +
+    '<div class="vk-ust vk-serit ' + (gece ? 'vk-c' : 'vk-g') + '">' +
+      '<div class="vk-kim"><span class="vk-vr">' + (gece ? '☾ Gece' : '☀ ' + esc(d.vardiya || "Gündüz")) + '</span>' +
+        '<span class="vk-ad"><b>' + esc(d.kuyu || "kuyu yok") + '</b>' +
+        '<small>' + trd(d.tarih) + ' · ' + esc(d.makine || "") +
+        (d.fis_no ? ' · form ' + esc(d.fis_no) : '') + '</small></span></div>' +
       '<div class="vk-metraj">' + tl(d.metraj) + ' m</div>' +
     '</div>';
 
@@ -251,17 +271,34 @@ function ciz(d){
       ol = olcumIc(d), gd = giderIc(d);
 
   /* ---- kontrol listesi ---- */
-  var kn = "";
+  /* Sürüm 82 · 194 · Tayfun: "1 madde uygun değil uyarısı var; kartı
+     açtığımda hiç dikkat çekmiyor ne olduğu." Uygunsuz madde kartın en
+     üstünde şerit olarak da çıkar (aşağıda `kontrolSerit`); bu bölümde
+     kırmızı ✗ ile listelenir. Şefin açıklaması vardiya notunun sonuna
+     "… | Kontrol: …" diye gömülü geliyor; oradan ayrılıp buraya alınır.
+     "İşaretlenmeyen" sözü kalktı: şef maddeyi unutmadı, uygun değil dedi. */
+  var kn = "", sorun = [], notMetni = d["not"] ? String(d["not"]) : "", kontrolNot = "";
+  var ki = notMetni.lastIndexOf("Kontrol: ");
+  if(ki === 0 || (ki > 0 && notMetni.slice(ki - 3, ki) === " | ")){
+    kontrolNot = notMetni.slice(ki + 9).trim();
+    notMetni = ki === 0 ? "" : notMetni.slice(0, ki - 3).trim();
+  }
   if(d.kontrol && typeof d.kontrol === "object"){
     var anahtar = Object.keys(d.kontrol);
     if(anahtar.length){
       var uygun = anahtar.filter(function(k){ return d.kontrol[k]; }).length;
       kn = uygun + " / " + anahtar.length + " uygun";
-      var sorun = anahtar.filter(function(k){ return !d.kontrol[k]; });
-      if(sorun.length) kn += '<div class="vk-kucuk">İşaretlenmeyen: ' +
-        esc(sorun.join(", ")) + '</div>';
+      sorun = anahtar.filter(function(k){ return !d.kontrol[k]; });
+      if(sorun.length) kn += '<ul class="vk-uyg">' + sorun.map(function(k){ return '<li>' + esc(k) + '</li>'; }).join("") + '</ul>' +
+        (kontrolNot ? '<div class="vk-kucuk">Şefin açıklaması: ' + esc(kontrolNot) + '</div>' : '');
     }
   }
+  if(!sorun.length && kontrolNot){ notMetni = d["not"] ? String(d["not"]) : ""; kontrolNot = ""; }
+  var kontrolSerit = sorun.length
+    ? '<div class="vk-kontrol" role="note"><b>⚠ Ön kontrolde uygunsuzluk</b>' +
+        '<ul>' + sorun.map(function(k){ return '<li>' + esc(k) + '</li>'; }).join("") + '</ul>' +
+        (kontrolNot ? '<div class="vk-kn">Şefin açıklaması: ' + esc(kontrolNot) + '</div>' : '') + '</div>'
+    : "";
 
   /* ---- düzeltme izi ---- */
   var dz = izIc(d), izNot = izNotu(d);
@@ -315,9 +352,9 @@ function ciz(d){
   koy("O günün ölçümleri", ol);
   koy("O günün giderleri", gd);
   koy("Vardiya öncesi kontrol", kn);
-  koy("Not", d["not"] ? esc(d["not"]) : "");
+  koy("Not", notMetni ? esc(notMetni) : "");
   koy("Düzeltme izi", dz ? dz + izNot : "");
-  var govde = ozet + '<div class="vk-iki"><div class="vk-sol">' + sol.join("") +
+  var govde = kontrolSerit + ozet + '<div class="vk-iki"><div class="vk-sol">' + sol.join("") +
               '</div><div class="vk-sag">' + sag.join("") + '</div></div>';
 
   var alt = '<div class="vk-alt">Girildi ' + anTarih(d.girildi) +
@@ -385,6 +422,32 @@ function stil(){
       "gap:10px;flex-wrap:wrap;padding-bottom:9px;margin-bottom:4px;" +
       "border-bottom:2px solid currentColor}" +
     ".vk-metraj{font-weight:700;white-space:nowrap}" +
+    /* Sürüm 82 · 195: başlık şeridi */
+    ".vk-ust.vk-serit{align-items:center;border:0;border-left:5px solid #d9a93a;border-radius:10px;" +
+      "background:rgba(232,194,110,.20);padding:12px 16px;margin:0 0 6px}" +
+    ".vk-ust.vk-serit.vk-c{border-left-color:#1d2b40;background:rgba(29,43,64,.09)}" +
+    ".vk-kim{display:flex;align-items:center;gap:14px;min-width:0}" +
+    ".vk-vr{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:13px;" +
+      "letter-spacing:.04em;text-transform:uppercase;background:#e8c26e;color:#3a2c08;white-space:nowrap}" +
+    ".vk-c .vk-vr{background:#1d2b40;color:#fff}" +
+    ".vk-ad{display:flex;flex-direction:column;line-height:1.25;min-width:0}" +
+    ".vk-ad b{font-size:17px}.vk-ad small{font-size:13px;opacity:.7}" +
+    ".vk-serit .vk-metraj{font-size:19px}" +
+    "@media (max-width:640px){.vk-kim{flex-direction:column;align-items:flex-start;gap:7px}}" +
+    "@media (prefers-color-scheme:dark){:root:not([data-tema=acik]) .vk-ust.vk-serit.vk-c{background:rgba(160,185,215,.12);border-left-color:#9db4d6}" +
+      ":root:not([data-tema=acik]) .vk-c .vk-vr{background:#9db4d6;color:#0f1a29}}" +
+    ":root[data-tema=koyu] .vk-ust.vk-serit.vk-c{background:rgba(160,185,215,.12);border-left-color:#9db4d6}" +
+    ":root[data-tema=koyu] .vk-c .vk-vr{background:#9db4d6;color:#0f1a29}" +
+    /* Sürüm 82 · 194: ön kontrol uygunsuzluğu */
+    ".vk-kontrol{margin:8px 0 4px;padding:10px 14px;border-radius:10px;border-left:5px solid #c9701a;" +
+      "background:rgba(233,138,30,.14);line-height:1.4}" +
+    ".vk-kontrol b{display:block;font-size:15px}" +
+    ".vk-kontrol ul{margin:4px 0 0;padding-left:20px}.vk-kontrol li{font-weight:600}" +
+    ".vk-kontrol .vk-kn{margin-top:4px;font-size:13px;opacity:.85}" +
+    ".vk-kontrol.vurgu{animation:vkVurgu 1.6s ease-out 1}" +
+    "@keyframes vkVurgu{0%{box-shadow:0 0 0 0 rgba(201,112,26,.75)}100%{box-shadow:0 0 0 14px rgba(201,112,26,0)}}" +
+    ".vk-uyg{list-style:none;margin:3px 0 2px;padding:0}" +
+    ".vk-uyg li{color:var(--bad,#b3261e);font-weight:600}.vk-uyg li::before{content:'✗ ';font-weight:700}" +
     ".vk-bol{padding:9px 0;border-bottom:1px solid rgba(128,128,128,.22)}" +
     ".vk-bol:last-of-type{border-bottom:0}" +
     ".vk-bas{font-size:11px;letter-spacing:.12em;text-transform:uppercase;" +

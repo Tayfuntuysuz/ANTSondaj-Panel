@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=81">
+<link rel="stylesheet" href="app.css?v=82">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -60,7 +60,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
           <div class="field"><label>Tarih</label><input id="e-date" type="date"></div>
           <div class="field" style="grid-column:span 2"><label>Kategori</label><select id="e-cat"></select></div>
           <div class="field" style="grid-column:span 2"><label>Proje</label><select id="e-proj"></select></div>
-          <div class="field"><label>Tutar (KDV dahil)</label><input id="e-amount" type="number" inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Tutar (KDV dahil)</label><input id="e-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
           <div class="field"><label>KDV %</label><input id="e-vat" type="number" inputmode="decimal" step="0.5"></div>
           <div class="field"><label>Ödeme</label><select id="e-method"><option value="nakit">Nakit</option><option value="banka">Banka</option></select></div>
           <div class="field"><label>Banka hesabı</label><input id="e-bank" type="text" placeholder="örn. Ziraat ...1234"></div>
@@ -88,7 +88,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
           <div class="field"><label>Fatura tarihi</label><input id="i-date" type="date"></div>
           <div class="field"><label>Dönem başı</label><input id="i-from" type="date"></div>
           <div class="field"><label>Dönem sonu</label><input id="i-to" type="date"></div>
-          <div class="field"><label>Matrah (net)</label><input id="i-net" type="number" inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Matrah (net)</label><input id="i-net" type="number" data-para inputmode="decimal" step="0.01"></div>
           <div class="field"><label>KDV %</label><input id="i-vat" type="number" inputmode="decimal" step="0.5" value="20"></div>
           <div class="field"><label>Tevkifat</label><input id="i-with" type="text" placeholder="4/10"></div>
           <div class="field" style="grid-column:span 2"><label>Not</label><input id="i-note" type="text"></div>
@@ -111,7 +111,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
         <h3>Tahsilat girişi</h3>
         <div class="grid">
           <div class="field"><label>Tarih</label><input id="t-date" type="date"></div>
-          <div class="field"><label>Tutar</label><input id="t-amount" type="number" inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Tutar</label><input id="t-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
           <div class="field"><label>Yöntem</label><select id="t-method">
             <option value="banka">Banka</option><option value="nakit">Nakit</option>
             <option value="cek">Çek</option><option value="senet">Senet</option><option value="mahsup">Mahsup</option></select></div>
@@ -141,7 +141,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
           <div class="field" style="grid-column:span 2"><label>Proje</label><select id="c-proj"></select></div>
           <div class="field"><label>Sözleşme no</label><input id="c-no" type="text"></div>
           <div class="field"><label>İmza tarihi</label><input id="c-date" type="date"></div>
-          <div class="field"><label>Bedel</label><input id="c-amount" type="number" inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Bedel</label><input id="c-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
           <div class="field"><label>Başlangıç</label><input id="c-start" type="date"></div>
           <div class="field"><label>Bitiş</label><input id="c-end" type="date"></div>
           <div class="field" style="grid-column:span 2"><label>Dosya</label><input id="c-file" type="file" accept="application/pdf,image/*"></div>
@@ -226,7 +226,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
           <div class="field"><label>Başlangıç</label><input id="ab-bas" type="date"></div>
           <div class="field"><label>Bitiş <span class="req">*</span></label><input id="ab-bit" type="date"></div>
           <div class="field"><label>Şirket</label><input id="ab-sirket" placeholder="NEOVA, QUICK, KORU…"></div>
-          <div class="field"><label>Tutar</label><input id="ab-tutar" type="number" inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Tutar</label><input id="ab-tutar" type="number" data-para inputmode="decimal" step="0.01"></div>
           <div class="field" style="grid-column:span 2"><label>Not</label><input id="ab-not"></div>
         </div>
         <button class="btn" id="btn-ab-kaydet" type="button">Belgeyi kaydet</button>
@@ -250,7 +250,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=81"></script>
+<script src="app-shell.js?v=82"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -281,6 +281,8 @@ SP.boot({sayfa:"muhasebe", baslik:"Muhasebe", hazir:function(){
   if(!SP.girebilir()) SP.$$("#sp-icerik button.btn").forEach(function(b){
     if(b.id && b.id.indexOf("btn-") === 0 && b.id !== "btn-load") b.disabled = true; });
   boot();
+  /* Sürüm 82 · 191: zilden gelindiyse Araç belgeleri sekmesi açık gelir */
+  if(ARAC_HEDEF){ var ab = document.querySelector('#tabs button[data-t="arac"]'); if(ab) ab.click(); }
 }});
 
 $("#btn-load").addEventListener("click", load);
@@ -326,7 +328,24 @@ function aracYukle(){
     aracListeCiz();
     uyariCiz((uy && !uy.error) ? (uy.data || []) : [],
              (uy && uy.error) ? uy.error.message : null);
+    aracHedef();
   });
+}
+/* Sürüm 82 · 191: zildeki belge uyarısından gelindiyse (?sekme=arac&arac=…&tur=…)
+   o araç ve belge türü formda seçili gelir, uyarı listesindeki satırı işaretlenir. */
+var ARAC_HEDEF = (function(){ try{ var u = new URLSearchParams(location.search);
+  return u.get("sekme") === "arac" ? {arac:u.get("arac"), tur:u.get("tur")} : null; }catch(e){ return null; } })();
+function aracHedef(){
+  if(!ARAC_HEDEF) return; var h = ARAC_HEDEF; ARAC_HEDEF = null;
+  if(h.arac && $("#ab-arac")) $("#ab-arac").value = h.arac;
+  if(h.tur && $("#ab-tur") && $("#ab-tur").querySelector('option[value="' + h.tur + '"]')) $("#ab-tur").value = h.tur;
+  var a = ARACLAR.filter(function(x){ return x.id === h.arac; })[0], plaka = a ? a.plate : null, hedef = null;
+  $$("#arac-uyari tbody tr").forEach(function(tr){
+    if(hedef || !plaka) return;
+    if(tr.children[0].textContent.indexOf(plaka) === 0 && (!h.tur || tr.children[1].textContent === (BELGE_AD[h.tur] || h.tur))) hedef = tr; });
+  var git = hedef || $("#arac-uyari");
+  if(hedef) hedef.classList.add("hedef");
+  if(git && git.scrollIntoView) git.scrollIntoView({block:"center"});
 }
 
 function aracSecKur(){
@@ -628,7 +647,7 @@ function dedRow(){
   d.innerHTML='<select class="ded-kind"><option value="avans_mahsubu">Avans mahsubu</option>'+
     '<option value="teminat">Teminat kesintisi</option><option value="stopaj">Stopaj</option>'+
     '<option value="ceza">Ceza</option><option value="barter">Barter</option><option value="diger">Diğer</option></select>'+
-    '<input class="ded-amt" type="number" inputmode="decimal" step="0.01" placeholder="tutar" style="width:130px">'+
+    '<input class="ded-amt" type="number" data-para inputmode="decimal" step="0.01" placeholder="tutar" style="width:130px">'+
     '<input class="ded-note" type="text" placeholder="not" style="flex:1;min-width:120px">'+
     '<button class="btn ghost sm" type="button" onclick="this.parentNode.remove()">×</button>';
   $("#i-ded").appendChild(d);

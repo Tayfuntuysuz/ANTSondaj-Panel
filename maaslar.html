@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=81">
+<link rel="stylesheet" href="app.css?v=82">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -96,7 +96,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=81"></script>
+<script src="app-shell.js?v=82"></script>
 <script>
 (function(){
 "use strict";
@@ -148,7 +148,7 @@ function ciz(){
       return '<div><b>' + money(x.tutar) + '</b> <span>' + (x.tur === "gunluk" ? "günlük" : "aylık") + ' · ' + trd(x.tarih) + "'den" + (x.not ? ' · ' + esc(x.not) : '') + '</span></div>'; }).join("") + '</div></td></tr>';
     if(duz) h += '<tr class="duz-alt"><td colspan="' + kol + '"><div class="duz-f">' +
       '<div class="field"><label for="d-tur">Tür</label><select id="d-tur"><option value="aylik"' + (r.wage_type !== "gunluk" ? ' selected' : '') + '>Aylık</option><option value="gunluk"' + (r.wage_type === "gunluk" ? ' selected' : '') + '>Günlük</option></select></div>' +
-      '<div class="field"><label for="d-tutar">Yeni net ücret</label><input id="d-tutar" type="number" step="0.01" min="0" inputmode="decimal" value="' + (r.amount || '') + '"></div>' +
+      '<div class="field"><label for="d-tutar">Yeni net ücret</label><input id="d-tutar" type="number" data-para step="0.01" min="0" inputmode="decimal" value="' + (r.amount || '') + '"></div>' +
       '<div class="field"><label for="d-kat">İşveren katsayısı</label><input id="d-kat" inputmode="decimal" placeholder="' + kat(KAT) + ' (şirket)" value="' + (ozel ? String(r.kisi_factor).replace(".", ",") : '') + '" style="width:130px"></div>' +
       '<div class="field"><label for="d-tarih">Şu tarihten geçerli</label><input id="d-tarih" type="date" value="' + (r.amount == null ? (r.valid_from || bugun.slice(0, 8) + "01") : ayBasi()) + '" style="width:150px"></div>' +
       '<span class="hint" style="flex:1;min-width:200px">Eski ücret silinmez; bu tarihten önceki günler eski ücretle hesaplanır. Katsayı boşsa şirket ayarı geçerli.</span>' +
