@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "82";
+var SURUM = "83";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -246,9 +246,13 @@ var SAYFALAR = [
   /* Sürüm 80 · 173: Ayarlar sağdan açılan pencere değil, sayfa. */
   {k:"ayarlar",  d:"ayarlar.html",   ad:"Ayarlar",            i:"ayar",   g:"Ayarlar", herkes:1},
 
+  /* Sürüm 83: yönetici de açar (işverenin gördüğünün önizlemesi; page_access SQL 110).
+     İşveren kullanıcısında yan menü zaten yok. */
   {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"}
 ];
-var GRUP_SIRA = ["Günlük","Ay sonu","Finans","Teklifler","Analizler",
+/* Sürüm 83: "İşveren Paneli" Analizler'in hemen altında, kendi tek satırlık grubu
+   (adıyla aynı olduğu için başlığı yazılmaz). */
+var GRUP_SIRA = ["Günlük","Ay sonu","Finans","Teklifler","Analizler","İşveren Paneli",
                  "Kayıtlar","Ayarlar","Raporlarım"];
 
 /* ---------- durum ---------- */

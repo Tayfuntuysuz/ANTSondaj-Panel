@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=82">
+<link rel="stylesheet" href="app.css?v=83">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=82"></script>
+<script src="app-shell.js?v=83"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=82"></script>
-<script src="kart.js?v=82"></script>
+<script src="kart-duzenle.js?v=83"></script>
+<script src="kart.js?v=83"></script>
 <script>
 (function(){
 "use strict";
@@ -714,7 +714,10 @@ function geceMi(k){ return k.vardiya === "gece"; }
    "Onaylı / Onay bekliyor" ipucu duruyor. */
 function vardiyaRozeti(k){
   var bilgi = ("onayli" in k), tamam = bilgi && k.onayli;
-  return '<span class="pv ' + (geceMi(k) ? 'c' : 'g') + (tamam ? ' ok' : '') + '"' +
+  /* Sürüm 83 · 202 · Tayfun: "Vardiyaların onaylı olup olmadığını göremiyorum."
+     Tik geri gelmedi (sürüm 74'te istenmeyen oydu, rozeti de genişletiyordu):
+     onaylı rozet DOLU, onay bekleyen İÇİ BOŞ (çerçeveli). Genişlik aynı. */
+  return '<span class="pv ' + (geceMi(k) ? 'c' : 'g') + (tamam ? ' ok' : bilgi ? ' bk' : '') + '"' +
     (bilgi ? ' title="' + (tamam ? 'Onaylı' : 'Onay bekliyor') + '"' : '') + '>' +
     (geceMi(k) ? 'Gece' : 'Gündüz') + '</span>';
 }
@@ -1129,7 +1132,9 @@ function santiyeBlogu(s){
   var uyari = '<span class="kap">' +
     (arizalar.length ? arizaEtiketi(arizalar[0], arizalar.length) : '') +
     (uyg ? '<span class="p s onk">⚠ Ön kontrol · ' + uyg + ' uygunsuzluk</span>' : '') +
-    (nOnaysiz ? '<span class="p s onb">' + nOnaysiz + ' vardiya onay bekliyor</span>' : '') + '</span>' +
+    '</span>' +
+    /* Sürüm 83 · 202: "N vardiya onay bekliyor" şantiye açıkken de görünür (özetin dışında) */
+    (nOnaysiz ? '<span class="p s onb">' + nOnaysiz + ' vardiya onay bekliyor</span>' : '') +
     (s.sessiz ? (s.son_kayit ? '<span class="p k">' + gunYaz(s.sessiz_gun) + ' sessiz</span>'
                              : '<span class="p k">hiç kayıt girilmemiş</span>') : '');
   var mt = s.sessiz ? '' :
@@ -1474,15 +1479,15 @@ function kartBasi(hedef, k){
   var ust = hedef.querySelector(".vk-ust");
   if(ust) ust.insertBefore(d, ust.children[1] || null); else hedef.insertBefore(d, hedef.firstChild);
 }
-/* Şantiye başlığındaki "N vardiya onay bekliyor" (yalnız kapalıyken görünür) */
+/* Şantiye başlığındaki "N vardiya onay bekliyor" (sürüm 83: açıkken de görünür) */
 function onayOzeti(sk){
   if(!sk) return;
   var n = 0;
   Array.prototype.forEach.call(sk.querySelectorAll(".ky[data-no]"), function(ky){
     (GUNLUK[Number(ky.dataset.no)].v || []).forEach(function(k){ if(("onayli" in k) && !k.onayli) n++; }); });
-  var kap = sk.querySelector(".sk-bas .uy .kap"), eski = kap.querySelector(".onb");
+  var kap = sk.querySelector(".sk-bas .uy .kap"), eski = sk.querySelector(".sk-bas .uy .onb");
   if(eski) eski.remove();
-  if(n) kap.insertAdjacentHTML("beforeend", '<span class="p s onb">' + n + ' vardiya onay bekliyor</span>');
+  if(n) kap.insertAdjacentHTML("afterend", '<span class="p s onb">' + n + ' vardiya onay bekliyor</span>');
 }
 
 /* Sol menüdeki turuncu sayı. Yedi şantiyede altıncıdaki arıza

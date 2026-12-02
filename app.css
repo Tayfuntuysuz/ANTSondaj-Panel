@@ -767,7 +767,8 @@ tbody tr.uyari td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 .cl .soluk{color:var(--ink-3)}
 
 /* Vardiya rozetleri — gündüz sarı, gece lacivert */
-.pv{font-size:11.5px;border-radius:999px;padding:2px 8px;font-weight:600;white-space:nowrap}
+/* Sürüm 83: çerçeve payı her rozette (saydam); dolu ve içi boş rozet aynı ölçüde */
+.pv{font-size:11.5px;border-radius:999px;padding:.5px 6.5px;border:1.5px solid transparent;font-weight:600;white-space:nowrap}
 .pv.g{background:#fff3d6;color:#8a5a00}
 .pv.c{background:#1b3550;color:#dbe8f3}
 :root[data-tema="koyu"] .pv.g{background:#3a2e12;color:#f0c870}
@@ -775,6 +776,17 @@ tbody tr.uyari td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 @media (prefers-color-scheme:dark){
   :root:not([data-tema="acik"]) .pv.g{background:#3a2e12;color:#f0c870}
   :root:not([data-tema="acik"]) .pv.c{background:#2a4f72;color:#e6f0f8}
+}
+/* Sürüm 83 · 202: onay bekleyen vardiya içi boş, kesik çerçeveli (onaylı olan dolu).
+   Dış ölçü aynı: çerçeve kadar iç boşluk azaltıldı. */
+.pv.bk{border-style:dashed;border-color:currentColor;background:transparent}
+.pv.g.bk{color:#9a6413}
+.pv.c.bk{color:#1b3550}
+:root[data-tema="koyu"] .pv.g.bk{background:transparent;color:#f0c870}
+:root[data-tema="koyu"] .pv.c.bk{background:transparent;color:#9cc3e6}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="acik"]) .pv.g.bk{background:transparent;color:#f0c870}
+  :root:not([data-tema="acik"]) .pv.c.bk{background:transparent;color:#9cc3e6}
 }
 /* Uyarı hapları (başlıkta, kuyu satırında, çalışmayan kuleler satırında) */
 .sk .p{font-size:12px;border-radius:999px;padding:2px 9px;font-weight:500;white-space:nowrap}

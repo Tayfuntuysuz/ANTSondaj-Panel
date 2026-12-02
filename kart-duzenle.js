@@ -272,7 +272,9 @@ function yazismalar(D){
     if(b) b.querySelector("i").textContent = n ? n : "";
   };
   Array.prototype.forEach.call(kart.querySelectorAll(".vkd-yz .yz-kutu"), function(k){
-    yazisma(D.sb, k, {sb:D.sb, kanal:k.dataset.k, shift:D.id, bitince:function(){ say(); if(typeof D.ayar.yazildi === "function") D.ayar.yazildi(k.dataset.k); }}).then(say);
+    yazisma(D.sb, k, {sb:D.sb, kanal:k.dataset.k, shift:D.id,
+      cizildi:function(d){ if(k.dataset.k === "ic"){ D.icMesaj = (d && d.mesajlar) || []; soruDurumu(D); } },
+      bitince:function(){ say(); if(typeof D.ayar.yazildi === "function") D.ayar.yazildi(k.dataset.k); }}).then(say);
   });
 }
 document.addEventListener("click", function(e){
@@ -280,17 +282,54 @@ document.addEventListener("click", function(e){
   var y = b.closest(".vk-kart").querySelector(".vkd-yz"); if(!y) return;
   y.scrollIntoView({block:"center", behavior:"smooth"}); var t = y.querySelector("textarea"); if(t) t.focus({preventScroll:true});
 });
+/* Ön kontrol şeridinin altında: şefe soruldu mu, yanıt geldi mi (iç yazışmadan okunur).
+   Soru, "Ön kontrol · …:" diye başlayan yönetici mesajıdır. */
+var ONK_ON = "Ön kontrol";
+function soruDurumu(D){
+  var e = D.hedef.querySelector(".vk-kontrol .vkd-soruldu"); if(!e) return;
+  var ms = D.icMesaj || [], si = -1;
+  ms.forEach(function(m, i){ if(m.taraf !== "sef" && String(m.metin || "").indexOf(ONK_ON + " ·") === 0) si = i; });
+  if(si < 0){ e.hidden = true; e.innerHTML = ""; return; }
+  var yanit = null; ms.slice(si + 1).forEach(function(m){ if(m.taraf === "sef") yanit = m; });
+  e.hidden = false; e.className = "vkd-soruldu" + (yanit ? " yanit" : "");
+  e.innerHTML = yanit
+    ? '<b>Şef yanıtladı</b> · ' + esc(yanit.yazan || "") + ' · ' + esc(zmn(yanit.zaman)) + ': “' + esc(yanit.metin) + '” <button type="button" class="vkd-lnk" data-vkd-yz>yazışmayı aç</button>'
+    : '<b>Şefe soruldu</b> · ' + esc(zmn(ms[si].zaman)) + ' · yanıt bekleniyor <button type="button" class="vkd-lnk" data-vkd-yz>yazışmayı aç</button>';
+}
+function sefeSor(D, el){
+  var kutu = D.hedef.querySelector(".vkd-gornot"), metin = kutu ? kutu.value.trim() : "", gor = D.hedef.querySelector(".vkd-gor");
+  var eskiM = gor && gor.querySelector(".vkd-m"); if(eskiM) eskiM.remove();
+  if(!metin){ if(gor) gor.insertAdjacentHTML("beforeend", '<div class="vkd-m kotu">Şefe soracağınız şeyi yazın.</div>'); if(kutu) kutu.focus(); return; }
+  var madde = Array.prototype.map.call(D.hedef.querySelectorAll(".vk-kontrol > ul li"), function(x){ return x.textContent.trim(); }).join(", ");
+  el.disabled = true;
+  Promise.resolve(D.sb.rpc("yazisma_yaz", {p_kanal:"ic", p_metin:ONK_ON + " · " + (madde || "uygunsuzluk") + ": " + metin, p_shift:D.id,
+                                           p_proje:null, p_gun:null, p_konu:null, p_baslik:null})).then(function(r){
+    el.disabled = false;
+    if(r.error){ if(gor) gor.insertAdjacentHTML("beforeend", '<div class="vkd-m kotu">' + esc(r.error.message) + '</div>'); return; }
+    if(kutu) kutu.value = "";
+    yazismalar(D);                                   /* yazışma kutusu ve şerit yenilenir */
+    if(typeof D.ayar.yazildi === "function") D.ayar.yazildi("ic");
+  });
+}
 /* Yönetici notu ve ön kontrol "görüldü": herkes okur; yönetici yazar. */
 function isaretler(D){
   var V = D.V, kart = D.hedef.querySelector(".vk-kart"), g = V.kontrol_goruldu, ks = kart.querySelector(".vk-kontrol");
   if(ks){
     ks.classList.toggle("goruldu", !!g);
     var eski = ks.querySelector(".vkd-gor"); if(eski) eski.remove();
+    var eskiS = ks.querySelector(".vkd-soruldu"); if(eskiS) eskiS.remove();
     ks.insertAdjacentHTML("beforeend", '<div class="vkd-gor">' + (g
       ? '<span>✓ Görüldü · ' + esc(g.kim || "yönetici") + ' · ' + esc(zmn(g.zaman)) + (g.not ? ' · ' + esc(g.not) : '') + '</span>' +
         (V.yetki ? '<button type="button" class="vkd-lnk" data-vkd="goruldu_geri">geri al</button>' : '')
-      : (V.yetki ? '<input class="vkd-gornot" placeholder="Not (isteğe bağlı): ne yapıldı?" aria-label="Görüldü notu">' +
-                   '<button type="button" class="btn sm" data-vkd="goruldu">Gördüm / giderildi</button>' : '')) + '</div>');
+      /* Sürüm 83 · 202: kutu sorunun tam üstünde; yönetici oraya şefe soru yazıyordu ve
+         gönderecek düğme bulamıyordu. "Şefe sor" metni o vardiyanın iç yazışmasına
+         gönderir; "Gördüm / giderildi" eskisi gibi kapatma notudur. */
+      : (V.yetki ? '<input class="vkd-gornot" placeholder="' + (D.ayar.yazisma !== false ? 'Şefe sorunuzu ya da kapatma notunuzu yazın' : 'Kapatma notu (isteğe bağlı)') +
+                   '" aria-label="Şefe soru ya da kapatma notu" maxlength="1000">' +
+                   (D.ayar.yazisma !== false ? '<button type="button" class="btn sm" data-vkd="sefe-sor">Şefe sor</button>' : '') +
+                   '<button type="button" class="btn gh sm" data-vkd="goruldu">Gördüm / giderildi</button>' : '')) + '</div>' +
+      '<div class="vkd-soruldu" hidden></div>');
+    soruDurumu(D);
   }
   var eskiN = kart.querySelector(".vkd-ynot"); if(eskiN) eskiN.remove();
   var n = V.yonetici_notu;
@@ -428,6 +467,7 @@ document.addEventListener("click", function(e){
     mesaj(D, "Kaydediliyor…"); gonder(D, b, veri, sebep, null, el); return;
   }
   if(ne === "zincir"){ var p = D.bekleyen; if(!p) return; mesaj(D, "Kaydediliyor…"); gonder(D, p.b, p.veri, p.sebep, el.dataset.k === "1", el); return; }
+  if(ne === "sefe-sor"){ sefeSor(D, el); return; }
   if(ne === "goruldu"){ var gn = D.hedef.querySelector(".vkd-gornot"); gonderKisa(D, "goruldu", {not: gn ? gn.value.trim() : ""}, el); return; }
   if(ne === "goruldu_geri"){ gonderKisa(D, "goruldu_geri", {}, el); return; }
   if(ne === "not-ac"){
@@ -506,6 +546,7 @@ function stil(){
     ".vkd-m.soru{background:rgba(233,138,30,.14);border-left:4px solid #c9701a}.vkd-zb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}" +
     ".vkd-ust-m{margin:0 0 8px}" +
     ".vkd-kesin{margin:6px 0;padding:7px 11px;border-radius:8px;background:var(--card-2,#eef2f6);font-size:13px}" +
+    ".vkd-soruldu{margin-top:8px;font-size:13px;padding:6px 10px;border-radius:8px;background:rgba(21,111,143,.10)}.vkd-soruldu.yanit{background:rgba(31,122,69,.12)}.vk-kontrol .vkd-soruldu b{display:inline;font-size:inherit}.vkd-soruldu[hidden]{display:none}" +
     ".vkd-gor{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}.vkd-gornot{flex:1;min-width:200px;font:inherit;padding:5px 8px;border:1px solid rgba(201,112,26,.5);border-radius:8px;background:var(--card,#fff);color:inherit}" +
     ".vk-kontrol.goruldu{background:var(--card-2,#eef2f6);border-left-color:var(--good,#1f7a45)}.vk-kontrol.goruldu .vkd-gor span{color:var(--good,#1f7a45);font-weight:600}" +
     ".vkd-ynot{margin:10px 0 2px;padding:9px 12px;border-radius:10px;background:rgba(21,111,143,.08);border-left:4px solid var(--accent,#156f8f)}" +

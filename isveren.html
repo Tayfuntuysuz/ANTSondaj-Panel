@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=82">
+<link rel="stylesheet" href="app.css?v=83">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -26,6 +26,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
    ============================================================ */
 .isveren-modu .sp-shell{grid-template-columns:1fr}
 .isveren-modu .sp-side{display:none}
+.oniz-bant{margin:0 0 12px;padding:9px 14px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-size:calc(var(--yazi, 14px) * 0.93);border-left:4px solid var(--accent)}
+.oniz-bant[hidden]{display:none}
 
 .ip-proje{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}
 .ip-proje h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.05;margin:0}
@@ -317,6 +319,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <div id="sp-icerik">
 
   <div id="scr-main">
+    <div class="oniz-bant" id="oniz-bant" hidden><b>Önizleme</b> — işverenin gördüğü ekran. Onay ve itiraz düğmeleri yalnız işveren kullanıcısında çıkar; yazışmaya burada yönetici olarak yazarsınız.</div>
     <div class="antet" id="antet"></div>
 
     <div class="ip-proje">
@@ -411,8 +414,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=82"></script>
-<script src="kart-duzenle.js?v=82"></script>
+<script src="app-shell.js?v=83"></script>
+<script src="kart-duzenle.js?v=83"></script>
 <script>
 (function(){
 "use strict";
@@ -624,9 +627,15 @@ function gunSinir(){
   return (ACILIS&&ACILIS.gun) || (GENEL&&GENEL.ozet&&GENEL.ozet.son_vardiya&&GENEL.ozet.son_vardiya.tarih) || null;
 }
 
+var ONIZLEME = false;
 SP.boot({sayfa:"isveren", baslik:"İşveren Paneli", hazir:function(erisim){
   sb = SP.sb;
   /* İşveren kullanıcısı: yan menü yok (93. dosya, görünüm kararı). */
+  /* Sürüm 83 · Tayfun: "İşverene açılan paneli yönetici de görebilsin." Şirket
+     kullanıcısı sayfayı ÖNİZLEME olarak açar: işverenin gördüğünün aynısı; onay ve
+     itiraz düğmeleri çıkmaz (sunucu da reddeder), yazışmaya yönetici olarak yazar. */
+  ONIZLEME = !(erisim && erisim.isveren);
+  var ob = document.getElementById("oniz-bant"); if(ob) ob.hidden = !ONIZLEME;
   if(erisim && erisim.isveren){
     document.documentElement.classList.add("isveren-modu");
     var yol=document.getElementById("sp-yol"); if(yol) yol.textContent=(erisim.firma||"")+(erisim.isveren_ad?" · "+erisim.isveren_ad:"");
@@ -709,8 +718,8 @@ function onayCiz(){
           (g.durum==="bekliyor" && ek.kalan!=null ? '<small>'+(kn && !kn.cozuldu ? t("onSureDurdu") : t("onKalan",{n:ek.kalan}))+'</small>' : '')+
           (g.aciklama?'<small>'+esc(g.aciklama)+'</small>':'')+yz+'</td>'+
         '<td style="text-align:right;white-space:nowrap"><button class="btn ghost sm" type="button" data-on-gun="'+gn+'">'+t("onGunAc")+'</button> '+
-        '<button class="btn ghost sm" type="button" data-on="soru-ac" data-g="'+gn+'">'+(kn ? t("onYazismaAc") : t("soruSor"))+'</button> '+
-        (g.durum==="bekliyor" ? '<button class="btn sm" type="button" data-on="onay" data-g="'+gn+'">'+t("onayla")+'</button> <button class="btn ghost sm" type="button" data-on="itiraz-ac" data-g="'+gn+'">'+t("itirazEt")+'</button>'
+        '<button class="btn ghost sm" type="button" data-on="soru-ac" data-g="'+gn+'">'+(kn || ONIZLEME ? t("onYazismaAc") : t("soruSor"))+'</button> '+
+        (ONIZLEME ? '' : g.durum==="bekliyor" ? '<button class="btn sm" type="button" data-on="onay" data-g="'+gn+'">'+t("onayla")+'</button> <button class="btn ghost sm" type="button" data-on="itiraz-ac" data-g="'+gn+'">'+t("itirazEt")+'</button>'
           : '<button class="btn ghost sm" type="button" data-on="geri" data-g="'+gn+'">'+t("geriAl")+'</button>')+'</td></tr>'+
         (SORU_GUN===gn ? '<tr class="on-it on-soru"><td colspan="5"><div class="on-yzk" id="on-yzk"></div></td></tr>' : '')+
         (ITIRAZ_GUN===gn ? '<tr class="on-it"><td colspan="5"><label for="on-sebep">'+t("itirazSebep")+'</label><textarea id="on-sebep"></textarea>'+
