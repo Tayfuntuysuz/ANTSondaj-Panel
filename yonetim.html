@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=84">
+<link rel="stylesheet" href="app.css?v=85">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -216,6 +216,29 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 .fe-ara .btn{margin:0}
 .fe > .satir{max-width:520px}
 @media (max-width:700px){ .pj-dug{width:100%} table.fe-tbl input[type=number],table.fe-tbl input[data-para]{width:84px} table.fe-tbl .fe-n{width:120px} }
+/* sürüm 85 (208): fiyat grupları */
+.fg{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.fg-sat{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fg-et{font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-inline-end:4px}
+.fg-yok{color:var(--ink-2)}
+.fg-cip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;cursor:pointer;font:inherit;color:var(--ink-2);display:inline-flex;gap:6px;align-items:baseline}
+.fg-cip.on{border-color:var(--accent);color:var(--ink);font-weight:600;background:var(--card-2)}
+.fg-cip small{font-size:.8em;color:var(--accent-ink);font-weight:600}.fg-cip i{font-style:normal;font-size:.85em;color:var(--ink-3);font-weight:400}
+.fg-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fg-form input{min-width:260px}
+.fg-kuyu{margin-top:12px}
+.fg-kuyu summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.fg-kuyu summary::-webkit-details-marker{display:none}
+.fg-kuyu summary span{margin-inline-start:auto;color:var(--accent-ink);font-weight:600;font-size:.93em}
+.fg-kuyu details[open] summary{margin-bottom:8px}
+.fg-kuyu details[open] summary span{visibility:hidden}
+.fg-kust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.fg-kust input{width:200px}
+.fg-kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px}
+.fg-kl label{display:flex;gap:8px;align-items:center;padding:3px 4px;border-radius:6px;cursor:pointer;min-width:0;text-transform:none;letter-spacing:0;font-size:inherit;font-weight:400;color:var(--ink);margin:0}
+.fg-kl input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--accent)}
+.fg-kl label.bu{background:var(--card-2)}
+.fg-kl label b{font-weight:600;white-space:nowrap}.fg-kl label small{color:var(--ink-3);font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -554,7 +577,15 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
         <div class="field genis fl-proje"><label for="f-is">Proje</label><select id="f-is"></select></div>
         <div class="field"><label for="f-liste">Liste</label><select id="f-liste"></select></div>
       </div>
+      <!-- Sürüm 85 (208): fiyat grubu — aynı projede kuyular ayrı fiyat tablosundan faturalanıyorsa
+           (ör. Ocak içi / Ocak dışı). Her grubun kendi listesi ve kendi hakedişi olur. -->
+      <div class="fg" id="fg">
+        <div class="fg-sat" id="fg-sat"></div>
+        <div class="fg-form" id="fg-form" hidden></div>
+        <div id="fg-msg"></div>
+      </div>
     </div>
+    <div class="card fg-kuyu" id="fg-kuyu" hidden></div>
     <div id="f-editor"></div>
     <div class="satir" style="margin-top:12px">
       <button class="btn" id="btn-fiyat-kaydet" type="button">Fiyatları kaydet</button>
@@ -565,7 +596,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=84"></script>
+<script src="app-shell.js?v=85"></script>
 <script>
 (function(){
 "use strict";
@@ -1857,7 +1888,8 @@ function flCiz(){
       var aralik = function(a){ return a.bas == null ? "" : a.bit >= 9999 ? (Number(a.bas) ? a.bas + " m üstü" : "tüm derinlik") : a.bas + "–" + a.bit + " m"; };
       sondaj.sort(function(a, b){ return String(a.cap).localeCompare(String(b.cap)) || (a.bas || 0) - (b.bas || 0); });
       var fiyatsiz = !(x.f && x.f.liste);
-      return '<tr data-fl="' + x.is.id + '"' + (fiyatsiz ? ' class="fl-yok"' : '') + '><td><b>' + esc(x.is.ad) + '</b><div class="hint">' + esc(x.isveren) + '</div></td>' +
+      return '<tr data-fl="' + x.is.id + '"' + (fiyatsiz ? ' class="fl-yok"' : '') + '><td><b>' + esc(x.is.ad) + '</b><div class="hint">' + esc(x.isveren) + '</div>' +
+        (x.f && x.f.gruplar && x.f.gruplar.length ? '<div class="hint fl-grup">' + x.f.gruplar.length + ' fiyat grubu: ' + x.f.gruplar.map(function(g){ return esc(g.ad); }).join(", ") + ' · gösterilen “' + esc(x.f.grup) + '”</div>' : '') + '</td>' +
         '<td>' + ((x.is.santiyeler || []).map(function(s){ return '<span class="fl-s">' + esc(s.ad.replace(/ Şantiyesi$/, "")) + '</span>'; }).join("") || '<span class="hint">—</span>') + '</td>' +
         (fiyatsiz ? '<td colspan="2"><span class="pill warn">Fiyat girilmemiş</span> <span class="hint">hakediş çıkmaz</span></td>' :
         '<td>' + (sondaj.map(function(a){ return '<div class="fl-f"><span class="fl-cap">' + esc(a.cap || "") + '</span><span class="hint">' + aralik(a) + '</span><b>' + para(a.fiyat) + '</b></div>'; }).join("") || '<span class="hint">—</span>') + '</td>' +
@@ -1889,9 +1921,9 @@ function fiyatYukle(liste){
   if(!id){ $("#f-editor").innerHTML = '<div class="card"><div class="hint">Fiyatlarına bakmak istediğiniz projeyi seçin.</div></div>';
     $("#f-liste").innerHTML = ""; $("#btn-fiyat-kaydet").hidden = true; FIYAT_D = null; return; }
   $("#f-editor").innerHTML = '<div class="card"><div class="hint">Yükleniyor…</div></div>';
-  sb.rpc("fiyat_listesi", {p_is:id, p_liste:liste || null}).then(function(r){
+  sb.rpc("fiyat_listesi", {p_is:id, p_liste:liste || null, p_grup:liste ? null : FGRUP}).then(function(r){
     if(r.error){ $("#f-editor").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
-    FIYAT_D = r.data || {};
+    FIYAT_D = r.data || {}; FGRUP = FIYAT_D.grup || null; fgCiz();
     var g = FIYAT_D.gecmis || [];
     $("#f-liste").innerHTML = g.length ? g.map(function(x, i){
       return '<option value="' + x.id + '">' + (i === 0 ? "Güncel · " : "Eski · ") + trd(x.gecerli) + "'den · " + x.kalem + ' kalem</option>'; }).join("")
@@ -1904,7 +1936,84 @@ function fiyatYukle(liste){
     if(!FIYAT_D.liste) msg($("#fiyat-msg"), "Bu projenin sözleşme fiyatları girilmemiş. Hakediş fiyatsız çıkamaz.", "warn");
   });
 }
-$("#f-is").addEventListener("change", function(){ fiyatYukle(null); });
+$("#f-is").addEventListener("change", function(){ FGRUP = null; FG_FORM = null; fiyatYukle(null); });
+
+/* ---------------- fiyat grupları (sürüm 85 · 208) ---------------- */
+var FGRUP = null, FG_FORM = null, FG_ARA = "", FG_ACIK = false;
+function fgCiz(){
+  var d = FIYAT_D || {}, gl = d.gruplar || [], yaz = YAZAR && d.yazabilir, kutu = $("#fg-sat");
+  if(!d.is){ kutu.innerHTML = ""; $("#fg-kuyu").hidden = true; return; }
+  var h = '<span class="fg-et">Fiyat grubu</span>';
+  if(!gl.length){
+    h += '<span class="fg-yok">Bu projede tek fiyat listesi var.</span>' +
+      (yaz && d.liste ? '<button type="button" class="btn gh sm" data-fg="ac">Gruplara ayır…</button>' : '') +
+      '<span class="hint">Kuyular ayrı fiyat tablosundan faturalanıyorsa (ör. ocak içi / ocak dışı) kullanılır.</span>';
+  } else {
+    h += gl.map(function(g){ return '<button type="button" class="fg-cip' + (g.ad === FGRUP ? ' on' : '') + '" data-fg-sec="' + esc(g.ad) + '" aria-pressed="' + (g.ad === FGRUP) + '">' + esc(g.ad) +
+        (g.varsayilan ? ' <small>varsayılan</small>' : '') + ' <i>' + g.kuyu + ' kuyu</i></button>'; }).join("");
+    var su = gl.filter(function(g){ return g.ad === FGRUP; })[0] || {};
+    if(yaz) h += '<button type="button" class="btn gh sm" data-fg="ac">+ Yeni grup…</button>' +
+      (su.varsayilan ? '' : '<button type="button" class="btn gh sm" data-fg="vars">“' + esc(FGRUP) + '” varsayılan olsun</button>') +
+      '<button type="button" class="btn gh sm" data-fg="ad">Adını değiştir…</button>';
+  }
+  kutu.innerHTML = h;
+  var f = $("#fg-form");
+  if(FG_FORM === "ac") f.innerHTML = '<input id="fg-ad" maxlength="40" placeholder="' + (gl.length ? 'Yeni grubun adı — ör. Ocak dışı' : 'Bugünkü listenin grubunun adı — ör. Ocak içi') + '" aria-label="Grubun adı">' +
+      '<button type="button" class="btn sm" data-fg="ac-kaydet">' + (gl.length ? 'Grubu aç' : 'Gruplara ayır') + '</button><button type="button" class="btn gh sm" data-fg="vazgec">Vazgeç</button>' +
+      '<span class="hint">' + (gl.length ? '“' + esc(FGRUP) + '” grubunun güncel fiyatları kopyalanır; sonra düzeltip kaydedin.' : 'Bugünkü liste bu grubun olur ve grup varsayılan sayılır; ikinci grubu sonra açarsınız.') + '</span>';
+  else if(FG_FORM === "ad") f.innerHTML = '<input id="fg-ad" maxlength="40" value="' + esc(FGRUP || "") + '" aria-label="Grubun yeni adı">' +
+      '<button type="button" class="btn sm" data-fg="ad-kaydet">Adı değiştir</button><button type="button" class="btn gh sm" data-fg="vazgec">Vazgeç</button>';
+  else f.innerHTML = "";
+  f.hidden = !FG_FORM;
+  if(FG_FORM){ var i = $("#fg-ad"); if(i) i.focus(); }
+  fgKuyuCiz();
+}
+function fgKuyuCiz(){
+  var d = FIYAT_D || {}, gl = d.gruplar || [], kutu = $("#fg-kuyu"), yaz = YAZAR && d.yazabilir;
+  if(!gl.length){ kutu.hidden = true; kutu.innerHTML = ""; return; }
+  var hepsi = d.kuyular || [], bu = hepsi.filter(function(k){ return k.grup === FGRUP; }), ara = FG_ARA.toLocaleLowerCase("tr");
+  var gor = hepsi.filter(function(k){ return !ara || String(k.kod).toLocaleLowerCase("tr").indexOf(ara) > -1; });
+  kutu.hidden = false;
+  kutu.innerHTML = '<details id="fg-kd"' + (FG_ACIK ? ' open' : '') + '><summary><b>Kuyular</b> · “' + esc(FGRUP) + '” grubunda ' + bu.length + ' kuyu<span>' + (yaz ? 'göster / gruba kuyu al' : 'göster') + '</span></summary>' +
+    '<div class="not">Projede ' + hepsi.length + ' kuyu var. Grubu seçilmemiş kuyu varsayılan grupta sayılır. Kuyunun grubu, hangi fiyat listesinden ve hangi hakedişte faturalanacağını belirler.</div>' +
+    '<div class="fg-kust"><input id="fg-ara" placeholder="Kuyu ara" value="' + esc(FG_ARA) + '" aria-label="Kuyu ara">' +
+      (yaz ? '<button type="button" class="btn sm" data-fg="kuyu-al">Seçilenleri “' + esc(FGRUP) + '” grubuna al</button>' : '') + '<span id="fg-sayi" class="hint"></span></div>' +
+    '<div class="fg-kl" id="fg-kl">' + (gor.length ? gor.map(function(k){
+      return '<label class="' + (k.grup === FGRUP ? 'bu' : '') + '"><input type="checkbox" value="' + esc(k.id) + '"' + (yaz && k.grup !== FGRUP ? '' : ' disabled') + (k.grup === FGRUP ? ' checked' : '') + '>' +
+        '<b>' + esc(k.kod) + '</b><small>' + esc(k.grup || "—") + (gl.length > 1 && hepsi.some(function(x){ return x.santiye !== k.santiye; }) ? ' · ' + esc(k.santiye) : '') + '</small></label>'; }).join("")
+      : '<div class="hint">Kuyu bulunamadı.</div>') + '</div><div id="fg-kmsg"></div></details>';
+  $("#fg-kd").addEventListener("toggle", function(){ FG_ACIK = this.open; });
+}
+function fgCagir(ad, arg, sonra){
+  msg($("#fg-msg"), "");
+  return Promise.resolve(sb.rpc(ad, arg)).then(function(r){
+    if(r.error){ msg($(FG_FORM ? "#fg-msg" : "#fg-kmsg") || $("#fg-msg"), esc(r.error.message), "err"); return; }
+    FG_FORM = null; if(sonra) sonra(r.data); fiyatYukle(null);
+  });
+}
+document.addEventListener("click", function(e){
+  var c = e.target.closest("[data-fg-sec]"); if(c){ FGRUP = c.dataset.fgSec; FG_FORM = null; fiyatYukle(null); return; }
+  var b = e.target.closest("[data-fg]"); if(!b) return;
+  var is = b.dataset.fg, id = $("#f-is").value, ad = ($("#fg-ad") || {}).value;
+  if(is === "ac" || is === "ad"){ FG_FORM = is; fgCiz(); return; }
+  if(is === "vazgec"){ FG_FORM = null; fgCiz(); return; }
+  if(is === "ac-kaydet"){ if(!String(ad || "").trim()){ msg($("#fg-msg"), "Grubun adını yazın.", "err"); return; }
+    fgCagir("fiyat_grubu_ac", {p_is:id, p_ad:ad, p_kaynak:FGRUP}, function(d){ FGRUP = (d || {}).grup || FGRUP; }); return; }
+  if(is === "ad-kaydet"){ if(!String(ad || "").trim()){ msg($("#fg-msg"), "Grubun yeni adını yazın.", "err"); return; }
+    fgCagir("fiyat_grubu_adi", {p_is:id, p_eski:FGRUP, p_yeni:ad}, function(){ FGRUP = String(ad).trim(); }); return; }
+  if(is === "vars"){ fgCagir("fiyat_grubu_varsayilan", {p_is:id, p_ad:FGRUP}); return; }
+  if(is === "kuyu-al"){
+    var sec = [].filter.call(document.querySelectorAll("#fg-kl input:checked:not(:disabled)"), function(){ return true; }).map(function(x){ return x.value; });
+    if(!sec.length){ msg($("#fg-kmsg"), "Önce bu gruba alınacak kuyuları işaretleyin.", "err"); return; }
+    fgCagir("kuyu_fiyat_grubu", {p_is:id, p_kuyular:sec, p_grup:FGRUP}); return;
+  }
+});
+document.addEventListener("input", function(e){
+  if(e.target.id === "fg-ara"){ FG_ARA = e.target.value; var k = e.target.selectionStart; fgKuyuCiz(); var y = $("#fg-ara"); if(y){ y.focus(); try{ y.setSelectionRange(k, k); }catch(x){} } }
+});
+document.addEventListener("change", function(e){
+  if(e.target.closest && e.target.closest("#fg-kl")){ var n = document.querySelectorAll("#fg-kl input:checked:not(:disabled)").length; var s = $("#fg-sayi"); if(s) s.textContent = n ? n + " kuyu seçildi" : ""; }
+});
 $("#f-liste").addEventListener("change", function(){ if(this.value) fiyatYukle(this.value); });
 $("#btn-fiyat-kaydet").addEventListener("click", function(){
   var id = $("#f-is").value; if(!id) return;
@@ -1914,7 +2023,7 @@ $("#btn-fiyat-kaydet").addEventListener("click", function(){
   var ayni = FIYAT_D && FIYAT_D.liste && FIYAT_D.liste.gecerli === f.gecerli;
   btn.disabled = true; msg($("#fiyat-msg"), "Kaydediliyor…");
   sb.rpc("fiyat_listesi_kaydet", {p_is:id, p_gecerli:f.gecerli, p_para:f.para, p_bekleme:f.bekleme,
-                                  p_kalemler:f.kalemler}).then(function(r){
+                                  p_kalemler:f.kalemler, p_grup:FGRUP}).then(function(r){
     btn.disabled = false;
     if(r.error){ msg($("#fiyat-msg"), esc(r.error.message), "err"); return; }
     var n = (r.data || {}).kalem;

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=84">
+<link rel="stylesheet" href="app.css?v=85">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 84 (207)
@@ -33,6 +33,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
 .hk-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .hk-ust select{min-width:210px;width:auto;max-width:340px;flex:0 0 auto}
+.hk-ust select#hk-grup{min-width:170px}
 .hk-ay{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:2px}
 .hk-ay b{min-width:120px;text-align:center}
 .hk-ay button{border:0;background:none;font-size:calc(var(--yazi, 14px) * 1.357);width:32px;height:32px;cursor:pointer;color:var(--ink-2);border-radius:7px}
@@ -149,6 +150,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
     <div class="hk-ust">
       <select id="hk-proje" class="sel" aria-label="Şantiye"></select>
+      <!-- Sürüm 85 (208): proje fiyat grubu kullanıyorsa (ör. Ocak içi / Ocak dışı) hakediş grup başına -->
+      <select id="hk-grup" class="sel" aria-label="Fiyat grubu" hidden></select>
       <div class="hk-ay"><button type="button" id="hk-once" aria-label="Önceki ay">‹</button><b id="hk-ay-ad"></b><button type="button" id="hk-sonra" aria-label="Sonraki ay">›</button></div>
       <span class="bos"></span>
       <a href="hakedisler.html" id="hk-defter">Hakedişler defteri →</a>
@@ -161,7 +164,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=84"></script>
+<script src="app-shell.js?v=85"></script>
 <script>
 (function(){
 "use strict";
@@ -182,6 +185,7 @@ var KESINTI = [["teminat","Teminat kesintisi"],["barter","Barter kesintisi"],["i
 var TUR_AD = {muhafaza:"Muhafaza borusu", bekleme:"Bekleme", olcum:"Kuyu ölçümü", mobilizasyon:"Mobilizasyon", demobilizasyon:"Demobilizasyon",
               tasima:"Saha içi taşıma", egim_farki:"Eğim fiyat farkı", nakliye:"Nakliye", diger:"Diğer"};
 var sb, D = null, PID = null, Y, M, ACIK = null;   /* ACIK: açık düzenleme kutusu */
+var GRUP = null;   /* fiyat grubu (sürüm 85); proje grup kullanmıyorsa boş */
 
 function ayStr(){ return Y + "-" + ("0" + (M + 1)).slice(-2); }
 function birimAd(b){ return ({metre:"m", saat:"saat", adet:"adet", sefer:"sefer", TL:"TL"})[b] || b || ""; }
@@ -201,11 +205,18 @@ function yukle(){
   if(!PID){ $("#hk-govde").innerHTML = '<div class="card hk-bos">Şantiye seçin.</div>'; return; }
   $("#hk-ay-ad").textContent = AYLAR[M] + " " + Y;
   $("#sira-kapanis").href = "aykilidi.html?proje=" + PID + "&ay=" + ayStr();
-  try{ history.replaceState(null, "", "hakedis.html?proje=" + PID + "&ay=" + ayStr()); }catch(e){}
   $("#hk-govde").innerHTML = '<div class="card hk-bos">Hesaplanıyor…</div>';
-  Promise.resolve(sb.rpc("hakedis_durumu", {p_proje:PID, p_ay:ayStr() + "-01"})).then(function(r){
+  var istek = PID + "|" + ayStr() + "|" + (GRUP || "");
+  Promise.resolve(sb.rpc("hakedis_durumu", {p_proje:PID, p_ay:ayStr() + "-01", p_grup:GRUP})).then(function(r){
+    if(istek !== PID + "|" + ayStr() + "|" + (GRUP || "")) return;
     if(r.error){ $("#hk-govde").innerHTML = ""; msg($("#hk-msg"), esc(r.error.message), "err"); return; }
-    D = r.data; msg($("#hk-msg"), ""); ciz();
+    D = r.data; GRUP = D.grup || null; msg($("#hk-msg"), "");
+    try{ history.replaceState(null, "", "hakedis.html?proje=" + PID + "&ay=" + ayStr() + (GRUP ? "&grup=" + encodeURIComponent(GRUP) : "")); }catch(e){}
+    var gs = $("#hk-grup"), gl = D.gruplar || [];
+    gs.hidden = !gl.length;
+    gs.innerHTML = gl.map(function(g){ return '<option value="' + esc(g.ad) + '">' + esc(g.ad) + ' · ' + g.kuyu + ' kuyu' + (g.durum === "kesildi" ? ' · kesildi ✓' : '') + '</option>'; }).join("");
+    if(GRUP) gs.value = GRUP;
+    ciz();
   });
 }
 
@@ -313,7 +324,7 @@ function icmalTablosu(){
 /* ---------- ekran ---------- */
 function ciz(){
   var yaz = D.yazabilir && D.durum === "taslak", i = D.icmal, p = D.proje || {}, kes = D.durum === "kesildi";
-  var h = '<div class="card hk-bas"><div><h2 id="hk-baslik">' + esc(p.ad) + ' · ' + AYLAR[M] + ' ' + Y + '</h2>' +
+  var h = '<div class="card hk-bas"><div><h2 id="hk-baslik">' + esc(p.ad) + (D.grup ? ' · ' + esc(D.grup) : '') + ' · ' + AYLAR[M] + ' ' + Y + '</h2>' +
     '<div class="alt">' + esc(p.is || "") + (p.isveren ? ' · ' + esc(p.isveren) : '') + (p.sozlesme_no ? ' · sözleşme ' + esc(p.sozlesme_no) : '') + '</div></div><span class="bos"></span>' +
     '<label>Hakediş no<input id="hk-no" inputmode="numeric" value="' + esc(D.no) + '"' + (yaz ? '' : ' disabled') + '></label>' +
     '<label>Düzenleme tarihi<input id="hk-tarih" type="date" value="' + esc(D.duzenleme || "") + '"' + (yaz ? '' : ' disabled') + '></label>' +
@@ -369,7 +380,7 @@ function dokum(){
     '<table class="bilgi"><tbody>' +
       '<tr><td>İşveren</td><td><b>' + esc(p.isveren || "—") + '</b></td><td>Dönem</td><td>' + trG(D.ay) + ' – ' + trG(D.son) + '</td></tr>' +
       '<tr><td>Proje</td><td>' + esc(p.is || p.ad || "") + '</td><td>Düzenleme tarihi</td><td>' + trG(D.duzenleme) + '</td></tr>' +
-      '<tr><td>Şantiye</td><td>' + esc(p.ad || "") + '</td><td>Sözleşme</td><td>' + esc(p.sozlesme_no || "—") + (p.sozlesme_tarihi ? ' · ' + trG(p.sozlesme_tarihi) : '') + '</td></tr></tbody></table>';
+      '<tr><td>Şantiye</td><td>' + esc(p.ad || "") + (D.grup ? ' · ' + esc(D.grup) : '') + '</td><td>Sözleşme</td><td>' + esc(p.sozlesme_no || "—") + (p.sozlesme_tarihi ? ' · ' + trG(p.sozlesme_tarihi) : '') + '</td></tr></tbody></table>';
   h += '<h4>İcmal</h4><table><tbody>' +
     '<tr><td>Bu hakedişin tutarı</td><td class="n">' + tl(i.ara) + ' ' + para() + '</td></tr>' +
     (Number(i.onceki) > 0 ? '<tr><td>Önceki hakedişler toplamı</td><td class="n">' + tl(i.onceki) + '</td></tr><tr><td>Bugüne kadar toplam</td><td class="n">' + tl(i.toplam) + '</td></tr>' : '') +
@@ -398,7 +409,7 @@ function dokum(){
 function excel(){
   var yap = function(){
     var p = D.proje || {}, i = D.icmal;
-    var b1 = [["HAKEDİŞ RAPORU", "No " + D.no], ["İşveren", p.isveren || ""], ["Proje", p.is || p.ad || ""], ["Şantiye", p.ad || ""],
+    var b1 = [["HAKEDİŞ RAPORU", "No " + D.no], ["İşveren", p.isveren || ""], ["Proje", p.is || p.ad || ""], ["Şantiye", (p.ad || "") + (D.grup ? " · " + D.grup : "")],
       ["Dönem", trG(D.ay) + " – " + trG(D.son)], ["Düzenleme tarihi", trG(D.duzenleme)], ["Durum", D.durum === "kesildi" ? "Kesildi" : "TASLAK"], [],
       ["Bu hakedişin tutarı", Number(i.ara)], ["Önceki hakedişler toplamı", Number(i.onceki)], ["KDV %" + i.kdv_orani, Number(i.kdv)],
       ["KDV tevkifatı " + (i.tevkifat || ""), -Number(i.tevkifat_tutar)], ["Kesintiler", -Number(i.kesinti)], ["NET ÖDENECEK", Number(i.net)]];
@@ -408,7 +419,7 @@ function excel(){
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b1), "İcmal");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b2), "Döküm");
-    XLSX.writeFile(wb, "Hakediş " + D.no + " " + (p.ad || "") + " " + AYLAR[M] + " " + Y + ".xlsx");
+    XLSX.writeFile(wb, "Hakediş " + D.no + " " + (p.ad || "") + (D.grup ? " " + D.grup : "") + " " + AYLAR[M] + " " + Y + ".xlsx");
   };
   if(window.XLSX) return yap();
   var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = yap; document.head.appendChild(sc);
@@ -430,7 +441,7 @@ document.addEventListener("click", function(e){
   if((d = t.closest("[data-duzelt]"))){ ACIK = {tur:"duzelt", anahtar:d.dataset.duzelt}; ciz(); return; }
   if((d = t.closest("[data-sil]"))){ d.disabled = true; cagir("hakedis_satir_sil", {p_id:d.dataset.sil}, d); return; }
   var b = t.closest("[data-is]"); if(!b || !D) return;
-  var is = b.dataset.is, pa = {p_proje:PID, p_ay:ayStr() + "-01"};
+  var is = b.dataset.is, pa = {p_proje:PID, p_ay:ayStr() + "-01", p_grup:GRUP};
   if(is === "vazgec"){ ACIK = null; ciz(); return; }
   if(is === "kalem-ac"){ ACIK = {tur:"kalem", alt:"kalem"}; ciz(); return; }
   if(is === "ekis-ac"){ ACIK = {tur:"kalem", alt:"ek_is"}; ciz(); return; }
@@ -495,7 +506,7 @@ function bilgiKaydet1(){
   var n = parseInt(no.value, 10), t = ta.value || null;
   if(!(n >= 1)){ msg($("#hk-msg"), "Hakediş no 1 ya da daha büyük bir sayı olmalı.", "err"); no.focus(); return Promise.resolve(false); }
   if(String(n) === String(D.no) && (t || "") === (D.duzenleme || "")) return Promise.resolve(true);
-  return Promise.resolve(sb.rpc("hakedis_bilgi", {p_proje:PID, p_ay:ayStr() + "-01", p_no:n, p_tarih:t})).then(function(r){
+  return Promise.resolve(sb.rpc("hakedis_bilgi", {p_proje:PID, p_ay:ayStr() + "-01", p_no:n, p_tarih:t, p_grup:GRUP})).then(function(r){
     if(r.error){ msg($("#hk-msg"), esc(r.error.message), "err"); return false; }
     D.no = n; D.duzenleme = t; msg($("#hk-msg"), ""); return true;
   });
@@ -507,7 +518,8 @@ document.addEventListener("keydown", function(e){
 });
 $("#hk-once").addEventListener("click", function(){ M--; if(M < 0){ M = 11; Y--; } ACIK = null; yukle(); });
 $("#hk-sonra").addEventListener("click", function(){ M++; if(M > 11){ M = 0; Y++; } ACIK = null; yukle(); });
-$("#hk-proje").addEventListener("change", function(){ PID = this.value || null; try{ localStorage.setItem("sp_hk_proje", PID || ""); }catch(e){} ACIK = null; yukle(); });
+$("#hk-grup").addEventListener("change", function(){ GRUP = this.value || null; ACIK = null; yukle(); });
+$("#hk-proje").addEventListener("change", function(){ PID = this.value || null; GRUP = null; try{ localStorage.setItem("sp_hk_proje", PID || ""); }catch(e){} ACIK = null; yukle(); });
 window.addEventListener("afterprint", function(){ $("#hk-dokum").innerHTML = ""; });
 window.__hk = {dokum:dokum, veri:function(){ return D; }};
 
@@ -516,6 +528,7 @@ SP.boot({sayfa:"hakedis", baslik:"Hakediş hazırla", hazir:function(){
   var q = new URLSearchParams(location.search), b = new Date(); b.setDate(1); b.setMonth(b.getMonth() - 1);
   Y = b.getFullYear(); M = b.getMonth();
   if(q.get("ay") && /^\d{4}-\d{2}/.test(q.get("ay"))){ Y = Number(q.get("ay").slice(0, 4)); M = Number(q.get("ay").slice(5, 7)) - 1; }
+  if(q.get("grup")) GRUP = q.get("grup");
   Promise.resolve(sb.rpc("bootstrap_data")).then(function(r){
     var sel = $("#hk-proje"), l = ((r.data && r.data.projects) || []).slice().sort(function(a, c){ return String(a.site_name || a.name).localeCompare(String(c.site_name || c.name), "tr"); });
     sel.innerHTML = '<option value="">Şantiye seçin</option>' + l.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.site_name || p.name) + '</option>'; }).join("");
