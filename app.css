@@ -1014,3 +1014,27 @@ tbody tr.hedef td:first-child{box-shadow:inset 3px 0 0 var(--accent), inset 0 2p
 @media print{ .sp-ne,.sp-bilgi,.sp-bilgi-pop{display:none!important} }
 /* başlık satırının sağındaki öğe (lejant) ⓘ'nin hemen solunda kalsın */
 :has(+ .sp-bilgi.satir){margin-inline-start:auto}
+
+/* ============================================================
+   Sürüm 90 · 226: Günlük rapor "Dikkat" şeridi ve rozet dökümü
+   ============================================================ */
+.dk-serit{margin:12px 0 4px;display:flex;align-items:center;gap:12px;background:var(--warn-soft, #fff6e8);border:1px solid color-mix(in srgb, #c9701a 35%, transparent);border-left:4px solid #c9701a;border-radius:10px;padding:9px 14px;font-size:calc(var(--yazi, 14px) * 1.02)}
+.dk-serit .et{font-weight:700;color:#a35a0c;white-space:nowrap}
+.dk-serit .ic{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-serit.acik{align-items:flex-start}
+.dk-serit.acik .ic{white-space:normal;display:flex;flex-direction:column;gap:4px}
+.dk-serit.acik .ic .ay{display:none}
+.dk-serit .ay{color:var(--ink-3);margin:0 8px}
+.dk-i{all:unset;cursor:pointer;color:var(--ink)}.dk-i:hover b,.dk-i:focus-visible b{text-decoration:underline}
+.dk-i b{font-weight:600}
+.dk-git{all:unset;cursor:pointer;color:var(--accent);font-weight:700;white-space:nowrap}
+.dk-t{display:inline-block;font-size:calc(var(--yazi, 14px) * 0.8);font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-end:6px;background:#fde7c7;color:#8a4f0c}
+.dk-t.ariza{background:#fbe0de;color:#b3261e}.dk-t.sessiz{background:var(--card-2);color:var(--ink-2)}
+.dk-serit.vurgu{animation:vkVurgu 1.6s ease-out 1}
+.dk-pop{position:fixed;z-index:60;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:10px 12px;font-size:calc(var(--yazi, 14px) * 0.9);color:var(--ink)}
+.dk-pop[hidden]{display:none}
+.dk-pop > b{display:block;margin-bottom:6px}.dk-pop div{margin:3px 0}.dk-pop i{font-style:normal;color:var(--ink-2)}
+.dk-pop small{display:block;margin-top:6px;color:var(--ink-3)}
+.menu-rozet[role=button]{cursor:pointer}
+@media (prefers-color-scheme:dark){ .dk-serit{background:color-mix(in srgb, #c9701a 14%, var(--card))} .dk-serit .et{color:#f0a55a} .dk-t{background:#5a3a12;color:#ffd9a8} .dk-t.ariza{background:#5a1f1a;color:#ffb3aa} }
+@media (max-width:700px){ .dk-serit{flex-wrap:wrap} .dk-serit .ic{flex-basis:100%;order:3} }

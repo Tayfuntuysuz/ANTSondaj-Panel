@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=89">
+<link rel="stylesheet" href="app.css?v=90">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -81,6 +81,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .pc-pop .bas{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pc-pop .bas b{flex:1}
 .pc-pop .bas button{border:0;background:none;font-size:calc(var(--yazi, 14px) * 1.571);line-height:1;cursor:pointer;color:var(--ink-2)}
 .od td.ad small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.821)}
+.od td small.alt{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.78);font-weight:400}
+/* sürüm 90 · 234: avanslar ve prim listesi */
+.av-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:var(--card-2)}
+.av-form .field{display:flex;flex-direction:column;gap:3px;font-size:calc(var(--yazi, 14px) * 0.82);color:var(--ink-3)}
+.av-form input,.av-form select{min-width:120px}.av-form .uzun{flex:1;min-width:200px}
+.av-ust{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft)}
+.av-ust .bos{flex:1}
+.pill.saha{background:var(--card-2)}
 /* Koyu renkte (cihaz ayarı): gece hücresi zeminde kaybolmasın, özet kutusu ayrışsın */
 @media (prefers-color-scheme:dark){
   .d-N{background:#05090d;box-shadow:inset 0 0 0 1.5px #7f9bb0}
@@ -125,7 +133,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div class="fs"><label for="f-gorev">Görev</label><select id="f-gorev"><option value="">Hepsi</option><option value="santiye_sefi">Şantiye şefi</option><option value="sondor">Sondör</option><option value="yardimci">Yardımcı</option><option value="sofor">Şoför</option></select></div>
       <div class="fs ara"><label for="f-ara">Ara</label><input id="f-ara" type="search" placeholder="Ad soyad"></div>
       <span class="bos"></span>
-      <div class="pc-sek" id="pc-sek"><button type="button" data-g="cizelge" aria-pressed="true">Puantaj çizelgesi</button><button type="button" data-g="odeme" aria-pressed="false">Ödeme özeti</button><button type="button" data-g="uyari" aria-pressed="false">Kontrol edilecekler <span class="rz" id="uyari-say"></span></button></div>
+      <div class="pc-sek" id="pc-sek"><button type="button" data-g="cizelge" aria-pressed="true">Puantaj çizelgesi</button><button type="button" data-g="odeme" aria-pressed="false">Ödeme özeti</button><button type="button" data-g="uyari" aria-pressed="false">Kontrol edilecekler <span class="rz" id="uyari-say"></span></button><button type="button" data-g="avans" aria-pressed="false">Avanslar</button><button type="button" data-g="prim" aria-pressed="false" id="sek-prim" hidden>Prim listesi</button></div>
       <button class="btn gh sm" type="button" id="btn-excel" disabled>Excel</button>
     </div>
     <div class="pc-lej" id="pc-lej"><span><i class="d-G"></i>Gündüz vardiyası</span><span><i class="d-N"></i>Gece vardiyası</span><span><i class="d-C"></i>Sahada (vardiyasız)</span>
@@ -137,16 +145,16 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
     <div class="pc-kutular" id="pc-kutular"></div>
     <div class="card pc-kart" id="pc-govde"></div>
     <div class="pc-not">Gün sayıları vardiyadan gelir: kuleye çıkan o gün çalıştı sayılır. Şef ve şoför vardiyaya girmeden tam gün sayılır.
-      İzin, rapor, ücretsiz izin ve avans şefin puantaj ekranından gelir. <b>Hak edilen</b> net ücretten: aylık ücretlide ücretsiz izin dışındaki
-      her gün aylığın 1/(ayın gün sayısı) kadarı, günlük ücretlide çalışılan her gün bir yevmiye. <b>Ödenecek</b> = hak edilen − avans.
+      İzin, rapor, ücretsiz izin ve saha avansı şefin puantaj ekranından gelir; ofisten verilen avans "Avanslar"dan girilir. <b>Hak edilen</b> net ücretten: aylık ücretlide ücretsiz izin dışındaki
+      her gün aylığın 1/(ayın gün sayısı) kadarı, günlük ücretlide çalışılan her gün bir yevmiye. <b>Ödenecek</b> = hak edilen <span id="pc-not-prim">+ prim (maaşla ödeniyorsa)</span> − avans (saha + ofis).
       İşveren payı (SGK vb.) burada yok; o, işçilik maliyetinde.</div>
   </div>
   <div class="pc-pop" id="pc-pop" hidden><div class="bas"><b id="pc-pop-bas"></b><button type="button" id="pc-pop-kapa" aria-label="Kapat">×</button></div><div id="pc-pop-govde"></div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=89"></script>
-<script src="kart.js?v=89"></script>
+<script src="app-shell.js?v=90"></script>
+<script src="kart.js?v=90"></script>
 <script>
 (function(){
 "use strict";
@@ -168,7 +176,7 @@ function yukle(){
   $("#pc-secim").hidden = !!proj; $("#pc-sonuc").hidden = !proj; $("#pc-lej").hidden = !proj || GORUNUM !== "cizelge";
   $("#btn-excel").disabled = true;
   if(!proj){ V = null; return; }
-  var tum = proj === "*", bas = iso(new Date(Y, M, 1)), bit = iso(new Date(Y, M + 1, 0)), no = ++ISTEK;
+  var tum = proj === "*", bas = iso(new Date(Y, M, 1)), bit = iso(new Date(Y, M + 1, 0)), no = ++ISTEK; AV = null; PRL = null;
   $("#pc-govde").innerHTML = '<div class="pc-bos">Yükleniyor…</div>'; $("#pc-kutular").innerHTML = "";
   Promise.all([
     sb.rpc("puantaj_maas", {p_proje: tum ? null : proj, p_bas:bas, p_bit:bit}),
@@ -228,9 +236,13 @@ function ciz(){
     '<div class="k"><span>Kadro</span><b>' + kendi.length + '</b><i>' + (V.tum ? 'bütün şantiyeler' : gelen.length ? '+ ' + gelen.length + ' kişi ödünç geldi' : 'ödünç gelen yok') + '</i></div>' +
     '<div class="k"><span>Çalışılan gün</span><b>' + (t.calisti || 0) + '</b><i>' + (t.gunduz || 0) + ' gündüz · ' + (t.gece || 0) + ' gece vardiyası</i></div>' +
     '<div class="k"><span>İzin · rapor</span><b>' + (t.izin || 0) + ' · ' + (t.rapor || 0) + '</b><i>' + (Number(t.ucretsiz) ? t.ucretsiz + ' gün ücretsiz izin' : 'ücretsiz izin yok') + '</i></div>' +
-    '<div class="k"><span>Avans</span><b>' + money(t.avans) + '</b><i>ödenecekten düşüldü</i></div>' +
-    '<div class="k ana"><span>Ödenecek (net)</span><b>' + money(t.odenecek) + '</b><i>hak edilen ' + money(t.hak) + '</i></div>';
+    '<div class="k"><span>Avans</span><b>' + money(t.avans) + '</b><i>saha ' + money(t.avans_saha) + ' · ofis ' + money(t.avans_ofis) + '</i></div>' +
+    '<div class="k ana"><span>Ödenecek (net)</span><b>' + money(t.odenecek) + '</b><i>hak edilen ' + money(t.hak) + (primMaasla() ? ' + prim ' + money(t.prim) : '') + '</i></div>';
+  $("#sek-prim").hidden = !(pm.prim_var && pm.prim_odeme === "ayri");
+  $("#pc-not-prim").hidden = !primMaasla();
   $("#pc-lej").hidden = GORUNUM !== "cizelge";
+  if(GORUNUM === "avans") return avansCiz();
+  if(GORUNUM === "prim") return primCiz();
   if(!pm.kisiler.length){ $("#pc-govde").innerHTML = '<div class="pc-bos">Bu dönemde puantaj kaydı yok.</div>'; return; }
   if(GORUNUM === "odeme") return odemeCiz();
   if(GORUNUM === "uyari") return uyariCiz(u);
@@ -272,15 +284,69 @@ function barYuk(){ var b = document.querySelector(".pc-cubuk"); document.documen
 addEventListener("resize", barYuk);
 function odemeCiz(){
   var l = sirala(suz(V.pm.kisiler)), t = V.pm.toplam || {}, top = function(k){ return l.reduce(function(a, x){ return a + Number(x[k] || 0); }, 0); };
-  var hak = l.some(function(x){ return x.hak != null; });
+  var hak = l.some(function(x){ return x.hak != null; }), pr = primMaasla();
   $("#pc-govde").innerHTML = '<div class="scroll"><table class="od"><thead><tr><th>Ad soyad</th><th>Görev</th><th>Çalıştı</th><th>İzin</th><th>Rapor</th>' +
-    (Number(t.ucretsiz) ? '<th>Ücretsiz izin</th>' : '') + '<th>Ücret</th><th>Hak edilen</th><th>Avans</th><th>Ödenecek</th></tr></thead><tbody>' +
+    (Number(t.ucretsiz) ? '<th>Ücretsiz izin</th>' : '') + '<th>Ücret</th><th>Hak edilen</th>' + (pr ? '<th>Prim</th>' : '') + '<th>Avans</th><th>Ödenecek</th></tr></thead><tbody>' +
     l.map(function(k){ return '<tr><td class="ad"><b>' + esc(k.ad) + '</b>' + (k.odunc ? '<small>ödünç · ' + esc(k.ev || "—") + '</small>' : '') + '</td><td>' + esc(GOREV[k.gorev] || k.gorev) + '</td>' +
       '<td>' + (k.calisti || "—") + '</td><td>' + (k.izin || "—") + '</td><td>' + (k.rapor || "—") + '</td>' + (Number(t.ucretsiz) ? '<td>' + (k.ucretsiz || "—") + '</td>' : '') +
       '<td>' + (k.ucret == null ? '<span class="pill warn">girilmemiş</span>' : money(k.ucret) + '<span class="hint"> / ' + (k.ucret_turu === "gunluk" ? "gün" : "ay") + '</span>') + '</td>' +
-      '<td>' + (k.hak == null ? '—' : money(k.hak)) + '</td><td>' + (Number(k.avans) ? money(k.avans) : "—") + '</td><td><b>' + (k.odenecek == null ? '—' : money(k.odenecek)) + '</b></td></tr>'; }).join("") +
+      '<td>' + (k.hak == null ? '—' : money(k.hak)) + '</td>' + (pr ? '<td>' + (Number(k.prim) ? money(k.prim) : "—") + '</td>' : '') +
+      '<td>' + (Number(k.avans) ? money(k.avans) + (Number(k.avans_ofis) ? '<small class="alt">ofis ' + money(k.avans_ofis) + '</small>' : '') : "—") + '</td><td><b>' + (k.odenecek == null ? '—' : money(k.odenecek)) + '</b></td></tr>'; }).join("") +
     '</tbody><tfoot><tr><td>Toplam · ' + l.length + ' kişi</td><td></td><td>' + top("calisti") + '</td><td>' + top("izin") + '</td><td>' + top("rapor") + '</td>' +
-    (Number(t.ucretsiz) ? '<td>' + top("ucretsiz") + '</td>' : '') + '<td></td><td>' + (hak ? money(top("hak")) : '—') + '</td><td>' + money(top("avans")) + '</td><td>' + (hak ? money(top("odenecek")) : '—') + '</td></tr></tfoot></table></div>';
+    (Number(t.ucretsiz) ? '<td>' + top("ucretsiz") + '</td>' : '') + '<td></td><td>' + (hak ? money(top("hak")) : '—') + '</td>' + (pr ? '<td>' + money(top("prim")) + '</td>' : '') + '<td>' + money(top("avans")) + '</td><td>' + (hak ? money(top("odenecek")) : '—') + '</td></tr></tfoot></table></div>';
+}
+function primMaasla(){ return !!(V && V.pm && V.pm.prim_var && V.pm.prim_odeme === "maasla"); }
+/* ---------- sürüm 90 · 234: Avanslar (saha + ofis), ofisten avans girişi ---------- */
+var AV = null, AV_FORM = false, PRL = null;
+function avansCiz(){
+  var g = $("#pc-govde"), proj = $("#f-project").value, bas = iso(new Date(Y, M, 1)), bit = iso(new Date(Y, M + 1, 0)), no = ISTEK;
+  if(!AV || AV.anahtar !== proj + bas){
+    g.innerHTML = '<div class="pc-bos">Yükleniyor…</div>';
+    sb.rpc("avans_liste", {p_proje: proj === "*" ? null : proj, p_bas:bas, p_bit:bit}).then(function(r){
+      if(no !== ISTEK || GORUNUM !== "avans") return;
+      if(r.error){ g.innerHTML = '<div class="msg err" style="margin:14px">' + esc(r.error.message) + '</div>'; return; }
+      AV = {anahtar:proj + bas, d:r.data || {liste:[]}}; avansCiz();
+    }); return;
+  }
+  var l = AV.d.liste || [], top = l.reduce(function(a, x){ return a + Number(x.tutar || 0); }, 0), yaz = AV.d.yazabilir && proj !== "*";
+  var kisiler = sirala((V.pm.kisiler || []).concat(V.kadro || []));
+  var h = '<div class="av-ust"><b>' + AYLAR[M] + ' ' + Y + ' avansları</b><span class="hint">' + l.length + ' kayıt · ' + money(top) + '</span><span class="bos"></span>' +
+    (yaz && !AV_FORM ? '<button class="btn sm" type="button" id="av-ac">+ Avans</button>' : '') + (AV.d.yazabilir && proj === "*" ? '<span class="hint">Avans girmek için şantiye seçin.</span>' : '') + '</div>';
+  if(AV_FORM) h += '<div class="av-form" id="av-form"><div class="field"><label for="av-kisi">Kişi</label><select id="av-kisi">' + kisiler.map(function(k){ return '<option value="' + k.personnel_id + '">' + esc(k.ad) + '</option>'; }).join("") + '</select></div>' +
+    '<div class="field"><label for="av-tarih">Tarih</label><input id="av-tarih" type="date" value="' + iso(new Date(Math.min(Date.now(), new Date(Y, M + 1, 0).getTime()))) + '"></div>' +
+    '<div class="field"><label for="av-tutar">Tutar (₺)</label><input id="av-tutar" data-para placeholder="0"></div>' +
+    '<div class="field"><label for="av-yontem">Nasıl verildi</label><select id="av-yontem"><option value="banka">Banka</option><option value="nakit">Nakit</option></select></div>' +
+    '<div class="field uzun"><label for="av-not">Açıklama</label><input id="av-not" maxlength="200" placeholder="ör. Ekim maaşına mahsuben"></div>' +
+    '<button class="btn sm" type="button" id="av-kaydet">Kaydet</button><button class="btn gh sm" type="button" id="av-vazgec">Vazgeç</button><div id="av-msg" style="flex-basis:100%"></div></div>';
+  h += l.length ? '<div class="scroll"><table class="od" id="av-tablo"><thead><tr><th>Tarih</th><th>Ad soyad</th>' + (proj === "*" ? '<th>Şantiye</th>' : '') + '<th>Kaynak</th><th>Açıklama</th><th>Tutar</th><th></th></tr></thead><tbody>' +
+    l.map(function(x){ return '<tr><td>' + String(x.tarih).slice(8, 10) + '.' + String(x.tarih).slice(5, 7) + '</td><td class="ad"><b>' + esc(x.ad) + '</b></td>' + (proj === "*" ? '<td>' + esc(x.santiye || "") + '</td>' : '') +
+      '<td>' + (x.kaynak === "ofis" ? 'Ofis · ' + (x.yontem === "nakit" ? "nakit" : "banka") : 'Saha (şef)') + '</td><td>' + esc(x.aciklama || "") + (x.kim ? '<small class="alt">' + esc(x.kim) + '</small>' : '') + '</td>' +
+      '<td><b>' + money(x.tutar) + '</b></td><td>' + (x.kaynak === "ofis" && AV.d.yazabilir ? '<button class="btn gh sm" type="button" data-av-sil="' + x.id + '">Sil</button>' : '') + '</td></tr>'; }).join("") +
+    '</tbody></table></div>' : '<div class="pc-bos">Bu ay avans yok.</div>';
+  h += '<div class="pc-not" style="padding:0 16px 12px">Şefin sahada girdiği avans puantaj ekranından gelir; ofisten (nakit ya da banka) verilen avans buradan girilir. İkisi de ödenecekten kendiliğinden düşülür.</div>';
+  g.innerHTML = h;
+}
+/* ---------- sürüm 90 · 234: prim ayrı ödenen firmada prim listesi ---------- */
+function primCiz(){
+  var g = $("#pc-govde"), proj = $("#f-project").value, bas = iso(new Date(Y, M, 1)), no = ISTEK;
+  if(proj === "*"){ g.innerHTML = '<div class="pc-bos">Prim listesi şantiye şantiye; şantiye seçin.</div>'; return; }
+  if(!PRL || PRL.anahtar !== proj + bas){
+    g.innerHTML = '<div class="pc-bos">Yükleniyor…</div>';
+    sb.rpc("prim_ay", {p_proje:proj, p_ay:bas}).then(function(r){
+      if(no !== ISTEK || GORUNUM !== "prim") return;
+      if(r.error){ g.innerHTML = '<div class="msg err" style="margin:14px">' + esc(r.error.message) + '</div>'; return; }
+      PRL = {anahtar:proj + bas, d:r.data}; primCiz();
+    }); return;
+  }
+  var d = PRL.d, l = (d.kisiler || []).filter(function(x){ return Number(x.tutar) > 0; });
+  var odenen = l.filter(function(x){ return x.odendi; }).reduce(function(a, x){ return a + Number(x.tutar); }, 0);
+  g.innerHTML = '<div class="av-ust"><b>' + AYLAR[M] + ' ' + Y + ' prim listesi</b><span class="hint">' + l.length + ' kişi · ' + money(d.toplam) + (d.kesin ? ' · ödenen ' + money(odenen) : '') + '</span><span class="bos"></span>' +
+    '<a class="btn gh sm" href="aykilidi.html?proje=' + proj + '&ay=' + bas.slice(0, 7) + '&sekme=prim">Ay kapanışı › Prim →</a></div>' +
+    (d.kesin ? '' : '<div class="msg warn" style="margin:12px 16px">Ay kapanmadı; prim kesinleşmedi. Rakamlar değişebilir; ödendi işareti ay kapanınca konur.</div>') +
+    (l.length ? '<div class="scroll"><table class="od" id="prl-tablo"><thead><tr><th>Ad soyad</th><th>Görev</th><th>Makine</th><th>Gün</th><th>Prim</th><th>Ödendi</th></tr></thead><tbody>' +
+      l.map(function(x){ return '<tr><td class="ad"><b>' + esc(x.ad) + '</b>' + (x.sebep ? '<small>✎ ' + esc(x.sebep) + '</small>' : '') + '</td><td>' + esc(GOREV[x.gorev] || x.gorev || "") + '</td><td>' + esc(x.makine || "") + '</td><td>' + (x.gun == null ? "—" : x.gun) + '</td><td><b>' + money(x.tutar) + '</b></td>' +
+        '<td>' + (d.kesin && d.odeme_yazabilir ? '<label><input type="checkbox" data-prl="' + x.personnel_id + '"' + (x.odendi ? ' checked' : '') + '> ' + (x.odendi ? 'ödendi' : 'ödenmedi') + '</label>' : (x.odendi ? 'ödendi' : '—')) + '</td></tr>'; }).join("") +
+      '</tbody></table></div>' : '<div class="pc-bos">Bu ay prim hak eden yok.</div>');
 }
 function uyariCiz(u){
   $("#pc-govde").innerHTML = u.length ? '<div class="uy">' + u.map(function(x){ return '<div class="s"><span class="e">' + x.e + '</span><div class="m"><b>' + esc(x.k.ad) + '</b> — ' + esc(x.m) +
@@ -311,8 +377,9 @@ function excel(){
       for(var d = 1; d <= gun; d++) s.push(HARF[hucre(k, d)] || "");
       s.push(k.calisti || 0, k.izin || 0, k.rapor || 0); b1.push(s); });
     b1.push([]); b1.push(["G gündüz vardiyası · N gece vardiyası · S sahada (vardiyasız) · İ izin · R rapor · Ü ücretsiz izin · B başka şantiyede · ? kayıt yok"]);
-    var b2 = [["Ad soyad", "Görev", "Çalıştı", "İzin", "Rapor", "Ücretsiz izin", "Ücret", "Ücret türü", "Hak edilen", "Avans", "Ödenecek"]];
-    l.forEach(function(k){ b2.push([k.ad, GOREV[k.gorev] || k.gorev, k.calisti || 0, k.izin || 0, k.rapor || 0, k.ucretsiz || 0, k.ucret, k.ucret_turu === "gunluk" ? "günlük" : "aylık", k.hak, Number(k.avans || 0), k.odenecek]); });
+    var b2 = [["Ad soyad", "Görev", "Çalıştı", "İzin", "Rapor", "Ücretsiz izin", "Ücret", "Ücret türü", "Hak edilen", "Prim (maaşla)", "Avans (saha)", "Avans (ofis)", "Ödenecek"]];
+    l.forEach(function(k){ b2.push([k.ad, GOREV[k.gorev] || k.gorev, k.calisti || 0, k.izin || 0, k.rapor || 0, k.ucretsiz || 0, k.ucret, k.ucret_turu === "gunluk" ? "günlük" : "aylık", k.hak,
+      primMaasla() ? Number(k.prim || 0) : "", Number(k.avans_saha || 0), Number(k.avans_ofis || 0), k.odenecek]); });
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b1), "Çizelge");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(b2), "Ödeme özeti");
@@ -329,6 +396,19 @@ document.addEventListener("click", function(e){
   if(e.target.id === "odunc-ac"){ ODUNC_ACIK = !ODUNC_ACIK; ciz(); return; }
   if(e.target.id === "pc-pop-kapa"){ $("#pc-pop").hidden = true; return; }
   if(e.target.id === "btn-excel"){ excel(); return; }
+  if(e.target.id === "av-ac"){ AV_FORM = true; avansCiz(); var ak = $("#av-tutar"); if(ak) ak.focus(); return; }
+  if(e.target.id === "av-vazgec"){ AV_FORM = false; avansCiz(); return; }
+  if(e.target.id === "av-kaydet"){
+    var tu = Number(String($("#av-tutar").value).trim()), bt = e.target;
+    if(!(tu > 0)){ $("#av-msg").innerHTML = '<div class="msg err">Tutarı yazın.</div>'; return; }
+    bt.disabled = true;
+    sb.rpc("avans_ekle", {p_proje:$("#f-project").value, p_kisi:$("#av-kisi").value, p_tarih:$("#av-tarih").value, p_tutar:tu, p_yontem:$("#av-yontem").value, p_aciklama:$("#av-not").value.trim() || null}).then(function(r){
+      bt.disabled = false;
+      if(r.error){ $("#av-msg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
+      AV = null; AV_FORM = false; SP.bildir && SP.bildir("Avans kaydedildi; ödenecekten düşüldü."); yukle(); });
+    return; }
+  var as = e.target.closest("[data-av-sil]");
+  if(as){ as.disabled = true; sb.rpc("avans_sil", {p_id:as.dataset.avSil}).then(function(r){ if(r.error){ as.disabled = false; alert(r.error.message); return; } AV = null; yukle(); }); return; }
   var g = e.target.closest(".cz i[data-g]");
   if(g && !g.classList.contains("d-X")){
     var id = g.closest("tr").dataset.kisi, k = V.pm.kisiler.filter(function(x){ return x.personnel_id === id; })[0];
@@ -339,6 +419,12 @@ document.addEventListener("click", function(e){
     if(tr){ tr.hidden = false; tr.classList.add("isik"); tr.scrollIntoView({block:"center"}); setTimeout(function(){ tr.classList.remove("isik"); }, 2500); } }
 });
 $("#f-gorev").addEventListener("change", ciz); $("#f-ara").addEventListener("input", ciz);
+document.addEventListener("change", function(e){
+  var c = e.target.closest && e.target.closest("[data-prl]"); if(!c) return;
+  c.disabled = true;
+  sb.rpc("prim_odendi", {p_proje:$("#f-project").value, p_ay:iso(new Date(Y, M, 1)), p_kisi:c.dataset.prl, p_odendi:c.checked}).then(function(r){
+    c.disabled = false; if(r.error){ c.checked = !c.checked; alert(r.error.message); return; } PRL = null; primCiz(); });
+});
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") $("#pc-pop").hidden = true; });
 window.__pc = gorunum;
 SP.boot({sayfa:"personel", baslik:"Puantaj", hazir:function(){
@@ -352,7 +438,7 @@ SP.boot({sayfa:"personel", baslik:"Puantaj", hazir:function(){
     var q = new URLSearchParams(location.search);
     if(q.get("ay") && /^\d{4}-\d{2}/.test(q.get("ay"))){ Y = Number(q.get("ay").slice(0, 4)); M = Number(q.get("ay").slice(5, 7)) - 1; }
     if(q.get("proje") && sel.querySelector('option[value="' + q.get("proje") + '"]')) sel.value = q.get("proje");
-    if(q.get("g") === "uyari") gorunum("uyari");
+    if(q.get("g") === "uyari" || q.get("g") === "avans" || q.get("g") === "prim") gorunum(q.get("g"));
     if(q.get("kisi")) ISIK = q.get("kisi");
     sel.addEventListener("change", yukle); yukle();
   });

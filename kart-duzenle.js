@@ -330,10 +330,9 @@ function isaretler(D){
       /* Sürüm 83 · 202: kutu sorunun tam üstünde; yönetici oraya şefe soru yazıyordu ve
          gönderecek düğme bulamıyordu. "Şefe sor" metni o vardiyanın iç yazışmasına
          gönderir; "Gördüm / giderildi" eskisi gibi kapatma notudur. */
-      : (V.yetki ? '<input class="vkd-gornot" placeholder="' + (D.ayar.yazisma !== false ? 'Şefe sorunuzu ya da kapatma notunuzu yazın' : 'Kapatma notu (isteğe bağlı)') +
-                   '" aria-label="Şefe soru ya da kapatma notu" maxlength="1000">' +
-                   (D.ayar.yazisma !== false ? '<button type="button" class="btn sm" data-vkd="sefe-sor">Şefe sor</button>' : '') +
-                   '<button type="button" class="btn gh sm" data-vkd="goruldu">Gördüm / giderildi</button>' : '')) + '</div>' +
+      /* Sürüm 90 · 226: uygunsuzluğu yalnız şef "Giderildi" ile kapatır; yöneticide "Gördüm" yok, "Şefe sor" kalır */
+      : (V.yetki && D.ayar.yazisma !== false ? '<input class="vkd-gornot" placeholder="Şefe sorunuzu yazın" aria-label="Şefe soru" maxlength="1000">' +
+                   '<button type="button" class="btn sm" data-vkd="sefe-sor">Şefe sor</button>' : '')) + '</div>' +
       '<div class="vkd-soruldu" hidden></div>');
     soruDurumu(D);
   }

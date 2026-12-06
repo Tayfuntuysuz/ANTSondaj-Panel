@@ -862,6 +862,13 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 .msj-konu .kim{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
 .msj-konu b{display:block;margin:2px 0}.msj-konu small{display:block;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msj-geri{all:unset;cursor:pointer;color:#156f8f;font-weight:600;display:inline-block;margin-bottom:10px;padding:4px 0}
+.msj-serit.uy{background:#fde7c7;color:#5a3207}
+.uy-k{border:1px solid var(--line, #d5dde5);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.uy-k .kim{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+.uy-k b{display:block;margin:2px 0}.uy-k small{display:block;opacity:.8}
+.uy-k .s{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.uy-k input{flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--line, #c8d2dc);border-radius:9px;font:inherit}
+.uy-k .ok{color:#1f7a4d;font-weight:600}
 </style>
 </head>
 <body>
@@ -983,6 +990,8 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
     <!-- Sürüm 82 · 196: yöneticiden (ve şirket ayarına göre işverenden) gelen
          mesajlar. Okunana kadar durur; basınca yazışma açılır. -->
     <button type="button" id="msj-serit" class="msj-serit" hidden></button>
+    <!-- Sürüm 90 · 226: şefin açık uyarıları (giderilmeyen ön kontrol, açık arıza) -->
+    <button type="button" id="uy-serit" class="msj-serit uy" hidden></button>
 
     <!-- VARDİYA -->
     <section id="tab-vardiya">
@@ -2385,8 +2394,8 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=89"></script>
-<script src="kart-duzenle.js?v=89"></script>
+<script src="kart.js?v=90"></script>
+<script src="kart-duzenle.js?v=90"></script>
 <script>
 (function(){
 "use strict";
@@ -2687,7 +2696,7 @@ function loadMaster(force){
     MASTER = r.data;
     try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
     fillSelects();
-    mesajBak();
+    mesajBak(); uyariBak();
   });
 }
 /* ============================================================
@@ -2728,7 +2737,7 @@ function mesajListe(){
       (k.cozuldu ? ' · çözüldü' : '') + '</span><b>' + esc(mesajNe(k)) + '</b><small>' + esc((son.yazan ? son.yazan + ": " : "") + (son.metin || "")) + '</small></button>'; }).join("")
     : '<div class="hint">Açık yazışma yok.</div>';
 }
-function mesajAc(){ $("#msj-panel").hidden = false; $("#msj-perde").hidden = false; mesajListe(); }
+function mesajAc(){ $("#msj-panel").hidden = false; $("#msj-perde").hidden = false; delete $("#msj-panel").dataset.uy; mesajListe(); }
 function mesajKapat(){ $("#msj-panel").hidden = true; $("#msj-perde").hidden = true; MSJ_KONU = null; mesajBak(); }
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
@@ -2745,6 +2754,57 @@ document.addEventListener("click", function(e){
 });
 setInterval(mesajBak, 180000);
 window.addEventListener("online", mesajBak);
+/* ============================================================
+   AÇIK UYARILAR (sürüm 90 · 226)
+   ============================================================
+   Tayfun: "Şefin giderildi yazması olsun." Ön kontrolde uygun değil
+   işaretlenen madde, şef "Giderildi" + kısa not yazana kadar yöneticinin
+   günlük raporunda (rozet, Dikkat şeridi) durur. Şef açık uyarılarını
+   burada görür ve kapatır. Açık arıza, arıza kaydına bitiş girilince kapanır. */
+var UY = null;
+function uyariBak(){
+  if(!sb || !navigator.onLine) return;
+  Promise.resolve(sb.rpc("sef_acik_uyarilar")).then(function(r){
+    if(!r || r.error || !r.data) return;
+    UY = r.data; uyariSerit();
+    if(!$("#msj-panel").hidden && $("#msj-panel").dataset.uy) uyariListe();
+  }, function(){});
+}
+function uyariSerit(){
+  var el = $("#uy-serit"), k = (UY && UY.kontrol) || [], a = (UY && UY.ariza) || [], n = k.length + a.length;
+  if(!n){ el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<span><b>' + n + ' açık uyarı</b><small>' + [k.length ? k.length + ' ön kontrol uygunsuzluğu' : '', a.length ? a.length + ' açık arıza' : ''].filter(Boolean).join(' · ') + ' — giderildiyse yazın</small></span><i>Aç ›</i>';
+}
+var VR_AD = {gunduz:"gündüz", gece:"gece"};
+function uyariListe(){
+  $("#msj-bas").textContent = "Açık uyarılar"; $("#msj-panel").dataset.uy = "1";
+  var k = (UY && UY.kontrol) || [], a = (UY && UY.ariza) || [];
+  $("#msj-govde").innerHTML = (k.length || a.length) ? k.map(function(x){
+      return '<div class="uy-k" data-uy="' + esc(x.shift_id) + '"><span class="kim">Ön kontrol' + (x.tekrar >= 2 ? ' · ' + x.tekrar + '. gün üst üste' : '') + '</span>' +
+        '<b>' + esc((x.maddeler || []).join(", ")) + ' — uygun değil</b><small>' + esc([x.kule, trd2(x.gun), VR_AD[x.vardiya] || x.vardiya, x.saha].filter(Boolean).join(" · ")) + '</small>' +
+        '<div class="s"><input class="uy-not" maxlength="500" placeholder="Ne yapıldı? (ör. yağ ve su tamamlandı)" aria-label="Giderildi notu"><button type="button" class="btn" data-uy-kaydet="' + esc(x.shift_id) + '">Giderildi</button></div><div class="uy-msg"></div></div>'; }).join("") +
+      a.map(function(x){ return '<div class="uy-k"><span class="kim">Açık arıza</span><b>' + esc(x.kule || "") + ' · ' + (x.gun > 0 ? x.gun + ' gündür açık' : 'bugün açıldı') + '</b><small>' + esc([x.saha, x.not].filter(Boolean).join(" · ")) +
+        '. Arıza giderildiyse Vardiya › Duruş bölümünden bitişini girin.</small></div>'; }).join("")
+    : '<div class="hint">Açık uyarı yok.</div>';
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  if(e.target.closest("#uy-serit")){ $("#msj-panel").hidden = false; $("#msj-perde").hidden = false; uyariListe(); return; }
+  if(e.target.closest("#msj-kapat") || e.target.id === "msj-perde"){ delete $("#msj-panel").dataset.uy; uyariBak(); return; }
+  var b = e.target.closest("[data-uy-kaydet]"); if(!b) return;
+  var kutu = b.closest(".uy-k"), not = (kutu.querySelector(".uy-not").value || "").trim(), m = kutu.querySelector(".uy-msg");
+  if(!not){ m.innerHTML = '<div class="msg err">Ne yapıldığını kısaca yazın.</div>'; return; }
+  b.disabled = true;
+  Promise.resolve(sb.rpc("on_kontrol_giderildi", {p_shift:b.dataset.uyKaydet, p_not:not})).then(function(r){
+    b.disabled = false;
+    if(r.error){ m.innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
+    kutu.innerHTML = '<span class="kim">Ön kontrol</span><span class="ok">✓ Giderildi · “' + esc(not) + '”</span>';
+    UY.kontrol = (UY.kontrol || []).filter(function(x){ return x.shift_id !== b.dataset.uyKaydet; }); uyariSerit();
+  });
+});
+setInterval(uyariBak, 180000);
+window.addEventListener("online", uyariBak);
 function opt(sel, items, labelFn, emptyLabel){
   var el = $(sel); if(!el) return;
   var cur = el.value; el.innerHTML = "";
@@ -9409,7 +9469,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "89";
+var SURUM = "90";
 var ROL_AD = {site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

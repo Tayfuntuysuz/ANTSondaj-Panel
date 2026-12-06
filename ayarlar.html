@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=89">
+<link rel="stylesheet" href="app.css?v=90">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -119,6 +119,8 @@
 .kr-ck{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
 .kr-p{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--card-2);color:var(--ink-2);margin:1px 2px 1px 0;white-space:nowrap}
 .kr-p.yok{background:#fae6e3;color:#a93a2f}
+.sk-prim-s{display:flex;gap:14px;flex-wrap:wrap}.sk-prim-s label{display:inline-flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}
+.sk-prim-s input{width:auto;min-height:0}
 </style>
 </head>
 <body>
@@ -156,6 +158,16 @@
             <div class="ay-sat"><div class="k">Şantiye şefi işverene yanıt yazabilsin<small>Kapalıyken işverenin sorusunu şef de görür, yanıtı yönetici yazar.</small></div>
               <label class="anahtar2"><input type="checkbox" id="yz-sef" aria-label="Şantiye şefi işverene yanıt yazabilsin"><span></span></label></div>
             <div><button class="btn sm" type="button" id="yz-kaydet">Kaydet</button> <span id="yz-msg"></span></div>
+          </div>
+          <!-- Sürüm 90 · 234: prim maaşla mı ayrı mı ödenir -->
+          <div class="sk-yz" id="sk-prim" hidden>
+            <h4>Prim ödemesi</h4>
+            <div class="ay-sat"><div class="k">Prim nasıl ödenir<small><b>Maaşla birlikte:</b> Puantaj ve maaş'ta Prim sütunu çıkar, Ödenecek = hak edilen + prim − avans.
+              <b>Ayrı:</b> maaş tablosunda prim yok; Puantaj ve maaş'ta ayrı prim listesi (ödendi / ödenmedi). Değişiklik kapanmış ayları değiştirmez.</small></div>
+              <span class="sk-prim-s" id="pr-odeme" role="radiogroup" aria-label="Prim ödemesi">
+                <label><input type="radio" name="pr-odeme" value="maasla"> Maaşla birlikte</label>
+                <label><input type="radio" name="pr-odeme" value="ayri"> Ayrı</label></span></div>
+            <div><span id="pr-msg"></span></div>
           </div>
           <div class="sk-not">Belgelerde böyle görünür</div>
           <div class="antet" id="sk-antet"></div>
@@ -274,7 +286,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=89"></script>
+<script src="app-shell.js?v=90"></script>
 <script>
 (function(){
 "use strict";
@@ -360,6 +372,23 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
         $("#yz-msg").innerHTML = r.error ? '<span class="pill bad">' + esc(r.error.message) + '</span>' : '<span class="pill ok">Kaydedildi.</span>';
       });
     });
+    /* Sürüm 90 · 234: prim ödemesi (prim modülü — Puantaj ve maaş — açıksa) */
+    if((e.sayfalar || {}).puantaj || (e.sayfalar || {}).maaslar){
+      Promise.resolve(sb.rpc("prim_ayar")).then(function(r){
+        if(r.error || !r.data) return;
+        $("#sk-prim").hidden = false;
+        var c = document.querySelector('#pr-odeme input[value="' + r.data.odeme + '"]'); if(c) c.checked = true;
+        if(!r.data.yazabilir) document.querySelectorAll('#pr-odeme input').forEach(function(i){ i.disabled = true; });
+        if(!r.data.tanimli) $("#pr-msg").innerHTML = '<span class="hint">Henüz prim tablosu tanımlı şantiye yok (Kayıtlar › Projeler › proje kartı › Prim tablosu).</span>';
+      });
+      $("#pr-odeme").addEventListener("change", function(ev){
+        var v = ev.target.value; document.querySelectorAll('#pr-odeme input').forEach(function(i){ i.disabled = true; });
+        sb.rpc("prim_ayar_kaydet", {p_odeme:v}).then(function(r){
+          document.querySelectorAll('#pr-odeme input').forEach(function(i){ i.disabled = false; });
+          $("#pr-msg").innerHTML = r.error ? '<span class="pill bad">' + esc(r.error.message) + '</span>' : '<span class="pill ok">Kaydedildi: prim ' + (v === "ayri" ? "ayrı ödenir" : "maaşla birlikte ödenir") + '.</span>';
+        });
+      });
+    }
     $("#sk-duzenle").addEventListener("click", function(){ msg($("#sk-msg"), ""); formDoldur(); $("#sirket").classList.add("duzende"); $("#sb-unvan").focus(); });
     $("#sb-logo").addEventListener("change", function(){
       var f = this.files && this.files[0]; this.value = "";

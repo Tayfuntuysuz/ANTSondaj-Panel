@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=89">
+<link rel="stylesheet" href="app.css?v=90">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=89"></script>
+<script src="app-shell.js?v=90"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=89"></script>
-<script src="kart.js?v=89"></script>
+<script src="kart-duzenle.js?v=90"></script>
+<script src="kart.js?v=90"></script>
 <script>
 (function(){
 "use strict";
@@ -728,6 +728,8 @@ var GUNLUK = [];
 /* Gösterilen gün. null = kayıt girilmiş son gün (sayfanın açılış hâli).
    GUN_KOMSU: merkezin söylediği önceki / sonraki kayıtlı gün. */
 var GUN_SEC = null, GUN_KOMSU = {onceki:null, sonraki:null}, GUN_ISTEK = 0;
+/* Sürüm 90 · 226: günün dikkat listesi (rozet, "Dikkat" şeridi) — gunluk_dikkat */
+var DIKKAT = null, DK_ACIK = false;
 /* Arama kutusundan ve uyarı zilinden gelen bağlantı: ?gun=2026-11-24&ac=ANT 2500-3
    → o gün açılır, adı geçen kuyu ya da kule bulunup açılır (bir kez). */
 var GUN_VERI = null, AC_HEDEF = null, ACIK_SAHA = null;
@@ -947,6 +949,11 @@ function gunlukYukle(){
      çizilir; eski cevap yeni günün üstüne yazmasın. */
   var istekNo = ++GUN_ISTEK, istenen = GUN_SEC;
   sb.rpc("yonetici_gunluk", {p_gun:istenen}).then(function(r){
+    var d0 = r && r.data;
+    DIKKAT = null;
+    if(r.error || !d0 || !d0.gun) return r;
+    return Promise.resolve(sb.rpc("gunluk_dikkat", {p_gun:d0.gun})).then(function(k){ DIKKAT = (k && !k.error && k.data) || null; return r; }, function(){ return r; });
+  }).then(function(r){
     if(istekNo !== GUN_ISTEK) return;
     if(r.error){
       yaz("Günlük rapor");
@@ -967,7 +974,7 @@ function gunlukYukle(){
     /* Menüdeki uyarı sayısı BUGÜNÜN durumu; geçmiş bir güne bakarken
        değişmesin. */
     gezmeYaz(d, istenen);
-    if(!GUN_SEC) rozetYaz(d.uyari || 0);
+    if(!GUN_SEC) rozetYaz(DIKKAT ? DIKKAT.sayi : (d.uyari || 0));
 
     /* Sürüm 74 · 152. dosya · Tayfun: "Başlık Günlük rapor ama seçilen
        günün bütün şantiyelerinin toplam delgilerini gece ve gündüz olarak
@@ -1003,6 +1010,7 @@ function gunlukYukle(){
       '<div class="go-k"><span><i class="go-nk c"></i>Gece</span><b id="go-gece">' + tl(C) + ' m</b><i>' + nC + ' vardiya' + pay(C) + '</i></div>' +
       '<div class="go-k"><span>Çalışan şantiye</span><b id="go-santiye">' + calisan + ' / ' + sahalar.length +
         '</b><i>' + (sessizAd.length && sessizAd.length <= 2 ? esc(sessizAd.join(", ")) + ' sessiz' : '&nbsp;') + '</i></div></div>';
+    ozet += dikkatSeridi();
     ozet += gunBlogu(d, dag, G, C, nV, nKule);
 
     GUN_VERI = d;
@@ -1094,6 +1102,11 @@ function denetimYukle(gun){
   });
 }
 
+/* Sürüm 90 · 226: şefin "Giderildi" dediği (ya da sonraki ön kontrolde uygun çıkan) madde sayılmaz */
+function acikUyg(k){
+  var l = k.uygunsuz || []; if(!l.length || !DIKKAT) return l;
+  return (DIKKAT.liste || []).some(function(x){ return x.tur === "kontrol" && x.shift_id === k.vardiya_id; }) ? l : [];
+}
 function santiyeBlogu(s){
   var kuyular = [], kuyuSira = {}, bos = [];
   var sG = 0, sC = 0, nsG = 0, nsC = 0, uyg = 0, arizalar = [];
@@ -1101,7 +1114,7 @@ function santiyeBlogu(s){
   (s.kuleler || []).forEach(function(k){
     /* Bir kulenin iki vardiya satırı var; arıza kule başına bir kez sayılır */
     if(k.ariza && !arizaliKule[k.makine]){ arizaliKule[k.makine] = 1; arizalar.push(k.ariza); }
-    uyg += (k.uygunsuz || []).length;
+    uyg += acikUyg(k).length;
     if(!k.vardiya){ bos.push(k); return; }
     if(geceMi(k)){ sC += Number(k.metraj || 0); nsC++; } else { sG += Number(k.metraj || 0); nsG++; }
     var a = kuyuSira[k.kuyu];
@@ -1113,8 +1126,8 @@ function santiyeBlogu(s){
     if(y.makine.indexOf(k.makine) < 0) y.makine.push(k.makine);
     y.v.push(k); y.m += Number(k.metraj || 0);
     if(k.ariza) y.ariza = k.ariza;
-    y.uyg += (k.uygunsuz || []).length;
-    (k.uygunsuz || []).forEach(function(u){ var ad = typeof u === "string" ? u : (u && (u.ad || u.madde)) || ""; if(ad && y.uygAd.indexOf(ad) < 0) y.uygAd.push(ad); });
+    y.uyg += acikUyg(k).length;
+    acikUyg(k).forEach(function(u){ var ad = typeof u === "string" ? u : (u && (u.ad || u.madde)) || ""; if(ad && y.uygAd.indexOf(ad) < 0) y.uygAd.push(ad); });
     if(Number(k.derinlik) > Number(y.derinlik || 0)) y.derinlik = k.derinlik;
     if(k.plan != null) y.plan = k.plan;
   });
@@ -1499,8 +1512,58 @@ function rozetYaz(n){
   if(!n){ if(r) r.remove(); return; }
   if(!r){ r = document.createElement("span"); r.className = "menu-rozet"; a.appendChild(r); }
   r.textContent = String(n);
-  r.setAttribute("aria-label", n + " dikkat gerektiren kayıt");
+  /* Sürüm 90 · 226: rozet neyi saydığını söylesin; basınca uyarının yerine gitsin */
+  var l = (DIKKAT && DIKKAT.liste) || [];
+  r.setAttribute("aria-label", n + " dikkat gerektiren konu" + (l.length ? ": " + l.map(dkDuz).join("; ") : ""));
+  r.setAttribute("role", "button"); r.tabIndex = 0;
+  if(!r.dataset.bagli){
+    r.dataset.bagli = "1";
+    var goster = function(){ dkPop(r); }, gizle = function(){ var p = document.getElementById("dk-pop"); if(p) p.hidden = true; };
+    r.addEventListener("mouseenter", goster); r.addEventListener("focus", goster);
+    r.addEventListener("mouseleave", gizle); r.addEventListener("blur", gizle);
+    r.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); gizle(); dkRozetTik(); });
+    r.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); dkRozetTik(); } });
+  }
 }
+var DK_TUR = {ariza:"Arıza", kontrol:"Ön kontrol", sessiz:"Vardiya yok"};
+var VARD_AD2 = {gunduz:"gündüz", gece:"gece"};
+function dkYer(x){ return [String(x.saha || "").replace(/ Şantiyesi$/, ""), x.kule, x.vardiya ? (VARD_AD2[x.vardiya] || x.vardiya) : ""].filter(Boolean).join(" · "); }
+function dkDuz(x){ return (DK_TUR[x.tur] || x.tur) + " — " + dkYer(x) + " — " + (x.metin || ""); }
+function dkPop(r){
+  var l = (DIKKAT && DIKKAT.liste) || []; if(!l.length) return;
+  var p = document.getElementById("dk-pop");
+  if(!p){ p = document.createElement("div"); p.id = "dk-pop"; p.className = "dk-pop"; p.setAttribute("role", "tooltip"); document.body.appendChild(p); }
+  p.innerHTML = '<b>' + l.length + ' konu dikkat istiyor</b>' + l.slice(0, 8).map(function(x){ return '<div><span class="dk-t ' + x.tur + '">' + (DK_TUR[x.tur] || x.tur) + '</span>' + esc(dkYer(x)) + ' <i>' + esc(x.metin || "") + '</i></div>'; }).join("") +
+    (l.length > 8 ? '<div class="hist">ve ' + (l.length - 8) + ' konu daha</div>' : '') + '<small>Basınca yerine gider.</small>';
+  var b = r.getBoundingClientRect(); p.hidden = false;
+  p.style.top = Math.max(8, b.top - 6) + "px"; p.style.left = (b.right + 10) + "px";
+}
+function dkRozetTik(){
+  var l = (DIKKAT && DIKKAT.liste) || [];
+  if(l.length === 1) return dkGit(l[0]);
+  DK_ACIK = true; var s = document.getElementById("go-dikkat");
+  if(s){ s.classList.add("acik"); s.scrollIntoView({block:"center", behavior:"smooth"}); s.classList.add("vurgu"); setTimeout(function(){ s.classList.remove("vurgu"); }, 1600); }
+}
+function dkGit(x){
+  if(!x) return;
+  if(x.tur === "sessiz"){ AC_SANTIYE = x.proje; santiyeyiAc(); return; }
+  AC_HEDEF = x.kule;
+  if(x.tur === "kontrol" && GUN_VERI && x.gun && String(x.gun).slice(0, 10) !== GUN_VERI.gun){ gunSec(String(x.gun).slice(0, 10)); return; }
+  hedefiAc();
+}
+/* Özet kutularının altında tek satır "Dikkat" şeridi; sorun yoksa hiç çıkmaz */
+function dikkatSeridi(){
+  var l = (DIKKAT && DIKKAT.liste) || []; if(!l.length) return "";
+  return '<div class="dk-serit' + (DK_ACIK ? ' acik' : '') + '" id="go-dikkat" role="region" aria-label="Dikkat"><span class="et">⚠ Dikkat · ' + l.length + '</span><span class="ic">' +
+    l.map(function(x, i){ return '<button type="button" class="dk-i" data-dk="' + i + '"><span class="dk-t ' + x.tur + '">' + (DK_TUR[x.tur] || x.tur) + '</span><b>' + esc(dkYer(x)) + '</b> — ' + esc(x.metin || "") + '</button>'; }).join('<span class="ay">·</span>') +
+    '</span><button type="button" class="dk-git" id="dk-git">' + (l.length === 1 ? 'Göster →' : DK_ACIK ? 'Kapat' : 'Hepsini göster →') + '</button></div>';
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("#go-dikkat .dk-i, #dk-git"); if(!b) return;
+  var l = (DIKKAT && DIKKAT.liste) || [];
+  if(b.id === "dk-git"){ if(l.length === 1) return dkGit(l[0]); DK_ACIK = !DK_ACIK; var s = $("#go-dikkat"); s.classList.toggle("acik", DK_ACIK); b.textContent = DK_ACIK ? "Kapat" : "Hepsini göster →"; return; }
+  dkGit(l[Number(b.dataset.dk)]);
+});
 
 function tarihYaz(g){
   if(!g) return "";

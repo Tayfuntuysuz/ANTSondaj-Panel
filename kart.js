@@ -502,6 +502,7 @@ function ac(sb, shiftId, hedef, bitti){
         return null;
       }
       hedef.innerHTML = ciz(r.data);
+      kontrolDurumu(sb, shiftId, hedef);
       if(typeof bitti === "function") bitti(r.data);
       return r.data;
     })
@@ -510,6 +511,58 @@ function ac(sb, shiftId, hedef, bitti){
         esc(e && e.message || e) + '</div>';
       return null;
     });
+}
+
+/* ============================================================
+   Sürüm 90 · 226: ön kontrol uygunsuzluğunu ŞEF kapatır —
+   "Giderildi" + kısa not. Kapanınca rozetten ve Dikkat şeridinden
+   düşer; kartta yeşil "giderildi · not · tarih" kalır. Yöneticide
+   "Gördüm" düğmesi yok (Tayfun: "Şefin giderildi yazması olsun").
+   ============================================================ */
+function kdStil(){
+  if(document.getElementById("vk-gid-stil")) return;
+  var st = document.createElement("style"); st.id = "vk-gid-stil";
+  st.textContent = ".vk-gid{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}" +
+    ".vk-gid.ok{color:#1f7a4d;font-weight:600}.vk-gid.bek{color:inherit;opacity:.8}" +
+    ".vk-gid input{flex:1;min-width:200px;padding:7px 10px;border:1px solid rgba(0,0,0,.2);border-radius:8px;font:inherit}" +
+    ".vk-gbtn{border:0;border-radius:8px;padding:8px 14px;background:#1f7a4d;color:#fff;font-weight:700;cursor:pointer;font:inherit;font-weight:700}" +
+    ".vk-gbtn[disabled]{opacity:.6}.vk-glnk{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0}" +
+    ".vk-gmsg{flex-basis:100%;color:#b3261e;font-size:13px}.vk-gmsg:empty{display:none}" +
+    ".vk-kontrol.giderildi{border-left-color:#1f7a4d}";
+  document.head.appendChild(st);
+}
+function zm(t){ var d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"}); }
+function kontrolDurumu(sb, id, hedef){
+  var ks = hedef.querySelector(".vk-kontrol"); if(!ks) return;
+  Promise.resolve(sb.rpc("on_kontrol_durumu", {p_shift:id})).then(function(r){
+    if(!r || r.error || !r.data) return;
+    kdStil(); kdCiz(sb, id, ks, r.data, false);
+  }, function(){});
+}
+function kdCiz(sb, id, ks, d, duzelt){
+  var eski = ks.querySelector(".vk-gid"); if(eski) eski.remove();
+  var g = d.giderildi, h = "";
+  ks.classList.toggle("giderildi", !!g);
+  if(g && !duzelt) h = '<div class="vk-gid ok">✓ Giderildi · ' + esc(g.kim || "şef") + (g.zaman ? ' · ' + esc(zm(g.zaman)) : '') + ' — “' + esc(g.not) + '”' +
+    (d.sef ? ' <button type="button" class="vk-glnk" data-vkg="duz">notu düzelt</button>' : '') + '</div>';
+  else if(d.sef) h = '<div class="vk-gid"><input class="vk-gnot" maxlength="500" value="' + esc(g ? g.not : "") + '" placeholder="Ne yapıldı? (ör. yağ ve su tamamlandı)" aria-label="Giderildi notu">' +
+    '<button type="button" class="vk-gbtn" data-vkg="kaydet">Giderildi</button><span class="vk-gmsg" role="alert"></span></div>';
+  else if(!d.goruldu) h = '<div class="vk-gid bek">Şantiye şefinin “Giderildi” demesi bekleniyor.</div>';
+  if(h) ks.insertAdjacentHTML("beforeend", h);
+  var b = ks.querySelector("[data-vkg]");
+  if(b) b.addEventListener("click", function(e){
+    e.stopPropagation();
+    if(b.dataset.vkg === "duz"){ kdCiz(sb, id, ks, d, true); var i = ks.querySelector(".vk-gnot"); if(i) i.focus(); return; }
+    var not = (ks.querySelector(".vk-gnot").value || "").trim(), m = ks.querySelector(".vk-gmsg");
+    if(!not){ m.textContent = "Ne yapıldığını kısaca yazın."; return; }
+    b.disabled = true;
+    Promise.resolve(sb.rpc("on_kontrol_giderildi", {p_shift:id, p_not:not})).then(function(r){
+      b.disabled = false;
+      if(r.error){ m.textContent = r.error.message; return; }
+      kdCiz(sb, id, ks, r.data, false);
+      try{ document.dispatchEvent(new CustomEvent("vk-giderildi", {detail:{id:id}})); }catch(x){}
+    });
+  });
 }
 
 return { ciz: ciz, yan: yan, ac: ac, stil: stil };

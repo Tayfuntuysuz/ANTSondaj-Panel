@@ -35,8 +35,11 @@ window.ACIKLAMA = {
     sayfa: "Şantiye şefinin kendi şantiyesine ait özeti: girilen vardiyalar, eksik günler, onay durumu ve yöneticinin dönüşleri. Vardiya girişi saha ekranından (Vardiya girişi) yapılır; bu sayfa girilenleri kontrol etmek içindir."
   },
   aykilidi: {
-    sayfa: "Ayı kapatmadan önceki kontrol listesi. Her şantiyede vardiyaların onaylanıp onaylanmadığını, işveren onayını, puantajın tam olup olmadığını, fiyat listesinin bulunduğunu ve eksik kayıtları gösterir. Bütün maddeler tamamlanınca şantiyenin ayı kapatılır; kapanan ayda kayıt değiştirilemez, hakediş ve maaş bu kesinleşmiş veriden hazırlanır.",
+    sayfa: "Ay sonunun ilk adımı. Her şantiyede vardiya onayını, işveren onayını, puantajı, eksik kayıtları, açık arızaları ve fiyat listesini kontrol eder; eksikler burada giderilir, ay kapanır. Kapanan ayda şef kayıt değiştiremez, prim kesinleşir; hakediş yalnız kapanmış aydan kesilir (sıradaki adım: Hakediş hazırla). Maaş tablosu Finans'ta, aylık rapor Raporlar'da.",
     kart: [
+      ["Puantaj eksikleri", "Kadroda olup o gün hiçbir kaydı (çalıştı, izin, rapor…) olmayan kişi-gün. Kayıtsız gün ücrete sayılmaz. \"İşle…\" ile günleri seçip çalıştı / izin / rapor / ücretsiz izin olarak işleyin."],
+      ["Kişi kişi puantaj", "Bu ayın kişi kişi gün sayıları, avans (saha + ofis), prim (maaşla ödeniyorsa), hak edilen ve ödenecek. Maaş tablosunun kendisi Finans › Puantaj ve maaş'ta."],
+      ["Kişi kişi prim", "Prim tablosuna göre kendiliğinden hesaplanan prim: makinenin ay metrajı kademeye girer, kişinin tutarı çalıştığı güne orantılı, şef kulelerin ortalamasından. Yönetici ✎ ile düzeltir (sebep zorunlu) ya da elle ekler. Ay kapanınca prim kesinleşir."],
       ["Geçmiş kapanışlar", "Daha önce kapatılan aylar, kimin ne zaman kapattığı. Gerekirse yönetici bir ayı yeniden açabilir; açılan ay iz kaydına yazılır."],
       ["Bilgi · kapanışı etkilemez", "Dikkat edilmesi iyi olan ama ayın kapanmasını engellemeyen konular."]
     ]
@@ -57,9 +60,10 @@ window.ACIKLAMA = {
     kart: [
       ["Delgi", "Bu ay hakedişe giren (onaylanmış) vardiyaların delgi metresi."],
       ["Hakediş tutarı", "Ek kalemler ve kesintilerden sonra KDV hariç hakediş tutarı."],
-      ["Kesmeden önce", "Hakedişi kesmeden önce bakılması gerekenler: onay bekleyen vardiyalar, fiyatı olmayan satırlar, kapanmamış ay. Bunlar varsa hakediş eksik çıkar."],
+      ["Kesmeden önce", "Hakedişi kesmeden önce bakılması gerekenler: kapanmamış ay (hakediş yalnız kapanmış aydan kesilir), fiyatı olmayan satırlar, onay bekleyen vardiyalar."],
+      ["İptal edilen kuyular", "İşverenin iptal ettiği kuyular hakedişe girmez; delinen metre 0 TL olarak yazılır. İşverenle bir kısmı için anlaşıldıysa \"Ücretlendir\" ile anlaşılan metre ve birim fiyat girilir (sebep zorunlu, dökümde görünür)."],
       ["Yapılan iş · kalem özeti", "Bu ay yapılan işin sözleşme kalemlerine göre özeti: çap ve derinlik aralığına göre metre, birim fiyat, tutar."],
-      ["Kuyu kuyu döküm", "Her kuyuda bu ay delinen metre aralıkları ve hangi fiyatla hesaplandığı. İşverenin \"bu rakam nereden çıktı\" sorusunun cevabı."],
+      ["Kuyu kuyu döküm", "Her kuyuda bu ay delinen metre aralıkları ve hangi fiyatla hesaplandığı. İşverenin \"bu rakam nereden çıktı\" sorusunun cevabı. Satır ✎ ile revize edilir: miktar ve birim fiyat (sebep zorunlu); sözleşme fiyat listesi değişmez."],
       ["Kuyu bazında döküm", "Her kuyuda bu ay delinen metre aralıkları ve hangi fiyatla hesaplandığı."],
       ["Ek kalemler ve ek işler", "Fiyat listesinde olmayan işler (yol yapımı, nakliye, su temini…) ve beklemeler. Elle eklenir, açıklama yazılır."],
       ["Kesintiler", "Hakedişten düşülen tutarlar: avans mahsubu, teminat, ceza, malzeme bedeli."],
@@ -87,7 +91,7 @@ window.ACIKLAMA = {
     ]
   },
   personel: {
-    sayfa: "Puantaj: personelin gün gün çalıştığı, izinli ya da raporlu olduğu günler. Vardiya girilen günler kendiliğinden işlenir; izin, rapor ve devamsızlık elle girilir. Maaş bu tablodan hesaplanır."
+    sayfa: "Puantaj: personelin gün gün çalıştığı, izinli ya da raporlu olduğu günler. Vardiya girilen günler kendiliğinden işlenir; izin, rapor ve devamsızlık elle girilir. Maaş bu tablodan hesaplanır. Ödenecek = hak edilen + prim (maaşla ödeniyorsa) − avans. Ofisten verilen avans \"Avanslar\"dan girilir."
   },
   muhasebe: {
     sayfa: "Paranın giriş ve çıkışı: harcamalar, kesilen faturalar, tahsilatlar, sözleşmeler, banka ekstresi ve araç belgeleri. Maliyet ve kârlılık hesapları buradaki harcamaları kullanır. Ay sonunda kayıtlar \"Muhasebe programına aktarım\" ile muhasebecinin programına Excel / CSV olarak verilir.",

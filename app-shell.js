@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "89";
+var SURUM = "90";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -145,7 +145,8 @@ var SAYFALAR = [
      koymaktan çok ayı gözden geçirip kapatmak. Anahtar ve dosya adı
      değişmedi (yetki tablosu ve yer imleri bozulmasın). */
   {k:"aykilidi", d:"aykilidi.html",  ad:"Ay kapanışı",        i:"kilit",  g:"Ay sonu"},
-  {k:"rapor",    d:"rapor.html",     ad:"Aylık rapor",        i:"rapor",  g:"Ay sonu"},
+  /* Sürüm 90 · 233: Aylık rapor ay sonu sırasından çıktı (hakedişin önünde bir adım değil);
+     kendi grubunda, "Raporlar". Ay sonu artık iki adım: Ay kapanışı → Hakediş hazırla. */
   /* ⚠ EKRANI YOK AMA SATIR GÖRÜNÜYOR (25 Kasım 2026, Tayfun:
      "Ay sonu ana başlığının altına Hakediş alt başlığı ekleyelim.")
      Kuralımız "ekranı olmayan satır gösterilmiyor"du; gerekçesi
@@ -160,6 +161,7 @@ var SAYFALAR = [
      Finans'ta LİSTE (Hakedişler). Sürüm 65'te bunu atlamıştım. */
   /* Sürüm 84: ekran yazıldı, "yakında" kalktı (207). */
   {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş hazırla",    i:"matkap", g:"Ay sonu"},
+  {k:"rapor",    d:"rapor.html",     ad:"Aylık rapor",        i:"rapor",  g:"Raporlar"},
 
   /* FİNANS — eski adı "Para". Hakedişler kayıt defteri: kesilmiş bütün
      hakedişler, durumlarıyla. Kendi yetki anahtarı (hakedisler) ekran
@@ -258,7 +260,7 @@ var SAYFALAR = [
 /* Sürüm 83: "İşveren Paneli" Analizler'in hemen altında, kendi tek satırlık grubu
    (adıyla aynı olduğu için başlığı yazılmaz). */
 /* Sürüm 88: "Holding" en üstte — holding üyesi için grubun bütün resmi önce gelir. */
-var GRUP_SIRA = ["Holding","Günlük","Ay sonu","Finans","Teklifler","Analizler","İşveren Paneli",
+var GRUP_SIRA = ["Holding","Günlük","Ay sonu","Finans","Teklifler","Analizler","Raporlar","İşveren Paneli",
                  "Kayıtlar","Ayarlar","Raporlarım"];
 
 /* ---------- durum ---------- */
