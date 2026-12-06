@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=88">
+<link rel="stylesheet" href="app.css?v=89">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -246,7 +246,7 @@
         <div class="ay-sat"><div class="k">Şifre<small>E-postanıza şifre yenileme bağlantısı gönderilir.</small></div>
           <button class="btn gh sm" type="button" id="h-sifre">Şifre değiştir</button></div>
         <div id="h-sifre-msg"></div>
-        <div class="ay-sat"><div class="k">Oturum</div><button class="btn gh sm" type="button" id="h-cikis">Çıkış yap</button></div>
+        <div class="ay-sat"><div class="k">Oturum<small id="h-ayri-not">Bu sekmedeki oturum öbür sekmelerle ortak.</small></div><span class="ay-dug"><button class="btn gh sm" type="button" id="h-yeni-sekme">Başka hesapla yeni sekme</button> <button class="btn gh sm" type="button" id="h-cikis">Çıkış yap</button></span></div>
       </section>
 
       <section class="ay-kart" id="gorunum">
@@ -274,7 +274,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=88"></script>
+<script src="app-shell.js?v=89"></script>
 <script>
 (function(){
 "use strict";
@@ -511,7 +511,10 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
       if(r.error) msg(m, esc(r.error.message), "err"); else msg(m, "Şifre bağlantısı e-postanıza gönderildi.", "ok");
     }).catch(function(x){ msg(m, esc(String(x && x.message || x)), "err"); });
   });
-  $("#h-cikis").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "index.html"; }); });
+  $("#h-cikis").addEventListener("click", function(){ SP._cikiyor = true; sb.auth.signOut().then(function(){ location.href = "index.html"; }); });
+  /* Sürüm 89 · 228: iki hesabı (ör. yönetici ve işveren) aynı tarayıcıda yan yana açmak için */
+  $("#h-yeni-sekme").addEventListener("click", function(){ SP.ayriSekmeAc(); });
+  if(SP.ayriSekme && SP.ayriSekme()) $("#h-ayri-not").textContent = "Bu sekme ayrı oturum: hesap yalnız bu sekmede geçerli; sekme kapanınca oturum biter.";
   if(location.hash === "#sirket-duzenle") setTimeout(function(){ $("#sk-duzenle").click(); }, 600);
   /* Sürüm 81 · 184: basılan satır hemen işaretlenir ve bölüm başa gelir.
      Eskiden işaret yalnız kaydırmaya bakıyordu; alttaki kısa bölümler başa

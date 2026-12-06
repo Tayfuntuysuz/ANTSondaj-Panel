@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=88">
+<link rel="stylesheet" href="app.css?v=89">
 </head>
 <body>
 
@@ -76,37 +76,13 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div id="dagitim"></div>
     </div>
 
-    <div class="card">
-      <h3>İşveren kullanıcıları</h3>
-      <div class="note">Kullanıcıyı önce Supabase &gt; Authentication &gt; Users içinde e-posta ve parola ile aç, sonra UUID'sini buraya yapıştırıp işvereni seç. Bu kullanıcı yalnızca kendi sahalarının İşveren Paneli'ni görür; fiyat, maliyet, mazot ve personel verisi kapalıdır.</div>
-      <div class="row">
-        <div class="field" style="flex:1;min-width:250px"><label for="iv-user">Kullanıcı UUID</label>
-          <input id="iv-user" placeholder="00000000-0000-0000-0000-000000000000"></div>
-        <div class="field"><label for="iv-name">Ad Soyad / yetkili</label><input id="iv-name" placeholder="örn. Acacia — Proje Müdürü"></div>
-        <div class="field" style="min-width:180px"><label for="iv-emp">İşveren</label><select id="iv-emp"></select></div>
-        <button class="btn" id="btn-iv-add" type="button">Tanımla</button>
-      </div>
-      <div id="iv-msg"></div>
-      <div class="scroll" id="iv-liste" style="margin-top:12px"></div>
-      <h4 style="margin-top:18px">İşveren Paneli dili</h4>
-      <div class="note">İşveren kullanıcıları paneli bu dilde görür. Şefin sahadan yazdığı notlar çevrilmez.</div>
-      <div class="scroll" id="iv-dil" style="margin-top:8px"></div>
-
-      <!-- Sürüm 70 · 121. dosya K3 · işverene hangi başlıklar açık -->
-      <h4 style="margin-top:22px">İşverene açık başlıklar</h4>
-      <div class="note">İşveren yalnız burada açık bıraktığınız başlıkları görür; kapalı başlığın verisi işverenin
-        ekranına hiç gönderilmez. Değişiklik basar basmaz geçerli olur. İşveren her durumda yalnız
-        <b>yöneticinin onayladığı vardiyaları</b> görür.</div>
-      <div id="iv-pay-msg"></div>
-      <div id="iv-pay" style="margin-top:10px"></div>
-      <div class="note" style="margin-top:10px"><b>İşverene hiçbir zaman gitmeyenler</b> (ayarı yok): fiyat, tutar, hakediş,
-        maliyet, maaş, puantaj, gider, mazot, malzeme, sondör ve ekip isimleri, operasyon notu.</div>
-    </div>
+    <!-- Sürüm 89 · 231: İşveren kullanıcıları, panel dili ve işverene açık başlıklar
+         Kayıtlar › Projeler › işveren kartına ("İşveren ne görür") taşındı. -->
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=88"></script>
+<script src="app-shell.js?v=89"></script>
 <script>
 (function(){
 "use strict";
@@ -149,7 +125,6 @@ function boot(){
         o.textContent = p.full_name + " (" + (GOREV[p.kind]||p.kind) + ")"; sel.appendChild(o); });
     }
     load();
-    loadEmployerUsers(); loadEmployerLangs(); loadEmployerShares();
   });
 }
 
@@ -240,115 +215,7 @@ $("#btn-add-gider").addEventListener("click", function(){
   });
 });
 
-// ---------- işveren kullanıcıları ----------
-function loadEmployerUsers(){
-  sb.from("employers").select("id,name").order("name").then(function(r){
-    var s=$("#iv-emp");
-    s.innerHTML = (r.data||[]).map(function(e){
-      return '<option value="'+e.id+'">'+esc(e.name)+'</option>'; }).join("");
-  });
-  sb.rpc("employer_users").then(function(r){
-    if(r.error){ $("#iv-liste").innerHTML='<div class="hint">'+esc(r.error.message)+'</div>'; return; }
-    var L=r.data||[];
-    $("#iv-liste").innerHTML = L.length
-      ? '<table><thead><tr><th>İşveren</th><th>Yetkili</th><th>Kullanıcı</th><th>Durum</th><th></th></tr></thead><tbody>'+
-        L.map(function(u){
-          return '<tr><td><b>'+esc(u.isveren)+'</b></td><td>'+esc(u.ad)+'</td>'+
-            '<td class="hint">'+esc(String(u.user_id).slice(0,8))+'…</td>'+
-            '<td>'+(u.aktif?'<span class="pill">aktif</span>':'<span class="hint">kapalı</span>')+'</td>'+
-            '<td>'+(u.aktif?'<button class="btn ghost" style="padding:4px 10px;min-height:0;font-size:12.5px" data-iv-off="'+u.user_id+'">kapat</button>':'')+'</td></tr>';
-        }).join("")+'</tbody></table>'
-      : '<div class="hint">Tanımlı işveren kullanıcısı yok.</div>';
-  });
-}
-function loadEmployerLangs(){
-  sb.rpc("employer_dilleri").then(function(r){
-    if(r.error){ $("#iv-dil").innerHTML='<div class="hint">'+esc(r.error.message)+'</div>'; return; }
-    var L=r.data||[];
-    $("#iv-dil").innerHTML = L.length
-      ? '<table><thead><tr><th>İşveren</th><th>Panel dili</th></tr></thead><tbody>'+L.map(function(e){
-          return '<tr><td><b>'+esc(e.ad)+'</b></td><td><select data-iv-dil="'+e.id+'">'+
-            '<option value="tr"'+(e.dil==="tr"?' selected':'')+'>Türkçe</option>'+
-            '<option value="en"'+(e.dil==="en"?' selected':'')+'>English</option></select></td></tr>'; }).join("")+'</tbody></table>'
-      : '<div class="hint">Tanımlı işveren yok.</div>';
-  });
-}
-/* ---- İşverene açık başlıklar (121. dosya K3) ---- */
-var PAY_BASLIK = [
-  ["kuyular",  "Kuyu listesi, durumu, derinliği", "Kapalıyken Kuyular sekmesi hiç görünmez."],
-  ["gunluk",   "Günlük rapor: kule, kuyu, vardiya metresi", "Kapalıyken Günlük rapor sekmesi hiç görünmez."],
-  ["manevra",  "Günlük rapor: manevra dökümü", "Metre aralığı ve çap, manevra manevra."],
-  ["motor",    "Motor çalışma saatleri", ""],
-  ["durus",    "Duruş ve arıza: süre ve sebep", ""],
-  ["ortalama", "Delgi ortalamaları", "Vardiya, hafta ve ay ortalamaları."],
-  ["tahmin",   "Öngörülen bitiş tarihi", ""],
-  ["grafik",   "Derinlik grafiği ve kuyu kesiti", ""],
-  ["olcum",    "Azimut / eğim ölçümleri", ""]
-];
-function loadEmployerShares(){
-  var kutu=$("#iv-pay"); if(!kutu) return;
-  /* Sürüm 87 · kurumsal: kendi filosuyla çalışan firmada işverene ekipman bilgisi (bakım, arıza, matkap) açılabilir */
-  var eb=(window.SP && SP.erisim) || {};
-  if(eb.calisma_bicimi && eb.calisma_bicimi!=="yuklenici" && !PAY_BASLIK.some(function(b){ return b[0]==="ekipman"; }))
-    PAY_BASLIK.push(["ekipman", "Ekipman: bakım, arıza, matkap", "Kurumsal · kendi filosu. Kulelerin bakım durumu, arızalar ve matkap kullanımı; tutar yok."]);
-  Promise.resolve(sb.rpc("employer_paylasimlar")).then(function(r){
-    if(r.error){
-      /* Merkezde 75. adım kurulu değilse bölüm sessizce açıklama yazar */
-      kutu.innerHTML='<div class="hint">'+(/employer_paylasimlar|schema cache|does not exist/i.test(r.error.message||"")
-        ? "Bu ayar için merkezde 75. adımın (091-…) kurulması gerekiyor." : esc(r.error.message))+'</div>'; return; }
-    var L=r.data||[];
-    kutu.innerHTML = L.length ? L.map(function(e){
-      var p=e.paylasim||{}, n=PAY_BASLIK.filter(function(b){ return p[b[0]]; }).length + 1;
-      return '<details class="pay-kart" data-pay-isveren="'+esc(e.id)+'"><summary><b>'+esc(e.ad)+'</b>'+
-        '<span class="hint pay-ozet">'+n+' / '+(PAY_BASLIK.length+1)+' başlık açık</span></summary>'+
-        '<label class="pay-sat sabit"><input type="checkbox" checked disabled>'+
-          '<span><b>Delinen ve teslim edilen metre</b><small>Her zaman açık.</small></span></label>'+
-        PAY_BASLIK.map(function(b){
-          return '<label class="pay-sat"><input type="checkbox" data-pay="'+b[0]+'"'+(p[b[0]]?' checked':'')+'>'+
-            '<span><b>'+b[1]+'</b>'+(b[2]?'<small>'+b[2]+'</small>':'')+'</span></label>'; }).join("")+
-        '</details>'; }).join("")
-      : '<div class="hint">Tanımlı işveren yok.</div>';
-  });
-}
-$("#iv-pay").addEventListener("change", function(ev){
-  var c=ev.target.closest("input[data-pay]"); if(!c) return;
-  var kart=c.closest("[data-pay-isveren]"), ad=kart.querySelector("summary b").textContent;
-  var etiket=PAY_BASLIK.filter(function(b){ return b[0]===c.dataset.pay; })[0][1];
-  c.disabled=true;
-  Promise.resolve(sb.rpc("employer_paylasim_ayarla",
-      {p_employer:kart.dataset.payIsveren, p_baslik:c.dataset.pay, p_acik:c.checked})).then(function(r){
-    c.disabled=false;
-    if(r.error){ c.checked=!c.checked; msg($("#iv-pay-msg"), esc(r.error.message), "err"); return; }
-    var p=r.data||{}, n=PAY_BASLIK.filter(function(b){ return p[b[0]]; }).length + 1;
-    kart.querySelector(".pay-ozet").textContent=n+' / '+(PAY_BASLIK.length+1)+' başlık açık';
-    msg($("#iv-pay-msg"), esc(ad)+' · "'+esc(etiket)+'" '+(c.checked?"işverene açıldı.":"işverene kapatıldı."), "ok");
-  });
-});
-$("#iv-dil").addEventListener("change", function(ev){
-  var s=ev.target.closest("[data-iv-dil]"); if(!s) return;
-  sb.rpc("employer_dil_ayarla", {p_employer:s.dataset.ivDil, p_dil:s.value}).then(function(r){
-    msg($("#iv-msg"), r.error ? esc(r.error.message) : "Panel dili kaydedildi.", r.error ? "err" : "ok");
-    if(r.error) loadEmployerLangs();
-  });
-});
-$("#btn-iv-add").addEventListener("click", function(){
-  var u=$("#iv-user").value.trim(), n=$("#iv-name").value.trim(), e=$("#iv-emp").value;
-  if(!/^[0-9a-f-]{36}$/i.test(u)){ msg($("#iv-msg"), "Geçerli bir kullanıcı UUID'si girin.", "err"); return; }
-  if(!n || !e){ msg($("#iv-msg"), "Ad ve işveren zorunlu.", "err"); return; }
-  sb.rpc("link_employer_user", {p_user:u, p_employer:e, p_name:n}).then(function(r){
-    if(r.error){ msg($("#iv-msg"), esc(r.error.message), "err"); return; }
-    $("#iv-user").value=""; $("#iv-name").value="";
-    msg($("#iv-msg"), "İşveren kullanıcısı tanımlandı. Giriş adresi: isveren.html", "ok");
-    loadEmployerUsers();
-  });
-});
-$("#iv-liste").addEventListener("click", function(ev){
-  var b=ev.target.closest("[data-iv-off]"); if(!b) return;
-  sb.rpc("unlink_employer_user", {p_user:b.dataset.ivOff}).then(function(r){
-    if(r.error){ msg($("#iv-msg"), esc(r.error.message), "err"); return; }
-    loadEmployerUsers();
-  });
-});
+// (sürüm 89 · 231: işveren ayarları Kayıtlar › Projeler › işveren kartında — isveren-ayar.js)
 
 })();
 </script>

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "88";
+var SURUM = "89";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -415,6 +415,7 @@ function girisEkrani(hata){
         '<button class="btn" id="gr-btn" type="button">Giriş yap</button>' +
         /* Sürüm 88 · 223: şirketin Microsoft / Google / SAML hesabıyla giriş */
         '<button class="btn gh" id="gr-sso" type="button">Şirket hesabıyla giriş</button>') +
+    (ayriSekme() ? '<div class="hint gr-ayri">Bu sekme <b>ayrı oturum</b>: burada girdiğiniz hesap yalnız bu sekmede geçerli; öbür sekmeler etkilenmez.</div>' : '') +
     '<div id="gr-msg"></div></div>');
   if(hata) msg($("#gr-msg"), esc(hata), "err");
   var dene = function(){
@@ -498,7 +499,7 @@ function uyariEkrani(baslik, metin, cikisla){
   if(c) c.addEventListener("click", function(){
     c.disabled = true; c.textContent = "Çıkılıyor…";
     if(!sb){ location.reload(); return; }
-    Promise.resolve(sb.auth.signOut()).then(function(){ location.reload(); })
+    API._cikiyor = true; Promise.resolve(sb.auth.signOut()).then(function(){ location.reload(); })
       .catch(function(){ location.reload(); });
   });
 }
@@ -802,6 +803,11 @@ function ustKur(){
       ? (erisim.isveren_ad || "İşveren")
       : [erisim.firma, erisim.rol_adi].filter(Boolean).join(" · ");
   $("#sp-av").textContent    = bashrf(erisim.kullanici);
+  if(ayriSekme() && !$("#sp-ayri")){
+    var ay = document.createElement("span"); ay.id = "sp-ayri"; ay.className = "sp-ayri";
+    ay.title = "Bu sekmenin oturumu yalnız bu sekmede geçerli"; ay.textContent = "ayrı oturum";
+    var ki = $("#sp-kisi"); if(ki && ki.parentNode) ki.parentNode.insertBefore(ay, ki);
+  }
   /* Bastığın satırın adıyla açılan sayfanın adı tutmalı (25 Kasım,
      menü yürüyüşü sınaması): şef "Saha özetim"e basıyor, panel.html
      açılıyor — başlık "Genel bakış" değil "Saha özetim" olmalı. Sayfa
@@ -909,7 +915,7 @@ function yetkiAl(){
     AYAR.yetki = izin;
     bicimKur();
     $("#sp-shell").hidden = false;
-    menuKur(); ustKur(); esSeridiKur();
+    menuKur(); ustKur(); esSeridiKur(); oturumIzle(); aciklamaKur();
     if(erisim && !erisim.eposta && OTURUM.email) erisim.eposta = OTURUM.email;
     if(typeof AYAR.hazir === "function") AYAR.hazir(erisim, izin);
   }).catch(function(e){
@@ -917,6 +923,137 @@ function yetkiAl(){
                   " — proje adresi ve anahtarı doğru mu?");
   });
 }
+
+/* ============================================================
+   AYRI OTURUMLU SEKME — sürüm 89 · 228
+   ------------------------------------------------------------
+   Tayfun: "Tarayıcıda hem işveren sayfasını hem yönetici sayfasını iki
+   sekmede açamıyorum; birini açınca diğeri için çıkış yapmam gerekiyor.
+   Girişlerde de hata gösteriyor." Sebep: oturum sitenin bütün
+   sekmelerinin ortak kutusunda (localStorage). Bir sekmede başka hesapla
+   girilince açık duran öbür sekme de o hesaba geçiyor ve ham hatalar
+   veriyordu.
+   · ?ayri=1 ile açılan sekme oturumunu yalnız kendinde tutar (bu sekmede
+     gezilen bütün sayfalar dahil).
+   · Ortak oturum başka sekmede değişirse ham hata yerine tek uyarı.
+   ============================================================ */
+function ayriSekme(){
+  try{ return window.sessionStorage.getItem("sp_ayri") === "1"; }catch(e){ return false; }
+}
+function ayriSekmeAc(){
+  var yol = location.pathname.replace(/[^\/]*$/, "") + "panel.html?ayri=1";
+  window.open(yol, "_blank", "noopener");
+}
+function oturumIzle(){
+  if(API._izliyor || !sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
+  API._izliyor = true;
+  var ilk = OTURUM && OTURUM.id;
+  sb.auth.onAuthStateChange(function(olay, ses){
+    var yeni = ses && ses.user;
+    if(olay === "SIGNED_OUT"){ setTimeout(function(){ oturumUyari(null); }, 400); return; }
+    if(ilk && yeni && yeni.id && yeni.id !== ilk) oturumUyari(yeni);
+  });
+}
+function oturumUyari(yeni){
+  if(API._cikiyor || document.getElementById("sp-oturum-uyari")) return;
+  var d = document.createElement("div");
+  d.id = "sp-oturum-uyari"; d.className = "sp-oturum-uyari"; d.setAttribute("role", "alert");
+  d.innerHTML = '<span><b>' + (yeni ? 'Bu sekmedeki oturum başka bir sekmede değişti' : 'Oturum başka bir sekmede kapatıldı') + '</b>' +
+    (yeni ? ' (şimdi: ' + esc(yeni.email || "başka hesap") + ').' : '.') +
+    ' Ekrandaki bilgiler eski oturuma ait; yenileyin. İki hesabı aynı anda açmak için Ayarlar › Hesabım › <b>Başka hesapla yeni sekme</b>.</span>' +
+    '<button class="btn sm" type="button">Yenile</button>';
+  document.body.appendChild(d);
+  d.querySelector("button").addEventListener("click", function(){ location.reload(); });
+}
+
+/* ============================================================
+   ⓘ AÇIKLAMALAR — sürüm 89 · not 230 (5)
+   ------------------------------------------------------------
+   Metinler aciklamalar.js'te (tek yerde; Tayfun okuyup yorum yazar).
+   · Sayfanın başında "Bu sayfa ne işe yarar" (açılır-kapanır; tercih
+     tarayıcıda hatırlanır).
+   · Başlığında listedeki söz geçen kartın sağ üst köşesine ⓘ; basınca
+     açıklama. Sonradan çizilen kartlar için sayfa izlenir.
+   ============================================================ */
+var ACIK_GIZLI = "sp_ne_kapali";
+function aciklamaKur(){
+  if(window.ACIKLAMA){ aciklamaUygula(); return; }
+  if(document.getElementById("sp-aciklama-js")) return;
+  var sc = document.createElement("script");
+  sc.id = "sp-aciklama-js"; sc.src = "aciklamalar.js?v=" + SURUM;
+  sc.onload = aciklamaUygula;
+  document.head.appendChild(sc);
+}
+function aciklamaDil(){ return (AYAR.sayfa === "isveren" && document.documentElement.lang === "en") ? "en" : "tr"; }
+function aciklamaUygula(){
+  var A = (window.ACIKLAMA || {})[AYAR.sayfa]; if(!A) return;
+  var ic = document.getElementById("sp-icerik"); if(!ic) return;
+  var en = aciklamaDil() === "en", metin = en ? A.sayfa_en : A.sayfa;
+  if(metin && !document.getElementById("sp-ne")){
+    var kapali = {}; try{ kapali = JSON.parse(localStorage.getItem(ACIK_GIZLI) || "{}"); }catch(e){}
+    var d = document.createElement("details");
+    d.id = "sp-ne"; d.className = "sp-ne no-print";
+    if(!kapali[AYAR.sayfa]) d.open = true;
+    d.innerHTML = '<summary><span class="sp-ne-i" aria-hidden="true">i</span>' + (en ? "What is this page for?" : "Bu sayfa ne işe yarar?") + '</summary><div class="sp-ne-m">' + esc(metin) + '</div>';
+    d.addEventListener("toggle", function(){
+      try{ var k = JSON.parse(localStorage.getItem(ACIK_GIZLI) || "{}"); if(d.open) delete k[AYAR.sayfa]; else k[AYAR.sayfa] = 1;
+           localStorage.setItem(ACIK_GIZLI, JSON.stringify(k)); }catch(e){}
+    });
+    ic.insertBefore(d, ic.firstChild);
+  }
+  if(!(A.kart || []).length) return;
+  var calis = function(){ aciklamaKartlar(A, en); };
+  calis();
+  if(!API._acikGozcu && window.MutationObserver){
+    var bekle = null;
+    API._acikGozcu = new MutationObserver(function(){ clearTimeout(bekle); bekle = setTimeout(calis, 250); });
+    API._acikGozcu.observe(ic, {childList:true, subtree:true});
+  }
+}
+function aciklamaKartlar(A, en){
+  var ic = document.getElementById("sp-icerik"); if(!ic) return;
+  var adaylar = ic.querySelectorAll("h2, h3, h4, summary b, .tile .k, .kutu .k, .ac-kutu .k, .k-ust .k, .go-k > span:first-child, div.k > span:first-child, [data-aciklama]");
+  var norm = function(t){ return String(t || "").replace(/\s+/g, " ").trim().toLocaleLowerCase("tr"); };
+  Array.prototype.forEach.call(adaylar, function(h){
+    if(h.closest(".sp-ne, .sp-bilgi-pop, #sp-oturum-uyari")) return;
+    var kap = h.closest(".go-k, div.k, .card, .kart, section, .tile, .kutu, .ac-kutu, .ac-kart, .pj-isveren, details.iva, .kp-ust") || h.parentNode;
+    if(!kap || kap.dataset.bilgi || kap.querySelector(":scope > .sp-bilgi, :scope > summary > .sp-bilgi")) return;
+    if(kap === ic || kap.id === "sp-icerik") return;
+    var t = norm(h.getAttribute("data-aciklama") || h.textContent);
+    var e = (A.kart || []).filter(function(k){ var s = norm(k[0]); return s.length < 12 ? (t === s || t.indexOf(s + " ") === 0) : t.indexOf(s) >= 0; })[0];
+    if(!e) return;
+    var m = en ? (e[2] || "") : e[1]; if(!m) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sp-bilgi no-print"; b.textContent = "i";
+    b.setAttribute("aria-label", (en ? "About: " : "Açıklama: ") + e[0]);
+    b.dataset.baslik = e[0]; b.dataset.metin = m;
+    if(kap.tagName === "DETAILS" && kap.querySelector("summary")){ b.classList.add("satir"); kap.querySelector("summary").appendChild(b); return; }
+    /* Başlık satırında sağda başka şey varsa (lejant, düğme) ⓘ onun üstüne binmesin: satırın sonuna, akışa girer */
+    if(getComputedStyle(h).display.indexOf("flex") >= 0 && h.children.length){
+      b.classList.add("satir"); h.appendChild(b); kap.dataset.bilgi = "1"; return; }
+    var sat = h.parentElement;
+    if(sat && sat !== kap && getComputedStyle(sat).display.indexOf("flex") >= 0 && sat.children.length > 1){
+      b.classList.add("satir"); sat.appendChild(b); kap.dataset.bilgi = "1"; return; }
+    if(getComputedStyle(kap).position === "static") kap.classList.add("sp-bilgi-kap");
+    kap.appendChild(b);
+  });
+}
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest(".sp-bilgi");
+  var acik = document.getElementById("sp-bilgi-pop");
+  if(!b){ if(acik && !ev.target.closest("#sp-bilgi-pop")) acik.remove(); return; }
+  ev.preventDefault(); ev.stopPropagation();
+  if(acik){ var ayni = acik._b === b; acik.remove(); if(ayni) return; }
+  var p = document.createElement("div");
+  p.id = "sp-bilgi-pop"; p.className = "sp-bilgi-pop"; p.setAttribute("role", "dialog"); p._b = b;
+  p.innerHTML = '<b>' + esc(b.dataset.baslik) + '</b><div>' + esc(b.dataset.metin) + '</div>';
+  document.body.appendChild(p);
+  var r = b.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 24);
+  p.style.width = w + "px";
+  p.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w)) + window.scrollX + "px";
+  p.style.top = (r.bottom + 6 + window.scrollY) + "px";
+}, true);
+document.addEventListener("keydown", function(ev){ if(ev.key === "Escape"){ var p = document.getElementById("sp-bilgi-pop"); if(p) p.remove(); } });
 
 function baglan(){
   temizle();
@@ -926,8 +1063,11 @@ function baglan(){
   }
   if(!cfg.url || !cfg.key){ kurulumEkrani(""); return; }
   try{
-    sb = window.supabase.createClient(cfg.url, cfg.key,
-      {auth:{persistSession:true, autoRefreshToken:true}});
+    /* Sürüm 89 · 228: "Başka hesapla yeni sekme" ile açılan sekmenin oturumu yalnız o sekmede
+       (sessionStorage, ayrı anahtar); öbür sekmeler ortak oturumda kalır. */
+    var ao = {persistSession:true, autoRefreshToken:true};
+    if(ayriSekme()){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
+    sb = window.supabase.createClient(cfg.url, cfg.key, {auth:ao});
     API.sb = sb;
   }catch(e){
     kurulumEkrani("Bağlantı bilgisi geçersiz: " + (e && e.message ? e.message : e));
@@ -988,6 +1128,13 @@ function boot(ayar){
   // adresten gelen bağlantı bilgisi (işverene gönderilen bağlantı)
   try{
     var q = new URLSearchParams(location.search);
+    if(q.get("ayri") === "1"){
+      /* yeni ayrı oturumlu sekme: kendi kutusu boş başlar → giriş ekranı */
+      window.sessionStorage.setItem("sp_ayri", "1");
+      window.sessionStorage.removeItem("sb-collarlog-ayri-oturum");
+      q.delete("ayri");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
+    }
     if(q.get("u") && q.get("k")){
       yaz("sp_url", q.get("u")); yaz("sp_key", q.get("k"));
       history.replaceState(null, "", location.pathname);
@@ -1195,7 +1342,8 @@ var API = {
   sayfaVar: function(k){ return !!(erisim && erisim.sayfalar && erisim.sayfalar[k]); },
   modulVar: function(m){ return !!(erisim && (erisim.moduller||[]).indexOf(m) > -1); },
   arac: function(html){ var e = $("#sp-arac"); if(e) e.innerHTML = html; },
-  ayarlar: function(){ location.href = "ayarlar.html"; }, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
+  ayarlar: function(){ location.href = "ayarlar.html"; },
+  ayriSekmeAc: ayriSekmeAc, ayriSekme: ayriSekme, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
   get bicim(){ return BICIM; },
   baslik: function(t){ AYAR.baslik = t; var e = $("#sp-baslik"); if(e) e.textContent = t; },
   /* Sürüm dışarıya da açık: düzenek "altbilgideki numara koddakiyle
