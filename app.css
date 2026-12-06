@@ -191,6 +191,9 @@ body:not(:has(> .sp-shell:not([hidden])))::after{left:var(--yan);right:0;top:0;h
 .ust-liste a.us.yeni .ub small{font-weight:400}
 .ust-liste a.us.yeni::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent-2);margin:6px 2px 0 auto}
 
+/* sürüm 88 · holding: şirket değiştir */
+.sp-sirket{width:auto;max-width:230px;min-height:0;padding:6px 10px;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);font-size:12.5px;margin-inline-end:8px}
+.sp-sirket option{color:#0d1f2b}.sp-sirket.hata{border-color:var(--bad)}
 .sp-kisi{display:flex;align-items:center;gap:9px;padding-block:4px;padding-inline:4px 11px;
   border:1px solid rgba(255,255,255,.16);border-radius:24px;background:rgba(255,255,255,.06);
   color:var(--dolu-yazi);

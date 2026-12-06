@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=86">
+<link rel="stylesheet" href="app.css?v=88">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -100,6 +100,25 @@
 .sk-yz-g{flex:none;white-space:nowrap}.sk-yz-g input{width:76px;text-align:right}
 .sk-yz .ay-sat{padding:10px 0}
 .pill.ok{background:var(--good-soft, #e4f3ea);color:var(--good, #1f7a45)}
+/* sürüm 87 · kurumsal */
+.kr-h{margin:18px 0 8px;font-size:calc(var(--yazi, 14px) * 1)}
+.kr-bicim{display:grid;gap:8px}
+.kr-bicim label{text-transform:none;letter-spacing:0;font-size:calc(var(--yazi, 14px) * 1);font-weight:400;color:var(--ink);margin:0;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--card)}
+.kr-bicim label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.kr-bicim input{margin-top:3px;width:auto;flex:none}
+.kr-bicim b{font-weight:600}
+.kr-bicim small{text-transform:none;letter-spacing:0;font-weight:400;display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.857);margin-top:2px}
+.kr-t{width:100%;border-collapse:collapse;font-size:calc(var(--yazi, 14px) * 0.93);margin-top:8px}
+.kr-t th{font-size:calc(var(--yazi, 14px) * 0.75);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:start;padding:7px 8px;border-bottom:1px solid var(--line)}
+.kr-t td{padding:8px;border-bottom:1px solid var(--line-soft);vertical-align:top;text-align:start}
+.kr-t td small{display:block;color:var(--ink-3)}
+.kr-t .kr-ac td{background:var(--card-2)}
+.kr-sec{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 12px;margin:6px 0}
+.kr-sec label,.kr-ck label{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);margin:0;display:flex;gap:6px;align-items:center;font-size:calc(var(--yazi, 14px) * 0.93)}
+.kr-sec input,.kr-ck input{width:auto;min-height:0}
+.kr-ck{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
+.kr-p{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--card-2);color:var(--ink-2);margin:1px 2px 1px 0;white-space:nowrap}
+.kr-p.yok{background:#fae6e3;color:#a93a2f}
 </style>
 </head>
 <body>
@@ -107,6 +126,7 @@
   <div class="ay-duzen">
     <nav class="ay-nav" id="ay-nav">
       <a href="#sirket" data-b="sirket">Şirket</a>
+      <a href="#kurumsal" data-b="kurumsal" hidden>Kurumsal</a>
       <a href="#hesap" data-b="hesap">Hesabım</a>
       <a href="#gorunum" data-b="gorunum">Görünüm</a>
       <a href="#bolge" data-b="bolge">Dil ve bölge</a>
@@ -193,6 +213,29 @@
         <div id="stok-msg"></div>
       </section>
 
+      <!-- Sürüm 87 · Kurumsal modül (219, 223): çalışma biçimi ve kişiye özel yetkiler -->
+      <section class="ay-kart" id="kurumsal" hidden>
+        <h2>Kurumsal</h2>
+        <div class="alt">Kendi kule filosuyla çalışan firmalar ve büyük şirketler için. Bütçe, makine maliyeti, işverene ekipman bilgisi ve kişiye özel yetkiler.</div>
+        <h4 class="kr-h">Çalışma biçimi</h4>
+        <div class="kr-bicim" id="kr-bicim" role="radiogroup" aria-label="Çalışma biçimi">
+          <label><input type="radio" name="kr-b" value="yuklenici"><span><b>Yüklenici</b><small>Başkasının sahasında sondaj yapar, işverene hakediş keser. İşveren bakım, arıza, matkap bilgisini görmez.</small></span></label>
+          <label><input type="radio" name="kr-b" value="kendi_filosu"><span><b>Kendi filosu</b><small>Kendi sahasında kendi kuleleriyle çalışır. Hakediş ekranları menüden kalkar; maliyet bütçeyle izlenir.</small></span></label>
+          <label><input type="radio" name="kr-b" value="ikisi"><span><b>İkisi birden</b><small>Hem kendi kuleleri hem yüklenicileri var. Hakediş de bütçe de açık; ekipman bilgisi işverene açılabilir.</small></span></label>
+        </div>
+        <div id="kr-msg"></div>
+        <h4 class="kr-h">Kullanıcı yetkileri</h4>
+        <div class="alt" style="margin-top:0">Rolün üstüne kişiye özel kısıt: hangi şantiyeleri görür, fiyat ve hakediş, maliyet ve bütçe, vardiyaları işverene açma. Firma yöneticisi kısıtlanmaz. Her değişiklik iz kaydına yazılır.</div>
+        <div id="kr-yetki"></div>
+        <div id="kr-y-msg"></div>
+        <!-- Sürüm 88 · 223: şirket hesabıyla giriş -->
+        <h4 class="kr-h">Şirket hesabıyla giriş</h4>
+        <div class="alt" style="margin-top:0">Çalışanlar şirketin Microsoft, Google ya da kendi giriş sayfasıyla (SAML) girer; ayrı parola yok. İşten ayrılanın hesabı şirkette kapanınca panelden de düşer.
+          Alan adı ve kimlik sağlayıcı Supabase'te tanımlandıktan sonra burada açılır. <b>Zorunlu</b> işaretliyse o alandan parolayla açılan oturum hiçbir veriye ulaşamaz (firma yöneticisi hariç).</div>
+        <div id="kr-sso"></div>
+        <div id="kr-sso-msg"></div>
+      </section>
+
       <section class="ay-kart" id="hesap">
         <h2>Hesabım</h2>
         <div class="alt">Bu oturumun sahibi.</div>
@@ -231,7 +274,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=86"></script>
+<script src="app-shell.js?v=88"></script>
 <script>
 (function(){
 "use strict";
@@ -358,6 +401,107 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
     $("#btn-sb-vazgec").addEventListener("click", function(){ $("#sirket").classList.remove("duzende"); msg($("#sb-msg"), ""); });
   } else {
     document.querySelector('#ay-nav a[data-b="sirket"]').remove();
+  }
+  /* Sürüm 87 · Kurumsal: modül açıksa ve kişi Kayıtlar'a girebiliyorsa */
+  if((e.moduller || []).indexOf("kurumsal") > -1 && (e.sayfalar || {}).tanimlar){
+    $("#kurumsal").hidden = false; document.querySelector('#ay-nav a[data-b="kurumsal"]').hidden = false;
+    var KR = null, KRA = null, ROL = {platform_admin:"Platform yöneticisi", tenant_admin:"Firma yöneticisi", manager:"Yönetici", owner:"Patron", accountant:"Mali işler", site_chief:"Şantiye şefi", viewer:"Görüntüleyici"};
+    var YT = [["fiyat", "Fiyat ve hakediş"], ["maliyet", "Maliyet, kârlılık, bütçe"], ["onay", "Vardiyaları işverene açma"]];
+    sb.rpc("kurumsal_ayarlari").then(function(r){
+      if(r.error || !r.data) return;
+      var d = r.data, c = document.querySelector('#kr-bicim input[value="' + d.calisma_bicimi + '"]'); if(c) c.checked = true;
+      if(!d.yazabilir) document.querySelectorAll('#kr-bicim input').forEach(function(i){ i.disabled = true; });
+    });
+    $("#kr-bicim").addEventListener("change", function(ev){
+      var v = ev.target.value; document.querySelectorAll('#kr-bicim input').forEach(function(i){ i.disabled = true; });
+      sb.rpc("kurumsal_ayar_kaydet", {p_bicim:v}).then(function(r){
+        document.querySelectorAll('#kr-bicim input').forEach(function(i){ i.disabled = false; });
+        if(r.error){ msg($("#kr-msg"), esc(r.error.message), "err"); return; }
+        msg($("#kr-msg"), "Çalışma biçimi kaydedildi. Menü bir sonraki sayfada güncellenir.", "ok");
+      });
+    });
+    var yetkiCiz = function(){
+      if(!KR){ $("#kr-yetki").innerHTML = '<div class="hint">Yükleniyor…</div>'; return; }
+      var sad = {}; (KR.santiyeler || []).forEach(function(p){ sad[p.id] = p.ad; });
+      $("#kr-yetki").innerHTML = '<div style="overflow-x:auto"><table class="kr-t" id="kr-t"><thead><tr><th>Kullanıcı</th><th>Şantiyeler</th><th>Kısıtlar</th><th></th></tr></thead><tbody>' +
+        (KR.kullanicilar || []).map(function(u){
+          var y = u.yetkiler || {}, ss = Array.isArray(y.santiyeler) ? y.santiyeler : null;
+          var kis = YT.filter(function(x){ return y[x[0]] === false; }).map(function(x){ return '<span class="kr-p yok">' + x[1] + ' kapalı</span>'; }).join("");
+          var h = '<tr data-u="' + u.user_id + '"' + (KRA === u.user_id ? ' class="kr-ac"' : '') + '><td><b>' + esc(u.ad) + '</b><small>' + (ROL[u.rol] || u.rol) + (u.aktif ? '' : ' · kapalı hesap') + '</small></td>' +
+            '<td>' + (u.rol === "site_chief" && u.sef_santiye ? '<span class="kr-p">' + esc(sad[u.sef_santiye] || "kendi şantiyesi") + '</span>' : ss ? ss.map(function(id){ return '<span class="kr-p">' + esc(sad[id] || "?") + '</span>'; }).join("") : '<span class="hint">Bütün şantiyeler</span>') + '</td>' +
+            '<td>' + (u.kisitlanamaz ? '<span class="hint">kısıtlanmaz</span>' : (kis || '<span class="hint">rolün bütün yetkileri</span>')) + '</td>' +
+            '<td style="text-align:end">' + (u.kisitlanamaz || u.ben || KRA === u.user_id ? '' : '<button type="button" class="btn gh sm" data-kr-ac="' + u.user_id + '">Düzenle</button>') + '</td></tr>';
+          if(KRA === u.user_id) h += '<tr class="kr-ac"><td colspan="4">' +
+            '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="kr-hepsi"' + (ss ? '' : ' checked') + ' style="width:auto"> Bütün şantiyeler</label>' +
+            '<div class="kr-sec" id="kr-sec"' + (ss ? '' : ' hidden') + '>' + (KR.santiyeler || []).map(function(p){ return '<label><input type="checkbox" value="' + p.id + '"' + (ss && ss.indexOf(p.id) > -1 ? ' checked' : '') + '> ' + esc(p.ad) + '</label>'; }).join("") + '</div>' +
+            '<div class="kr-ck">' + YT.map(function(x){ return '<label><input type="checkbox" data-yt="' + x[0] + '"' + (y[x[0]] === false ? '' : ' checked') + '> ' + x[1] + '</label>'; }).join("") + '</div>' +
+            '<div class="hint">İşaretli olanlar açık. Rolün zaten vermediği bir yetki burada açılamaz (ör. mali işler vardiya onayı veremez).</div>' +
+            '<div style="margin-top:8px"><button type="button" class="btn sm" data-kr="kaydet">Kaydet</button> <button type="button" class="btn gh sm" data-kr="vazgec">Vazgeç</button></div></td></tr>';
+          return h; }).join("") + '</tbody></table></div>';
+    };
+    var yetkiYukle = function(){ sb.rpc("kullanici_yetkileri").then(function(r){
+      if(r.error){ $("#kr-yetki").innerHTML = '<div class="hint">' + esc(r.error.message) + '</div>'; return; }
+      KR = r.data; yetkiCiz(); }); };
+    yetkiYukle();
+    $("#kr-yetki").addEventListener("change", function(ev){ if(ev.target.id === "kr-hepsi") $("#kr-sec").hidden = ev.target.checked; });
+    $("#kr-yetki").addEventListener("click", function(ev){
+      var a = ev.target.closest("[data-kr-ac]"); if(a){ KRA = a.dataset.krAc; msg($("#kr-y-msg"), ""); yetkiCiz(); return; }
+      var b = ev.target.closest("[data-kr]"); if(!b) return;
+      if(b.dataset.kr === "vazgec"){ KRA = null; yetkiCiz(); return; }
+      var v = {};
+      if(!$("#kr-hepsi").checked) v.santiyeler = Array.prototype.map.call(document.querySelectorAll("#kr-sec input:checked"), function(i){ return i.value; });
+      document.querySelectorAll("#kr-t [data-yt]").forEach(function(i){ v[i.dataset.yt] = i.checked; });
+      b.disabled = true;
+      sb.rpc("kullanici_yetki_kaydet", {p_user:KRA, p_yetkiler:v}).then(function(r){
+        b.disabled = false;
+        if(r.error){ msg($("#kr-y-msg"), esc(r.error.message), "err"); return; }
+        KRA = null; msg($("#kr-y-msg"), "Yetkiler kaydedildi. Kişi bir sonraki sayfa açılışında yeni yetkileriyle görür.", "ok"); yetkiYukle();
+      });
+    });
+    /* Sürüm 88 · şirket hesabıyla giriş (yalnız firma yöneticisi değiştirir) */
+    var SSO = null, SSO_AC = false, ADM = /^(tenant_admin|platform_admin)$/.test(e.rol || "");
+    var TUR = {saml:"SAML (şirketin giriş sayfası)", azure:"Microsoft (Entra ID)", google:"Google Workspace"};
+    var YROL = [["viewer","Görüntüleyici"],["site_chief","Şantiye şefi"],["accountant","Mali işler"],["manager","Yönetici"],["owner","Patron"]];
+    var ssoCiz = function(){
+      var l = (SSO && SSO.alanlar) || [];
+      var h = l.length ? '<div style="overflow-x:auto"><table class="kr-t" id="kr-sso-t"><thead><tr><th>Alan adı</th><th>Sağlayıcı</th><th>Yeni gelen</th><th>Kural</th><th></th></tr></thead><tbody>' +
+        l.map(function(a){ return '<tr data-alan="' + esc(a.alan) + '"><td><b>@' + esc(a.alan) + '</b><small>' + a.kisi + ' kişi</small></td><td>' + esc(TUR[a.tur] || a.tur) + '</td>' +
+          '<td>' + (a.otomatik ? esc((YROL.filter(function(y){ return y[0] === a.rol; })[0] || [0, a.rol])[1]) + ' olarak kaydolur' : '<small>kendiliğinden kayıt yok</small>') + '</td>' +
+          '<td>' + (!a.etkin ? '<span class="kr-p">kapalı</span>' : a.zorunlu ? '<span class="kr-p yok">zorunlu</span>' : '<span class="kr-p">parola da geçerli</span>') + '</td>' +
+          '<td style="text-align:end">' + (ADM ? '<button type="button" class="btn gh sm" data-sso-sil="' + esc(a.alan) + '">Kaldır</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        : '<div class="hint">Tanımlı alan adı yok.</div>';
+      if(ADM && !SSO_AC) h += '<div style="margin-top:8px"><button type="button" class="btn gh sm" data-sso="ac">+ Alan adı ekle</button></div>';
+      if(ADM && SSO_AC) h += '<div class="kr-sso-f" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px;align-items:end">' +
+        '<div class="field"><label for="sso-alan">Alan adı</label><input id="sso-alan" placeholder="sirket.com.tr"></div>' +
+        '<div class="field"><label for="sso-tur">Sağlayıcı</label><select id="sso-tur">' + Object.keys(TUR).map(function(k){ return '<option value="' + k + '">' + TUR[k] + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="sso-rol">Yeni gelenin rolü</label><select id="sso-rol">' + YROL.map(function(y){ return '<option value="' + y[0] + '">' + y[1] + '</option>'; }).join("") + '</select></div>' +
+        '<div class="kr-ck"><label><input type="checkbox" id="sso-oto" checked> İlk girişte kendiliğinden kaydolsun</label><label><input type="checkbox" id="sso-zor"> Zorunlu (parola geçmez)</label></div>' +
+        '<div><button type="button" class="btn sm" data-sso="kaydet">Kaydet</button> <button type="button" class="btn gh sm" data-sso="vazgec">Vazgeç</button></div></div>';
+      if(!ADM) h += '<div class="hint" style="margin-top:6px">Bu ayarı firma yöneticisi değiştirir.</div>';
+      $("#kr-sso").innerHTML = h;
+    };
+    var ssoYukle = function(){ sb.rpc("sso_ayarlari").then(function(r){
+      if(r.error){ $("#kr-sso").innerHTML = '<div class="hint">' + esc(r.error.message) + '</div>'; return; }
+      SSO = r.data; ssoCiz(); }); };
+    ssoYukle();
+    $("#kr-sso").addEventListener("click", function(ev){
+      var sl = ev.target.closest("[data-sso-sil]");
+      if(sl){ sl.disabled = true; sb.rpc("sso_alan_sil", {p_alan:sl.dataset.ssoSil}).then(function(r){
+        if(r.error){ sl.disabled = false; msg($("#kr-sso-msg"), esc(r.error.message), "err"); return; }
+        SSO = r.data; msg($("#kr-sso-msg"), "Alan adı kaldırıldı.", "ok"); ssoCiz(); }); return; }
+      var b = ev.target.closest("[data-sso]"); if(!b) return;
+      if(b.dataset.sso === "ac"){ SSO_AC = true; ssoCiz(); $("#sso-alan").focus(); return; }
+      if(b.dataset.sso === "vazgec"){ SSO_AC = false; ssoCiz(); return; }
+      b.disabled = true;
+      sb.rpc("sso_alan_kaydet", {p_alan:$("#sso-alan").value.trim().replace(/^@/, ""), p_tur:$("#sso-tur").value, p_rol:$("#sso-rol").value,
+        p_otomatik:$("#sso-oto").checked, p_zorunlu:$("#sso-zor").checked, p_etkin:true}).then(function(r){
+        b.disabled = false;
+        if(r.error){ msg($("#kr-sso-msg"), esc(r.error.message), "err"); return; }
+        SSO = r.data; SSO_AC = false; msg($("#kr-sso-msg"), "Kaydedildi. Giriş ekranında \"Şirket hesabıyla giriş\" bu alan adı için çalışır.", "ok"); ssoCiz();
+      });
+    });
+  } else {
+    var kn = document.querySelector('#ay-nav a[data-b="kurumsal"]'); if(kn) kn.remove();
   }
   $("#h-sifre").addEventListener("click", function(){
     var m = $("#h-sifre-msg");

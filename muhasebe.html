@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=86">
+<link rel="stylesheet" href="app.css?v=88">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -49,6 +49,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <button data-t="banka">Banka ekstresi</button>
       <button data-t="arac">Araç belgeleri<span id="arac-rozet" class="pill bad" hidden></span></button>
       <button data-t="ozet">Özet</button>
+      <button data-t="aktar" hidden id="tab-aktar">Muhasebeye aktar</button>
     </div>
 
     <!-- ---------------- GİDER ---------------- -->
@@ -240,6 +241,23 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       </div>
     </section>
 
+    <!-- ---------------- MUHASEBEYE AKTAR (sürüm 87 · Kurumsal · 223) ---------------- -->
+    <section data-p="aktar" hidden>
+      <div class="card">
+        <h3>Muhasebe programına aktarım</h3>
+        <div class="hint" style="margin-bottom:10px">Hakediş (fatura), tahsilat, harcama ve yakıt kayıtları seçilen dönem için tek dosyada.
+          Excel her türü ayrı sayfada verir; CSV, Logo, Mikro, Netsis, ETA, Luca gibi programların "dışarıdan aktar" ekranına uygun düz dosyadır
+          (noktalı virgülle ayrılmış, Türkçe karakterli, ondalık virgüllü). Programa özel doğrudan bağlantı ilk kurumsal müşterinin programına göre yapılacak.</div>
+        <div class="row">
+          <div class="field"><label for="ak-bas">Başlangıç</label><input id="ak-bas" type="date"></div>
+          <div class="field"><label for="ak-bit">Bitiş</label><input id="ak-bit" type="date"></div>
+          <button class="btn" id="btn-ak-getir" type="button">Getir</button>
+        </div>
+        <div id="ak-msg"></div>
+        <div id="ak-out" style="margin-top:12px"></div>
+      </div>
+    </section>
+
     <section data-p="ozet" hidden>
       <div class="card"><h3>Gider grupları</h3><div class="bars" id="o-grup"></div></div>
       <div class="card"><h3>En yüksek kategoriler</h3><div class="bars" id="o-kat"></div></div>
@@ -250,7 +268,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=86"></script>
+<script src="app-shell.js?v=88"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -276,11 +294,78 @@ var YONTEM={nakit:"Nakit",banka:"Banka",cek:"Çek",senet:"Senet",mahsup:"Mahsup"
 var sb=null, BOOT=null, DATA=null, TENANT=null;
 var RAW=null, ROWS=null, HEAD=null;   // banka ekstresi
 
+/* ============================================================
+   MUHASEBEYE AKTAR — sürüm 87 · Kurumsal (223)
+   "Önce Excel/CSV; doğrudan bağlantı ilk kurumsal müşterinin programına göre."
+   Sunucu: muhasebe_aktarim(p_bas, p_bit) — mali işler ve yönetici.
+   ============================================================ */
+var AK = null;
+var AK_TUR = [
+  ["hakedisler", "Hakedişler (fatura)", [["no","Hakediş no"],["proje","Şantiye"],["grup","Fiyat grubu"],["isveren","İşveren"],["vergi_no","Vergi no"],["donem","Dönem"],["duzenleme","Düzenleme tarihi","t"],
+      ["fatura_no","Fatura no"],["fatura_tarihi","Fatura tarihi","t"],["metre","Metre","s"],["ara_toplam","Tutar (KDV hariç)","s"],["kdv_orani","KDV %","s"],["kdv","KDV","s"],
+      ["tevkifat","Tevkifat oranı"],["tevkifat_tutar","Tevkifat","s"],["kesinti","Kesinti","s"],["net","Net","s"],["tahsil","Tahsil edilen","s"]]],
+  ["tahsilatlar", "Tahsilatlar", [["tarih","Tarih","t"],["proje","Şantiye"],["isveren","İşveren"],["tutar","Tutar","s"],["yontem","Yöntem"],["tur","Tür"],["banka","Banka hesabı"],
+      ["vade","Vade","t"],["belge_no","Belge no"],["hakedis_no","Hakediş no"],["aciklama","Açıklama"]]],
+  ["harcamalar", "Harcamalar", [["tarih","Tarih","t"],["proje","Şantiye"],["kod","Kategori kodu"],["kategori","Kategori"],["grup","Grup"],["tutar","Tutar","s"],["kdv_orani","KDV %","s"],
+      ["kdv","KDV","s"],["yontem","Yöntem"],["banka","Banka hesabı"],["belge_no","Belge no"],["tedarikci","Tedarikçi"],["aciklama","Açıklama"]]],
+  ["yakit", "Yakıt", [["tarih","Tarih","t"],["proje","Şantiye"],["kule","Kule"],["arac","Araç"],["tur","Yakıt türü"],["litre","Litre","s"],["tutar","Tutar","s"],["tedarikci","Tedarikçi"]]]
+];
+function akDeger(v, tip){ if(v == null) return ""; if(tip === "t"){ var p = String(v).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(v); }
+  if(tip === "s") return String(v).replace(".", ","); return String(v); }
+function aktarKur(){
+  if(!(window.SP && SP.modulVar && SP.modulVar("kurumsal"))) return;
+  $("#tab-aktar").hidden = false;
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  var ilk = new Date(y, m - 1, 1), son = new Date(y, m, 0), f = function(x){ return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
+  $("#ak-bas").value = f(ilk); $("#ak-bit").value = f(son);
+  $("#btn-ak-getir").addEventListener("click", aktarGetir);
+  $("#ak-out").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ak]"); if(!b || !AK) return;
+    if(b.dataset.ak === "excel") aktarExcel(); else aktarCsv(b.dataset.ak);
+  });
+}
+function aktarGetir(){
+  var b = $("#btn-ak-getir"); b.disabled = true; msg($("#ak-msg"), "Getiriliyor…");
+  sb.rpc("muhasebe_aktarim", {p_bas:$("#ak-bas").value, p_bit:$("#ak-bit").value}).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($("#ak-msg"), esc(r.error.message), "err"); $("#ak-out").innerHTML = ""; return; }
+    AK = r.data; msg($("#ak-msg"), "");
+    $("#ak-out").innerHTML = '<table id="ak-t"><thead><tr><th>Tür</th><th class="num">Kayıt</th><th class="num">Tutar</th><th></th></tr></thead><tbody>' +
+      AK_TUR.map(function(t){ var l = AK[t[0]] || [], top = l.reduce(function(a, x){ return a + Number(x.net != null ? x.net : (x.tutar || 0)); }, 0);
+        return '<tr><td><b>' + t[1] + '</b></td><td class="num">' + l.length + '</td><td class="num">' + Number(top).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>' +
+          '<td style="text-align:end"><button type="button" class="btn ghost sm" data-ak="' + t[0] + '"' + (l.length ? '' : ' disabled') + '>CSV</button></td></tr>'; }).join("") +
+      '</tbody></table><div style="margin-top:10px"><button type="button" class="btn" data-ak="excel">Excel (hepsi, ayrı sayfalarda)</button></div>';
+  });
+}
+function akAd(){ return "Collarlog aktarım " + $("#ak-bas").value + " – " + $("#ak-bit").value; }
+function aktarCsv(k){
+  var t = AK_TUR.filter(function(x){ return x[0] === k; })[0], l = AK[k] || [];
+  var q = function(v){ v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var satir = [t[2].map(function(c){ return q(c[1]); }).join(";")].concat(l.map(function(x){ return t[2].map(function(c){ return q(akDeger(x[c[0]], c[2])); }).join(";"); }));
+  var blob = new Blob(["\ufeff" + satir.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = akAd() + " " + t[1] + ".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function aktarExcel(){
+  var yap = function(){
+    var wb = XLSX.utils.book_new();
+    AK_TUR.forEach(function(t){
+      var l = AK[t[0]] || [], aoa = [t[2].map(function(c){ return c[1]; })];
+      l.forEach(function(x){ aoa.push(t[2].map(function(c){ var v = x[c[0]]; return v == null ? "" : c[2] === "s" ? Number(v) : c[2] === "t" ? akDeger(v, "t") : v; })); });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), t[1].slice(0, 30));
+    });
+    XLSX.writeFile(wb, akAd() + ".xlsx");
+  };
+  if(window.XLSX) return yap();
+  var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = yap; document.head.appendChild(sc);
+}
+
 SP.boot({sayfa:"muhasebe", baslik:"Muhasebe", hazir:function(){
   sb = SP.sb;
   if(!SP.girebilir()) SP.$$("#sp-icerik button.btn").forEach(function(b){
     if(b.id && b.id.indexOf("btn-") === 0 && b.id !== "btn-load") b.disabled = true; });
   boot();
+  aktarKur();
   /* Sürüm 82 · 191: zilden gelindiyse Araç belgeleri sekmesi açık gelir */
   if(ARAC_HEDEF){ var ab = document.querySelector('#tabs button[data-t="arac"]'); if(ab) ab.click(); }
 }});

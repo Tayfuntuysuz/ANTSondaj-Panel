@@ -192,11 +192,13 @@ var YZ_AD = {
   tr:{ic_y:"Şef ile yazışma", ic_s:"Yönetici ile yazışma", is_y:"İşverenle yazışma", is_i:"Yükleniciyle yazışma",
       gizli:"İşveren görmez", acik:"İşveren görür", bos:"Henüz mesaj yok.", yaz:"Mesajınızı yazın…", gonder:"Gönder",
       coz:"Çözüldü işaretle", cozuldu:"✓ Çözüldü", ac:"yeniden aç", okur:"Bu yazışmayı yalnız okuyabilirsiniz.",
-      sefYazamaz:"İşverene yanıtı yönetici yazar.", yonetici:"Yönetici", sef:"Şantiye şefi", isveren:"İşveren", sistem:"Program"},
+      sefYazamaz:"İşverene yanıtı yönetici yazar.", yonetici:"Yönetici", sef:"Şantiye şefi", isveren:"İşveren", sistem:"Program",
+      eski:"O günün önceki yazışması (gün bazında, sürüm 87 öncesi)"},
   en:{ic_y:"Messages with site chief", ic_s:"Messages with manager", is_y:"Messages with client", is_i:"Messages with contractor",
       gizli:"Not visible to client", acik:"Visible to client", bos:"No messages yet.", yaz:"Write your message…", gonder:"Send",
       coz:"Mark as resolved", cozuldu:"✓ Resolved", ac:"reopen", okur:"You can only read this thread.",
-      sefYazamaz:"Replies to the client are written by the manager.", yonetici:"Manager", sef:"Site chief", isveren:"Client", sistem:"System"}};
+      sefYazamaz:"Replies to the client are written by the manager.", yonetici:"Manager", sef:"Site chief", isveren:"Client", sistem:"System",
+      eski:"Earlier messages for that day (by day, before version 87)"}};
 function yazisma(sb, kutu, a){
   stil(); a = a || {}; var T = YZ_AD[a.dil === "en" ? "en" : "tr"];
   kutu.classList.add("yz", "yz-" + a.kanal); kutu._yz = a; a.sb = sb;
@@ -210,6 +212,9 @@ function yazisma(sb, kutu, a){
         (d.taraf === "isveren" ? '' : '<span class="yz-et ' + (a.kanal === "ic" ? 'gizli">' + T.gizli : 'acik">' + T.acik) + '</span>') +
         (k && k.cozuldu ? '<span class="yz-coz">' + T.cozuldu + '</span>' : '') +
         (k && d.yazabilir ? '<button type="button" class="vkd-lnk" data-yz="coz" data-c="' + (k.cozuldu ? 0 : 1) + '">' + (k.cozuldu ? T.ac : T.coz) + '</button>' : '') + '</div>' +
+      /* sürüm 87: işverenle yazışma vardiyaya bağlandı; o günün eski (gün bazında) yazışması okunur kalır */
+      ((d.eski || []).length ? '<details class="yz-eski"><summary>' + T.eski + ' · ' + d.eski.length + '</summary>' + d.eski.map(function(m){
+          return '<div class="yz-m karsi t-' + esc(m.taraf) + '"><div class="yz-kim"><b>' + esc(m.yazan || T[m.taraf] || "") + '</b><span>' + esc(T[m.taraf] || m.taraf) + ' · ' + esc(zmn(m.zaman)) + '</span></div><div class="yz-metin">' + esc(m.metin) + '</div></div>'; }).join("") + '</details>' : '') +
       '<div class="yz-liste' + (k && k.cozuldu ? ' kapali' : '') + '">' + (ms.length ? ms.map(function(m){
         return '<div class="yz-m ' + (m.benim ? 'benim' : 'karsi') + ' t-' + esc(m.taraf) + '"><div class="yz-kim"><b>' + esc(m.yazan || T[m.taraf] || "") + '</b>' +
           '<span>' + esc(T[m.taraf] || m.taraf) + ' · ' + esc(zmn(m.zaman)) + '</span></div><div class="yz-metin">' + esc(m.metin) + '</div></div>'; }).join("")
@@ -564,6 +569,7 @@ function stil(){
     ".yz-et{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--card-2,#eef2f6);color:var(--ink-3,#6b7a8a)}" +
     ".yz-et.acik{background:#e8c26e;color:#3a2c08;font-weight:700}" +
     ".yz-coz{font-size:12px;font-weight:700;color:var(--good,#1f7a45)}.yz-bas .vkd-lnk{margin-left:auto;font-size:12px}" +
+    ".yz-eski{margin:0 0 6px;font-size:12.5px}.yz-eski summary{cursor:pointer;color:var(--ink-3,#6b7a8a)}.yz-eski .yz-m{margin-top:5px;opacity:.85}" +
     ".yz-liste{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px 0}.yz-liste.kapali{opacity:.6}" +
     ".yz-bos,.yz-okur{font-size:13px;color:var(--ink-3,#6b7a8a);padding:4px 0}" +
     ".yz-m{max-width:88%;padding:7px 10px;border-radius:10px;background:var(--card-2,#eef2f6);align-self:flex-start}" +

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=86">
+<link rel="stylesheet" href="app.css?v=88">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 86 (212) — sayfa baştan düzenlendi
@@ -63,6 +63,13 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
 /* kesmeden önce bakılacaklar: tek kutu, her satırın yapılacak işi yanında */
 .hk-uy{margin:12px 0;padding:0;overflow:hidden}
+/* sürüm 87: işveren onayı bekleyen vardiyalar */
+.hk-od{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--warn-soft,#fbeed6);color:var(--warn,#9a6413)}
+.hk-od.itz{background:#fae6e3;color:#a93a2f}.hk-od.yon{background:var(--card-2);color:var(--ink-3)}
+.hk-p.hk-oa{background:var(--card-2);color:var(--ink-2)}
+#hk-onay-t td small{display:block;color:var(--ink-3);font-size:12px}
+#hk-onay-t td.son{white-space:normal;text-align:start;max-width:340px;color:var(--ink-2);font-size:calc(var(--yazi, 14px) * 0.93)}
+.hk-onay-alt{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}.hk-onay-alt .bos{flex:1}
 .hk-uy > header{display:flex;align-items:baseline;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
 .hk-uy > header h3{margin:0;font-size:calc(var(--yazi, 14px) * 1.0)}
 .hk-uy > header small{color:var(--ink-3)}
@@ -219,7 +226,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=86"></script>
+<script src="app-shell.js?v=88"></script>
 <script>
 (function(){
 "use strict";
@@ -272,6 +279,13 @@ function yukle(){
 /* ---------- satırlardan türetilenler ---------- */
 var CAP_SIRA = {PQ:1, HQ:2, NQ:3, BQ:4, AQ:5}, TUR_SIRA = {sondaj:1, muhafaza:2, bekleme:3, olcum:4, egim_farki:5};
 function hesapSatirlar(){ return D.satirlar.filter(function(s){ return s.tur !== "kesinti" && s.kaynak !== "elle"; }); }
+/* sürüm 87 · 217: önceki aylardan sonradan onaylanan vardiyaların satırları (anahtar "onceki|…") */
+function oncekiMi(s){ return String(s.anahtar || "").indexOf("onceki|") === 0; }
+/* yaklaşık birim fiyat: bu ayın fiyatlı delgisinin ortalaması (onay bekleyen vardiyaların tutarını kestirmek için) */
+function ortFiyat(){ var l = hesapSatirlar().filter(function(s){ return s.tur === "sondaj" && s.birim_fiyat != null && Number(s.miktar) > 0; });
+  var m = topla(l, "miktar"); if(m > 0) return topla(l, "tutar") / m;
+  /* bu ay fiyatlı delgi yoksa önceki hakedişlerin metre başı tutarı */
+  var o = (D.icmal || {}).onceki_d || {}; return Number(o.metre) > 0 ? Number(o.ara) / Number(o.metre) : null; }
 function ekSatirlar(){ return D.satirlar.filter(function(s){ return s.kaynak === "elle" && s.tur !== "kesinti"; }); }
 function kesSatirlar(){ return D.satirlar.filter(function(s){ return s.tur === "kesinti"; }); }
 function topla(l, alan){ return l.reduce(function(a, s){ return a + Number(s[alan] || 0); }, 0); }
@@ -318,7 +332,11 @@ function uyarilar(){
       fy.map(function(x){ return esc(kalemDuz(x)) + " (" + mik(x.miktar) + " " + birimAd(x.birim) + ")"; }).join(" · ") +
       "<small>Sözleşmede fiyatı varsa fiyat listesine girin; ayrıca ödenmiyorsa listede “fiyata dahil” seçin; yalnız bu aya özelse aşağıda ek iş olarak yazın. Hiçbiri yapılmazsa bu işler bedelsiz kesilir.</small>",
       D.yazabilir ? '<a href="' + fiyatAdres() + '" id="hk-fiyat-gir">Fiyatları gir →</a>' : ""]);
-  if(u.isveren_onayi && Number(u.isveren_bekleyen) > 0) l.push(["uyari", "<b>" + u.isveren_bekleyen + " vardiya işveren onayı bekliyor</b>; hakedişe girmedi (" + u.giren + " / " + u.vardiya + " vardiya girdi).", '<a href="' + ak + '&adim=isveren">Ay kapanışında aç →</a>']);
+  var ob = (D.onay_bekleyen || []).filter(function(x){ return x.durum !== "yonetici"; });
+  if(u.isveren_onayi && ob.length){ var obm = topla(ob, "metre"), of = ortFiyat();
+    l.push(["uyari", "<b>" + ob.length + " vardiya (" + mik(obm) + " m) işveren onayı beklediği için hakedişe girmedi</b>" + (of != null ? " — yaklaşık " + tl(obm * of, 0) + " " + para() : "") +
+      ". Onaylanınca bu hakedişe (kesildiyse sonrakine) girer.", '<a href="#hk-onay">Listeye in ↓</a>']); }
+  else if(u.isveren_onayi && Number(u.isveren_bekleyen) > 0) l.push(["uyari", "<b>" + u.isveren_bekleyen + " vardiya işveren onayı bekliyor</b>; hakedişe girmedi (" + u.giren + " / " + u.vardiya + " vardiya girdi).", '<a href="' + ak + '&adim=isveren">Ay kapanışında aç →</a>']);
   if(Number(u.onaysiz) > 0) l.push(["uyari", "<b>" + u.onaysiz + " vardiya yönetici onayı bekliyor.</b> Kesmeden önce onaylayın.", '<a href="' + ak + '&adim=onay">Ay kapanışında aç →</a>']);
   if(u.ay_bitti && !u.kilit) l.push(["uyari", "<b>Ay kapatılmamış.</b> Hakediş kesilince ay kendiliğinden kesin kapanır; önce Ay kapanışı'ndaki kontrolleri görmek isteyebilirsiniz.", '<a href="' + ak + '">Ay kapanışı →</a>']);
   if(!Number(u.vardiya)) l.push(["bilgi", "Bu ayda bu şantiyede vardiya yok.", ""]);
@@ -370,9 +388,9 @@ function satirTr(s, yaz){
     '<button type="button" class="btn gh sm" data-is="vazgec">Vazgeç</button><div id="hk-ed-msg"></div></div></td></tr>';
   return h;
 }
-function kuyuGruplari(){
+function kuyuGruplari(onceki){
   var grup = {}, sira = [];
-  hesapSatirlar().forEach(function(s){ var k = s.kuyu || "—"; if(!grup[k]){ grup[k] = []; sira.push(k); } grup[k].push(s); });
+  hesapSatirlar().filter(function(s){ return oncekiMi(s) === !!onceki; }).forEach(function(s){ var k = s.kuyu || "—"; if(!grup[k]){ grup[k] = []; sira.push(k); } grup[k].push(s); });
   sira.sort(function(a, c){ return a.localeCompare(c, "tr", {numeric:true}); });
   return sira.map(function(k){
     var l = grup[k].slice().sort(satirSira), sd = l.filter(function(s){ return s.tur === "sondaj"; });
@@ -381,19 +399,38 @@ function kuyuGruplari(){
             yok:l.filter(fiyatsiz).length, duz:l.filter(function(s){ return s.kaynak === "duzeltme"; }).length};
   });
 }
-function kuyuTablosu(yaz){
-  var gl = kuyuGruplari();
+function kuyuTablosu(yaz, onceki){
+  var gl = kuyuGruplari(onceki), on = onceki ? 'o:' : '';
   if(!gl.length) return '<div class="hk-bos">Bu ay hakedişe giren kayıt yok.</div>';
-  var h = '<div class="hk-kay"><table class="hk-t genis" id="hk-kuyular"><thead><tr><th>Kuyu · kalem</th><th class="n">M\'den – m\'ye</th><th class="n">Miktar</th><th class="n">Birim fiyat</th><th class="n">Tutar (' + para() + ')</th><th></th></tr></thead><tbody>';
+  var h = '<div class="hk-kay"><table class="hk-t genis" id="' + (onceki ? 'hk-onceki' : 'hk-kuyular') + '"><thead><tr><th>Kuyu · kalem</th><th class="n">M\'den – m\'ye</th><th class="n">Miktar</th><th class="n">Birim fiyat</th><th class="n">Tutar (' + para() + ')</th><th></th></tr></thead><tbody>';
   gl.forEach(function(g){
-    var ac = !!KUYU_ACIK[g.kod] || (ACIK && ACIK.tur === "duzelt" && g.satir.some(function(s){ return s.anahtar === ACIK.anahtar; }));
-    h += '<tr class="kuyu' + (ac ? " acik" : "") + '" data-kuyu="' + esc(g.kod) + '" tabindex="0" role="button" aria-expanded="' + ac + '"><td>' + esc(g.kod) +
+    var ac = !!KUYU_ACIK[on + g.kod] || (ACIK && ACIK.tur === "duzelt" && g.satir.some(function(s){ return s.anahtar === ACIK.anahtar; }));
+    h += '<tr class="kuyu' + (ac ? " acik" : "") + '" data-kuyu="' + esc(on + g.kod) + '" tabindex="0" role="button" aria-expanded="' + ac + '"><td>' + esc(g.kod) +
       (g.yok ? ' <span class="hk-p">' + g.yok + ' kalemin fiyatı yok</span>' : '') + (g.duz ? ' <span class="hk-p uy">' + g.duz + ' düzeltme</span>' : '') + '</td>' +
       '<td class="n"><span class="m">' + (g.bas != null ? mik(g.bas) + " – " + mik(g.bit) : "") + '</span></td><td class="n">' + mik(g.metre) + ' m</td><td></td><td class="n">' + tl(g.tutar) + '</td><td></td></tr>';
     if(ac) g.satir.forEach(function(s){ h += satirTr(s, yaz); });
   });
   h += '<tr class="top"><td>' + gl.length + ' kuyu</td><td></td><td class="n">' + mik(gl.reduce(function(a, g){ return a + g.metre; }, 0)) + ' m</td><td></td><td class="n">' + tl(gl.reduce(function(a, g){ return a + g.tutar; }, 0)) + '</td><td></td></tr>';
   return h + '</tbody></table></div>';
+}
+
+/* ---------- sürüm 87 · 217: işveren onayı bekleyen vardiyalar ---------- */
+var VARD_AD = {gunduz:"Gündüz", gece:"Gece"}, ON_DUR = {bekliyor:["bek", "Onay bekliyor"], itiraz:["itz", "İtiraz edildi"], yonetici:["yon", "Yönetici onayı bekliyor"]};
+function onayTablosu(yaz){
+  var l = D.onay_bekleyen || [], of = ortFiyat(), ist = D.istek, iste = l.some(function(x){ return x.durum !== "yonetici"; });
+  var h = '<div class="hk-kay"><table class="hk-t genis" id="hk-onay-t"><thead><tr><th>Gün</th><th>Kuyu</th><th>Vardiya</th><th class="n">Metre</th><th class="n">Yaklaşık tutar</th><th>Durum</th><th>Son yazışma</th></tr></thead><tbody>';
+  l.forEach(function(x){
+    var d = ON_DUR[x.durum] || ON_DUR.bekliyor, son = x.son;
+    h += '<tr class="on-' + d[0] + '" data-vardiya="' + esc(x.id) + '"><td>' + trG(x.gun) + (x.onceki ? ' <span class="hk-p hk-oa">önceki ay</span>' : '') + '</td><td><b>' + esc(x.kuyu || "") + '</b><small>' + esc(x.kule || "") + '</small></td>' +
+      '<td>' + (VARD_AD[x.vardiya] || x.vardiya) + '</td><td class="n">' + mik(x.metre) + ' m</td><td class="n">' + (of != null ? tl(Number(x.metre) * of, 0) : '—') + '</td>' +
+      '<td><span class="hk-od ' + d[0] + '">' + d[1] + '</span>' + (x.aciklama ? '<small>' + esc(x.aciklama) + '</small>' : '') + '</td>' +
+      '<td class="son">' + (son ? '<b>' + esc(son.yazan || "") + ':</b> “' + esc(son.metin || "") + '”' + '<small>' + trZ(son.zaman) + '</small>' : '<span class="soluk">—</span>') + '</td></tr>';
+  });
+  var tm = topla(l, "metre");
+  h += '<tr class="top"><td colspan="3">' + l.length + ' vardiya</td><td class="n">' + mik(tm) + ' m</td><td class="n">' + (of != null ? tl(tm * of, 0) : '') + '</td><td colspan="2"></td></tr></tbody></table></div>';
+  h += '<div class="hk-onay-alt">' + (ist ? '<span class="soluk">Son istek: ' + trZ(ist.zaman) + (ist.kim ? ' · ' + esc(ist.kim) : '') + ' · ' + ist.n + ' vardiya</span>' : '<span class="soluk">Henüz onay istenmedi.</span>') +
+    '<span class="bos"></span>' + (yaz && iste ? '<button type="button" class="btn sm" data-is="onay-iste">İşverenden onay iste</button>' : '') + '</div>';
+  return h;
 }
 
 /* ---------- ek kalemler · kesintiler ---------- */
@@ -507,6 +544,8 @@ function ciz(){
   h += '<section class="card hk-bol"><header><h3>Yapılan iş · kalem özeti</h3><small>bütün kuyuların toplamı</small></header>' + ozetTablosu() + '</section>';
   h += '<section class="card hk-bol"><header><h3>Kuyu kuyu döküm</h3><small>kuyuya tıklayınca satırları açılır' + (yaz ? ' · miktar ✎ ile notla düzeltilir' : '') + '</small><span class="bos"></span>' +
     (gl.length ? '<button type="button" class="btn gh sm" data-is="kuyu-hepsi">' + (hepAcik ? 'Hepsini kapat' : 'Hepsini aç') + '</button>' : '') + '</header>' + kuyuTablosu(yaz) + '</section>';
+  if(kuyuGruplari(true).length) h += '<section class="card hk-bol"><header><h3>Önceki aylardan onaylanan vardiyalar</h3><small>o ayın hakedişi kesildikten sonra işverenin onayladığı vardiyalar; bu hakedişe ayrı satırla girer</small></header>' + kuyuTablosu(yaz, true) + '</section>';
+  if(D.durum === "taslak" && (D.onay_bekleyen || []).length) h += '<section class="card hk-bol" id="hk-onay"><header><h3>İşveren onayı bekleyen vardiyalar</h3><small>onaylanmadıkça hakedişe girmez · onaylanınca bu hakedişe, kesildiyse bir sonrakine girer</small></header>' + onayTablosu(yaz) + '</section>';
   h += '<section class="card hk-bol"><header><h3>Ek kalemler ve ek işler</h3><small>kendiliğinden hesaplanmayanlar</small><span class="bos"></span>' +
     (yaz && (ekSatirlar().length || (ACIK && ACIK.tur === "satir")) ? '<button type="button" class="btn gh sm" data-is="satir-ac">+ Satır ekle</button>' : '') + '</header>' + ekTablosu(yaz) + '</section>';
   h += '<section class="card hk-bol"><header><h3>Kesintiler</h3><small>net ödenecekten düşülür</small><span class="bos"></span>' +
@@ -578,6 +617,10 @@ function dokum(){
     h += '<tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mik(g.metre) + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
     g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + (x.birim_fiyat == null ? ' (fiyat yok)' : '') + '</td><td class="n">' + (x.m_bas != null ? mik(x.m_bas) : '') + '</td><td class="n">' + (x.m_bit != null ? mik(x.m_bit) : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
   });
+  var og = kuyuGruplari(true);
+  if(og.length){ h += '<tr class="kuyu"><td colspan="7">Önceki aylardan onaylanan vardiyalar</td></tr>';
+    og.forEach(function(g){ h += '<tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mik(g.metre) + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
+      g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + '</td><td class="n">' + (x.m_bas != null ? mik(x.m_bas) : '') + '</td><td class="n">' + (x.m_bit != null ? mik(x.m_bit) : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; }); }); }
   h += '</tbody></table>';
   h += '<div class="imza"><div>Yüklenici<br><b>' + esc(s.unvan || "") + '</b></div><div>İşveren<br><b>' + esc(p.isveren || "") + '</b></div></div>';
   $("#hk-dokum").innerHTML = h;
@@ -602,6 +645,8 @@ function excel(){
     var b3 = [["Kuyu", "Kalem", "M'den", "M'ye", "Miktar", "Birim", "Birim fiyat", "Tutar", "Not"]];
     kuyuGruplari().forEach(function(g){ g.satir.forEach(function(x){ b3.push([g.kod, kalemDuz(x), x.m_bas != null ? Number(x.m_bas) : "", x.m_bit != null ? Number(x.m_bit) : "", Number(x.miktar), birimAd(x.birim),
       x.birim_fiyat == null ? "" : Number(x.birim_fiyat), Number(x.tutar || 0), x.aciklama || ""]); }); });
+    kuyuGruplari(true).forEach(function(g){ g.satir.forEach(function(x){ b3.push([g.kod + " (önceki ay)", kalemDuz(x), x.m_bas != null ? Number(x.m_bas) : "", x.m_bit != null ? Number(x.m_bit) : "", Number(x.miktar), birimAd(x.birim),
+      x.birim_fiyat == null ? "" : Number(x.birim_fiyat), Number(x.tutar || 0), "Önceki aylardan onaylanan vardiyalar"]); }); });
     ekSatirlar().forEach(function(x){ b3.push([x.kuyu || "", duz(x.etiket), "", "", Number(x.miktar), birimAd(x.birim), Number(x.birim_fiyat), Number(x.tutar || 0), x.aciklama || ""]); });
     kesSatirlar().forEach(function(x){ b3.push(["", "Kesinti: " + kesAd(x), "", "", 1, "TL", Number(x.birim_fiyat), -Number(x.tutar || 0), x.aciklama || ""]); });
     var wb = XLSX.utils.book_new();
@@ -633,6 +678,7 @@ document.addEventListener("click", function(e){
   var b = t.closest("[data-is]"); if(!b || !D) return;
   var is = b.dataset.is, pa = {p_proje:PID, p_ay:ayStr() + "-01", p_grup:GRUP};
   if(is === "vazgec"){ ACIK = null; ciz(); return; }
+  if(is === "onay-iste"){ cagir("hakedis_onay_iste", pa, b).then(function(ok){ if(ok) setTimeout(function(){ edMsg("İstek işveren panelinde görünüyor.", "ok"); }, 600); }); return; }
   if(is === "kuyu-hepsi"){ var gl = kuyuGruplari(), hep = gl.every(function(g){ return KUYU_ACIK[g.kod]; }); KUYU_ACIK = {}; if(!hep) gl.forEach(function(g){ KUYU_ACIK[g.kod] = 1; }); ciz(); return; }
   if(is === "satir-ac"){ ACIK = {tur:"satir"}; ciz(); return; }
   if(is === "kes-ac" && b.closest(".hk-bol")){ ACIK = {tur:"kesinti"}; ciz(); return; }

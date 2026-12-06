@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "86";
+var SURUM = "88";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -211,6 +211,9 @@ var SAYFALAR = [
      Kuyular'da); Şirket performansı Analizler › Kârlılık sekmesi oldu.
      santiyeler.html ve sirket.html yalnız yönlendiriyor. */
   {k:"analiz", d:"analiz.html", ad:"Analizler", i:"grafik", g:"Analizler", yetki:"santiyeler"},
+  /* Sürüm 87 · Kurumsal modül (219): proje bütçesi, gerçekleşen, tahmin, kule kıyası, makine maliyeti.
+     Yalnız kurumsal modülü açık firmada (my_access sayfalar.butce); yönetici, mali işler, patron. */
+  {k:"butce", d:"butce.html", ad:"Bütçe", i:"para", g:"Analizler"},
   /* Sürüm 73 · 144. dosya: Günlük rapor'un altındaki bölümler
      "Şantiye ayrıntısı" sekmesine taşınmıştı. Sürüm 76'da içeriği
      Analiz'in sekmelerine dağıldı (vardiya dökümü → Üretim, kuyu kesiti
@@ -248,11 +251,14 @@ var SAYFALAR = [
 
   /* Sürüm 83: yönetici de açar (işverenin gördüğünün önizlemesi; page_access SQL 110).
      İşveren kullanıcısında yan menü zaten yok. */
-  {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"}
+  {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"},
+  /* Sürüm 88 · Kurumsal (220): holding kullanıcısı — grubun şirketleri tek ekranda, salt okunur */
+  {k:"holding",  d:"holding.html",   ad:"Holding",            i:"grafik", g:"Holding"}
 ];
 /* Sürüm 83: "İşveren Paneli" Analizler'in hemen altında, kendi tek satırlık grubu
    (adıyla aynı olduğu için başlığı yazılmaz). */
-var GRUP_SIRA = ["Günlük","Ay sonu","Finans","Teklifler","Analizler","İşveren Paneli",
+/* Sürüm 88: "Holding" en üstte — holding üyesi için grubun bütün resmi önce gelir. */
+var GRUP_SIRA = ["Holding","Günlük","Ay sonu","Finans","Teklifler","Analizler","İşveren Paneli",
                  "Kayıtlar","Ayarlar","Raporlarım"];
 
 /* ---------- durum ---------- */
@@ -401,25 +407,58 @@ function girisEkrani(hata){
       ? '<h2>Giriş · Sign in</h2>' +
         '<input id="gr-mail" type="email" placeholder="E-posta · Email" autocomplete="username">' +
         '<input id="gr-pass" type="password" placeholder="Parola · Password" autocomplete="current-password">' +
-        '<button class="btn" id="gr-btn" type="button">Giriş yap · Sign in</button>'
+        '<button class="btn" id="gr-btn" type="button">Giriş yap · Sign in</button>' +
+        '<button class="btn gh" id="gr-sso" type="button">Şirket hesabıyla giriş · Company sign-in</button>'
       : '<h2>Giriş</h2>' +
         '<input id="gr-mail" type="email" placeholder="E-posta" autocomplete="username">' +
         '<input id="gr-pass" type="password" placeholder="Parola" autocomplete="current-password">' +
-        '<button class="btn" id="gr-btn" type="button">Giriş yap</button>') +
+        '<button class="btn" id="gr-btn" type="button">Giriş yap</button>' +
+        /* Sürüm 88 · 223: şirketin Microsoft / Google / SAML hesabıyla giriş */
+        '<button class="btn gh" id="gr-sso" type="button">Şirket hesabıyla giriş</button>') +
     '<div id="gr-msg"></div></div>');
   if(hata) msg($("#gr-msg"), esc(hata), "err");
   var dene = function(){
     var e = $("#gr-mail").value.trim(), p = $("#gr-pass").value;
     if(!e || !p){ msg($("#gr-msg"), "E-posta ve parola gerekli.", "err"); return; }
     msg($("#gr-msg"), "Kontrol ediliyor…");
+    /* Sürüm 88: alan adı şirket hesabıyla girmeyi zorunlu tutuyorsa parola denenmez */
+    Promise.resolve(sb.rpc("sso_bul", {p_eposta:e})).then(function(s){ return (s && !s.error && s.data) || {}; }, function(){ return {}; }).then(function(s){
+    if(s.sso && s.zorunlu){ ssoGiris(e, true); return; }
     sb.auth.signInWithPassword({email:e, password:p}).then(function(r){
       if(r.error){ msg($("#gr-msg"), esc(r.error.message), "err"); return; }
       OTURUM = (r.data && r.data.user) || {email:e};
       yetkiAl();
     }).catch(function(x){ msg($("#gr-msg"), esc(String(x && x.message || x)), "err"); });
+    });
   };
   $("#gr-btn").addEventListener("click", dene);
+  $("#gr-sso").addEventListener("click", function(){ ssoGiris($("#gr-mail").value.trim(), false); });
   $("#gr-pass").addEventListener("keydown", function(e){ if(e.key === "Enter") dene(); });
+}
+
+/* ============================================================
+   ŞİRKET HESABIYLA GİRİŞ — sürüm 88 · 223
+   E-postanın alan adı Ayarlar › Kurumsal'da tanımlıysa (sso_bul) şirketin kimlik
+   sağlayıcısına gider: SAML → signInWithSSO({domain}), Microsoft → azure, Google → google.
+   Dönüşte oturum açılır; kişinin kaydı yoksa sso_profil_olustur ilk kaydı açar.
+   ============================================================ */
+function ssoGiris(eposta, zorunlu){
+  var m = $("#gr-msg");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(eposta || "")){ msg(m, "Önce iş e-postanızı yazın.", "err"); var x = $("#gr-mail"); if(x) x.focus(); return; }
+  msg(m, "Şirketiniz soruluyor…");
+  Promise.resolve(sb.rpc("sso_bul", {p_eposta:eposta})).then(function(r){
+    var d = (r && !r.error && r.data) || {};
+    if(!d.sso){ msg(m, "Bu e-posta için şirket hesabıyla giriş tanımlı değil; parolanızla girin.", "warn"); return; }
+    msg(m, (zorunlu ? "Bu şirkette giriş şirket hesabıyla yapılır. " : "") + "Şirketinizin giriş sayfasına yönlendiriliyorsunuz…", "ok");
+    var don = location.href.split("#")[0];
+    var is = d.tur === "saml"
+      ? sb.auth.signInWithSSO({domain:d.alan, options:{redirectTo:don}})
+      : sb.auth.signInWithOAuth({provider:d.tur, options:{redirectTo:don, scopes:"email", queryParams:{login_hint:eposta}}});
+    Promise.resolve(is).then(function(x){
+      if(x && x.error){ msg(m, esc(x.error.message), "err"); return; }
+      if(x && x.data && x.data.url) location.href = x.data.url;
+    });
+  });
 }
 
 /* Kullanicinin GERCEKTEN acabilecegi ilk sayfa. Reddetme ekranindaki
@@ -753,6 +792,7 @@ function ustAraclarKur(){
 
 function ustKur(){
   ustAraclarKur();
+  sirketSecKur();
   $("#sp-ad").textContent    = erisim.kullanici || "";
   /* Firma adı 24 Kasım'da yan barın üstünden buraya taşındı; sol üst
      artık ürünün yeri. İŞVEREN hesabında firma adı YAZILMIYOR: ona
@@ -783,6 +823,26 @@ function ustKur(){
      ayar olarak döner. */
 }
 
+/* Sürüm 88 · 220: birden çok şirkete giren (holding) kullanıcıda üst çubukta şirket seçimi.
+   Başka şirkette rol "Patron"dur (yalnız görür); kendi şirketine dönünce kendi rolü geri gelir. */
+function sirketSecKur(){
+  var l = (erisim && erisim.sirketler) || [], ust = $("#sp-ust");
+  var eski = $("#sp-sirket"); if(eski) eski.remove();
+  if(!ust || l.length < 2) return;
+  var sel = document.createElement("select");
+  sel.id = "sp-sirket"; sel.className = "sp-sirket"; sel.setAttribute("aria-label", "Şirket değiştir");
+  sel.innerHTML = l.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.simdiki ? ' selected' : '') + '>' + esc(x.ad) + '</option>'; }).join("");
+  ust.parentNode.insertBefore(sel, ust);
+  sel.addEventListener("change", function(){
+    sel.disabled = true;
+    Promise.resolve(sb.rpc("sirket_degistir", {p_tenant:sel.value})).then(function(r){
+      if(r.error){ sel.disabled = false; sel.title = r.error.message; sel.classList.add("hata"); return; }
+      try{ localStorage.removeItem("sp_proje"); }catch(e){}
+      location.href = AYAR.sayfa === "holding" ? "holding.html" : "panel.html";
+    });
+  });
+}
+
 /* ---------- açılış zinciri ---------- */
 function yetkiAl(){
   temizle();
@@ -793,6 +853,22 @@ function yetkiAl(){
        bölümler (app.css'te body.stoksuz) görünmez. Bilgi yoksa (79. adım
        kurulu değil) açık sayılır — bugünkü davranış. */
     if(document.body) document.body.classList.toggle("stoksuz", erisim.stok === false);
+    /* Sürüm 88: şirket hesabıyla ilk giriş — kayıt yoksa bir kez açmayı dener */
+    if(!erisim.kullanici && !erisim.rol && !yetkiAl.sso){
+      yetkiAl.sso = true;
+      Promise.resolve(sb.rpc("sso_profil_olustur")).then(function(k){
+        if(k && !k.error && k.data && k.data.olusturuldu){ yetkiAl(); return; }
+        uyariEkrani("Hesap tanımlı değil", "Bu kullanıcı için firma profili oluşturulmamış. " +
+          esc((k && k.data && k.data.sebep) || "Yöneticinizden hesabınızı tanımlamasını isteyin."));
+      }, function(){ uyariEkrani("Hesap tanımlı değil", "Yöneticinizden hesabınızı tanımlamasını isteyin."); });
+      return;
+    }
+    if(erisim.sso_gerekli){
+      uyariEkrani("Şirket hesabıyla giriş gerekli",
+        "Şirketiniz bu panele <b>şirket hesabıyla</b> (Microsoft, Google ya da şirketin giriş sayfası) girilmesini istiyor. " +
+        "Parolayla açılan oturum veriye ulaşamaz. Çıkış yapıp giriş ekranında <b>Şirket hesabıyla giriş</b>'e basın.");
+      return;
+    }
     if(!erisim.kullanici && !erisim.rol){
       uyariEkrani("Hesap tanımlı değil",
         "Bu kullanıcı için firma profili oluşturulmamış. Yöneticinizden hesabınızı tanımlamasını isteyin.");

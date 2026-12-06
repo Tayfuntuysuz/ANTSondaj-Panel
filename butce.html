@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>/* yazı boyutu sayfa boyanmadan önce */
+try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");
+if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collarlog · Bütçe</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="logo/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="logo/png/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16212A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=88">
+<style>
+/* ============================================================
+   BÜTÇE · Kurumsal modül · sürüm 87 (219, 224)
+   Tayfun: "Kalem kalem olsun." · "Amortisman ve iç kira seçilebilsin."
+   "Yönetici, mali işler, patron hepsi." · "Bu iş ayrı bir paket olsun."
+   Proje bütçesi kalem kalem (isteğe bağlı aylara dağıtım), gerçekleşen,
+   tamamlanma tahmini, sapma uyarısı, kule kıyası ve makine maliyeti.
+   Gerçekleşen: Analizler › Maliyet ile aynı kaynaklar + makinenin kendi maliyeti.
+   ============================================================ */
+.bt-ust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bt-ust .bos{flex:1}
+.bt-ust select{width:auto;max-width:320px;flex:0 0 auto}
+.bt-kutu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.bt-kutu .k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.bt-kutu .k span{display:block;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.bt-kutu .k b{display:block;font-size:calc(var(--yazi, 14px) * 1.6);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.bt-kutu .k i{font-style:normal;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.86)}
+.bt-kutu .k.ana{background:var(--navy, #10243a);border-color:var(--navy, #10243a);color:#fff}
+.bt-kutu .k.ana span,.bt-kutu .k.ana i{color:rgba(255,255,255,.72)}
+.bt-kutu .k.kotu b{color:var(--bad)} .bt-kutu .k.iyi b{color:var(--good)}
+.bt-bol{margin-bottom:12px;padding:0;overflow:hidden}
+.bt-bol > header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.bt-bol > header h3{margin:0;font-size:calc(var(--yazi, 14px) * 1.07)}
+.bt-bol > header small{color:var(--ink-3)} .bt-bol > header .bos{flex:1}
+.bt-t{width:100%;border-collapse:collapse;font-size:calc(var(--yazi, 14px) * 0.964)}
+.bt-t th{font-size:calc(var(--yazi, 14px) * 0.75);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:start;padding:8px 12px;background:var(--card-2);white-space:nowrap}
+.bt-t td{padding:9px 12px;border-top:1px solid var(--line-soft);vertical-align:middle;text-align:start;white-space:normal}
+.bt-t .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bt-t tr.top td{font-weight:700;border-top:2px solid var(--ink)}
+.bt-t td small{display:block;color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.82)}
+.bt-t input{width:130px;text-align:end;padding:5px 8px;min-height:0}
+.bt-t select{width:auto;padding:5px 8px;min-height:0}
+.bt-t input[type=date]{width:150px;text-align:start}
+.bt-cubuk{position:relative;height:8px;border-radius:4px;background:var(--line-soft);overflow:hidden;min-width:90px}
+.bt-cubuk i{position:absolute;inset:0 auto 0 0;background:var(--accent)} .bt-cubuk i.asti{background:var(--bad)} .bt-cubuk i.yak{background:var(--warn)}
+.bt-uy{padding:0}
+.bt-uy .u{display:grid;grid-template-columns:10px 1fr auto;gap:4px 12px;align-items:start;padding:10px 16px;border-top:1px solid var(--line)}
+.bt-uy .u:first-of-type{border-top:0}
+.bt-uy .u::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn);margin-top:.5em}
+.bt-uy .u.kotu::before{background:var(--bad)} .bt-uy .u.iyi::before{background:var(--good)}
+.bt-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card-2)}
+.bt-ed .field{margin:0}
+.bt-alt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line)}
+.bt-alt .bos{flex:1}
+.bt-bos{padding:18px 16px;color:var(--ink-3)}
+.bt-kay{overflow-x:auto}
+.soluk{color:var(--ink-3)}
+.bt-p{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--card-2);color:var(--ink-3);white-space:nowrap}
+.bt-p.ok{background:var(--good-soft,#e4f3ea);color:var(--good)} .bt-p.uy{background:var(--warn-soft);color:var(--warn)}
+@media (max-width:760px){ .bt-t input{width:96px} }
+</style>
+</head>
+<body>
+
+<div id="sp-icerik">
+  <div id="scr-main">
+    <div class="bt-ust">
+      <select id="bt-proje" class="sel" aria-label="Şantiye"></select>
+      <span class="bos"></span>
+      <span class="hint" id="bt-donem"></span>
+    </div>
+    <div id="bt-msg" role="status"></div>
+    <div id="bt-govde"></div>
+    <section class="card bt-bol" id="bt-makine-bol">
+      <header><h3>Makine maliyeti</h3><small>kulenin kendi maliyeti · amortisman ya da günlük iç kira · kulenin şantiyede vardiyası olan her gün için yazılır</small></header>
+      <div id="bt-makine"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app-shell.js?v=88"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+function msg(el, t, k){ if(el) el.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
+function tl(x, n){ return Number(x || 0).toLocaleString("tr-TR", {minimumFractionDigits:n == null ? 0 : n, maximumFractionDigits:n == null ? 0 : n}); }
+function mik(x){ return Number(x || 0).toLocaleString("tr-TR", {maximumFractionDigits:1}); }
+function yuz(x){ return x == null || !isFinite(x) ? "—" : "%" + Number(x).toLocaleString("tr-TR", {maximumFractionDigits:0}); }
+function trG(d){ if(!d) return ""; var p = String(d).slice(0, 10).split("-"); return p[2] + "." + p[1] + "." + p[0]; }
+function sayi(v){ v = String(v == null ? "" : v).trim().replace(",", "."); return v === "" ? null : Number(v); }
+function giris(x){ return x == null ? "" : String(x); }
+var AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function ayAd(a){ return AYLAR[Number(String(a).slice(5, 7)) - 1] + " " + String(a).slice(0, 4); }
+var KALEM = [["iscilik","İşçilik","puantaj × ücret × işveren katsayısı · personel harcamaları"],
+  ["yakit","Yakıt","mazot girişleri · yakıt harcamaları"],
+  ["makine","Makine","kulenin amortismanı ya da iç kirası · makine kiralama"],
+  ["matkap","Matkap","matkap, kron, karotiyer, tij harcamaları"],
+  ["malzeme","Malzeme","muhafaza, bentonit, sarf, çimento, karot kutusu"],
+  ["bakim","Bakım ve yedek parça","yağ, filtre, yedek parça, bakım-onarım"],
+  ["genel","Genel gider","öteki harcamalar · merkez ofis payı"]];
+var sb, PID = null, B = null, G = null, M = null, DUZ = false, AYLI = false, MK_AC = null;
+
+function yukle(){
+  PID = $("#bt-proje").value; if(!PID) return;
+  $("#bt-govde").innerHTML = '<div class="bt-bos">Yükleniyor…</div>';
+  Promise.all([sb.rpc("butce_oku", {p_proje:PID}), sb.rpc("butce_durumu", {p_proje:PID})]).then(function(c){
+    if(c[0].error || c[1].error){ msg($("#bt-msg"), esc((c[0].error || c[1].error).message), "err"); $("#bt-govde").innerHTML = ""; return; }
+    if($("#bt-proje").value !== PID) return;
+    B = c[0].data; G = c[1].data; msg($("#bt-msg"), "");
+    AYLI = (B.aylar || []).length > 0;
+    ciz();
+  });
+}
+function makineYukle(){
+  sb.rpc("makine_maliyetleri").then(function(r){
+    if(r.error){ $("#bt-makine").innerHTML = '<div class="bt-bos">' + esc(r.error.message) + '</div>'; return; }
+    M = r.data; makineCiz();
+  });
+}
+/* ---------- hesap ---------- */
+function toplamlar(){
+  var k = G.kalemler || {}, bt = 0, gr = 0;
+  KALEM.forEach(function(x){ var o = k[x[0]] || {}; bt += Number(o.butce || 0); gr += Number(o.gercek || 0); });
+  var hm = Number(G.hedef_metre || 0), m = Number(G.metre || 0);
+  var oran = hm > 0 && m > 0 ? hm / m : null;   // gerçekleşeni metreye göre sona taşı
+  return {butce:bt, gercek:gr, oran:oran, tahmin:oran ? gr * oran : null, hm:hm, m:m};
+}
+/* ---------- çizim ---------- */
+function ciz(){
+  var t = toplamlar(), yaz = B.yazabilir, h = "";
+  $("#bt-donem").textContent = "Gerçekleşen: " + trG(G.bas) + " – " + trG(G.bit);
+  var sap = t.tahmin != null && t.butce > 0 ? (t.tahmin - t.butce) / t.butce * 100 : null;
+  h += '<div class="bt-kutu" id="bt-kutu">' +
+    '<div class="k ana"><span>Bütçe</span><b>' + (t.butce ? tl(t.butce) + ' TL' : '—') + '</b><i>' + (B.var ? (t.hm ? 'hedef ' + mik(t.hm) + ' m' : 'hedef metre yok') : 'bütçe girilmedi') + '</i></div>' +
+    '<div class="k"><span>Gerçekleşen</span><b>' + tl(t.gercek) + ' TL</b><i>' + (t.butce ? yuz(t.gercek / t.butce * 100) + ' harcandı' : 'bütçe yok') + '</i></div>' +
+    '<div class="k"><span>Delinen</span><b>' + mik(t.m) + ' m</b><i>' + (t.hm ? yuz(t.m / t.hm * 100) + ' / ' + mik(t.hm) + ' m' : 'hedef metre yok') +
+      (t.m > 0 ? ' · ' + tl(t.gercek / t.m) + ' TL/m' : '') + '</i></div>' +
+    '<div class="k' + (sap == null ? '' : sap > 5 ? ' kotu' : ' iyi') + '"><span>Bitince (tahmin)</span><b>' + (t.tahmin != null ? tl(t.tahmin) + ' TL' : '—') + '</b><i>' +
+      (sap == null ? 'hedef metre ve delgi gerekli' : (sap > 0 ? 'bütçeyi %' + mik(sap) + ' aşacak' : 'bütçenin %' + mik(-sap) + ' altında')) + '</i></div></div>';
+  h += uyarilar(t);
+  /* kalem kalem */
+  h += '<section class="card bt-bol" id="bt-kalem-bol"><header><h3>Kalem kalem</h3><small>bütçe ↔ gerçekleşen' + (t.oran ? ' · tahmin: bugünkü metre başı harcama × hedef metre' : '') + '</small><span class="bos"></span>' +
+    (yaz && !DUZ ? '<button type="button" class="btn gh sm" data-is="duzenle">' + (B.var ? 'Bütçeyi düzenle' : 'Bütçe gir') + '</button>' : '') + '</header>';
+  if(DUZ) h += duzenForm();
+  h += '<div class="bt-kay"><table class="bt-t" id="bt-kalem"><thead><tr><th>Kalem</th><th class="n">Bütçe</th><th class="n">Gerçekleşen</th><th style="width:16%"></th><th class="n">Bitince (tahmin)</th><th class="n">Fark</th></tr></thead><tbody>';
+  KALEM.forEach(function(x){
+    var o = (G.kalemler || {})[x[0]] || {}, bt = o.butce == null ? null : Number(o.butce), gr = Number(o.gercek || 0);
+    var th = t.oran ? gr * t.oran : null, fark = bt != null && th != null ? bt - th : null, p = bt ? gr / bt * 100 : null;
+    var ed = DUZ ? '<input data-k="' + x[0] + '" type="number" step="any" min="0" value="' + giris(((B.kalemler || {})[x[0]])) + '" aria-label="' + x[1] + ' bütçesi">' : (bt != null ? tl(bt) : '<span class="soluk">—</span>');
+    h += '<tr data-kalem="' + x[0] + '"><td><b>' + x[1] + '</b><small>' + x[2] + '</small></td><td class="n">' + ed + '</td><td class="n">' + tl(gr) + '</td>' +
+      '<td>' + (p != null ? '<div class="bt-cubuk" title="' + yuz(p) + '"><i class="' + (p > 100 ? 'asti' : th != null && bt && th > bt ? 'yak' : '') + '" style="width:' + Math.min(p, 100) + '%"></i></div>' : '') + '</td>' +
+      '<td class="n">' + (th != null ? tl(th) : '—') + '</td><td class="n' + (fark != null && fark < 0 ? '" style="color:var(--bad)' : '') + '">' + (fark != null ? (fark < 0 ? '− ' : '') + tl(Math.abs(fark)) : '—') + '</td></tr>';
+  });
+  h += '<tr class="top"><td>Toplam</td><td class="n">' + (t.butce ? tl(t.butce) : '—') + '</td><td class="n">' + tl(t.gercek) + '</td><td></td><td class="n">' + (t.tahmin != null ? tl(t.tahmin) : '—') + '</td>' +
+    '<td class="n">' + (t.tahmin != null && t.butce ? (t.butce - t.tahmin < 0 ? '− ' : '') + tl(Math.abs(t.butce - t.tahmin)) : '—') + '</td></tr></tbody></table></div>';
+  if(DUZ) h += '<div class="bt-alt"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bt-ayli"' + (AYLI ? ' checked' : '') + '> Aylara dağıt (isteğe bağlı)</label><span class="bos"></span>' +
+    '<button type="button" class="btn gh sm" data-is="vazgec">Vazgeç</button><button type="button" class="btn sm" data-is="kaydet">Kaydet</button></div><div id="bt-ed-msg"></div>';
+  h += '</section>';
+  /* aylar */
+  if(DUZ && AYLI) h += ayForm();
+  h += aylik();
+  h += kuleTablo();
+  if(B.guncellendi) h += '<div class="hint" style="margin:4px 2px 14px">Bütçe son ' + trG(B.guncellendi) + (B.guncelleyen ? ' · ' + esc(B.guncelleyen) : '') + ' güncelledi.' + (B.aciklama ? ' Not: ' + esc(B.aciklama) : '') + '</div>';
+  $("#bt-govde").innerHTML = h;
+}
+function uyarilar(t){
+  var l = [], k = G.kalemler || {};
+  if(!B.var) l.push(["", "<b>Bu şantiyenin bütçesi girilmemiş.</b> Gerçekleşen görünüyor; bütçe girilince sapma ve tahmin hesaplanır.", ""]);
+  else if(!t.hm) l.push(["", "<b>Hedef metre girilmemiş.</b> Tamamlanma tahmini için gerekli.", ""]);
+  KALEM.forEach(function(x){
+    var o = k[x[0]] || {}, bt = Number(o.butce || 0), gr = Number(o.gercek || 0);
+    if(bt > 0 && gr > bt) l.push(["kotu", "<b>" + x[1] + " bütçesi aşıldı:</b> " + tl(gr) + " / " + tl(bt) + " TL (" + yuz(gr / bt * 100) + ").", ""]);
+    else if(bt > 0 && t.oran && gr * t.oran > bt * 1.05) l.push(["", "<b>" + x[1] + " bütçeyi aşacak:</b> bu hızla bitince ~" + tl(gr * t.oran) + " TL (bütçe " + tl(bt) + ").", ""]);
+  });
+  if(G.butce_bas && G.butce_bit && t.hm){
+    var top = (new Date(G.butce_bit) - new Date(G.butce_bas)) / 864e5 + 1, gec = (new Date(G.bit) - new Date(G.butce_bas)) / 864e5 + 1;
+    var zp = Math.max(Math.min(gec / top * 100, 100), 0), mp = t.m / t.hm * 100;
+    if(zp - mp > 10) l.push(["", "<b>Delgi takvimin gerisinde:</b> sürenin " + yuz(zp) + "'i geçti, metrenin " + yuz(mp) + "'i delindi.", ""]);
+  }
+  if((G.makinesi_eksik || []).length) l.push(["", "<b>" + G.makinesi_eksik.length + " kulenin makine maliyeti girilmemiş</b> (" + G.makinesi_eksik.map(esc).join(", ") + "); makine kalemine yalnız kiralama harcaması giriyor.", '<a href="#bt-makine-bol">Gir ↓</a>']);
+  if(!l.length) return "";
+  return '<section class="card bt-bol bt-uy" id="bt-uy">' + l.map(function(x){ return '<div class="u ' + x[0] + '"><span>' + x[1] + '</span>' + (x[2] || '<i></i>') + '</div>'; }).join("") + '</section>';
+}
+function duzenForm(){
+  return '<div class="bt-ed">' +
+    '<div class="field"><label for="bt-hm">Hedef metre</label><input id="bt-hm" type="number" step="any" min="0" value="' + giris(B.hedef_metre) + '"></div>' +
+    '<div class="field"><label for="bt-bas">Bütçe başlangıcı</label><input id="bt-bas" type="date" value="' + esc(B.bas || "") + '"></div>' +
+    '<div class="field"><label for="bt-bit">Bütçe bitişi</label><input id="bt-bit" type="date" value="' + esc(B.bit || "") + '"></div>' +
+    '<div class="field" style="grid-column:span 2"><label for="bt-not">Not</label><input id="bt-not" value="' + esc(B.aciklama || "") + '" maxlength="300" placeholder="ör. 2027 sondaj programı, 12 kuyu"></div></div>';
+}
+function aylarListe(){
+  var bas = $("#bt-bas") ? $("#bt-bas").value : B.bas, bit = $("#bt-bit") ? $("#bt-bit").value : B.bit, l = [];
+  if(!bas || !bit) return (B.aylar || []).map(function(a){ return String(a.ay).slice(0, 7); });
+  var y = Number(bas.slice(0, 4)), m = Number(bas.slice(5, 7)), yb = Number(bit.slice(0, 4)), mb = Number(bit.slice(5, 7)), n = 0;
+  while((y < yb || (y === yb && m <= mb)) && n++ < 60){ l.push(y + "-" + ("0" + m).slice(-2)); m++; if(m > 12){ m = 1; y++; } }
+  return l;
+}
+function ayForm(){
+  var eski = {}; (B.aylar || []).forEach(function(a){ eski[String(a.ay).slice(0, 7)] = a; });
+  var l = aylarListe();
+  var h = '<section class="card bt-bol" id="bt-ay-bol"><header><h3>Aylara dağıtım</h3><small>' + (l.length ? 'bütçe başlangıcından bitişine' : 'önce bütçe başlangıç ve bitişini girin') + '</small></header>';
+  if(!l.length) return h + '</section>';
+  h += '<div class="bt-kay"><table class="bt-t" id="bt-aylar"><thead><tr><th>Ay</th><th class="n">Hedef metre</th>' + KALEM.map(function(x){ return '<th class="n">' + x[1] + '</th>'; }).join("") + '</tr></thead><tbody>';
+  l.forEach(function(a){
+    var e = eski[a] || {kalemler:{}};
+    h += '<tr data-ay="' + a + '"><td><b>' + ayAd(a) + '</b></td><td class="n"><input data-am="metre" type="number" step="any" min="0" value="' + giris(e.metre) + '" style="width:90px"></td>' +
+      KALEM.map(function(x){ return '<td class="n"><input data-am="' + x[0] + '" type="number" step="any" min="0" value="' + giris((e.kalemler || {})[x[0]]) + '" style="width:110px"></td>'; }).join("") + '</tr>';
+  });
+  return h + '</tbody></table></div></section>';
+}
+function aylik(){
+  var l = G.aylar || []; if(!l.length) return "";
+  var h = '<section class="card bt-bol"><header><h3>Ay ay</h3><small>hedef ↔ delinen · bütçe ↔ gerçekleşen</small></header><div class="bt-kay"><table class="bt-t" id="bt-ay"><thead><tr><th>Ay</th><th class="n">Hedef metre</th><th class="n">Delinen</th><th class="n">Bütçe</th><th class="n">Gerçekleşen</th><th class="n">TL / m</th></tr></thead><tbody>';
+  l.forEach(function(a){
+    var gec = a.hedef_metre != null && Number(a.metre) < Number(a.hedef_metre) * 0.9;
+    h += '<tr><td><b>' + ayAd(a.ay) + '</b></td><td class="n">' + (a.hedef_metre != null ? mik(a.hedef_metre) : '<span class="soluk">—</span>') + '</td>' +
+      '<td class="n"' + (gec ? ' style="color:var(--warn)"' : '') + '>' + mik(a.metre) + '</td><td class="n">' + (a.butce != null ? tl(a.butce) : '<span class="soluk">—</span>') + '</td>' +
+      '<td class="n"' + (a.butce != null && Number(a.gercek) > Number(a.butce) ? ' style="color:var(--bad)"' : '') + '>' + tl(a.gercek) + '</td><td class="n">' + (Number(a.metre) > 0 ? tl(a.gercek / a.metre) : '—') + '</td></tr>';
+  });
+  return h + '</tbody></table></div></section>';
+}
+function kuleTablo(){
+  var l = G.kuleler || []; if(!l.length) return "";
+  var h = '<section class="card bt-bol"><header><h3>Kule kıyası</h3><small>bu şantiyede · makinenin kendi maliyeti ve yakıt, metre başına</small></header><div class="bt-kay"><table class="bt-t" id="bt-kule"><thead><tr><th>Kule</th><th class="n">Gün</th><th class="n">Metre</th><th class="n">Makine</th><th class="n">Yakıt</th><th class="n">Litre / m</th><th class="n">TL / m</th></tr></thead><tbody>';
+  var ms = l.filter(function(k){ return k.m_maliyet != null; }).map(function(k){ return Number(k.m_maliyet); }), en = ms.length ? Math.min.apply(null, ms) : null;
+  l.forEach(function(k){
+    h += '<tr><td><b>' + esc(k.kod) + '</b>' + (k.yontem ? '<small>' + (k.yontem === "amortisman" ? "amortisman" : "iç kira") + ' · ' + tl(k.gunluk) + ' TL/gün</small>' : '<small>makine maliyeti yok</small>') + '</td>' +
+      '<td class="n">' + k.gun + '</td><td class="n">' + mik(k.metre) + '</td><td class="n">' + tl(k.makine) + '</td><td class="n">' + tl(k.yakit) + '</td>' +
+      '<td class="n">' + (Number(k.metre) > 0 ? mik(k.litre / k.metre) : '—') + '</td><td class="n"' + (k.m_maliyet != null && k.m_maliyet === en && ms.length > 1 ? ' style="color:var(--good);font-weight:700"' : '') + '>' + (k.m_maliyet != null ? tl(k.m_maliyet) : '—') + '</td></tr>';
+  });
+  return h + '</tbody></table></div></section>';
+}
+function makineCiz(){
+  var l = (M && M.makineler) || [], yaz = M && M.yazabilir;
+  if(!l.length){ $("#bt-makine").innerHTML = '<div class="bt-bos">Tanımlı kule yok.</div>'; return; }
+  var h = '<div class="bt-kay"><table class="bt-t" id="bt-mk"><thead><tr><th>Kule</th><th>Yöntem</th><th class="n">Alış bedeli</th><th>Alış tarihi</th><th class="n">Ömür (yıl)</th><th class="n">Hurda değeri</th><th class="n">İç kira / gün</th><th class="n">Günlük maliyet</th><th></th></tr></thead><tbody>';
+  l.forEach(function(m){
+    if(MK_AC === m.id){
+      h += '<tr data-mk="' + m.id + '"><td><b>' + esc(m.kod) + '</b></td><td><select id="mk-y"><option value="">—</option><option value="amortisman"' + (m.yontem === "amortisman" ? " selected" : "") + '>Amortisman</option><option value="ic_kira"' + (m.yontem === "ic_kira" ? " selected" : "") + '>İç kira</option></select></td>' +
+        '<td class="n"><input id="mk-alis" type="number" step="any" min="0" value="' + giris(m.alis_bedeli) + '"></td><td><input id="mk-tarih" type="date" value="' + esc(m.alis_tarihi || "") + '"></td>' +
+        '<td class="n"><input id="mk-omur" type="number" step="any" min="0" value="' + giris(m.omur_yil) + '" style="width:70px"></td><td class="n"><input id="mk-hurda" type="number" step="any" min="0" value="' + giris(m.hurda_degeri) + '"></td>' +
+        '<td class="n"><input id="mk-kira" type="number" step="any" min="0" value="' + giris(m.ic_kira_gunluk) + '" style="width:100px"></td><td class="n" id="mk-gunluk">' + (m.gunluk != null ? tl(m.gunluk, 2) : '—') + '</td>' +
+        '<td style="white-space:nowrap"><button type="button" class="btn sm" data-mk-is="kaydet">Kaydet</button> <button type="button" class="btn gh sm" data-mk-is="vazgec">Vazgeç</button></td></tr>' +
+        '<tr><td colspan="9"><div class="hint">Amortisman: (alış bedeli − hurda değeri) ÷ (ömür × 365) günlük. İç kira: kulenin şantiyeye günlük kira bedeli (firma içi). Yalnız seçilen yöntemin alanları kullanılır.</div><div id="mk-msg"></div></td></tr>';
+      return;
+    }
+    h += '<tr data-mk="' + m.id + '"><td><b>' + esc(m.kod) + '</b>' + (m.model ? '<small>' + esc(m.model) + '</small>' : '') + '</td>' +
+      '<td>' + (m.yontem === "amortisman" ? '<span class="bt-p ok">Amortisman</span>' : m.yontem === "ic_kira" ? '<span class="bt-p ok">İç kira</span>' : '<span class="bt-p uy">girilmedi</span>') + '</td>' +
+      '<td class="n">' + (m.alis_bedeli != null ? tl(m.alis_bedeli) : '—') + '</td><td>' + (m.alis_tarihi ? trG(m.alis_tarihi) : '—') + '</td>' +
+      '<td class="n">' + (m.omur_yil != null ? mik(m.omur_yil) : '—') + '</td><td class="n">' + (m.hurda_degeri != null ? tl(m.hurda_degeri) : '—') + '</td>' +
+      '<td class="n">' + (m.ic_kira_gunluk != null ? tl(m.ic_kira_gunluk) : '—') + '</td><td class="n"><b>' + (m.gunluk != null ? tl(m.gunluk, 2) + ' TL' : '—') + '</b></td>' +
+      '<td>' + (yaz ? '<button type="button" class="btn gh sm" data-mk-ac="' + m.id + '">Düzenle</button>' : '') + '</td></tr>';
+  });
+  $("#bt-makine").innerHTML = h + '</tbody></table></div>';
+}
+/* ---------- işlemler ---------- */
+function kaydet(b){
+  var v = {hedef_metre:sayi($("#bt-hm").value), bas:$("#bt-bas").value || null, bit:$("#bt-bit").value || null, aciklama:$("#bt-not").value, kalemler:{}, aylar:[]};
+  var hata = null;
+  document.querySelectorAll("#bt-kalem input[data-k]").forEach(function(i){ var n = sayi(i.value); if(n != null && (isNaN(n) || n < 0)) hata = "Tutarlar sayı olmalı ve eksi olamaz."; v.kalemler[i.dataset.k] = n; });
+  if($("#bt-ayli") && $("#bt-ayli").checked) document.querySelectorAll("#bt-aylar tr[data-ay]").forEach(function(tr){
+    var a = {ay:tr.dataset.ay + "-01", kalemler:{}};
+    tr.querySelectorAll("input[data-am]").forEach(function(i){ var n = sayi(i.value); if(n != null && (isNaN(n) || n < 0)) hata = "Aylık tutarlar sayı olmalı."; if(i.dataset.am === "metre") a.metre = n; else a.kalemler[i.dataset.am] = n; });
+    v.aylar.push(a);
+  });
+  if(v.hedef_metre != null && isNaN(v.hedef_metre)) hata = "Hedef metre sayı olmalı.";
+  if(hata){ msg($("#bt-ed-msg"), hata, "err"); return; }
+  b.disabled = true;
+  sb.rpc("butce_kaydet", {p_proje:PID, p_veri:v}).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($("#bt-ed-msg"), esc(r.error.message), "err"); return; }
+    DUZ = false; msg($("#bt-msg"), "Bütçe kaydedildi.", "ok"); yukle();
+  });
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-is]");
+  if(b){ var is = b.dataset.is;
+    if(is === "duzenle"){ DUZ = true; ciz(); var x = $("#bt-hm"); if(x) x.focus(); return; }
+    if(is === "vazgec"){ DUZ = false; AYLI = (B.aylar || []).length > 0; ciz(); return; }
+    if(is === "kaydet"){ kaydet(b); return; }
+  }
+  var a = e.target.closest && e.target.closest("[data-mk-ac]"); if(a){ MK_AC = a.dataset.mkAc; makineCiz(); return; }
+  var m = e.target.closest && e.target.closest("[data-mk-is]"); if(m){
+    if(m.dataset.mkIs === "vazgec"){ MK_AC = null; makineCiz(); return; }
+    var v = {yontem:$("#mk-y").value || null, alis_bedeli:sayi($("#mk-alis").value), alis_tarihi:$("#mk-tarih").value || null,
+             omur_yil:sayi($("#mk-omur").value), hurda_degeri:sayi($("#mk-hurda").value), ic_kira_gunluk:sayi($("#mk-kira").value)};
+    m.disabled = true;
+    sb.rpc("makine_maliyet_kaydet", {p_makine:MK_AC, p_veri:v}).then(function(r){
+      m.disabled = false;
+      if(r.error){ msg($("#mk-msg"), esc(r.error.message), "err"); return; }
+      MK_AC = null; makineYukle(); if(PID) yukle();
+    });
+  }
+});
+document.addEventListener("change", function(e){
+  if(e.target.id === "bt-ayli"){ AYLI = e.target.checked; var tut = {}; document.querySelectorAll("#bt-kalem input[data-k]").forEach(function(i){ tut[i.dataset.k] = i.value; });
+    var hm = $("#bt-hm").value, bs = $("#bt-bas").value, bt = $("#bt-bit").value, nt = $("#bt-not").value;
+    ciz(); $("#bt-hm").value = hm; $("#bt-bas").value = bs; $("#bt-bit").value = bt; $("#bt-not").value = nt;
+    document.querySelectorAll("#bt-kalem input[data-k]").forEach(function(i){ i.value = tut[i.dataset.k]; }); }
+  if((e.target.id === "bt-bas" || e.target.id === "bt-bit") && AYLI && DUZ){ var ab = $("#bt-ay-bol"); if(ab) ab.outerHTML = ayForm(); }
+});
+$("#bt-proje").addEventListener("change", function(){ DUZ = false; history.replaceState(null, "", "?proje=" + $("#bt-proje").value); yukle(); });
+
+SP.boot({sayfa:"butce", baslik:"Bütçe", hazir:function(){
+  sb = SP.sb;
+  Promise.resolve(sb.rpc("bootstrap_data")).then(function(r){
+    var sel = $("#bt-proje"), q = new URLSearchParams(location.search).get("proje");
+    var ps = ((r.data && r.data.projects) || []).slice().sort(function(a, c){ return String(a.site_name || a.name).localeCompare(String(c.site_name || c.name), "tr"); });
+    sel.innerHTML = ps.map(function(p){ return '<option value="' + p.id + '">' + esc(p.site_name || p.name) + '</option>'; }).join("");
+    if(q && ps.some(function(p){ return p.id === q; })) sel.value = q;
+    if(!ps.length){ msg($("#bt-msg"), "Görebildiğiniz şantiye yok.", "warn"); return; }
+    yukle(); makineYukle();
+  });
+}});
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=86">
+<link rel="stylesheet" href="app.css?v=88">
 </head>
 <body>
 
@@ -106,7 +106,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=86"></script>
+<script src="app-shell.js?v=88"></script>
 <script>
 (function(){
 "use strict";
@@ -287,6 +287,10 @@ var PAY_BASLIK = [
 ];
 function loadEmployerShares(){
   var kutu=$("#iv-pay"); if(!kutu) return;
+  /* Sürüm 87 · kurumsal: kendi filosuyla çalışan firmada işverene ekipman bilgisi (bakım, arıza, matkap) açılabilir */
+  var eb=(window.SP && SP.erisim) || {};
+  if(eb.calisma_bicimi && eb.calisma_bicimi!=="yuklenici" && !PAY_BASLIK.some(function(b){ return b[0]==="ekipman"; }))
+    PAY_BASLIK.push(["ekipman", "Ekipman: bakım, arıza, matkap", "Kurumsal · kendi filosu. Kulelerin bakım durumu, arızalar ve matkap kullanımı; tutar yok."]);
   Promise.resolve(sb.rpc("employer_paylasimlar")).then(function(r){
     if(r.error){
       /* Merkezde 75. adım kurulu değilse bölüm sessizce açıklama yazar */
