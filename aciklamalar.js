@@ -69,7 +69,9 @@ window.ACIKLAMA = {
       ["Kesintiler", "Hakedişten düşülen tutarlar: avans mahsubu, teminat, ceza, malzeme bedeli."],
       ["Hakediş icmali", "Önceki hakedişler, bu hakediş ve bugüne kadar toplam; KDV ve tevkifatla birlikte ödenecek tutar."],
       ["İşveren onayı bekleyen vardiyalar", "İşverenin henüz onaylamadığı vardiyalar; hakedişe girmez. \"İşverenden onay iste\" ile işverene hatırlatılır."],
-      ["Önceki aylardan onaylanan vardiyalar", "Önceki ayın hakedişi kesildikten sonra işverenin onayladığı vardiyalar; bu aya ayrı bölüm olarak eklenir."]
+      ["Önceki aylardan onaylanan vardiyalar", "Önceki ayın hakedişi kesildikten sonra işverenin onayladığı vardiyalar; bu aya ayrı bölüm olarak eklenir."],
+      ["Bekleme", "Ücretli bekleme sebeplerinin saatleri, sözleşmenin bekleme kuralına göre: her vardiyada ücretsiz ilk saatler, kesintisiz beklemenin (sondaj yapılmadan bekleme geçen ardışık günler) ilk günleri, günde en çok ücretlendirilen saat. Satırın altında kaç saatin neden düşüldüğü yazar. Kural Kayıtlar › Projeler › Fiyatlar › Bekleme'de."],
+      ["Excel · işverenin şablonu", "İşveren kendi hakediş formatını istiyorsa Ayarlar › Hakediş şablonları'nda Excel şablonu yüklenir ve işverene bağlanır; düğme hakedişi o dosyaya doldurur. Kesilmiş hakediş, kesildiği andaki şablonla iner."]
     ]
   },
   hakedisler: {
@@ -79,7 +81,8 @@ window.ACIKLAMA = {
       ["Kesilen tutar (net)", "Kesilen hakedişlerin KDV ve tevkifat sonrası ödenecek toplamı."],
       ["Tahsil edilen", "Bu hakedişler için alınan ödemelerin toplamı; aradaki fark açık alacaktır."],
       ["Fatura", "Hakedişe kesilen faturanın numarası ve tarihi."],
-      ["Tahsilat", "Bu hakediş için alınan ödemeler / hakediş net tutarı."]
+      ["Tahsilat", "Bu hakediş için alınan ödemeler / hakediş net tutarı."],
+      ["Hakedişe bağlanmamış tahsilatlar", "Muhasebe'de ya da banka eşleştirmesinde girilip hangi hakedişe ait olduğu yazılmamış tahsilatlar. Bağlanınca hakedişin tahsil edileni ve kalan alacak düzelir; tahsilat kalandan büyükse artanı ayrı satır olarak bağsız kalır."]
     ]
   },
   maaslar: {
@@ -165,6 +168,8 @@ window.ACIKLAMA = {
       ["İşveren onayı ve yazışma", "İşverenin vardiyayı kaç gün içinde onaylaması gerektiği ve şantiye şefinin işverene yanıt yazıp yazamayacağı."],
       ["Modüller", "Aboneliğinizde açık olan bölümler."],
       ["Kurumsal", "Kendi filosuyla çalışan firmalar için: çalışma biçimi, kişiye özel yetkiler, şirket hesabıyla (Microsoft / Google / SAML) giriş."],
+      ["Saha", "Vardiyayı kim girer, kim onaylar. Kule tableti açılır; sondör adını seçip 4 haneli PIN'iyle girer, gönderir; şantiye şefi kontrol eder (onaylar, düzeltir, notla geri gönderir); yönetici onaylar, vardiya işverene açılır. \"Şef onayı yeter\" açıksa şefin onayı işverene açar."],
+      ["Hakediş şablonları", "İşverenin istediği hakediş Excel'i. Hücrelere alan kodları yazılır ({{hakedis_no}}, {{net}}; kalem satırı için {{s.kalem}}); biçim şablondan, rakamlar programdan gelir. Şablon işverene, gerekirse projeye bağlanır."],
       ["Hesabım", "Giriş yaptığınız hesap, şifre değiştirme, çıkış ve başka hesapla yeni sekme (ör. yönetici ve işveren hesabını aynı tarayıcıda yan yana açmak için)."],
       ["Görünüm", "Yazı boyutu; renkler cihazın açık / koyu ayarını izler."],
       ["Dil ve bölge", "Sayı, para ve tarih biçimi."]

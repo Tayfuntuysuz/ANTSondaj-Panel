@@ -13,7 +13,7 @@
    imkânsız, çevrimdışı da aynen çalışıyor.
    Sürüm numarası TEK YERDE: aşağıdaki CACHE. Değiştirmek için
    `araclar/surum-yukselt.sh` — elle değil. */
-var CACHE = "collarlog-v90";
+var CACHE = "collarlog-v91";
 var V = CACHE.replace(/^.*-v/, "");
 /* 57. dosya: yonetim.html ("Ana veri ve projeler") listede HİÇ yoktu —
    bağlantı zayıfken o sayfa doğrudan şefin ekranına düşüyordu.
@@ -30,6 +30,8 @@ var SHELL = [
   "./app.css?v=" + V, "./app-shell.js?v=" + V, "./kart.js?v=" + V,
   /* Sürüm 82 · 153: vardiya kartında yönetici düzeltmesi ve yazışma */
   "./kart-duzenle.js?v=" + V,
+  /* Sürüm 91 · 154: hakediş Excel şablonu */
+  "./hakedis-sablon.js?v=" + V,
   "./manifest.webmanifest", "./icon.svg", "./logo.png", "./logo-mark.png",
   /* Ürün logosu da önbellekte: sahada bağlantı yokken marka yerine
      kırık resim görünmesin. Beyaz sürüm üst bar ve koyu tema için. */

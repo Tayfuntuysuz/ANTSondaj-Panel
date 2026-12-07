@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -258,6 +258,9 @@ table.fe-tbl input[data-para],.fe-bek input[data-para]{text-align:right}
 .fe-capl[hidden]{display:none}
 .fe-capl button{border:0;background:none;text-align:left;padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit;color:var(--ink)}
 .fe-capl button:hover{background:var(--card-2)}
+/* Sürüm 91 · 230: sebebe göre bekleme kuralı tablosu */
+.fe-sebt label{display:inline-flex;align-items:flex-start;gap:7px;text-transform:none;letter-spacing:0;font-size:inherit;color:inherit;font-weight:400;margin:0;cursor:pointer}
+.fe-sebt input[type=checkbox]{width:auto;min-height:0;margin-top:3px}.fe-sebt input[type=number]{width:90px}
 .fe-seb-ad{display:inline-flex;flex-direction:column;line-height:1.25;vertical-align:middle}
 .fe-seb-ad small{color:var(--ink-3);font-weight:400;font-size:calc(var(--yazi, 14px) * 0.82)}
 .secimler label:has(.fe-seb){align-items:flex-start}
@@ -656,8 +659,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
-<script src="isveren-ayar.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
+<script src="isveren-ayar.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -686,6 +689,7 @@ document.body.classList.add("kip-" + KIP);
 SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar" : "anaveri",
           baslik: KIP_AD, hazir:function(){
   sb = SP.sb;
+  feSebepYukle();
   ROL = (SP.erisim && SP.erisim.rol) || "";
   YAZAR = SP.girebilir() && ["manager","tenant_admin","platform_admin"].indexOf(ROL) > -1;
   FIYAT_YAZAR = SP.girebilir() && (YAZAR || ROL === "accountant");
@@ -1173,13 +1177,23 @@ var FE_SEBEP = [["musteri","İşveren kaynaklı","yer teslimi, kuyu yeri, onay /
                 ["hava","Hava koşulları","yağış, kar, fırtına"],
                 ["yol","Yol / erişim","yol kapalı, araç geçemiyor"],["diger","Diğer",""]];
 var FE_DURUM = [["ayri","Ayrı ödenir"],["dahil","Fiyata dahil"],["yok","Sözleşmede yok"]];
+/* Sürüm 91 · 189: sebepler Seçim listeleri'nden (şirket kendi sebebini ekleyebilir). Liste gelmezse yukarıdaki altı sebep. */
+var FE_ORNEK = [];
+function feSebepYukle(){
+  if(!sb) return;
+  try{ Promise.resolve(sb.rpc("bekleme_sebep_listesi", {p_etkin:true})).then(function(r){
+    if(!r || r.error || !Array.isArray(r.data) || !r.data.length) return;
+    FE_SEBEP = r.data.map(function(x){ return [x.anahtar, x.ad, x.aciklama || ""]; });
+    FE_ORNEK.forEach(function(f){ try{ f(); }catch(e){} });     /* liste geç geldiyse açık editörler yeniden çizilir */
+  }, function(){}); }catch(e){}
+}
 function FiyatEditor(kok){
   var S = null;
   function bos(gecerli){
     return {gecerli:gecerli || bugun(), para:"TRY", caplar:FE_CAP.slice(),
       dilim:[{bas:0,bit:100,f:{}},{bas:100,bit:200,f:{}},{bas:200,bit:300,f:{}},{bas:300,bit:"",f:{}}],
       muh:FE_MUH.map(function(c){ return {cap:c, durum:"yok", fiyat:"", tavan:"", aciklama:""}; }),
-      bek:{durum:"yok", fiyat:"", ucretsiz:"", ucretli:["musteri","yol"], aciklama:""},
+      bek:{durum:"yok", fiyat:"", ucretsiz:"", ucretli:["musteri","yol"], aciklama:"", gun:"", tavan:"", kural:{}},
       diger:FE_DIGER.map(function(d){ return {tur:d[0], etiket:d[1], birim:d[2], durum:"yok", fiyat:"", aciklama:"", sabit:true}; })};
   }
   function yukle(d, varsayilanTarih){
@@ -1189,6 +1203,10 @@ function FiyatEditor(kok){
     var bek = d.liste.bekleme || {};
     if(Array.isArray(bek.ucretli)) S.bek.ucretli = bek.ucretli.slice();
     S.bek.ucretsiz = bek.ucretsiz_saat == null ? "" : bek.ucretsiz_saat;
+    /* sürüm 91 · 230: sözleşmenin bekleme kuralı */
+    S.bek.gun = bek.ucretsiz_gun == null ? "" : bek.ucretsiz_gun;
+    S.bek.tavan = bek.gun_tavan == null ? "" : bek.gun_tavan;
+    S.bek.kural = (bek.sebep_kurallari && typeof bek.sebep_kurallari === "object") ? JSON.parse(JSON.stringify(bek.sebep_kurallari)) : {};
     var dil = {}, sira = [];
     (d.kalemler || []).forEach(function(k){
       var f = k.fiyat == null ? "" : Number(k.fiyat);
@@ -1274,12 +1292,19 @@ function FiyatEditor(kok){
       '<div class="field"><label>Saat fiyatı</label>' + sayi("fe-f", S.bek.fiyat) + '</div>' +
       '<div class="field"><label>Her vardiyada ücretsiz ilk</label>' + sayi("fe-bu", S.bek.ucretsiz, ' placeholder="saat"') + '</div>' +
       '<div class="field genis"><label>Sözleşme maddesi</label><input class="fe-n" value="' + esc(S.bek.aciklama || "") + '"></div></div>' +
-      '<div class="hint" style="margin:2px 0 4px">Ücretli bekleme sebepleri (işaretsizler hakedişe girmez). Kendi eksiğimizden bekleme (arıza, kendi malzememiz, ekip) bu listede yok:</div>' +
-      '<div class="secimler">' + FE_SEBEP.map(function(s){
-        var on = S.bek.ucretli.indexOf(s[0]) > -1;
-        return '<label class="' + (on ? "sec" : "") + '"><input type="checkbox" class="fe-seb" value="' + s[0] + '"' + (on ? " checked" : "") + '> ' +
-          '<span class="fe-seb-ad"><b>' + s[1] + '</b>' + (s[2] ? '<small>' + s[2] + '</small>' : '') + '</span></label>'; }).join("") +
-      '</div></div>';
+      /* sürüm 91 · 230: "3 günlük beklemeden sonra beklenen her saat" gibi sözleşme kuralları */
+      '<div class="satir"><div class="field"><label>Kesintisiz beklemede ilk … gün ücretsiz</label>' + sayi("fe-bg", S.bek.gun, ' placeholder="gün"') + '</div>' +
+      '<div class="field"><label>Günde en çok … saat ücretlendirilir</label>' + sayi("fe-bt", S.bek.tavan, ' placeholder="saat"') + '</div>' +
+      '<div class="field genis hint" style="align-self:end">Kesintisiz bekleme: kuyuda sondaj yapılmadan bekleme geçen ardışık günler. Kural fiyat listesinin geçerli olduğu aylara uygulanır; kesilmiş hakedişler değişmez. Hakedişte her satırın altında kaç saatin neden düşüldüğü yazar.</div></div>' +
+      '<div class="hint" style="margin:2px 0 4px">Ücretli bekleme sebepleri (işaretsizler hakedişe girmez). Sebebe göre ayrı kural yazılırsa o sebep hakedişte ayrı satır olur; boş bırakılan alan yukarıdaki genel kuralı kullanır. Liste: Kayıtlar › Kadro ve ekipman › Seçim listeleri › Bekleme sebepleri.</div>' +
+      '<div class="scroll"><table class="fe-tbl fe-sebt"><thead><tr><th>Sebep</th><th>Ücretsiz ilk (sa / vardiya)</th><th>Kesintisiz ilk (gün)</th><th>Günde en çok (sa)</th></tr></thead><tbody>' + FE_SEBEP.map(function(s){
+        var on = S.bek.ucretli.indexOf(s[0]) > -1, k = S.bek.kural[s[0]] || {};
+        return '<tr data-k="' + esc(s[0]) + '"><td><label class="' + (on ? "sec" : "") + '"><input type="checkbox" class="fe-seb" value="' + esc(s[0]) + '"' + (on ? " checked" : "") + '> ' +
+          '<span class="fe-seb-ad"><b>' + esc(s[1]) + '</b>' + (s[2] ? '<small>' + esc(s[2]) + '</small>' : '') + '</span></label></td>' +
+          '<td>' + sayi("fe-ks", k.ucretsiz_saat == null ? "" : k.ucretsiz_saat, ' placeholder="genel"') + '</td>' +
+          '<td>' + sayi("fe-kg", k.ucretsiz_gun == null ? "" : k.ucretsiz_gun, ' placeholder="genel"') + '</td>' +
+          '<td>' + sayi("fe-kt", k.gun_tavan == null ? "" : k.gun_tavan, ' placeholder="genel"') + '</td></tr>'; }).join("") +
+      '</tbody></table></div></div>';
     /* 4 · diğer */
     h += '<div class="fe-blok"><h4>4 · Diğer kalemler</h4>' +
       '<div class="scroll"><table class="fe-tbl"><thead><tr><th>Kalem</th><th>Birim</th><th>Durum</th><th>Birim fiyat</th><th>Sözleşme maddesi</th><th></th></tr></thead><tbody>' +
@@ -1346,6 +1371,11 @@ function FiyatEditor(kok){
     S.bek.ucretsiz = b.querySelector(".fe-bu").value; S.bek.aciklama = b.querySelector(".fe-n").value;
     S.bek.ucretli = Array.prototype.filter.call(b.querySelectorAll(".fe-seb"), function(c){ return c.checked; })
                       .map(function(c){ return c.value; });
+    S.bek.gun = b.querySelector(".fe-bg").value; S.bek.tavan = b.querySelector(".fe-bt").value;
+    S.bek.kural = {};
+    b.querySelectorAll(".fe-sebt tbody tr").forEach(function(tr){
+      var k = {ucretsiz_saat:n(tr.querySelector(".fe-ks").value), ucretsiz_gun:n(tr.querySelector(".fe-kg").value), gun_tavan:n(tr.querySelector(".fe-kt").value)};
+      if(k.ucretsiz_saat != null || k.ucretsiz_gun != null || k.gun_tavan != null) S.bek.kural[tr.dataset.k] = k; });
     bloklar[3].querySelectorAll("tbody tr").forEach(function(tr, i){
       var d = S.diger[i]; d.durum = tr.querySelector(".fe-du").value; d.fiyat = tr.querySelector(".fe-f").value;
       d.aciklama = tr.querySelector(".fe-n").value;
@@ -1425,7 +1455,8 @@ function FiyatEditor(kok){
     S.diger.forEach(function(d){
       k.push({tur:d.tur, birim:d.birim || "adet", durum:d.durum, fiyat:d.durum === "ayri" ? n(d.fiyat) : null,
               etiket:String(d.etiket || "").trim(), aciklama:d.aciklama}); });
-    return {gecerli:S.gecerli, para:S.para, bekleme:{ucretli:S.bek.ucretli, ucretsiz_saat:n(S.bek.ucretsiz)}, kalemler:k};
+    return {gecerli:S.gecerli, para:S.para, bekleme:{ucretli:S.bek.ucretli, ucretsiz_saat:n(S.bek.ucretsiz),
+            ucretsiz_gun:n(S.bek.gun), gun_tavan:n(S.bek.tavan), sebep_kurallari:S.bek.kural}, kalemler:k};
   }
   var KILIT = false;
   function kilit(b){ KILIT = !!b;
@@ -1436,6 +1467,7 @@ function FiyatEditor(kok){
     var ml = kok.querySelector(".fe-capl"); if(!ml || ml.hidden || (e.target.closest && e.target.closest(".fe-capmenu"))) return;
     ml.hidden = true; var cb = kok.querySelector(".fe-cekle"); if(cb) cb.setAttribute("aria-expanded", "false");
   });
+  FE_ORNEK.push(function(){ if(S && kok.querySelector(".fe-sebt")){ oku(); ciz(); } });
   return {yukle:yukle, sorun:sorun, veri:veri, kilit:kilit, hata:function(){ return HATA; },
           tarih:function(t){ if(S){ oku(); S.gecerli = t; ciz(); } }};
 }
@@ -2470,10 +2502,9 @@ var SL_TANIM = {
   ariza: {ad:"Arıza türleri", g:"Saha", sabit:1, birim:"arıza",
     nerede:["Şefin formu · arıza kaydı","Analizler › Kule verimliliği · arıza nedenleri"],
     kayit:[["hidrolik","Hidrolik"],["rotasyon","Rotasyon"],["mekanik","Mekanik"],["elektrik","Elektrik"],["diger","Diğer"]]},
-  bekleme: {ad:"Bekleme sebepleri", g:"Saha", sabit:1, yakinda:1,
-    not:"Hakediş paketiyle gelecek. Fiyat listesinde hangi sebebin ücretli olduğu bu listeden seçilecek.",
-    nerede:["Şefin formu · bekleme","Hakediş · ücretli / ücretsiz bekleme"],
-    kayit:["İşveren kaynaklı","Su temini","İşverenin malzemesi","Hava koşulları","Yol / erişim","Diğer"]},
+  bekleme: {ad:"Bekleme sebepleri", g:"Saha", birim:"bekleme", ornek:"Patlatma bekleme",
+    not:"Kendi eksiğimizden olmayan beklemenin sebebi. Fiyat listesinde hangi sebebin ücretli olduğu ve sebebe göre bekleme kuralı bu listeden seçilir. Ad düzeltilince eski kayıtlar da yeni adı alır.",
+    nerede:["Şefin formu · bekleme","Kayıtlar › Projeler › Fiyatlar · 3 · Bekleme","Hakediş · ücretli bekleme"]},
   birim: {ad:"Malzeme birimleri", g:"Malzeme ve ekipman", birim:"malzeme", ornek:"ton",
     nerede:["Kadro ve ekipman › Malzeme","Şefin formu · malzeme miktarı"]},
   mkat: {ad:"Malzeme kategorileri", g:"Malzeme ve ekipman", birim:"malzeme", ornek:"Kimyasal",

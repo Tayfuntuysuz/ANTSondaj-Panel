@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 <style>
 /* ============================================================
    HAKEDİŞLER (defter) · sürüm 84 (207)
@@ -58,6 +58,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .hd-x:hover{background:var(--line);color:var(--bad)}
 .hd-bos{padding:22px 16px;color:var(--ink-3)}
 .hd-gec{color:var(--bad);font-weight:600}
+.hd-bag{margin-top:14px}.hd-bag h3{margin:0 0 4px}.hd-bag select{width:auto;max-width:340px;min-height:0;padding:6px 8px}
 @media (max-width:860px){
   .hd-ic{grid-template-columns:1fr}
   .hd-t th:nth-child(4),.hd-t td:nth-child(4),.hd-t th:nth-child(5),.hd-t td:nth-child(5){display:none}
@@ -77,11 +78,16 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
     <div id="hd-msg" role="status"></div>
     <div class="hd-kutu" id="hd-kutu"></div>
     <section class="card" style="overflow:hidden"><div id="hd-liste"></div></section>
+    <!-- Sürüm 91 · 230: Muhasebe'de hakedişe bağlanmadan girilmiş tahsilatlar -->
+    <section class="card hd-bag" id="hd-bag" hidden><h3>Hakedişe bağlanmamış tahsilatlar</h3>
+      <p class="hint">Muhasebe › Tahsilat'ta ya da banka eşleştirmesinde girilen, hangi hakedişe ait olduğu yazılmamış tahsilatlar. Bağlayınca hakedişin "tahsil edilen"i ve kalan alacak düzelir.
+        Tahsilat hakedişin kalanından büyükse kalan kadarı bağlanır, artanı ayrı satır olarak bağsız kalır.</p>
+      <div class="scroll"><table class="hd-t" id="hd-bag-t"></table></div><div id="hd-bag-msg"></div></section>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -109,6 +115,40 @@ function yukle(){
     ciz();
   });
 }
+/* ---------- Sürüm 91 · 230: tahsilatı hakedişe bağla ---------- */
+var TB = null;
+function bagYukle(){
+  Promise.resolve(sb.rpc("tahsilat_baglama")).then(function(r){
+    if(r.error || !r.data){ $("#hd-bag").hidden = true; return; }
+    TB = r.data; bagCiz();
+  }, function(){});
+}
+function bagCiz(){
+  var l = TB.tahsilatlar || [], h = TB.hakedisler || [];
+  $("#hd-bag").hidden = !l.length;
+  if(!l.length) return;
+  $("#hd-bag-t").innerHTML = '<thead><tr><th>Tarih</th><th>İşveren · şantiye</th><th class="n">Tutar</th><th>Belge / not</th><th>Hakediş</th><th></th></tr></thead><tbody>' + l.map(function(c){
+    var uy = h.filter(function(x){ return !c.isveren_id || x.isveren_id === c.isveren_id; });
+    uy.sort(function(a, b){ return (a.proje === c.proje ? 0 : 1) - (b.proje === c.proje ? 0 : 1) || String(a.ay).localeCompare(String(b.ay)); });
+    return '<tr><td>' + trG(c.tarih) + '</td><td>' + esc(c.isveren || "—") + (c.santiye ? '<br><small class="hint">' + esc(c.santiye) + '</small>' : '') + '</td><td class="n">' + tl(c.tutar) + '</td>' +
+      '<td>' + esc([c.belge, c.not].filter(Boolean).join(" · ") || "—") + '</td>' +
+      '<td>' + (uy.length ? '<select data-bag-h="' + esc(c.id) + '"' + (TB.yazabilir ? '' : ' disabled') + '>' + uy.map(function(x){
+        var k = Number(x.net) - Number(x.tahsil);
+        return '<option value="' + esc(x.id) + '">No ' + esc(x.no) + ' · ' + esc(x.santiye) + (x.grup ? ' · ' + esc(x.grup) : '') + ' · ' + AYLAR[Number(String(x.ay).slice(5, 7)) - 1] + ' ' + String(x.ay).slice(0, 4) + ' · kalan ' + tl(k) + '</option>'; }).join("") + '</select>'
+        : '<span class="hint">Bu işverenin açık hakedişi yok</span>') + '</td>' +
+      '<td>' + (uy.length && TB.yazabilir ? '<button class="btn gh sm" type="button" data-bag="' + esc(c.id) + '">Bağla</button>' : '') + '</td></tr>'; }).join("") + '</tbody>';
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-bag]"); if(!b) return;
+  var hs = document.querySelector('[data-bag-h="' + b.dataset.bag + '"]'); if(!hs) return;
+  b.disabled = true;
+  Promise.resolve(sb.rpc("tahsilat_hakedise_bagla", {p_tahsilat:b.dataset.bag, p_hakedis:hs.value})).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($("#hd-bag-msg"), esc(r.error.message), "err"); return; }
+    msg($("#hd-bag-msg"), "Tahsilat hakedişe bağlandı" + (r.data.artan ? "; artan tutar ayrı satır olarak bağsız kaldı" : "") + ".", "ok");
+    yukle(); bagYukle();
+  }, function(x){ b.disabled = false; msg($("#hd-bag-msg"), esc(String(x && x.message || x)), "err"); });
+});
 function ciz(){
   var t = D.toplam || {};
   $("#hd-kutu").innerHTML =
@@ -209,7 +249,7 @@ SP.boot({sayfa:"hakedisler", baslik:"Hakedişler", hazir:function(){
     var sel = $("#hd-proje");
     ((r.data && r.data.projects) || []).slice().sort(function(a, c){ return String(a.site_name || a.name).localeCompare(String(c.site_name || c.name), "tr"); })
       .forEach(function(p){ var o = document.createElement("option"); o.value = p.id; o.textContent = p.site_name || p.name; sel.appendChild(o); });
-    yukle();
+    yukle(); bagYukle();
   });
 }});
 })();

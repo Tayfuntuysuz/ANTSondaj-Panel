@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -227,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
-<script src="kart.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
+<script src="kart.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -619,7 +619,7 @@ function dipYaz(){
     zaman: "Vardiya süresi şantiyenin vardiya düzeninden. Delgi saati manevra saatlerinden (saat yazılmamışsa vardiyadan öbür işler düşülür). Duruş = bekleme + arıza. Kayıtsız = hiçbir işe yazılmamış saat.",
     ekip: "Sondör karnesi manevrayı yapan sondöre yazılır; iptal edilen kuyular hariç. Giriş gecikmesi: vardiyanın bitişinden kaydın girilmesine kadar geçen süre.",
     kuyular: "Şantiyedeki kuyular döneme bakmadan bütün kuyulardır; liste seçilen dönemin kuyularını gösterir: delgide olanlar, dönemde tamamlanan ya da iptal edilenler, 30 günden uzun süredir vardiyası olmayan (kapatılmamış) açık kuyular. Tahmini bitiş son 7 günün hızıyla.",
-    karlilik: "Gelir, projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
+    karlilik: "Hakedişi kesilmiş ayda gelir, kesilen hakedişin tutarıdır (KDV hariç, düzeltme ve ek işler dahil, kesintiler düşülmüş); kesilmemiş ayda tahmindir. Tahmin projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
     maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
     matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Kayıtlar › Kadro ve ekipman › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
   };
@@ -1102,6 +1102,18 @@ function karlilik(kok){
   }
   karCiz(kok, kd);
 }
+/* Sürüm 91 · 230: "Kârlılık hakediş kesildikten sonra gerçek tutarı alsın, kesilmemiş aylarda tahminle kalsın." */
+function karKaynakPill(r){
+  var k = r && r.gelir_kaynak; if(!k || !Number(r.gelir)) return '';
+  return ' <span class="pill ' + (k === "kesilmis" ? 'good' : '') + '" title="' + (k === "kesilmis" ? 'Gelir kesilen hakedişlerden (KDV hariç, kesintiler düşülmüş)' :
+    k === "karma" ? 'Hakedişi kesilmiş aylar kesilen tutarla, öbürleri metre × fiyat listesi tahminiyle' : 'Hakediş kesilmedi: metre × fiyat listesi tahmini') + '">' +
+    (k === "kesilmis" ? 'kesilmiş hakediş' : k === "karma" ? 'kısmen kesilmiş' : 'tahmin') + '</span>';
+}
+function karKaynakYazi(x){
+  var k = Number((x && x.kesik_ay) || 0), t = Number((x && x.tahmin_ay) || 0);
+  if(!k && !t) return '';
+  return '<br><small>' + (k && !t ? 'kesilmiş hakediş' : !k ? 'tahmin (hakediş kesilmedi)' : k + ' proje-ay kesilmiş hakediş · ' + t + ' tahmin') + '</small>';
+}
 function yuzde1(v){ return v == null ? '—' : (v < 0 ? '−' : '') + '%' + tl(Math.abs(v), 1); }
 /* satır başına iki çubuk: gelir (lacivert) ve maliyet (turuncu); sağda gelir ve marj */
 function ikiCubuk(satir, bosYazi){
@@ -1146,7 +1158,7 @@ function karCiz(kok, kd){
   if(!gelir) h += '<div class="msg warn" style="margin-bottom:12px">Gelir hesaplanamadı: ' + (sec ? 'bu projenin' : 'projelerin') + ' fiyat listesi girilmemiş olabilir.</div>';
   h += '<div class="an-kutular">' +
     kutu("Brüt marj", tlm(x.marj || 0), (marjY == null ? '—' : '<span class="' + (marjY >= 10 ? 'iyi' : 'kotu') + '">%' + tl(marjY, 1) + '</span> marj') + ' · ' + esc(kd.ad), true) +
-    kutu("Hakediş geliri", tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje')) +
+    kutu("Hakediş geliri", tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje') + karKaynakYazi(x)) +
     kutu("Toplam maliyet", tlm(x.maliyet || 0), 'işçilik ' + tlm(x.iscilik || 0) + ' · merkez ' + tlm((sec ? x.merkez_pay : x.merkez) || 0), false, "Kâr · toplam maliyet") +
     kutu("Metre başı kâr", mKar == null ? '—' : tlm(mKar) + '<small> /m</small>', (mGelir == null ? '' : 'gelir ' + tlm(mGelir) + ' − maliyet ' + tlm(mMal) + ' /m')) + '</div>';
   h += '<div class="an-iz">';
@@ -1158,7 +1170,7 @@ function karCiz(kok, kd){
       pr.map(function(r){ return '<tr><td><b>' + esc(r.proje) + '</b></td><td>' + esc(r.isveren || '—') + '</td>' +
         '<td class="num">' + tl0(r.metraj) + ' m</td>' +
         '<td class="num">' + (r.birim_fiyat == null ? '—' : tlm(r.birim_fiyat)) + '</td><td class="num">' + (r.metre_maliyet == null ? '—' : tlm(r.metre_maliyet)) + '</td>' +
-        '<td class="num">' + tlm(r.gelir) + '</td><td class="num">' + tlm(r.maliyet) + '</td>' +
+        '<td class="num">' + tlm(r.gelir) + karKaynakPill(r) + '</td><td class="num">' + tlm(r.maliyet) + '</td>' +
         '<td class="num"><b>' + tlm(r.marj) + '</b>' + (r.marj_yuzde == null ? '' : ' <span class="pill ' + marjSinif(r.marj_yuzde) + '">' + yuzde1(r.marj_yuzde) + '</span>') + '</td></tr>'; }).join("") +
       '</tbody>' + (!sec && pr.length > 1 ? '<tfoot><tr><td>Toplam</td><td></td><td class="num">' + tl0(t.metraj) + ' m</td>' +
         '<td class="num">' + (t.birim_fiyat == null ? '—' : tlm(t.birim_fiyat)) + '</td><td class="num">' + (t.metre_maliyet == null ? '—' : tlm(t.metre_maliyet)) + '</td>' +
@@ -1192,7 +1204,7 @@ function karCiz(kok, kd){
     yatay(mkL.map(function(v){ return {ad:v[0], deger:v[1], de:'<b>' + tlm(v[1]) + '</b> <small>' + yuzde(v[1] / (mkTop || 1) * 100) + '</small>'}; }), {bos:"Maliyet kaydı yok."}));
   var ay = (d.aylik || []).filter(function(a){ return Number(a.gelir) || Number(a.maliyet); });
   h += kart("Aylık gelir ve maliyet", sec ? 'Şirket geneli · ' + kd.y : (kd.m ? 'Yıl içindeki seyir · ' + kd.y : ''),
-    ikiCubuk(ay.map(function(a){ return {ad:AYLAR[a.ay - 1], alt:tl0(a.metraj) + ' m', a:a.gelir, b:a.maliyet}; }), "Bu yıl için veri yok."), {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet'});
+    ikiCubuk(ay.map(function(a){ return {ad:AYLAR[a.ay - 1], alt:tl0(a.metraj) + ' m' + (a.kaynak === "kesilmis" ? ' · kesilmiş' : a.kaynak === "karma" ? ' · kısmen kesilmiş' : ' · tahmin'), a:a.gelir, b:a.maliyet}; }), "Bu yıl için veri yok."), {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet · gelir kesilmiş ayda hakedişten, öbürlerinde tahmin'});
   var isv = d.isverenler || [];
   if(sec && tek) isv = isv.filter(function(r){ return r.isveren === tek.isveren; });
   h += kart("İşveren bazında kârlılık", isv.length > 1 ? isv.length + ' işveren' : '',

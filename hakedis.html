@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 86 (212) — sayfa baştan düzenlendi
@@ -230,7 +230,8 @@ tr.hk-el td{background:color-mix(in srgb, var(--warn, #c9701a) 7%, var(--card))}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
+<script src="hakedis-sablon.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -277,8 +278,15 @@ function yukle(){
     gs.innerHTML = gl.map(function(g){ return '<option value="' + esc(g.ad) + '">' + esc(g.ad) + ' · ' + g.kuyu + ' kuyu' + (g.durum === "kesildi" ? ' · kesildi ✓' : '') + '</option>'; }).join("");
     if(GRUP) gs.value = GRUP;
     ciz();
+    /* Sürüm 91 · 154: işverenin hakediş şablonu (kesilmişse kesildiği andaki) */
+    SABLON = null;
+    Promise.resolve(sb.rpc("hakedis_sablon_sec", {p_proje:PID, p_ay:ayStr() + "-01", p_grup:GRUP})).then(function(x){
+      if(istek !== PID + "|" + ayStr() + "|" + (GRUP || "")) return;
+      SABLON = (x && !x.error && x.data) || null; if(SABLON) ciz();
+    }, function(){});
   });
 }
+var SABLON = null;
 
 /* ---------- satırlardan türetilenler ---------- */
 var CAP_SIRA = {PQ:1, HQ:2, NQ:3, BQ:4, AQ:5}, TUR_SIRA = {sondaj:1, muhafaza:2, bekleme:3, olcum:4, egim_farki:5};
@@ -608,7 +616,8 @@ function cubuk(){
       (yokSay ? ' <b style="color:var(--bad)">Fiyatı olmayan ' + yokSay + ' kalem 0 TL olarak kesilecek.</b>' : '') + '</span><span class="bos"></span>' +
       '<button type="button" class="btn" data-is="kes-onay">Evet, kes</button><button type="button" class="btn gh" data-is="vazgec">Vazgeç</button>';
   } else {
-    h += '<button type="button" class="btn gh" data-is="yazdir">Dökümü yazdır / PDF</button><button type="button" class="btn gh" data-is="excel">Excel</button><span class="bos"></span>' +
+    h += '<button type="button" class="btn gh" data-is="yazdir">Dökümü yazdır / PDF</button><button type="button" class="btn gh" data-is="excel">Excel</button>' +
+      (SABLON ? '<button type="button" class="btn gh" data-is="excel-sablon" title="İşverenin hakediş şablonuyla">Excel · ' + esc(SABLON.ad) + '</button>' : '') + '<span class="bos"></span>' +
       '<span class="net">Net ödenecek<b>' + tl(D.icmal.net) + ' ' + para() + '</b></span>';
     if(kes){
       h += '<a class="btn gh" href="hakedisler.html?ac=' + esc(D.id) + '">Defterde aç (fatura, tahsilat)</a>';
@@ -666,6 +675,43 @@ function dokum(){
   h += '</tbody></table>';
   h += '<div class="imza"><div>Yüklenici<br><b>' + esc(s.unvan || "") + '</b></div><div>İşveren<br><b>' + esc(p.isveren || "") + '</b></div></div>';
   $("#hk-dokum").innerHTML = h;
+}
+/* Sürüm 91 · 154: hakedişi işverenin Excel şablonuna doldurur (alan kodları hakedis-sablon.js'te) */
+function sablonVeri(){
+  var p = D.proje || {}, i = D.icmal || {}, o = i.onceki_d || {}, sir = D.sirket || {}, n = function(x){ return x == null || x === "" ? "" : Number(x); };
+  var ara = Number(i.ara || 0), kdv = Number(i.kdv || 0), sira = 0, sira2 = 0;
+  var v = {alan:{firma:sir.unvan || "", isveren:p.isveren || "", proje:p.is || p.ad || "", santiye:p.ad || "", fiyat_grubu:D.grup || "",
+      sozlesme_no:p.sozlesme_no || "", sozlesme_tarihi:p.sozlesme_tarihi ? trG(p.sozlesme_tarihi) : "", hakedis_no:String(D.no || ""),
+      donem:AYLAR[M] + " " + Y, ay:M + 1, yil:Y, donem_bas:trG(D.ay), donem_bit:trG(D.son), duzenleme_tarihi:trG(D.duzenleme),
+      bugun:new Date().toLocaleDateString("tr-TR"), durum:D.durum === "kesildi" ? "Kesildi" : "TASLAK",
+      toplam_metre:n(i.metre), ara_toplam:ara, kdv_orani:n(i.kdv_orani), kdv:kdv, tevkifat_orani:i.tevkifat || "", tevkifat:n(i.tevkifat_tutar),
+      kesinti:n(i.kesinti), toplam:Math.round((ara + kdv) * 100) / 100, net:n(i.net), onceki_ara:n(o.ara || 0), onceki_net:n(o.net || 0),
+      kumulatif_ara:Number(o.ara || 0) + ara, kumulatif_net:Number(o.net || 0) + Number(i.net || 0), kumulatif_metre:Number(o.metre || 0) + Number(i.metre || 0)},
+    s:[], d:[], k:[], x:[]};
+  ozetSatirlar().forEach(function(x){ v.s.push({sira:++sira, kalem:kalemDuz(x) + (x.birim_fiyat == null ? " (fiyat yok)" : ""), kuyu_sayisi:n(x.kuyuSay), miktar:n(x.miktar),
+    birim:birimAd(x.birim), birim_fiyat:n(x.birim_fiyat), tutar:n(x.tutar)}); });
+  iptalSatirlar().forEach(function(x){ v.s.push({sira:++sira, kalem:"İptal edilen kuyu · " + (x.kuyu || ""), kuyu_sayisi:1, miktar:n(x.miktar), birim:"m", birim_fiyat:n(x.birim_fiyat), tutar:n(x.tutar)}); });
+  ekSatirlar().forEach(function(x){ v.s.push({sira:++sira, kalem:String(x.etiket || "") + (x.kuyu ? " · " + x.kuyu : ""), kuyu_sayisi:"", miktar:n(x.miktar), birim:birimAd(x.birim), birim_fiyat:n(x.birim_fiyat), tutar:n(x.tutar)}); });
+  function dokum(g, ek){ g.satir.forEach(function(x){ v.d.push({sira:++sira2, kuyu:g.kod + (ek || ""), kalem:kalemDuz(x), bas:n(x.m_bas), bit:n(x.m_bit), miktar:n(x.miktar), birim:birimAd(x.birim),
+    birim_fiyat:n(x.birim_fiyat), tutar:n(x.tutar || 0), not:(revizeMi(x) ? "Elle değiştirildi: " : "") + (x.aciklama || "")}); }); }
+  kuyuGruplari().forEach(function(g){ dokum(g); v.k.push({sira:v.k.length + 1, kuyu:g.kod, metre:n(g.metre), tutar:n(g.tutar)}); });
+  kuyuGruplari(true).forEach(function(g){ dokum(g, " (önceki ay)"); });
+  iptalSatirlar().forEach(function(x){ v.d.push({sira:++sira2, kuyu:x.kuyu || "", kalem:"İptal edilen kuyu", bas:n(x.m_bas), bit:n(x.m_bit), miktar:n(x.miktar), birim:"m",
+    birim_fiyat:n(x.birim_fiyat), tutar:n(x.tutar || 0), not:(revizeMi(x) ? "Elle değiştirildi: " : "") + (x.aciklama || "")}); });
+  kesSatirlar().forEach(function(x){ v.x.push({sira:v.x.length + 1, ad:kesAd(x), aciklama:x.aciklama || "", tutar:n(x.tutar)}); });
+  return v;
+}
+function excelSablon(b){
+  if(!SABLON) return;
+  b.disabled = true; msg($("#hk-msg"), "Şablon dolduruluyor…");
+  Promise.resolve(sb.rpc("hakedis_sablon_dosya", {p_id:SABLON.id})).then(function(r){
+    if(r.error) throw new Error(r.error.message);
+    return HSablon.doldur(HSablon.b64Buf(r.data.dosya), sablonVeri()).then(function(o){
+      var p = D.proje || {};
+      HSablon.indir(o.buf, "Hakediş " + D.no + " " + (p.ad || "") + (D.grup ? " " + D.grup : "") + " " + AYLAR[M] + " " + Y + ".xlsx");
+      msg($("#hk-msg"), o.bilinmeyen.length ? "İndirildi. Şablondaki tanınmayan kodlar boş kaldı: " + esc(o.bilinmeyen.join(", ")) : "", o.bilinmeyen.length ? "warn" : "");
+    });
+  }).catch(function(e){ msg($("#hk-msg"), esc((e && e.message) || String(e)), "err"); }).then(function(){ b.disabled = false; });
 }
 function excel(){
   var yap = function(){
@@ -785,6 +831,7 @@ document.addEventListener("click", function(e){
   }
   if(is === "yazdir"){ dokum(); setTimeout(function(){ window.print(); }, 60); return; }
   if(is === "excel"){ excel(); return; }
+  if(is === "excel-sablon"){ excelSablon(b); return; }
 });
 /* hakediş no ve düzenleme tarihi: kutudan çıkınca kaydedilir */
 /* Kayıtlar sıraya girer: no ve tarih art arda değişince önceki istek geç

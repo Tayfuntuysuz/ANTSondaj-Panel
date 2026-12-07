@@ -503,6 +503,7 @@ function ac(sb, shiftId, hedef, bitti){
       }
       hedef.innerHTML = ciz(r.data);
       kontrolDurumu(sb, shiftId, hedef);
+      sahaDurumu(sb, shiftId, hedef);
       if(typeof bitti === "function") bitti(r.data);
       return r.data;
     })
@@ -532,6 +533,29 @@ function kdStil(){
   document.head.appendChild(st);
 }
 function zm(t){ var d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"}); }
+/* Sürüm 91 · 236: vardiyayı kim girdi, şef kontrolü nerede, kim onayladı. */
+var SAHA_D = {yaziliyor:"Tablette yazılıyor (gönderilmedi)", bekliyor:"Şef kontrolü bekliyor", geri:"Sondöre geri gönderildi", onaylandi:"Şef onayladı"};
+function sahaDurumu(sb, id, hedef){
+  Promise.resolve(sb.rpc("vardiya_saha_durumu", {p_shift:id})).then(function(r){
+    var d = r && !r.error && r.data; if(!d) return;
+    if(!d.sondor && !d.onay_kim) return;              /* eski düzen: şefin girdiği vardiya, ek bilgi yok */
+    var ust = hedef.querySelector(".vk-ust.vk-serit"); if(!ust || hedef.querySelector(".vk-saha")) return;
+    if(!document.getElementById("vk-saha-stil")){
+      var st = document.createElement("style"); st.id = "vk-saha-stil";
+      st.textContent = ".vk-saha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 2px;font-size:13.5px}" +
+        ".vk-saha span{padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.06)}.vk-saha .bek{background:#dbe9f5;color:#0f3557}" +
+        ".vk-saha .geri{background:#fde7c7;color:#5a3207}.vk-saha .ok{background:#dcefe4;color:#1d5e3c}.vk-saha i{font-style:normal;opacity:.8}";
+      document.head.appendChild(st);
+    }
+    var sinif = d.durum === "onaylandi" ? "ok" : (d.durum === "geri" ? "geri" : "bek");
+    var h = (d.sondor ? '<span>Giren: <b>' + esc(d.sondor) + '</b> · kule tableti</span>' : '') +
+      (d.sondor || d.durum !== "onaylandi" ? '<span class="' + sinif + '">' + esc(SAHA_D[d.durum] || d.durum) +
+        (d.durum === "onaylandi" && d.sef ? ' · ' + esc(d.sef) : '') + (d.sef_at && d.durum !== "bekliyor" ? ' · ' + esc(zm(d.sef_at)) : '') + '</span>' : '') +
+      (d.onay_kim ? '<span class="ok">İşverene açan: ' + (d.onay_kim === "sef" ? 'şantiye şefi' : 'yönetici') + (d.onaylayan ? ' · ' + esc(d.onaylayan) : '') + '</span>' : '') +
+      (d.sef_not && d.durum !== "onaylandi" ? '<i>Şefin notu: “' + esc(d.sef_not) + '”</i>' : '');
+    ust.insertAdjacentHTML("afterend", '<div class="vk-saha">' + h + '</div>');
+  }, function(){});
+}
 function kontrolDurumu(sb, id, hedef){
   var ks = hedef.querySelector(".vk-kontrol"); if(!ks) return;
   Promise.resolve(sb.rpc("on_kontrol_durumu", {p_shift:id})).then(function(r){

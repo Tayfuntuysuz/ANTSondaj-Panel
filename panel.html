@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=90"></script>
-<script src="kart.js?v=90"></script>
+<script src="kart-duzenle.js?v=91"></script>
+<script src="kart.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -844,7 +844,8 @@ function gezmeYaz(d, istenen){
    yerde gereksiz buttonlar olmasın") — şantiyenin kendisi hemen altta. */
 function gunBlogu(d, dag, G, C, nV, nKule){
   var T = G + C;
-  var sirali = dag.slice().sort(function(a, b){ return (b.g + b.c) - (a.g + a.c) || String(a.ad).localeCompare(String(b.ad), "tr"); });
+  /* kaydı olan şantiye (0 m bile olsa) kaydı olmayanın üstünde: eşit metrede sıra ada göre karışmasın */
+  var sirali = dag.slice().sort(function(a, b){ return ((b.ng + b.nc) > 0) - ((a.ng + a.nc) > 0) || (b.g + b.c) - (a.g + a.c) || String(a.ad).localeCompare(String(b.ad), "tr"); });
   var enb = sirali.length ? Math.max(sirali[0].g + sirali[0].c, 0) : 0;
   var parca = function(sinif, deger, olcek, yazi){
     /* Etiket parçaya sığacak kadar genişse yazılır (çubuk alanının ~%9'u) */
@@ -1351,8 +1352,16 @@ function kuleKartiYukle(kutu, proje, kule){
         (a.vardiya_gun ? '<button class="lnk" type="button" data-gun-git="' + esc(a.vardiya_gun) + '" data-kule-git="' + esc(kule) + '">Arızanın açıldığı vardiyayı aç (' + esc(trdG(a.vardiya_gun)) + ')</button>' : '') +
         '</div>';
     } else {
-      h += '<div class="kk-bol"><h5>Neden çalışmadı</h5><div class="kk-not"><i>Bu gün için arıza ya da sebep kaydı yok.</i></div>' +
-        '<div class="hint">Şefin “Çalışmadı” sebebi girmesi Saha paketiyle gelecek.</div></div>';
+      h += '<div class="kk-bol"><h5>Neden çalışmadı</h5><div class="kk-not kk-sebep"><i>Bu gün için arıza ya da sebep kaydı yok.</i></div>' +
+        '<div class="hint kk-sebep-not">Sebebi şantiye şefi panelinden “Çalışmayan kuleler” ile yazar.</div></div>';
+      /* Sürüm 91 · 193 · 4: şefin yazdığı "çalışmadı" sebebi */
+      Promise.resolve(sb.rpc("kule_calismadi_liste", {p_gun:GUN_VERI.gun})).then(function(x){
+        var k = ((x && x.data && x.data.kuleler) || []).filter(function(y){ return y.kule === kule && y.kayit; })[0];
+        var el = kutu.querySelector(".kk-sebep"); if(!k || !el) return;
+        el.innerHTML = '<span>Şefin yazdığı sebep</span><b>' + esc(k.kayit.sebep) + '</b>' + (k.kayit.not ? ' · ' + esc(k.kayit.not) : '') +
+          '<small style="display:block;opacity:.7">' + esc(k.kayit.kim || "") + (k.kayit.zaman ? ' · ' + esc(zmn(k.kayit.zaman)) : '') + '</small>';
+        var n = kutu.querySelector(".kk-sebep-not"); if(n) n.hidden = true;
+      }, function(){});
     }
     h += '<div class="kk-bol"><h5>Son vardiyası</h5>' + (sv
       ? '<div class="kk-sat"><span>Gün</span><b>' + esc(trdG(sv.gun)) + ' · ' + (/gece/i.test(sv.vardiya || "") ? 'Gece' : 'Gündüz') +
@@ -1525,7 +1534,7 @@ function rozetYaz(n){
     r.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); dkRozetTik(); } });
   }
 }
-var DK_TUR = {ariza:"Arıza", kontrol:"Ön kontrol", sessiz:"Vardiya yok"};
+var DK_TUR = {ariza:"Arıza", kontrol:"Ön kontrol", sessiz:"Vardiya yok", sef:"Şef kontrolü", calismadi:"Çalışmadı"};
 var VARD_AD2 = {gunduz:"gündüz", gece:"gece"};
 function dkYer(x){ return [String(x.saha || "").replace(/ Şantiyesi$/, ""), x.kule, x.vardiya ? (VARD_AD2[x.vardiya] || x.vardiya) : ""].filter(Boolean).join(" · "); }
 function dkDuz(x){ return (DK_TUR[x.tur] || x.tur) + " — " + dkYer(x) + " — " + (x.metin || ""); }
@@ -1546,7 +1555,7 @@ function dkRozetTik(){
 }
 function dkGit(x){
   if(!x) return;
-  if(x.tur === "sessiz"){ AC_SANTIYE = x.proje; santiyeyiAc(); return; }
+  if(x.tur === "sessiz" || x.tur === "sef" || x.tur === "calismadi"){ AC_SANTIYE = x.proje; santiyeyiAc(); return; }
   AC_HEDEF = x.kule;
   if(x.tur === "kontrol" && GUN_VERI && x.gun && String(x.gun).slice(0, 10) !== GUN_VERI.gun){ gunSec(String(x.gun).slice(0, 10)); return; }
   hedefiAc();

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=90">
+<link rel="stylesheet" href="app.css?v=91">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -121,6 +121,17 @@
 .kr-p.yok{background:#fae6e3;color:#a93a2f}
 .sk-prim-s{display:flex;gap:14px;flex-wrap:wrap}.sk-prim-s label{display:inline-flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}
 .sk-prim-s input{width:auto;min-height:0}
+/* Sürüm 91 · Hakediş şablonları */
+#sablon table.tb{width:100%;border-collapse:collapse;font-size:14px}#sablon table.tb th,#sablon table.tb td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+#sablon table.tb th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}#sablon select{width:auto;min-height:0;padding:6px 8px}
+.sb-yukle{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}.sb-yukle .field{margin:0;min-width:220px}
+.sb-pr{margin-top:12px}.sb-pr summary{cursor:pointer;font-weight:600;padding:6px 0}
+.sb-kod{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 18px;font-size:13px;margin:6px 0 12px}.sb-kod code{font-weight:700}
+/* Sürüm 91 · Saha */
+#saha table.tb{width:100%;border-collapse:collapse;font-size:14px}#saha table.tb th,#saha table.tb td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+#saha table.tb th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+#saha .pin-g{display:flex;gap:6px;align-items:center}#saha .pin-g input{width:90px;min-height:0;padding:6px 8px}
+.sh-bilgi{margin:10px 0;padding:12px 14px;border-radius:10px;background:#fff6e8;border:1px solid #f0c98c}.sh-bilgi code{font-size:15px;font-weight:700;user-select:all}
 </style>
 </head>
 <body>
@@ -128,6 +139,8 @@
   <div class="ay-duzen">
     <nav class="ay-nav" id="ay-nav">
       <a href="#sirket" data-b="sirket">Şirket</a>
+      <a href="#saha" data-b="saha" hidden>Saha</a>
+      <a href="#sablon" data-b="sablon" hidden>Hakediş şablonları</a>
       <a href="#kurumsal" data-b="kurumsal" hidden>Kurumsal</a>
       <a href="#hesap" data-b="hesap">Hesabım</a>
       <a href="#gorunum" data-b="gorunum">Görünüm</a>
@@ -225,6 +238,29 @@
         <div id="stok-msg"></div>
       </section>
 
+      <!-- Sürüm 91 · 196, 236: saha akışı, kule tabletleri, sondör PIN'leri -->
+      <section class="ay-kart" id="saha" hidden>
+        <h2>Saha</h2>
+        <div class="alt">Vardiyayı kim girer, kim onaylar. Sondör kulenin tabletinden girer, şantiye şefi kontrol eder, yönetici onaylar, vardiya işverene açılır.</div>
+        <h4 class="kr-h">Saha akışı</h4>
+        <div class="ay-sat"><div class="k">Vardiyaları önce şantiye şefi kontrol etsin<small>Açıkken tabletten gönderilen vardiya şefin "Kontrol bekleyenler" listesine düşer; şef onaylar, düzeltir ya da notla sondöre geri gönderir.
+          Kapalıysa tabletten gönderilen vardiya doğrudan yöneticiye gelir.</small></div>
+          <label class="anahtar2"><input type="checkbox" id="sh-sef"><span></span></label></div>
+        <div class="ay-sat"><div class="k">Şef onayı yeter<small>Açıkken şefin onayladığı vardiya yönetici onayını beklemeden işverene açılır (işveren onayı açıksa işveren onaylar). Yönetici yine görür, düzeltir, onayı geri alabilir.
+          Şef, işveren karar vermediyse kendi onayını geri alabilir. Kapalıyken işverene açmayı yönetici yapar.</small></div>
+          <label class="anahtar2"><input type="checkbox" id="sh-yeter"><span></span></label></div>
+        <div id="sh-msg"></div>
+        <h4 class="kr-h">Kule tabletleri</h4>
+        <div class="alt" style="margin-top:0">Her kuleye bir tablet. Tablet bir kez bu e-posta ve parolayla giriş yapar, sonra açık kalır; sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
+        <div class="scroll"><table class="tb" id="sh-tablet"></table></div>
+        <div id="sh-yeni"></div>
+        <div id="sh-t-msg"></div>
+        <h4 class="kr-h">Sondör PIN'leri</h4>
+        <div class="alt" style="margin-top:0">4 haneli PIN imza yerine geçer: vardiyayı kimin girdiği kayda geçer. PIN bir daha görünmez; sondöre kendiniz söyleyin. Şantiye şefi de kendi şantiyesinin sondörlerine PIN verebilir.</div>
+        <div class="scroll"><table class="tb" id="sh-pin"></table></div>
+        <div id="sh-p-msg"></div>
+      </section>
+
       <!-- Sürüm 87 · Kurumsal modül (219, 223): çalışma biçimi ve kişiye özel yetkiler -->
       <section class="ay-kart" id="kurumsal" hidden>
         <h2>Kurumsal</h2>
@@ -246,6 +282,27 @@
           Alan adı ve kimlik sağlayıcı Supabase'te tanımlandıktan sonra burada açılır. <b>Zorunlu</b> işaretliyse o alandan parolayla açılan oturum hiçbir veriye ulaşamaz (firma yöneticisi hariç).</div>
         <div id="kr-sso"></div>
         <div id="kr-sso-msg"></div>
+      </section>
+
+      <!-- Sürüm 91 · 154: müşteriye özel hakediş Excel şablonu -->
+      <section class="ay-kart" id="sablon" hidden>
+        <h2>Hakediş şablonları</h2>
+        <div class="alt">Her işveren hakedişi kendi Excel biçiminde ister. İşverenin boş hakediş dosyasını yükleyin; hücrelere alan kodlarını yazın
+          (ör. <code>{{hakedis_no}}</code>, <code>{{net}}</code>). Kalem satırı için satırın bir hücresine <code>{{s.kalem}}</code> gibi bir kod yazın: o satır her kalem için çoğalır.
+          Biçim, logo ve imza alanı şablondan gelir; rakamlar programdan. Şablonu işverene bağlayın; aynı işverenin başka projesi başka şablon isterse proje için seçin.</div>
+        <div class="sb-yukle">
+          <div class="field"><label for="sb-s-ad">Şablon adı</label><input id="sb-s-ad" placeholder="ör. Örnek Madencilik hakediş formu"></div>
+          <div class="field"><label for="sb-s-dosya">Excel dosyası (.xlsx)</label><input id="sb-s-dosya" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+          <button class="btn sm" type="button" id="sb-s-yukle">Yükle</button>
+        </div>
+        <div id="sb-s-msg"></div>
+        <div class="scroll"><table class="tb" id="sb-s-tablo"></table></div>
+        <h4 class="kr-h">Hangi işverene hangi şablon</h4>
+        <div class="alt" style="margin-top:0">Seçilmezse hakediş Collarlog'un kendi düzeniyle iner (İcmal · Kalem özeti · Döküm). Kesilmiş hakediş, kesildiği andaki şablonla iner.</div>
+        <div class="scroll"><table class="tb" id="sb-s-isv"></table></div>
+        <details class="sb-pr"><summary>Projeye özel şablon (işverenin şablonundan farklıysa)</summary><div class="scroll"><table class="tb" id="sb-s-proje"></table></div></details>
+        <details class="sb-pr"><summary>Kullanılabilir alan kodları</summary><div id="sb-s-kodlar"></div></details>
+        <div id="sb-s-b-msg"></div>
       </section>
 
       <section class="ay-kart" id="hesap">
@@ -286,7 +343,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=90"></script>
+<script src="app-shell.js?v=91"></script>
+<script src="hakedis-sablon.js?v=91"></script>
 <script>
 (function(){
 "use strict";
@@ -330,6 +388,177 @@ function formDoldur(){
   LOGO_YENI = undefined; logoKutu(SIRKET.logo);
 }
 function logoKutu(src){ $("#sb-logo-kutu").innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span style="font-size:12px;font-weight:400;font-family:inherit">Logo yok</span>'; }
+
+/* ---------- Sürüm 91 · 154: hakediş şablonları ---------- */
+var HS = null;
+function sablonYukle(){
+  Promise.resolve(sb.rpc("hakedis_sablonlari")).then(function(r){
+    if(r.error || !r.data) return;
+    HS = r.data; $("#sablon").hidden = false; document.querySelector('#ay-nav a[data-b="sablon"]').hidden = false;
+    sablonCiz();
+  });
+}
+function sablonSec(sec, bos){
+  return '<option value="">' + esc(bos) + '</option>' + (HS.sablonlar || []).filter(function(x){ return x.etkin || x.id === sec; }).map(function(x){
+    return '<option value="' + esc(x.id) + '"' + (x.id === sec ? ' selected' : '') + '>' + esc(x.ad) + '</option>'; }).join("");
+}
+function sablonCiz(){
+  var l = HS.sablonlar || [], yaz = HS.yazabilir;
+  $("#sb-s-yukle").disabled = !yaz; $("#sb-s-ad").disabled = !yaz; $("#sb-s-dosya").disabled = !yaz;
+  $("#sb-s-tablo").innerHTML = '<thead><tr><th>Şablon</th><th>Alan kodları</th><th>Kullanıldığı yer</th><th></th></tr></thead><tbody>' +
+    (l.length ? l.map(function(x){
+      var bil = (x.alanlar || []).filter(function(k){ return !HSablon.BILINEN[k]; });
+      return '<tr><td><b>' + esc(x.ad) + '</b>' + (x.etkin ? '' : ' <span class="pill">kaldırıldı</span>') + '<br><small class="hint">' + esc(x.dosya_adi || "") + ' · ' + Math.round(x.boyut / 1024) + ' KB</small></td>' +
+        '<td>' + (x.alanlar || []).length + ' kod' + (bil.length ? '<br><span class="pill bad">tanınmayan: ' + esc(bil.join(", ")) + '</span>' : '') + '</td>' +
+        '<td>' + x.isveren + ' işveren · ' + x.proje + ' proje · ' + x.kesilen + ' kesilmiş hakediş</td>' +
+        '<td style="white-space:nowrap"><button class="btn gh sm" type="button" data-sb-dene="' + esc(x.id) + '">Örnek veriyle dene</button>' +
+        (yaz && x.etkin ? ' <button class="btn gh sm" type="button" data-sb-sil="' + esc(x.id) + '">Kaldır</button>' : '') + '</td></tr>'; }).join("")
+      : '<tr><td colspan="4" class="hint">Henüz şablon yok. Bütün hakedişler Collarlog düzeniyle iner.</td></tr>') + '</tbody>';
+  $("#sb-s-isv").innerHTML = '<thead><tr><th>İşveren</th><th>Hakediş şablonu</th></tr></thead><tbody>' + (HS.isverenler || []).map(function(e){
+    return '<tr><td>' + esc(e.ad) + '</td><td><select data-sb-bagla="isveren" data-id="' + esc(e.id) + '"' + (yaz ? '' : ' disabled') + '>' + sablonSec(e.sablon, "Collarlog düzeni") + '</select></td></tr>'; }).join("") + '</tbody>';
+  $("#sb-s-proje").innerHTML = '<thead><tr><th>Proje</th><th>İşveren</th><th>Şablon</th></tr></thead><tbody>' + (HS.projeler || []).map(function(p){
+    return '<tr><td>' + esc(p.ad) + '</td><td>' + esc(p.isveren || "—") + '</td><td><select data-sb-bagla="proje" data-id="' + esc(p.id) + '"' + (yaz ? '' : ' disabled') + '>' +
+      sablonSec(p.sablon, "İşverenin şablonu") + '</select></td></tr>'; }).join("") + '</tbody>';
+  $("#sb-s-kodlar").innerHTML = HSablon.ALANLAR.map(function(g){
+    return '<h4 style="margin:10px 0 4px">' + esc(g[0]) + '</h4><div class="sb-kod">' + g[1].map(function(a){ return '<div><code>{{' + esc(a[0]) + '}}</code> ' + esc(a[1]) + '</div>'; }).join("") + '</div>'; }).join("") +
+    '<p class="hint">Bir hücrede yalnız kod varsa sayı sayı olarak yazılır (hücrenin sayı biçimi korunur). Kodlu satırın altındaki toplam formülleri satır çoğalınca kaymaz; toplam için <code>{{ara_toplam}}</code> gibi kodları kullanın.</p>';
+}
+document.addEventListener("change", function(ev){
+  var t = ev.target; if(!t.dataset || !t.dataset.sbBagla) return;
+  t.disabled = true;
+  sb.rpc("hakedis_sablon_bagla", {p_tur:t.dataset.sbBagla, p_id:t.dataset.id, p_sablon:t.value || null}).then(function(r){
+    t.disabled = false;
+    if(r.error){ msg($("#sb-s-b-msg"), esc(r.error.message), "err"); return; }
+    msg($("#sb-s-b-msg"), "Kaydedildi.", "ok"); sablonYukle();
+  });
+});
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("#sb-s-yukle,[data-sb-dene],[data-sb-sil]"); if(!b) return;
+  if(b.id === "sb-s-yukle"){
+    var f = $("#sb-s-dosya").files && $("#sb-s-dosya").files[0], ad = $("#sb-s-ad").value.trim();
+    if(!ad){ msg($("#sb-s-msg"), "Şablona bir ad verin.", "err"); return; }
+    if(!f){ msg($("#sb-s-msg"), "Excel dosyasını seçin.", "err"); return; }
+    if(f.size > 2 * 1024 * 1024){ msg($("#sb-s-msg"), "Şablon 2 MB'ı geçmemeli.", "err"); return; }
+    b.disabled = true; msg($("#sb-s-msg"), "Dosya okunuyor…");
+    f.arrayBuffer().then(function(buf){
+      return HSablon.tara(buf).then(function(t){
+        if(!t.kodlar.length) throw new Error("Dosyada hiç alan kodu yok. Hücrelere {{hakedis_no}} gibi kodlar yazıp yeniden yükleyin.");
+        return sb.rpc("hakedis_sablon_yukle", {p_ad:ad, p_dosya_adi:f.name, p_dosya:HSablon.b64(buf), p_alanlar:t.kodlar}).then(function(r){
+          if(r.error) throw new Error(r.error.message);
+          msg($("#sb-s-msg"), "Yüklendi: " + t.kodlar.length + " alan kodu bulundu" + (t.bilinmeyen.length ? " · tanınmayan: " + esc(t.bilinmeyen.join(", ")) + " (boş kalır)" : "") + ". Şimdi işverene bağlayın.", t.bilinmeyen.length ? "warn" : "ok");
+          $("#sb-s-ad").value = ""; $("#sb-s-dosya").value = ""; sablonYukle();
+        });
+      });
+    }).catch(function(e){ msg($("#sb-s-msg"), esc((e && e.message) || String(e)), "err"); }).then(function(){ b.disabled = false; });
+    return;
+  }
+  if(b.dataset.sbDene){
+    b.disabled = true;
+    sb.rpc("hakedis_sablon_dosya", {p_id:b.dataset.sbDene}).then(function(r){
+      if(r.error) throw new Error(r.error.message);
+      return HSablon.doldur(HSablon.b64Buf(r.data.dosya), HSablon.ornek()).then(function(o){
+        HSablon.indir(o.buf, "Deneme - " + r.data.ad + ".xlsx");
+        msg($("#sb-s-msg"), "Örnek veriyle dolduruldu ve indirildi." + (o.bilinmeyen.length ? " Tanınmayan kodlar boş kaldı: " + esc(o.bilinmeyen.join(", ")) : " Bütün kodlar tanındı."), o.bilinmeyen.length ? "warn" : "ok");
+      });
+    }).catch(function(e){ msg($("#sb-s-msg"), esc((e && e.message) || String(e)), "err"); }).then(function(){ b.disabled = false; });
+    return;
+  }
+  if(b.dataset.sbSil){
+    if(!confirm("Şablon kaldırılsın mı? Bağlı işveren ve projeler Collarlog düzenine döner; kesilmiş hakedişler kendi şablonuyla inmeye devam eder.")) return;
+    sb.rpc("hakedis_sablon_sil", {p_id:b.dataset.sbSil}).then(function(r){
+      if(r.error){ msg($("#sb-s-msg"), esc(r.error.message), "err"); return; }
+      msg($("#sb-s-msg"), r.data.silindi ? "Şablon silindi." : "Şablon kaldırıldı (kesilmiş hakedişlerde kullanıldığı için saklanıyor).", "ok"); sablonYukle();
+    });
+  }
+});
+
+/* ---------- Sürüm 91 · Saha: akış ayarları, kule tabletleri, PIN'ler ---------- */
+var SH = null, SHT = null;
+function tarihSaat(t){ if(!t) return "—"; var d = new Date(t); return d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}); }
+function sahaYukle(){
+  Promise.resolve(sb.rpc("saha_ayar")).then(function(r){
+    if(r.error || !r.data) return;
+    SH = r.data; $("#saha").hidden = false; document.querySelector('#ay-nav a[data-b="saha"]').hidden = false;
+    $("#sh-sef").checked = !!SH.sef_kontrolu; $("#sh-yeter").checked = !!SH.sef_onayi_yeter;
+    $("#sh-sef").disabled = $("#sh-yeter").disabled = !SH.yazabilir;
+    if(SH.yazabilir) tabletYukle();
+  });
+}
+function tabletYukle(){
+  Promise.resolve(sb.rpc("kule_tabletleri")).then(function(r){
+    if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
+    SHT = r.data || {}; tabletCiz();
+  });
+}
+function tabletCiz(){
+  var t = SHT.tabletler || [], m = SHT.makineler || [], k = SHT.sondorler || [];
+  $("#sh-tablet").innerHTML = '<thead><tr><th>Kule</th><th>Şantiye</th><th>Tablet hesabı</th><th>Son giriş</th><th></th></tr></thead><tbody>' +
+    (t.length ? t.map(function(x){
+      return '<tr><td><b>' + esc(x.kule || "—") + '</b></td><td>' + esc(x.santiye || "—") + '</td><td style="word-break:break-all">' + esc(x.eposta) + (x.etkin ? '' : ' <span class="pill">kapalı</span>') + '</td>' +
+        '<td>' + tarihSaat(x.son_giris) + '</td><td style="white-space:nowrap"><button class="btn gh sm" type="button" data-tb-sifre="' + esc(x.id) + '">' + (x.etkin ? 'Parolayı yenile' : 'Yeniden aç') + '</button>' +
+        (x.etkin ? ' <button class="btn gh sm" type="button" data-tb-kapat="' + esc(x.id) + '">Kapat</button>' : '') + '</td></tr>'; }).join("")
+      : '<tr><td colspan="5" class="hint">Henüz kule tableti yok.</td></tr>') + '</tbody>';
+  var bos = m.filter(function(x){ return !x.tablet; });
+  $("#sh-yeni").innerHTML = bos.length ? '<div class="pin-g" style="margin-top:10px"><select id="sh-kule" style="width:auto;min-height:0">' + bos.map(function(x){
+      return '<option value="' + esc(x.id) + '">' + esc(x.kod) + ' · ' + esc(x.santiye) + '</option>'; }).join("") + '</select><button class="btn sm" type="button" id="sh-ekle">Tablet hesabı aç</button></div>' : '';
+  $("#sh-pin").innerHTML = '<thead><tr><th>Sondör</th><th>Şantiye</th><th>PIN</th><th></th></tr></thead><tbody>' +
+    (k.length ? k.map(function(x){
+      return '<tr><td><b>' + esc(x.ad) + '</b> <small class="hint">' + (x.gorev === "formen" ? "formen" : "sondör") + '</small></td><td>' + esc(x.santiye || "—") + '</td>' +
+        '<td>' + (x.pin ? '<span class="pill ok">var</span>' + (x.kilitli ? ' <span class="pill bad">kilitli</span>' : '') : '<span class="pill">yok</span>') + '</td>' +
+        '<td><span class="pin-g"><input inputmode="numeric" maxlength="4" placeholder="4 rakam" data-pin-in="' + esc(x.id) + '"><button class="btn gh sm" type="button" data-pin-ver="' + esc(x.id) + '">' + (x.pin ? 'Değiştir' : 'PIN ver') + '</button>' +
+        (x.pin ? '<button class="btn gh sm" type="button" data-pin-ver="' + esc(x.id) + '" data-sil="1">Kaldır</button>' : '') + '</span></td></tr>'; }).join("")
+      : '<tr><td colspan="4" class="hint">Sondör ya da formen tanımlı değil.</td></tr>') + '</tbody>';
+}
+function tabletBilgi(d, baslik){
+  $("#sh-t-msg").innerHTML = '<div class="sh-bilgi"><b>' + esc(baslik) + '</b><br>Tablette bir kez bu bilgilerle giriş yapın. <b>Parola bir daha gösterilmez</b>; kaybolursa "Parolayı yenile".<br>' +
+    'E-posta: <code>' + esc(d.eposta) + '</code><br>Parola: <code>' + esc(d.sifre) + '</code></div>';
+}
+document.addEventListener("change", function(ev){
+  if(ev.target.id !== "sh-sef" && ev.target.id !== "sh-yeter") return;
+  var p = {}; p[ev.target.id === "sh-sef" ? "sef_kontrolu" : "sef_onayi_yeter"] = ev.target.checked;
+  ev.target.disabled = true;
+  sb.rpc("saha_ayar_kaydet", {p_ayar:p}).then(function(r){
+    ev.target.disabled = false;
+    if(r.error){ ev.target.checked = !ev.target.checked; msg($("#sh-msg"), esc(r.error.message), "err"); return; }
+    SH = r.data; msg($("#sh-msg"), "Kaydedildi.", "ok");
+  });
+});
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("#sh-ekle,[data-tb-sifre],[data-tb-kapat],[data-pin-ver]"); if(!b) return;
+  if(b.id === "sh-ekle"){
+    b.disabled = true;
+    sb.rpc("kule_tableti_ekle", {p_makine:$("#sh-kule").value}).then(function(r){
+      b.disabled = false;
+      if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
+      tabletYukle(); setTimeout(function(){ tabletBilgi(r.data, "Kule " + r.data.kule + " tableti açıldı"); }, 200);
+    }); return;
+  }
+  if(b.dataset.tbSifre){
+    b.disabled = true;
+    sb.rpc("kule_tableti_sifre", {p_user:b.dataset.tbSifre}).then(function(r){
+      b.disabled = false;
+      if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
+      tabletYukle(); setTimeout(function(){ tabletBilgi(r.data, "Yeni parola"); }, 200);
+    }); return;
+  }
+  if(b.dataset.tbKapat){
+    if(!confirm("Bu tablet kapatılsın mı? Tablet bir daha giriş yapamaz; girdiği vardiyalar durur.")) return;
+    sb.rpc("kule_tableti_kapat", {p_user:b.dataset.tbKapat}).then(function(r){
+      if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
+      msg($("#sh-t-msg"), "Tablet kapatıldı.", "ok"); tabletYukle();
+    }); return;
+  }
+  if(b.dataset.pinVer){
+    var id = b.dataset.pinVer, pin = b.dataset.sil ? null : (document.querySelector('[data-pin-in="' + id + '"]').value || "").trim();
+    if(!b.dataset.sil && !/^[0-9]{4}$/.test(pin)){ msg($("#sh-p-msg"), "PIN 4 rakam olmalı.", "err"); return; }
+    b.disabled = true;
+    sb.rpc("sondor_pin_ver", {p_kisi:id, p_pin:pin}).then(function(r){
+      b.disabled = false;
+      if(r.error){ msg($("#sh-p-msg"), esc(r.error.message), "err"); return; }
+      msg($("#sh-p-msg"), pin ? r.data.ad + " için PIN kaydedildi. Sondöre söyleyin." : "PIN kaldırıldı.", "ok"); tabletYukle();
+    });
+  }
+});
 
 SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
   sb = SP.sb;
@@ -389,6 +618,9 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
         });
       });
     }
+    /* Sürüm 91 · Saha ve hakediş şablonları */
+    sahaYukle();
+    if((e.sayfalar || {}).hakedis) sablonYukle();
     $("#sk-duzenle").addEventListener("click", function(){ msg($("#sk-msg"), ""); formDoldur(); $("#sirket").classList.add("duzende"); $("#sb-unvan").focus(); });
     $("#sb-logo").addEventListener("change", function(){
       var f = this.files && this.files[0]; this.value = "";
