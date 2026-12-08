@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91">
+<link rel="stylesheet" href="app.css?v=91.1">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -270,6 +270,8 @@ table.fe-tbl input[data-para],.fe-bek input[data-para]{text-align:right}
 .bk-ac:hover{text-decoration:underline}
 .bk-ac:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .bk-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+/* Sürüm 91.1 · 239: kuleyi taşı */
+.ts-form{max-width:460px}.ts-form select,.ts-form input{width:auto;min-height:0;max-width:220px}.ts-form .ts-ipucu,.ts-form #ts-msg{flex-basis:100%;white-space:normal}.ts-gecmis{margin-top:4px;max-width:520px}
 .bk-form input{max-width:170px}
 .pill.ok{background:var(--good-soft, #e4f3ea);color:var(--good, #1f7a45)}
 .fl-hedef{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:99px;background:var(--accent-soft);color:var(--ink);font-weight:600;font-size:calc(var(--yazi, 14px) * 0.89);align-self:flex-end}
@@ -659,8 +661,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91"></script>
-<script src="isveren-ayar.js?v=91"></script>
+<script src="app-shell.js?v=91.1"></script>
+<script src="isveren-ayar.js?v=91.1"></script>
 <script>
 (function(){
 "use strict";
@@ -707,7 +709,7 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
     /* Sürüm 82 · 191: bakım durumu listeyle birlikte; zilden gelindiyse
        (?sekme=makineler&proje=…&suz=bakim) o sekme, o şantiye ve
        "Bakımı geçenler" süzgeci hazır gelir. */
-    Promise.resolve(yukle()).then(bakimYukle).then(function(){
+    Promise.resolve(yukle()).then(bakimYukle).then(konumYukle).then(function(){
       var u = new URLSearchParams(location.search), sk = u.get("sekme"), pr = u.get("proje");
       if(sk === "makineler" && u.get("suz") === "bakim"){
         var ids = {}, sahaAd = "", n = 0;
@@ -931,7 +933,7 @@ function bakimHucre(r){
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
   var a = e.target.closest("[data-bk-ac]");
-  if(a){ BAKIM_AC = a.dataset.bkAc; ciz(); var t = $("#bk-tarih"); if(t) t.focus(); return; }
+  if(a){ BAKIM_AC = a.dataset.bkAc; TASI_AC = null; ciz(); var t = $("#bk-tarih"); if(t) t.focus(); return; }
   if(e.target.closest("[data-bk-vazgec]")){ BAKIM_AC = null; ciz(); return; }
   var k = e.target.closest("[data-bk-kaydet]");
   if(k){ var id = k.dataset.bkKaydet, b = BAKIM[id] || {}, tarih = $("#bk-tarih").value;
@@ -947,6 +949,70 @@ document.addEventListener("click", function(e){
   }
 });
 
+/* ============================================================
+   Sürüm 91.1 · 239 · KULEYİ TAŞI
+   Yönetici kuleyi başka şantiyeye taşır ya da şantiyeden çıkarır
+   (boşta: yolda / depoda / bakımda, isteğe bağlı). Arada kimse bir
+   şey girmez; kulenin tableti şantiyesiyle birlikte değişir.
+   ============================================================ */
+var KONUM = null, TASI_AC = null, BOSTA_AD = {yolda:"Yolda", depoda:"Depoda", bakimda:"Bakımda"};
+function konumYukle(){
+  return Promise.resolve(sb.rpc("kule_konumlari")).then(function(r){
+    KONUM = {}; if(r.error) return;
+    (r.data || []).forEach(function(x){ KONUM[x.id] = x; });
+  }, function(){ KONUM = {}; });
+}
+function gunFark(t){ if(!t) return null; return Math.max(0, Math.round((new Date(bugun()) - new Date(String(t).slice(0, 10))) / 864e5)); }
+function konumHucre(r){
+  if(!KONUM) return '<span class="hint">…</span>';
+  var k = KONUM[r.id] || {}, g = gunFark(k.beri), h;
+  if(r.project_id) h = '<span class="hint">' + (k.beri ? trd(k.beri) + ' tarihinden beri' + (g ? ' · ' + g + ' gün' : '') : 'şantiyede') + '</span>';
+  else h = '<span class="pill warn">Boşta' + (k.sebep ? ' · ' + esc(BOSTA_AD[k.sebep] || k.sebep) : '') + '</span>' +
+           (k.beri ? '<div class="hint">' + trd(k.beri) + ' tarihinden beri' + (g ? ' · ' + g + ' gün' : '') + '</div>' : '') +
+           (k.aciklama ? '<div class="hint">' + esc(k.aciklama) + '</div>' : '');
+  if(TASI_AC === r.id){
+    var pr = (D.projects || []).filter(function(p){ return p.id !== r.project_id && (p.status || "active") === "active"; });
+    h += '<div class="bk-form ts-form">' +
+      '<select id="ts-yer" aria-label="Nereye">' + (r.project_id ? '<option value="">Şantiyeden çıkar (boşta)</option>' : '') +
+        pr.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.site_name || p.name) + '</option>'; }).join("") + '</select>' +
+      '<input type="date" id="ts-tarih" value="' + bugun() + '" max="' + bugun() + '" aria-label="Tarih">' +
+      '<select id="ts-sebep" aria-label="Sebep (isteğe bağlı)"><option value="">Sebep (isteğe bağlı)</option><option value="yolda">Yolda</option><option value="depoda">Depoda</option><option value="bakimda">Bakımda</option></select>' +
+      '<input id="ts-not" placeholder="Not (isteğe bağlı)" aria-label="Taşıma notu">' +
+      '<button class="btn sm" type="button" data-ts-kaydet="' + r.id + '">Kaydet</button>' +
+      '<button class="btn gh sm" type="button" data-ts-vazgec>Vazgeç</button>' +
+      '<div class="hint ts-ipucu">' + (r.project_id ? 'Tarih: kulenin şantiyeden ayrıldığı gün ya da yeni şantiyeye vardığı gün. ' : 'Tarih: kulenin şantiyeye vardığı gün. ') +
+        'Kule boştayken vardiya girilmez, uyarı çıkmaz; tableti şantiyesiyle birlikte değişir.</div><div id="ts-msg"></div></div>';
+  } else if(YAZAR) h += ' <button class="lnk bk-ac" type="button" data-ts-ac="' + r.id + '">Taşı</button>';
+  if((k.gecmis || []).length && TASI_AC === r.id)
+    h += '<div class="hint ts-gecmis">Son hareketler: ' + k.gecmis.map(function(x){
+      return trd(x.tarih) + ' ' + esc(x.nereden || "boşta") + ' → ' + esc(x.nereye || ("boşta" + (x.sebep ? " (" + (BOSTA_AD[x.sebep] || x.sebep).toLowerCase() + ")" : ""))); }).join(" · ") + '</div>';
+  return h;
+}
+function tasiSebepAyar(){ var y = $("#ts-yer"), s = $("#ts-sebep"); if(y && s){ s.disabled = !!y.value; if(y.value) s.value = ""; } }
+document.addEventListener("change", function(e){ if(e.target && e.target.id === "ts-yer") tasiSebepAyar(); });
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var a = e.target.closest("[data-ts-ac]");
+  if(a){ TASI_AC = a.dataset.tsAc; BAKIM_AC = null; ciz(); tasiSebepAyar(); var y = $("#ts-yer"); if(y) y.focus(); return; }
+  if(e.target.closest("[data-ts-vazgec]")){ TASI_AC = null; ciz(); return; }
+  var k = e.target.closest("[data-ts-kaydet]");
+  if(k){
+    var id = k.dataset.tsKaydet, yer = $("#ts-yer").value || null, tarih = $("#ts-tarih").value;
+    if(!tarih){ msg($("#ts-msg"), "Tarihi seçin.", "err"); return; }
+    k.disabled = true;
+    sb.rpc("kule_tasi", {p_makine:id, p_proje:yer, p_tarih:tarih, p_sebep:yer ? null : ($("#ts-sebep").value || null),
+                         p_not:$("#ts-not").value.trim() || null}).then(function(r){
+      if(r.error){ k.disabled = false; msg($("#ts-msg"), esc(r.error.message), "err"); return; }
+      var d = r.data || {}; TASI_AC = null;
+      return yukle().then(bakimYukle).then(konumYukle).then(function(){
+        var t = $("#makine-tablo table"); if(t) delete t.dataset.sz; ciz();
+        msg($("#msg"), esc(d.kule) + (d.bosta ? " şantiyeden çıkarıldı (" + trd(d.tarih) + "). Tableti boşta; vardiya girilmez."
+                                                : " " + esc(d.nereye) + " şantiyesine taşındı (" + trd(d.tarih) + "). Tableti de oraya geçti."), "ok");
+      });
+    });
+  }
+});
+
 /* ---------------- listeler (anaveri) ---------------- */
 function ciz(){
   if(KIP === "sirket"){
@@ -954,7 +1020,9 @@ function ciz(){
       ["Kod",     function(r){ return "<b>"+esc(r.code)+"</b>"; }],
       ["Model",   function(r){ return esc(r.model || "—"); }],
       ["Seri no", function(r){ return esc(r.serial_no || "—"); }],
-      ["Şantiye", function(r){ return esc(r.santiye || "—"); }],
+      ["Şantiye", function(r){ return r.santiye ? esc(r.santiye) : "Boşta"; }],
+      /* Sürüm 91.1 · 239: kule nerede, ne zamandan beri · Taşı */
+      ["Konum", function(r){ return konumHucre(r); }],
       ["Bakım aralığı", function(r){ return '<span class="num">'+(r.maint_days||10)+'</span> gün / ' +
                     '<span class="num">'+tl(r.maint_hours||250,0)+'</span> saat'; }],
       /* Sürüm 82 · 191: yöneticiye kule kule bakım durumu (bugüne kadar

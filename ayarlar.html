@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91">
+<link rel="stylesheet" href="app.css?v=91.1">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -251,7 +251,7 @@
           <label class="anahtar2"><input type="checkbox" id="sh-yeter"><span></span></label></div>
         <div id="sh-msg"></div>
         <h4 class="kr-h">Kule tabletleri</h4>
-        <div class="alt" style="margin-top:0">Her kuleye bir tablet. Tablet bir kez bu e-posta ve parolayla giriş yapar, sonra açık kalır; sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
+        <div class="alt" style="margin-top:0">Her kuleye bir tablet. <b>Kurmak için</b> tablette uygulamayı açın, giriş ekranında <b>Kule tableti kur</b>'a dokunun; siz ya da şantiye şefi kendi hesabınızla onaylayıp kuleyi seçersiniz. Parola yazılmaz, kimseye gösterilmez. Tablet kulenin bulunduğu şantiyede çalışır; kule başka şantiyeye taşınınca (Kadro ve ekipman › Makineler › Taşı) tablet de geçer. Sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
         <div class="scroll"><table class="tb" id="sh-tablet"></table></div>
         <div id="sh-yeni"></div>
         <div id="sh-t-msg"></div>
@@ -343,8 +343,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91"></script>
-<script src="hakedis-sablon.js?v=91"></script>
+<script src="app-shell.js?v=91.1"></script>
+<script src="hakedis-sablon.js?v=91.1"></script>
 <script>
 (function(){
 "use strict";
@@ -492,15 +492,15 @@ function tabletYukle(){
 }
 function tabletCiz(){
   var t = SHT.tabletler || [], m = SHT.makineler || [], k = SHT.sondorler || [];
-  $("#sh-tablet").innerHTML = '<thead><tr><th>Kule</th><th>Şantiye</th><th>Tablet hesabı</th><th>Son giriş</th><th></th></tr></thead><tbody>' +
+  /* Sürüm 91.1 · 239: tablet tablette kurulur; burada liste, durum ve kapatma */
+  $("#sh-tablet").innerHTML = '<thead><tr><th>Kule</th><th>Şantiye</th><th>Durum</th><th>Son giriş</th><th></th></tr></thead><tbody>' +
     (t.length ? t.map(function(x){
-      return '<tr><td><b>' + esc(x.kule || "—") + '</b></td><td>' + esc(x.santiye || "—") + '</td><td style="word-break:break-all">' + esc(x.eposta) + (x.etkin ? '' : ' <span class="pill">kapalı</span>') + '</td>' +
-        '<td>' + tarihSaat(x.son_giris) + '</td><td style="white-space:nowrap"><button class="btn gh sm" type="button" data-tb-sifre="' + esc(x.id) + '">' + (x.etkin ? 'Parolayı yenile' : 'Yeniden aç') + '</button>' +
-        (x.etkin ? ' <button class="btn gh sm" type="button" data-tb-kapat="' + esc(x.id) + '">Kapat</button>' : '') + '</td></tr>'; }).join("")
-      : '<tr><td colspan="5" class="hint">Henüz kule tableti yok.</td></tr>') + '</tbody>';
-  var bos = m.filter(function(x){ return !x.tablet; });
-  $("#sh-yeni").innerHTML = bos.length ? '<div class="pin-g" style="margin-top:10px"><select id="sh-kule" style="width:auto;min-height:0">' + bos.map(function(x){
-      return '<option value="' + esc(x.id) + '">' + esc(x.kod) + ' · ' + esc(x.santiye) + '</option>'; }).join("") + '</select><button class="btn sm" type="button" id="sh-ekle">Tablet hesabı aç</button></div>' : '';
+      return '<tr><td><b>' + esc(x.kule || "—") + '</b></td><td>' + (x.santiye ? esc(x.santiye) : '<span class="hint">kule şantiyede değil</span>') + '</td>' +
+        '<td>' + (x.etkin ? '<span class="pill ok">açık</span>' : '<span class="pill">kapalı</span> <small class="hint">yeniden açmak için tablette "Kule tableti kur"</small>') + '</td>' +
+        '<td>' + tarihSaat(x.son_giris) + '</td><td style="white-space:nowrap">' +
+        (x.etkin ? '<button class="btn gh sm" type="button" data-tb-kapat="' + esc(x.id) + '">Kapat</button>' : '') + '</td></tr>'; }).join("")
+      : '<tr><td colspan="5" class="hint">Henüz kule tableti yok. Tablette giriş ekranındaki "Kule tableti kur" ile kurulur.</td></tr>') + '</tbody>';
+  $("#sh-yeni").innerHTML = '';
   $("#sh-pin").innerHTML = '<thead><tr><th>Sondör</th><th>Şantiye</th><th>PIN</th><th></th></tr></thead><tbody>' +
     (k.length ? k.map(function(x){
       return '<tr><td><b>' + esc(x.ad) + '</b> <small class="hint">' + (x.gorev === "formen" ? "formen" : "sondör") + '</small></td><td>' + esc(x.santiye || "—") + '</td>' +
@@ -508,10 +508,6 @@ function tabletCiz(){
         '<td><span class="pin-g"><input inputmode="numeric" maxlength="4" placeholder="4 rakam" data-pin-in="' + esc(x.id) + '"><button class="btn gh sm" type="button" data-pin-ver="' + esc(x.id) + '">' + (x.pin ? 'Değiştir' : 'PIN ver') + '</button>' +
         (x.pin ? '<button class="btn gh sm" type="button" data-pin-ver="' + esc(x.id) + '" data-sil="1">Kaldır</button>' : '') + '</span></td></tr>'; }).join("")
       : '<tr><td colspan="4" class="hint">Sondör ya da formen tanımlı değil.</td></tr>') + '</tbody>';
-}
-function tabletBilgi(d, baslik){
-  $("#sh-t-msg").innerHTML = '<div class="sh-bilgi"><b>' + esc(baslik) + '</b><br>Tablette bir kez bu bilgilerle giriş yapın. <b>Parola bir daha gösterilmez</b>; kaybolursa "Parolayı yenile".<br>' +
-    'E-posta: <code>' + esc(d.eposta) + '</code><br>Parola: <code>' + esc(d.sifre) + '</code></div>';
 }
 document.addEventListener("change", function(ev){
   if(ev.target.id !== "sh-sef" && ev.target.id !== "sh-yeter") return;
@@ -524,23 +520,7 @@ document.addEventListener("change", function(ev){
   });
 });
 document.addEventListener("click", function(ev){
-  var b = ev.target.closest && ev.target.closest("#sh-ekle,[data-tb-sifre],[data-tb-kapat],[data-pin-ver]"); if(!b) return;
-  if(b.id === "sh-ekle"){
-    b.disabled = true;
-    sb.rpc("kule_tableti_ekle", {p_makine:$("#sh-kule").value}).then(function(r){
-      b.disabled = false;
-      if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
-      tabletYukle(); setTimeout(function(){ tabletBilgi(r.data, "Kule " + r.data.kule + " tableti açıldı"); }, 200);
-    }); return;
-  }
-  if(b.dataset.tbSifre){
-    b.disabled = true;
-    sb.rpc("kule_tableti_sifre", {p_user:b.dataset.tbSifre}).then(function(r){
-      b.disabled = false;
-      if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
-      tabletYukle(); setTimeout(function(){ tabletBilgi(r.data, "Yeni parola"); }, 200);
-    }); return;
-  }
+  var b = ev.target.closest && ev.target.closest("[data-tb-kapat],[data-pin-ver]"); if(!b) return;
   if(b.dataset.tbKapat){
     if(!confirm("Bu tablet kapatılsın mı? Tablet bir daha giriş yapamaz; girdiği vardiyalar durur.")) return;
     sb.rpc("kule_tableti_kapat", {p_user:b.dataset.tbKapat}).then(function(r){

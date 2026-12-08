@@ -879,6 +879,11 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 .kg-kisi{all:unset;box-sizing:border-box;cursor:pointer;min-height:64px;padding:12px 14px;border:2px solid var(--line, #d5dde5);border-radius:14px;font-size:17px;font-weight:600;display:flex;flex-direction:column;justify-content:center}
 .kg-kisi small{font-weight:400;font-size:13px;opacity:.7}.kg-kisi[aria-pressed="true"]{border-color:#e8721c;background:rgba(232,114,28,.08)}
 .kg-kisi[disabled]{opacity:.45;cursor:not-allowed}
+/* Sürüm 91.1 · 239 */
+.kg-kutu{margin:12px 0;padding:14px 16px;border-radius:14px;background:#fff6e8;border:1px solid #f0c98c;color:#4a3108;font-size:15px}
+.kg-kutu b{font-size:17px}.kg-kutu p{margin:6px 0}.kg-kutu .btn{margin:8px 0 0}
+#kg-yok{margin-top:14px}.kule-kur{max-width:520px}
+#kur-2 .field{margin-bottom:14px}#kur-uyari{margin:6px 0 10px;padding:9px 11px;border-radius:9px;background:#fde7c7;color:#5a3207}
 .kg-nokta{display:flex;gap:14px;justify-content:center;margin:10px 0 14px}.kg-nokta i{width:18px;height:18px;border-radius:50%;border:2px solid #10263f}.kg-nokta i.d{background:#10263f}
 .kg-tus{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:0 auto}
 .kg-tus button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:64px;line-height:64px;border-radius:14px;background:var(--card-2, #eef2f6);font-size:26px;font-weight:700}
@@ -999,6 +1004,30 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
       <button class="btn" id="btn-login">Giriş yap</button>
       <div id="login-msg"></div>
       <button class="btn ghost" id="btn-reset-cfg" type="button">Bağlantı ayarlarını değiştir</button>
+      <!-- Sürüm 91.1 · 239: tablet bir kez kuleye bağlanır -->
+      <button class="btn ghost" id="btn-kur" type="button">Kule tableti kur</button>
+    </div>
+  </main>
+
+  <!-- Sürüm 91.1 · 239: KULE TABLETİ KUR — yönetici ya da şef kendi hesabıyla onaylar -->
+  <main id="scr-kur" hidden>
+    <div class="center kule-kur">
+      <h2 style="font-size:24px;margin-bottom:2px">Kule tableti kur</h2>
+      <p class="hint" style="margin-top:0">Bir kez yapılır · yönetici ya da şantiye şefi</p>
+      <p class="hint">Bu cihaz bir kuleye bağlanacak. Kendi hesabınızla onaylayın; sondörler bu bilgileri hiç görmez. Kule başka şantiyeye giderse tablet de onunla gider.</p>
+      <div id="kur-1">
+        <div class="field"><label for="kur-mail">Sizin e-postanız</label><input id="kur-mail" type="email" autocomplete="username"></div>
+        <div class="field"><label for="kur-pass">Sizin şifreniz</label><input id="kur-pass" type="password" autocomplete="current-password"></div>
+        <button class="btn" id="kur-devam" type="button">Devam</button>
+      </div>
+      <div id="kur-2" hidden>
+        <div class="field"><label for="kur-kule">Bu tablet hangi kulede?</label><select id="kur-kule"></select></div>
+        <div id="kur-uyari" class="hint" hidden></div>
+        <button class="btn" id="kur-bagla" type="button">Tableti bu kuleye bağla</button>
+      </div>
+      <div id="kur-msg"></div>
+      <button class="btn ghost" id="kur-vazgec" type="button">Vazgeç</button>
+      <p class="hint" style="margin-top:14px">Bağlandıktan sonra bu ekran bir daha çıkmaz; tablet açılınca doğrudan "Vardiyayı kim giriyor?" gelir.</p>
     </div>
   </main>
 
@@ -1018,7 +1047,9 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
   <main id="scr-kule" hidden>
     <div class="center kule-giris">
       <div class="kule-bas"><b id="kg-kule">Kule tableti</b><span id="kg-santiye"></span></div>
-      <h2 style="font-size:20px;margin:0">Vardiyayı kim giriyor?</h2>
+      <h2 id="kg-soru" style="font-size:20px;margin:0">Vardiyayı kim giriyor?</h2>
+      <!-- Sürüm 91.1 · 239: kule bir şantiyede değilse vardiya girilmez -->
+      <div id="kg-bosta" class="kg-kutu" hidden></div>
       <div id="kg-kisiler" class="kg-kisiler"></div>
       <div id="kg-pin" hidden>
         <div style="text-align:center;font-size:17px"><span id="kg-ad"></span> · PIN</div>
@@ -1026,6 +1057,13 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <div class="kg-tus" id="kg-tus"></div>
       </div>
       <div id="kg-msg"></div>
+      <button class="btn ghost" id="kg-yok" type="button">Adım listede yok</button>
+      <div id="kg-yok-bilgi" class="kg-kutu" hidden>
+        <b>Şantiye şefinize söyleyin</b>
+        <p>Şef sizi telefonundan bu şantiyenin ekibine alsın (Puantaj › Ekip › Şirket listesinde ara). PIN'iniz yoksa Ayarlar › Sondör PIN'leri'nden versin.</p>
+        <p>Sonra aşağıdaki düğmeye dokunun; adınız listeye gelir.</p>
+        <button class="btn" type="button" data-kg-yenile>Listeyi yenile</button>
+      </div>
       <p class="hint" style="margin-top:18px">PIN'i şantiye şefi ya da yönetici verir. Unuttuysanız şefinize söyleyin.</p>
     </div>
   </main>
@@ -2453,8 +2491,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=91"></script>
-<script src="kart-duzenle.js?v=91"></script>
+<script src="kart.js?v=91.1"></script>
+<script src="kart-duzenle.js?v=91.1"></script>
 <script>
 (function(){
 "use strict";
@@ -2579,7 +2617,7 @@ function sekmeIsaretle(ad){
   if(m) m.setAttribute("data-sekme", ad || "vardiya");
 }
 function show(id){
-  ["scr-setup","scr-login","scr-kapi","scr-app","scr-kule"].forEach(function(s){ $("#"+s).hidden = (s !== id); });
+  ["scr-setup","scr-login","scr-kapi","scr-app","scr-kule","scr-kur"].forEach(function(s){ $("#"+s).hidden = (s !== id); });
   $("#tabs").hidden = (id !== "scr-app");
   /* Açılış sekmesi Vardiya; öznitelik ilk çizimde de yazılmalı,
      yoksa boşluk kullanıcı sekmeye dokunana kadar beyaz kalıyor. */
@@ -2730,6 +2768,71 @@ $("#btn-login").addEventListener("click", function(){
     b.disabled = false;
     if(r.error){ msg($("#login-msg"), "Giriş başarısız: " + r.error.message, "err"); return; }
     msg($("#login-msg"), ""); start();
+  });
+});
+/* ============================================================
+   Sürüm 91.1 · 239 · KULE TABLETİ KUR
+   Yönetici ya da şef tabletin başında kendi hesabıyla girer, kuleyi
+   seçer. Sunucu kulenin tablet hesabını açar (ya da eski cihazı kapatıp
+   devralır) ve giriş bilgisini döndürür; bilgi ekrana yazılmaz, tablet
+   kendi kendine o hesapla girer. Kişinin kendi oturumu yalnız bu
+   cihazda kapanır.
+   ============================================================ */
+var KUR = null;
+function kurSifirla(){
+  KUR = null; $("#kur-1").hidden = false; $("#kur-2").hidden = true; $("#kur-uyari").hidden = true;
+  $("#kur-pass").value = ""; msg($("#kur-msg"), "");
+}
+function kurCikis(){ return Promise.resolve(sb.auth.signOut({scope:"local"})).then(function(){}, function(){}); }
+$("#btn-kur").addEventListener("click", function(){ kurSifirla(); show("scr-kur"); });
+$("#kur-vazgec").addEventListener("click", function(){
+  var acik = !!KUR; kurSifirla(); (acik ? kurCikis() : Promise.resolve()).then(function(){ show("scr-login"); });
+});
+$("#kur-devam").addEventListener("click", function(){
+  var b = $("#kur-devam"), ep = $("#kur-mail").value.trim(), pw = $("#kur-pass").value;
+  if(!ep || !pw){ msg($("#kur-msg"), "E-posta ve şifrenizi yazın.", "err"); return; }
+  if(!navigator.onLine){ msg($("#kur-msg"), "Tablet kurulumu için bağlantı gerekiyor.", "err"); return; }
+  b.disabled = true; msg($("#kur-msg"), "Denetleniyor…");
+  Promise.resolve(sb.auth.signInWithPassword({email:ep, password:pw})).then(function(r){
+    if(r.error) throw new Error("Giriş başarısız: " + r.error.message);
+    return sb.rpc("kule_tableti_kur_listesi");
+  }).then(function(r){
+    if(r.error){ return kurCikis().then(function(){ throw new Error(hataTr(r.error.message)); }); }
+    KUR = r.data || {kuleler:[]};
+    var l = KUR.kuleler || [];
+    if(!l.length){ var sef = KUR.rol === "site_chief"; KUR = null;
+      return kurCikis().then(function(){ throw new Error(sef ? "Şantiyenizde kule yok." : "Tanımlı kule yok."); }); }
+    $("#kur-kule").innerHTML = l.map(function(x){
+      return '<option value="' + esc(x.id) + '">' + esc(x.kod) + ' · ' + esc(x.santiye || "şantiyede değil") + (x.tablet ? ' · tableti var' : '') + '</option>'; }).join("");
+    kurUyari();
+    $("#kur-1").hidden = true; $("#kur-2").hidden = false; $("#kur-pass").value = ""; msg($("#kur-msg"), "");
+  }).catch(function(e){ msg($("#kur-msg"), (e && e.message) || String(e), "err"); })
+    .then(function(){ b.disabled = false; });
+});
+function kurUyari(){
+  var x = ((KUR && KUR.kuleler) || []).filter(function(y){ return y.id === $("#kur-kule").value; })[0] || {};
+  $("#kur-uyari").hidden = !x.tablet;
+  $("#kur-uyari").textContent = x.tablet ? "Bu kulenin başka bir tableti var. Bu cihazı bağlarsanız eski tablet kapanır." : "";
+}
+$("#kur-kule").addEventListener("change", kurUyari);
+$("#kur-bagla").addEventListener("click", function(){
+  var b = $("#kur-bagla"), m = $("#kur-kule").value; if(!m) return;
+  b.disabled = true; msg($("#kur-msg"), "Tablet kuleye bağlanıyor…");
+  var bilgi = null;
+  Promise.resolve(sb.rpc("kule_tableti_kur", {p_makine:m})).then(function(r){
+    if(r.error) throw new Error(hataTr(r.error.message));
+    bilgi = r.data; return kurCikis();
+  }).then(function(){
+    return sb.auth.signInWithPassword({email:bilgi.eposta, password:bilgi.sifre});
+  }).then(function(r){
+    if(r.error) throw new Error("Tablet hesabıyla giriş yapılamadı: " + r.error.message);
+    /* önceki hesabın bu cihazdaki izleri temizlenir */
+    ["sp_master","sp_kule","sp_kule_sondor","sp_kule_pin"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    MASTER = null; KULE = null; KS = null; KUR = null; bilgi = null;
+    msg($("#kur-msg"), ""); b.disabled = false; kurSifirla(); start();
+  }).catch(function(e){
+    b.disabled = false; bilgi = null;
+    msg($("#kur-msg"), (e && e.message) || String(e), "err");
   });
 });
 /* Çıkış düğmesi Bekleyen sekmesindeydi; sekme kalktı, çıkış
@@ -9625,7 +9728,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "91";
+var SURUM = "91.1";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -9804,7 +9907,10 @@ function kuleHazirla(){
   if(!kuleMi()){ $("#kule-kim").hidden = true; return; }
   KS = ksOku(); kuleKimCiz();
   if(!KS && $("#scr-kule").hidden) kuleGirisAc();
-  else if(!KULE) kuleVeri().then(function(){ kuleKimCiz(); if(MASTER) fillMachines(); });
+  else kuleVeri().then(function(){
+    /* Sürüm 91.1 · 239: kule şantiyeden çıktıysa açık oturum kapanır, "şantiyede değil" görünür */
+    if(KULE && KULE.bosta){ if(KS) ksYaz(null); if($("#scr-kule").hidden) kuleGirisAc(); else kuleGirisCiz(); return; }
+    kuleKimCiz(); if(MASTER) fillMachines(); });
 }
 function kuleKimCiz(){
   var el = $("#kule-kim"); if(!el) return;
@@ -9822,10 +9928,19 @@ function kuleGirisAc(){
   kuleVeri().then(kuleGirisCiz);
   kuleGirisCiz();
 }
+var BOSTA_AD = {yolda:"Yolda", depoda:"Depoda", bakimda:"Bakımda"};
 function kuleGirisCiz(){
   var k = KULE || {};
   $("#kg-kule").textContent = k.kule ? "Kule " + k.kule : "Kule tableti";
-  $("#kg-santiye").textContent = k.santiye || "";
+  $("#kg-santiye").textContent = k.bosta ? "Şantiyede değil" : (k.santiye || "");
+  /* Sürüm 91.1 · 239: kule boştayken vardiya girilmez, kimse bir şey girmek zorunda değil */
+  var bos = !!k.bosta;
+  $("#kg-bosta").hidden = !bos;
+  if(bos) $("#kg-bosta").innerHTML = '<b>Kule şu an bir şantiyede değil' + (k.bosta_sebep ? ' · ' + esc(BOSTA_AD[k.bosta_sebep] || k.bosta_sebep) : '') + '</b>' +
+    '<p>Kule şantiyeye varınca yönetici işaretler; tablet o şantiyeye kendiliğinden geçer. O zamana kadar vardiya girilmez.</p>' +
+    '<button class="btn" type="button" data-kg-yenile>Listeyi yenile</button>';
+  $("#kg-kisiler").hidden = bos; $("#kg-yok").hidden = bos; $("#kg-soru").hidden = bos;
+  if(bos){ $("#kg-pin").hidden = true; $("#kg-yok-bilgi").hidden = true; }
   var l = k.sondorler || [];
   $("#kg-kisiler").innerHTML = l.length ? l.map(function(x){
     return '<button type="button" class="kg-kisi" data-kg="' + esc(x.id) + '" aria-pressed="' + (KG.kisi === x.id) + '"' + (x.pin ? '' : ' disabled') + '>' +
@@ -9882,6 +9997,22 @@ document.addEventListener("click", function(e){
     kgNokta(); return;
   }
   if(e.target.closest("#kule-degis")){ ksYaz(null); kuleGirisAc(); return; }
+  /* Sürüm 91.1 · 239: "Adım listede yok" ve "Listeyi yenile" */
+  if(e.target.closest("#kg-yok")){ $("#kg-yok-bilgi").hidden = !$("#kg-yok-bilgi").hidden; return; }
+  if((b = e.target.closest("[data-kg-yenile]"))){
+    if(!navigator.onLine){ msg($("#kg-msg"), "Listeyi yenilemek için bağlantı gerekiyor.", "err"); return; }
+    b.disabled = true; msg($("#kg-msg"), "Liste yenileniyor…");
+    var once = ((KULE && KULE.sondorler) || []).length;
+    kuleVeri().then(function(){
+      b.disabled = false; $("#kg-yok-bilgi").hidden = true;
+      /* kule başka şantiyeye geçtiyse kuyular ve ekip de yenilensin */
+      return Promise.resolve(loadMaster(true)).then(function(){}, function(){});
+    }).then(function(){
+      kuleGirisCiz();
+      var n = ((KULE && KULE.sondorler) || []).length;
+      msg($("#kg-msg"), KULE && KULE.bosta ? "" : "Liste yenilendi" + (n > once ? " · " + (n - once) + " kişi eklendi." : "."), "ok");
+    }); return;
+  }
   if(e.target.closest("#kule-serit")){ kuleListeAc(); return; }
   if(e.target.closest("#sk-serit")){ skListeAc(); return; }
   if(e.target.closest("#kc-serit")){ kcAc(); return; }
