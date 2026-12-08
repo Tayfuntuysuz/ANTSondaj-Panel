@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91.1">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -227,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91.1"></script>
-<script src="kart.js?v=91.1"></script>
+<script src="app-shell.js?v=92"></script>
+<script src="kart.js?v=92"></script>
 <script>
 (function(){
 "use strict";
@@ -308,6 +308,8 @@ function kur(){
   donemleriKur();
   var izin = (SP.erisim || {}).sayfalar || {};
   if(!izin.sirket) SEKMELER = SEKMELER.filter(function(s){ return s[0] !== "karlilik"; });
+  /* Sürüm 92 · 245: Muhasebe ve finans modülü kapalıyken harcama verisine dayanan analizler (Maliyet, Kârlılık) yok */
+  if(SP.modulAcik && !SP.modulAcik("finans")) SEKMELER = SEKMELER.filter(function(s){ return s[0] !== "maliyet" && s[0] !== "karlilik"; });
   $("#sekmeler").innerHTML = SEKMELER.map(function(s){
     return '<button type="button" role="tab" data-s="' + s[0] + '" aria-pressed="false">' + s[1] + '</button>'; }).join("");
   $$("#sekmeler button").forEach(function(b){ b.addEventListener("click", function(){ sekmeAc(b.dataset.s); }); });
@@ -535,6 +537,10 @@ var BILGI = {
   "Mazot": ["Metre başına yakılan mazot.", "Kulelere yazılan litre ÷ metre.", "Ani artış kaçak, arıza ya da yanlış kayıt olabilir."],
   "En büyük kalem": ["Maliyetin en büyük parçası.", "Gider kalemlerinin toplamları.", ""],
   "Maliyet dağılımı": ["Maliyetin kalemlere dağılımı.", "Harcama kategorileri + mazot + işçilik + merkez payı.", "Altta harcamaların nakit (şef) ve banka (muhasebe) ayrımı."],
+  /* sürüm 92: gider analizi (eskiden Muhasebe › Özet) */
+  "Gider grupları": ["Dönemin harcamaları gider gruplarına göre (şirket geneli).", "Harcama girişindeki kategorinin bağlı olduğu grup; KDV dahil.", "Grup ve kategori listesi Ayarlar › Seçim listeleri'nde."],
+  "En yüksek kategoriler": ["Dönemde en çok harcanan kategoriler (şirket geneli).", "Kategori başına harcama toplamı; KDV dahil.", ""],
+  "Aylık akış": ["Yılın aylarında gider, kesilen fatura ve tahsilat yan yana.", "Fark = tahsilat − gider.", "Fatura kesilip tahsil edilmeyen ay farkı eksi gösterebilir."],
   "Metre başı maliyet kırılımı": ["Tek şantiyede metre başı maliyetin kalemlere ayrılışı.", "Her kalem ÷ delinen metre.", ""],
   "Yakıt verimliliği (L/m)": ["Kule kule metre başına yakılan mazot.", "Kuleye yazılan litre ÷ kulenin metresi.", "Kırmızı: ortalamanın 1,3 katından fazla yakan kule."],
   "Mazot dağılımı (kule / araç)": ["Mazotun kulelere ve araçlara dağılımı.", "Yakıt kayıtları, tutar ve litre.", "Araç payı yüksekse servis ve taşıma planına bakın."],
@@ -1071,8 +1077,35 @@ function maliyet(kok){
       ['<span class="num">Toplam</span>', function(s){ return '<span class="num"><b>' + tlm(s.toplam) + '</b></span>'; }],
       ['<span class="num">₺ / m</span>', function(s){ return '<span class="num">' + (s.m_maliyet == null ? '—' : tlm(s.m_maliyet)) + '</span>'; }]
     ], st, "Kayıt yok.") + '</div>', {tam:true});
+  h += '<div class="an-g" id="gider-analiz" style="grid-column:1/-1"></div>';
   h += '</div>';
   kok.innerHTML = h;
+  giderAnalizi();
+}
+/* Sürüm 92 · 241: Muhasebe sayfasındaki gider analizi buraya geldi (Gider grupları,
+   En yüksek kategoriler, Aylık akış). "Proje bazlı gider" yukarıdaki Şantiye bazında
+   maliyet tablosuyla aynı bilgi; tekrar edilmez. Şirket geneli, dönemin ayı ya da yılı. */
+function giderAnalizi(){
+  var el = $("#gider-analiz"); if(!el) return;
+  var kd = karDonem();
+  Promise.resolve(sb.rpc("accounting_overview", {p_year:kd.y, p_month:kd.m})).then(function(r){
+    if(r.error || !r.data){ el.innerHTML = ""; return; }
+    var d = r.data, gr = d.grup || [], ka = d.kategori || [], ay = d.aylik || [];
+    var gTop = gr.reduce(function(t, x){ return t + Number(x.tutar || 0); }, 0);
+    var h = '<div class="an-iz">';
+    h += kart("Gider grupları", 'Şirket geneli · ' + kd.ad + (gTop ? ' · toplam ' + tlm(gTop) : ''),
+      yatay(gr.map(function(x){ return {ad:x.grup, deger:x.tutar, de:'<b>' + tlm(x.tutar) + '</b> <small>' + yuzde(Number(x.tutar) / (gTop || 1) * 100) + '</small>'}; }), {sinir:10, bos:"Bu dönemde harcama yok."}));
+    h += kart("En yüksek kategoriler", 'Şirket geneli · ' + kd.ad,
+      yatay(ka.map(function(x){ return {ad:x.kategori, deger:x.tutar, de:'<b>' + tlm(x.tutar) + '</b>'}; }), {sinir:10, bos:"Bu dönemde harcama yok."}));
+    h += kart("Aylık akış", 'Gider, kesilen fatura ve tahsilat · ' + kd.y, '<div class="an-tablo">' + SP.tablo([
+        ["Ay", function(x){ return AYLAR[x.ay - 1]; }],
+        ['<span class="num">Gider</span>', function(x){ return '<span class="num">' + tlm(x.gider) + '</span>'; }],
+        ['<span class="num">Fatura</span>', function(x){ return '<span class="num">' + tlm(x.fatura) + '</span>'; }],
+        ['<span class="num">Tahsilat</span>', function(x){ return '<span class="num">' + tlm(x.tahsilat) + '</span>'; }],
+        ['<span class="num">Fark</span>', function(x){ return '<span class="num">' + tlm(Number(x.tahsilat) - Number(x.gider)) + '</span>'; }]
+      ], ay, "Veri yok.") + '</div>', {tam:true});
+    el.innerHTML = h + '</div>';
+  }, function(){ el.innerHTML = ""; });
 }
 
 /* ===== KÂRLILIK (eski Şirket performansı · 165) =====

@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91.1">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -270,9 +270,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91.1"></script>
-<script src="kart.js?v=91.1"></script>
-<script src="kart-duzenle.js?v=91.1"></script>
+<script src="app-shell.js?v=92"></script>
+<script src="kart.js?v=92"></script>
+<script src="kart-duzenle.js?v=92"></script>
 <script>
 (function(){
 "use strict";
@@ -329,7 +329,7 @@ var DT = null,        // {pid, ay, d, s, a, bitti}
     PRD = null,       // primi düzeltilen kişi ("+" = elle ekle)
     ISTEK = null;     // işverenden onay isteme sonucu
 
-SP.boot({sayfa:"aykilidi", baslik:"Ay kapanışı", hazir:function(){ sb = SP.sb; YAZ = SP.girebilir(); boot(); }});
+SP.boot({sayfa:"aykilidi", baslik:"Ay sonu kapanışı", hazir:function(){ sb = SP.sb; YAZ = SP.girebilir(); boot(); }});
 
 function boot(){
   sb.rpc("bootstrap_data").then(function(r){
@@ -744,6 +744,10 @@ function sekmeCiz(){
   if(!DT || !DT.s) return;
   var pn = DT.s.puantaj.n + DT.s.puantaj.ucretsiz, primVar = PR && PR.tanimli;
   if(SEKME === "prim" && PR && !primVar) SEKME = "kontrol";
+  /* Sürüm 92 · 245: Muhasebe ve finans modülü kapalı firmada Puantaj ve Prim sekmeleri yok; yalnız Kontroller */
+  var finans = !(window.SP && SP.modulAcik) || SP.modulAcik("finans");
+  if(!finans){ SEKME = "kontrol"; $("#kl-sekme").innerHTML = ""; $("#kl-sekme").hidden = true; return; }
+  $("#kl-sekme").hidden = false;
   var b = function(k, ad, ek){ return '<button type="button" role="tab" data-sekme="' + k + '" class="' + (SEKME === k ? 'on' : '') + '" aria-selected="' + (SEKME === k) + '">' + ad + (ek || '') + '</button>'; };
   $("#kl-sekme").innerHTML = b("kontrol", "Kontroller") + b("puantaj", "Puantaj", pn ? ' <span class="pill">' + pn + '</span>' : '') + (primVar ? b("prim", "Prim", PR.kesin ? ' <span class="pill">kesin</span>' : '') : '');
 }

@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91.1">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -661,8 +661,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91.1"></script>
-<script src="isveren-ayar.js?v=91.1"></script>
+<script src="app-shell.js?v=92"></script>
+<script src="isveren-ayar.js?v=92"></script>
 <script>
 (function(){
 "use strict";
@@ -676,19 +676,22 @@ var LOGO_YENI;                            /* undefined: değişmedi · null: kal
 /* Sürüm 79 · 170: "Kayıtlar" — Projeler (proje) · Kadro ve ekipman
    (sirket) · Şirket bilgileri Ayarlar'dan açılır (bilgi). */
 var KIP = /[?&]bolum=bilgi(&|$)/.test(location.search) ? "bilgi" :
+          /[?&]bolum=liste(&|$)/.test(location.search) ? "liste" :
           /[?&]bolum=sirket(&|$)/.test(location.search) ? "sirket" : "proje";
 var SEKMELER = {
   bilgi:  [["sirket","Şirket bilgileri"]],
   sirket: [["personel","Personel"],["makineler","Makineler"],
-           ["araclar","Araç ve ekipman"],["malzeme","Malzeme"],["matkap","Matkap"],["listeler","Seçim listeleri"]],
+           ["araclar","Araç ve ekipman"],["malzeme","Malzeme"],["matkap","Matkap"]],
+  /* Sürüm 92 · 244: Seçim listeleri Ayarlar › İş akışı'ndan açılır */
+  liste:  [["listeler","Seçim listeleri"]],
   proje:  [["projeler","Projeler"],["fiyatlar","Fiyatlar"]]
 };
 var ROL = "", YAZAR = false, FIYAT_YAZAR = false;
-var KIP_AD = {bilgi:"Şirket bilgileri", sirket:"Kadro ve ekipman", proje:"Projeler"}[KIP];
+var KIP_AD = {bilgi:"Şirket bilgileri", sirket:"Kadro ve ekipman", proje:"Projeler", liste:"Seçim listeleri"}[KIP];
 document.title = "Collarlog · " + KIP_AD;
 document.body.classList.add("kip-" + KIP);
 
-SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar" : "anaveri",
+SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar" : KIP === "liste" ? "secimliste" : "anaveri",
           baslik: KIP_AD, hazir:function(){
   sb = SP.sb;
   feSebepYukle();
@@ -705,7 +708,11 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
   }
   if(KIP === "bilgi"){
     sirketYukle();
+  } else if(KIP === "liste"){
+    /* Sürüm 92 · 244: yalnız Seçim listeleri (sekmeleriCiz açtı) */
   } else if(KIP === "sirket"){
+    /* eski adres (?sekme=listeler) yeni yerine */
+    if(new URLSearchParams(location.search).get("sekme") === "listeler"){ location.replace("yonetim.html?bolum=liste"); return; }
     /* Sürüm 82 · 191: bakım durumu listeyle birlikte; zilden gelindiyse
        (?sekme=makineler&proje=…&suz=bakim) o sekme, o şantiye ve
        "Bakımı geçenler" süzgeci hazır gelir. */
@@ -1364,7 +1371,7 @@ function FiyatEditor(kok){
       '<div class="satir"><div class="field"><label>Kesintisiz beklemede ilk … gün ücretsiz</label>' + sayi("fe-bg", S.bek.gun, ' placeholder="gün"') + '</div>' +
       '<div class="field"><label>Günde en çok … saat ücretlendirilir</label>' + sayi("fe-bt", S.bek.tavan, ' placeholder="saat"') + '</div>' +
       '<div class="field genis hint" style="align-self:end">Kesintisiz bekleme: kuyuda sondaj yapılmadan bekleme geçen ardışık günler. Kural fiyat listesinin geçerli olduğu aylara uygulanır; kesilmiş hakedişler değişmez. Hakedişte her satırın altında kaç saatin neden düşüldüğü yazar.</div></div>' +
-      '<div class="hint" style="margin:2px 0 4px">Ücretli bekleme sebepleri (işaretsizler hakedişe girmez). Sebebe göre ayrı kural yazılırsa o sebep hakedişte ayrı satır olur; boş bırakılan alan yukarıdaki genel kuralı kullanır. Liste: Kayıtlar › Kadro ve ekipman › Seçim listeleri › Bekleme sebepleri.</div>' +
+      '<div class="hint" style="margin:2px 0 4px">Ücretli bekleme sebepleri (işaretsizler hakedişe girmez). Sebebe göre ayrı kural yazılırsa o sebep hakedişte ayrı satır olur; boş bırakılan alan yukarıdaki genel kuralı kullanır. Liste: Ayarlar › İş akışı › Seçim listeleri › Bekleme sebepleri.</div>' +
       '<div class="scroll"><table class="fe-tbl fe-sebt"><thead><tr><th>Sebep</th><th>Ücretsiz ilk (sa / vardiya)</th><th>Kesintisiz ilk (gün)</th><th>Günde en çok (sa)</th></tr></thead><tbody>' + FE_SEBEP.map(function(s){
         var on = S.bek.ucretli.indexOf(s[0]) > -1, k = S.bek.kural[s[0]] || {};
         return '<tr data-k="' + esc(s[0]) + '"><td><label class="' + (on ? "sec" : "") + '"><input type="checkbox" class="fe-seb" value="' + esc(s[0]) + '"' + (on ? " checked" : "") + '> ' +

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "91.1";
+var SURUM = "92";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -108,160 +108,96 @@ function ikon(k){
    indi — bugüne kadar yalnız üst çubuktaki isme basarak giriliyordu,
    menüde hiç satırı yoktu. */
 var SAYFALAR = [
-  {k:"panel",    d:"panel.html",     ad:"Günlük rapor",       i:"pano",   g:"Günlük"},
-  {k:"saha",     d:"index.html",     ad:"Vardiya girişi",     i:"kule",   g:"Günlük"},
-  /* ⚠ KUYULAR SATIRI KALKTI (25 Kasım 2026, Tayfun: "Solda neden hâlâ
-     kuyular var? kaldıralım dedik.")
-     Satır zaten ayrı bir sayfaya gitmiyordu — `panel.html#kuyular`,
-     yani aynı sayfanın bir bölümü. Menüde ayrı bir satır olarak
-     durması olmayan bir ekranın varmış gibi görünmesiydi. Bölüm
-     yerinde duruyor; Operasyonlar ekranı yazılınca (110. dosya §4)
-     oraya taşınacak. */
-  /* Puantaj tek sayfa anahtari ama iki ayri hedef (39. dosya karari):
-     saha sefi kendi PWA'sinda girer, digerleri panel.html'deki salt okunur
-     ozete gider. Yoneticinin kendi puantaj sayfasi (puantaj.html, 32. dosya)
-     yapilinca "dv" oraya cevrilecek. */
-  /* ⚠ PUANTAJ MENÜDE YALNIZ SAHA ŞEFİNDE (25 Kasım 2026)
-     Şef puantajı kendi PWA'sında GİRİYOR — onun için menü satırı
-     bir iş. Ofis tarafında ise satır `panel.html#puantaj`e, yani
-     aynı sayfanın bir bölümüne gidiyordu; orada ayrı bir ana başlık
-     gibi durması yanlıştı. Puantaj, Personel ekranının içine
-     giriyor (110. dosya §6); o ekran yazılana kadar bölüm Genel
-     bakış sayfasında, şantiye seçilince görünüyor. */
+  /* ============================================================
+     SÜRÜM 92 · YENİ DÜZEN (241, 245) — Tayfun, 8 Aralık: "Puantaj ve
+     maaş alt ana başlık olacak şekilde 1 numarayı seçelim."
+     4 başlık, 9 satır: OPERASYON · FİNANS · ANALİZ VE RAPORLAR ·
+     TANIMLAR; altta Ayarlar. Ayrıntı sayfanın üstünde sekme (cift).
+     Eski anahtarlar ve dosya adları DEĞİŞMEDİ (yetki tablosu, yer imleri).
+     modul: o satır firmanın aboneliğinde modül kapalıysa menüde yok
+     ("Muhasebe ve finans" kapalıysa bütün Finans başlığı kalkar).
+     Eski açıklamalar: 23 Ekim (gruplar), 25 Kasım (Puantaj, Kuyular,
+     Hakediş hazırla), sürüm 78 (tek Analizler), sürüm 79 (Kayıtlar).
+     ============================================================ */
+
+  /* OPERASYON */
+  {k:"panel",    d:"panel.html",     ad:"Genel bakış",        i:"pano",   g:"Operasyon",
+                 cift:"genel", bas:1, sekme:"Günlük"},
+  /* Sürüm 83: yönetici işverenin gördüğünü önizler; sürüm 92'de Genel bakış'ın sekmesi.
+     İşveren kullanıcısında yan menü zaten yok. */
+  {k:"isveren",  d:"isveren.html",   ad:"İşveren görünümü",   i:"kalkan", g:"Operasyon",
+                 cift:"genel", sekme:"İşveren görünümü"},
+  {k:"saha",     d:"index.html",     ad:"Vardiya girişi",     i:"kule",   g:"Operasyon"},
+  /* Şef puantajı kendi PWA'sında girer (39. dosya); ofis Puantaj ve maaş'tan bakar. */
   {k:"puantaj",  d:"index.html#puantaj", yalniz:{site_chief:1},
-                 ad:"Puantaj",          i:"takvim", g:"Günlük"},
-  {k:"sefozet",  d:"panel.html",     ad:"Saha özetim",        i:"pano",   g:"Günlük"},
+                 ad:"Puantaj",          i:"takvim", g:"Operasyon"},
+  {k:"sefozet",  d:"panel.html",     ad:"Saha özetim",        i:"pano",   g:"Operasyon"},
+  /* 27 Kasım: "Ay kilidi" → "Ay kapanışı"; sürüm 92: "Ay sonu kapanışı". */
+  {k:"aykilidi", d:"aykilidi.html",  ad:"Ay sonu kapanışı",   i:"kilit",  g:"Operasyon"},
 
-  /* AY SONU — yöneticinin ay sonunda yaptığı işler, SIRASIYLA:
-     kilitle → raporunu al → hakedişi hazırla. Hakediş burada bir EYLEM;
-     kesilmiş hakedişlerin listesi Finansta (59. dosya).
-     Ekranı olmayan satır gösterilmiyor: şefin sessizce çalışmayan
-     "kaydet" düğmesiyle aynı hata (32. dosya kuralı). */
-  /* 4 Kasım · ekran yazıldı, `yok:1` kalktı. 23 Ekim'den beri satır
-     duruyordu ama gizliydi; kilit fonksiyonları 30. adımdan beri
-     tabloda duruyordu ama hiçbir ekran onları çağırmıyordu. */
-  /* 27 Kasım (130. dosya): ad "Ay kilidi"nden "Ay kapanışı"na döndü.
-     Vardiyalar gün gün onaylandığı için sayfanın işi artık kilit
-     koymaktan çok ayı gözden geçirip kapatmak. Anahtar ve dosya adı
-     değişmedi (yetki tablosu ve yer imleri bozulmasın). */
-  {k:"aykilidi", d:"aykilidi.html",  ad:"Ay kapanışı",        i:"kilit",  g:"Ay sonu"},
-  /* Sürüm 90 · 233: Aylık rapor ay sonu sırasından çıktı (hakedişin önünde bir adım değil);
-     kendi grubunda, "Raporlar". Ay sonu artık iki adım: Ay kapanışı → Hakediş hazırla. */
-  /* ⚠ EKRANI YOK AMA SATIR GÖRÜNÜYOR (25 Kasım 2026, Tayfun:
-     "Ay sonu ana başlığının altına Hakediş alt başlığı ekleyelim.")
-     Kuralımız "ekranı olmayan satır gösterilmiyor"du; gerekçesi
-     şefin sessizce çalışmayan kaydet düğmesiydi (32. dosya) —
-     yani BASILINCA HİÇBİR ŞEY OLMAMASI. Burada satır basılabilir
-     değil ve yanında "yakında" yazıyor: ay sonu sırasının
-     (kilitle → raporunu al → hakedişi hazırla) üçüncü adımının
-     nerede olacağını söylüyor, yalan söylemiyor.
-     Ekran yazılınca `yakinda` kalkacak (76. dosya B3). */
-  /* 25 Kasım: ad "Hakediş"ten "Hakediş hazırla"ya döndü. 59. dosyanın
-     kuralı: aynı kelime iki yerde geçiyor — Ay sonu'nda FİİL (hazırla),
-     Finans'ta LİSTE (Hakedişler). Sürüm 65'te bunu atlamıştım. */
-  /* Sürüm 84: ekran yazıldı, "yakında" kalktı (207). */
-  {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş hazırla",    i:"matkap", g:"Ay sonu"},
-  {k:"rapor",    d:"rapor.html",     ad:"Aylık rapor",        i:"rapor",  g:"Raporlar"},
-
-  /* FİNANS — eski adı "Para". Hakedişler kayıt defteri: kesilmiş bütün
-     hakedişler, durumlarıyla. Kendi yetki anahtarı (hakedisler) ekran
-     yazıldığında page_access'e eklenecek. */
-  /* 25 Kasım (115. dosya): Hakedişler GÖRÜNÜYOR ama basılamıyor —
-     hakediş → fatura → tahsilat takibinin yeri. Kendi yetki anahtarı
-     ekran yazılınca eklenecek; o zamana kadar hakediş HAZIRLAYABİLEN
-     herkes görüyor (yetki:"hakedis"). */
-  {k:"hakedisler", yetki:"hakedis", d:"hakedisler.html", ad:"Hakedişler", i:"fatura",
-                 g:"Finans"},
-  /* ⚠ PERSONEL (25 Kasım, 114. dosya §2). Puantaj ofis menüsünden
-     kalkınca ULAŞILAMAZ olmuştu — yalnız Genel bakış'ın dibinde,
-     şantiye seçilip aşağı kaydırılınca görünüyordu. Artık kendi
-     sayfası var (puantaj.html) ve Maaş tablosuyla tek satırda iki
-     sekme: Personel → [Puantaj | Maaş tablosu]. Sürüm 79 (171): menü adı "Puantaj ve maaş".
-     Yetki anahtarı "puantaj" (page_access'te var); menü anahtarı
-     farklı, çünkü "puantaj" şefin SAHA panelindeki giriş satırı.
+  /* FİNANS — "Muhasebe ve finans" modülü (245). Hakediş, fatura ve
+     tahsilat tek satırda art arda: hakedişin kesilmesinden paranın
+     gelmesine kadar. Muhasebe sayfası bölündü (muhasebe.html?bolum=…). */
+  {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş ve tahsilat", i:"matkap", g:"Finans", modul:"finans",
+                 cift:"hakedis", bas:1, sekme:"Hazırla"},
+  {k:"hakedisler", yetki:"hakedis", d:"hakedisler.html", ad:"Hakedişler", i:"fatura", g:"Finans", modul:"finans",
+                 cift:"hakedis", sekme:"Hakedişler"},
+  {k:"fatura",   yetki:"muhasebe", d:"muhasebe.html?bolum=fatura",   ad:"Faturalar",   i:"fatura", g:"Finans", modul:"finans",
+                 cift:"hakedis", sekme:"Faturalar"},
+  {k:"tahsilat", yetki:"muhasebe", d:"muhasebe.html?bolum=tahsilat", ad:"Tahsilatlar", i:"para",   g:"Finans", modul:"finans",
+                 cift:"hakedis", sekme:"Tahsilatlar"},
+  {k:"cek",      yetki:"muhasebe", d:"muhasebe.html?bolum=cek",      ad:"Çek / senet",  i:"para",   g:"Finans", modul:"finans",
+                 cift:"hakedis", sekme:"Çek / senet"},
+  {k:"banka",    yetki:"muhasebe", d:"muhasebe.html?bolum=banka",    ad:"Banka ekstresi", i:"para", g:"Finans", modul:"finans",
+                 cift:"hakedis", sekme:"Banka ekstresi"},
+  {k:"muhasebe", d:"muhasebe.html",  ad:"Harcamalar",         i:"para",   g:"Finans", modul:"finans",
+                 cift:"harcama", bas:1, sekme:"Harcamalar"},
+  {k:"ofis",     d:"ofis.html",      ad:"Merkez ofis",        i:"ofis",   g:"Finans", modul:"finans",
+                 cift:"harcama", sekme:"Merkez ofis"},
+  /* 25 Kasım (114): Personel → [Puantaj | Maaş tablosu]; sürüm 79 adı "Puantaj ve maaş".
      Şef bu satırı görmüyor (haric): onun puantajı kendi ekranında. */
   {k:"personel", yetki:"puantaj", d:"puantaj.html", ad:"Puantaj ve maaş", i:"takvim",
-                 g:"Finans", haric:{site_chief:1},
+                 g:"Finans", modul:"finans", haric:{site_chief:1},
                  cift:"personel", bas:1, sekme:"Puantaj"},
-  {k:"maaslar",  d:"maaslar.html",   ad:"Maaş tablosu",       i:"cuzdan", g:"Finans",
+  {k:"maaslar",  d:"maaslar.html",   ad:"Maaş tablosu",       i:"cuzdan", g:"Finans", modul:"finans",
                  cift:"personel", sekme:"Maaş tablosu"},
-  /* Muhasebe yöneticinin menüsünden kalkacak (115. dosya) — ama
-     Harcamalar ekranı gelmeden DEĞİL: bugün yöneticinin gidere
-     bakabildiği tek yer burası. Puantaj'da yaptığım hatayı
-     tekrarlamamak için ikisi aynı sürümde yer değiştirecek. */
-  {k:"muhasebe", d:"muhasebe.html",  ad:"Muhasebe",           i:"para",   g:"Finans",
-                 cift:"muhasebe", bas:1, sekme:"Muhasebe"},
-  {k:"ofis",     d:"ofis.html",      ad:"Merkez ofis",        i:"ofis",   g:"Finans",
-                 cift:"muhasebe", sekme:"Merkez ofis"},
+  {k:"teklifler", d:"teklifler.html", ad:"Teklifler",         i:"teklif", g:"Finans", yok:1},
 
-  /* TEKLİFLER — kendi grubu (59. dosya). Onaylanan teklif "işi aktif et"
-     ile fiyat listesini üretiyor, hakediş oradan okuyor. */
-  {k:"teklifler", d:"teklifler.html", ad:"Teklifler",         i:"teklif", g:"Teklifler", yok:1},
+  /* ANALİZ VE RAPORLAR — sürüm 78 (165): tek "Analizler" satırı; altı
+     sekme sayfanın içinde. Bütçe (kurumsal, 219) sürüm 92'de şeritte sekme. */
+  {k:"analiz", d:"analiz.html", ad:"Analizler", i:"grafik", g:"Analiz ve raporlar", yetki:"santiyeler",
+                 cift:"analiz", bas:1, sekme:"Analizler"},
+  {k:"butce", d:"butce.html", ad:"Bütçe", i:"para", g:"Analiz ve raporlar", modul:"finans",
+                 cift:"analiz", sekme:"Bütçe"},
+  {k:"rapor",    d:"rapor.html",     ad:"Raporlar",           i:"rapor",  g:"Analiz ve raporlar",
+                 cift:"rapor", bas:1, sekme:"Aylık rapor"},
+  {k:"aktarim",  yetki:"muhasebe", d:"muhasebe.html?bolum=aktar", ad:"Muhasebe aktarımı", i:"rapor",
+                 g:"Analiz ve raporlar", modul:["finans","kurumsal"], cift:"rapor", sekme:"Muhasebe aktarımı"},
 
-  /* ANALİZLER — şantiye karşılaştırma ile şirket performansı tek satırda.
-     Kuyu bitiş tahmini de buraya giriyor. santiyeler.html bugüne kadar
-     HİÇBİR role verilmemişti; sayfa çalışıyordu ama kimse açamıyordu
-     (32. dosya, 1. sorun). */
-  /* Sürüm 76 · 145. dosya: bol grafikli analiz sayfası — altı sekme
-     (Üretim · Zaman ve duruş · Ekip · Kuyular · Maliyet · Matkap ve
-     malzeme), üstte şantiye ve dönem. Şeridin ilk üyesi; yetkisi
-     Şantiye karşılaştırma'nınki ("santiyeler"). */
-  /* Sürüm 78 · 165. dosya · Tayfun: "Analizin altında Analizler yazmışız.
-     Tek bir ana başlık 'Analizler' yapalım, alt başlık olmasın."
-     Tek satır; grup adıyla aynı olduğu için grup başlığı çizilmiyor.
-     Şantiye karşılaştırma kalktı (160 — kuyu bitiş tahmini Analizler ›
-     Kuyular'da); Şirket performansı Analizler › Kârlılık sekmesi oldu.
-     santiyeler.html ve sirket.html yalnız yönlendiriyor. */
-  {k:"analiz", d:"analiz.html", ad:"Analizler", i:"grafik", g:"Analizler", yetki:"santiyeler"},
-  /* Sürüm 87 · Kurumsal modül (219): proje bütçesi, gerçekleşen, tahmin, kule kıyası, makine maliyeti.
-     Yalnız kurumsal modülü açık firmada (my_access sayfalar.butce); yönetici, mali işler, patron. */
-  {k:"butce", d:"butce.html", ad:"Bütçe", i:"para", g:"Analizler"},
-  /* Sürüm 73 · 144. dosya: Günlük rapor'un altındaki bölümler
-     "Şantiye ayrıntısı" sekmesine taşınmıştı. Sürüm 76'da içeriği
-     Analiz'in sekmelerine dağıldı (vardiya dökümü → Üretim, kuyu kesiti
-     ve matkap zinciri → Kuyular, mazot ve harcama → Maliyet, stok ve
-     takılı matkaplar → Matkap ve malzeme). Eski adres analiz.html'e
-     yönlenir (panel.html). */
+  /* TANIMLAR — sürüm 79 (170) "Kayıtlar": Projeler · Kadro ve ekipman.
+     Sözleşmeler Projeler'e, araç belgeleri Kadro ve ekipman'a geldi (241). */
+  {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Tanımlar",
+                 cift:"proje", bas:1, sekme:"Projeler"},
+  {k:"sozlesme", yetki:"muhasebe", d:"muhasebe.html?bolum=sozlesme", ad:"Sözleşmeler", i:"ofis", g:"Tanımlar",
+                 modul:"finans", cift:"proje", sekme:"Sözleşmeler"},
+  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Kadro ve ekipman", i:"ofis", g:"Tanımlar",
+                 cift:"kadro", bas:1, sekme:"Kadro ve ekipman"},
+  {k:"aracbelge", yetki:"muhasebe", d:"muhasebe.html?bolum=arac", ad:"Araç belgeleri", i:"ofis", g:"Tanımlar",
+                 modul:"finans", cift:"kadro", sekme:"Araç belgeleri"},
+  {k:"kullanicilar", d:"kullanicilar.html", ad:"Kullanıcılar", i:"kisi", g:"Tanımlar", yok:1},
 
-  /* PROJE YÖNETİMİ VE TANIMLAMALAR — eskiden analiz grubunun içindeydi;
-     Tayfun ayırdı. Şantiye şefi ve sözleşme tarihleri de burada. */
-  /* 25 Kasım · Tayfun: "Projeler diye bir ana başlık altında Proje
-     tanımlamaları alt başlık olsun." Yeni proje buradan açılıyor,
-     mevcut projelerin tanımlamaları buradan değişiyor. */
-  /* Sürüm 75 · 129. dosya · Tayfun: "Önce bu programı kullanacak olan
-     şirketin bilgileri tanımlanacak, sonra müşteri tanımlamaları, proje
-     tanımlamaları, sözleşme vs. 2 bölüm var." Başlık "Tanımlamalar",
-     iki satır; ikisi de yonetim.html, ayrı kip (?bolum=sirket).
-     Şirket tanımlarına muhasebe de girer — alış fiyatlarını o yazar. */
-  /* Sürüm 79 · 170. dosya · Tayfun: "Şirket tanımlamaları saçma oldu…
-     ilk kayıtta 1 kere yapacak, sonrasında veri girişlerini
-     düzenleyebilmeli." · "Kadro ve ekipman daha iyi." Grup "Kayıtlar":
-     Projeler · Kadro ve ekipman. Şirket bilgileri Ayarlar'dan açılır
-     (menüde satırı yok — "gizli"; kırıntı "Ayarlar / Şirket bilgileri"). */
-  {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Kayıtlar"},
-  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Kadro ve ekipman", i:"ofis", g:"Kayıtlar"},
+  /* AYARLAR — altta. Şirket bilgileri ve Seçim listeleri menüde satırsız ("gizli");
+     Ayarlar'dan açılır, kırıntı "Ayarlar / …" (sürüm 92 · 244). */
   {k:"sirketbilgi", d:"ayarlar.html#sirket", ad:"Şirket bilgileri", i:"ofis", g:"Ayarlar",
                  yetki:"tanimlar", gizli:1},
-  {k:"kullanicilar", d:"kullanicilar.html", ad:"Kullanıcılar", i:"kisi",
-                 g:"Kayıtlar", yok:1},
-
-  /* AYARLAR — YENİ SATIR, ad değişikliği değil. Bugüne kadar ayarlara
-     yalnız üst çubuktaki kullanıcı adına basarak giriliyordu; menüde
-     hiç satırı yoktu, yani kimse bulamıyordu. Üstteki kısayol duruyor. */
-  /* Sürüm 80 · 173: Ayarlar sağdan açılan pencere değil, sayfa. */
+  {k:"secimliste", d:"yonetim.html?bolum=liste", ad:"Seçim listeleri", i:"ofis", g:"Ayarlar",
+                 yetki:"tanimlar", gizli:1},
   {k:"ayarlar",  d:"ayarlar.html",   ad:"Ayarlar",            i:"ayar",   g:"Ayarlar", herkes:1},
 
-  /* Sürüm 83: yönetici de açar (işverenin gördüğünün önizlemesi; page_access SQL 110).
-     İşveren kullanıcısında yan menü zaten yok. */
-  {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"İşveren Paneli"},
-  /* Sürüm 88 · Kurumsal (220): holding kullanıcısı — grubun şirketleri tek ekranda, salt okunur */
+  /* Sürüm 88 · Kurumsal (220): holding kullanıcısı — en üstte */
   {k:"holding",  d:"holding.html",   ad:"Holding",            i:"grafik", g:"Holding"}
 ];
-/* Sürüm 83: "İşveren Paneli" Analizler'in hemen altında, kendi tek satırlık grubu
-   (adıyla aynı olduğu için başlığı yazılmaz). */
-/* Sürüm 88: "Holding" en üstte — holding üyesi için grubun bütün resmi önce gelir. */
-var GRUP_SIRA = ["Holding","Günlük","Ay sonu","Finans","Teklifler","Analizler","Raporlar","İşveren Paneli",
-                 "Kayıtlar","Ayarlar","Raporlarım"];
+var GRUP_SIRA = ["Holding","Operasyon","Finans","Analiz ve raporlar","Tanımlar","Ayarlar","Raporlarım"];
 
 /* ---------- durum ---------- */
 var sb = null, erisim = null, cfg = {url:"", key:""}, AYAR = {};
@@ -516,6 +452,13 @@ function uyariEkrani(baslik, metin, cikisla){
 function yetkiAnahtari(s){ return (s && s.yetki) || (s && s.k); }
 function yetkisi(s){ return ((erisim && erisim.sayfalar) || {})[yetkiAnahtari(s)]; }
 
+/* Sürüm 92 · 245: satırın modülü firmanın aboneliğinde açık mı. Bilgi yoksa açık sayılır. */
+function modulAcik(m){
+  if(!m) return true;
+  var l = erisim && erisim.moduller;
+  if(!Array.isArray(l)) return true;
+  return [].concat(m).every(function(x){ return l.indexOf(x) > -1; });
+}
 function sayfaHedef(s){
   if(s.dv && s.roller && !s.roller[erisim.rol]) return s.dv;
   return s.d;
@@ -538,6 +481,7 @@ function menuSatirlari(){
        herkesin kendi ayarlari, page_access'te karsiligi aranmaz. */
     var y = s.herkes ? "gor" : izin[yetkiAnahtari(s)];
     if(!y) return;                    /* yetkisi yok */
+    if(!modulAcik(s.modul)) return;   /* sürüm 92 · 245: modül kapalı */
     if(!s.cift){ satirlar.push({ad:s.ad, i:s.i, g:s.g, yakinda:s.yakinda,
                                 uyeler:[{s:s, y:y}]}); return; }
     /* Es kume: menude TEK satir. Satirin adini "bas" tasiyor ama hedefi
@@ -633,9 +577,14 @@ function esSeridiKur(){
   if(!bu || !bu.cift) return;
   var izin = erisim.sayfalar || {};
   var uyeler = SAYFALAR.filter(function(s){
-    return s.cift === bu.cift && !s.yok && izin[yetkiAnahtari(s)] &&
+    return s.cift === bu.cift && !s.yok && izin[yetkiAnahtari(s)] && modulAcik(s.modul) &&
            !(s.haric && s.haric[erisim.rol]); });
-  if(uyeler.length < 2) return;
+  /* Sürüm 92: büyük başlık bastığın şeyin adı — şerit varsa açık sekmenin adı,
+     tek üyeliyse (şeridi çizilmeyen) menü satırının adı. Sayfa sonra
+     SP.baslik ile kendi başlığını yazabilir (ör. Muhasebe bölümleri). */
+  var bb = document.getElementById("sp-baslik");
+  if(uyeler.length < 2){ if(bb && bu.bas && bu.ad) bb.textContent = bu.ad; return; }
+  if(bb && bu.sekme) bb.textContent = bu.sekme;
   var d = document.createElement("div");
   d.className = "sp-serit"; d.id = "sp-serit";
   d.setAttribute("role", "tablist");
@@ -1343,6 +1292,7 @@ var API = {
   girebilir: function(){ return AYAR.yetki === "gir"; },
   sayfaVar: function(k){ return !!(erisim && erisim.sayfalar && erisim.sayfalar[k]); },
   modulVar: function(m){ return !!(erisim && (erisim.moduller||[]).indexOf(m) > -1); },
+  modulAcik: function(m){ return modulAcik(m); },
   arac: function(html){ var e = $("#sp-arac"); if(e) e.innerHTML = html; },
   ayarlar: function(){ location.href = "ayarlar.html"; },
   ayriSekmeAc: ayriSekmeAc, ayriSekme: ayriSekme, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,

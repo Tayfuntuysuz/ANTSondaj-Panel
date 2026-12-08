@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91.1">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -18,15 +18,24 @@
    açık/koyu ayarını izler). Şirket bilgileri önce OKUNUR hâlde
    görünür; Düzenle ile forma döner.
    ============================================================ */
-.ay-duzen{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start;max-width:1120px}
-.ay-nav{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
+.ay-duzen{display:block;max-width:1180px}
+/* Sürüm 92 · 244: üstte üç sekme (Şirket · İş akışı · Kişisel); sekmede bölümler iki sütun kart */
+.ay-ust{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.ay-ust button{all:unset;cursor:pointer;padding:10px 16px;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:calc(var(--yazi, 14px) * 1.05)}
+.ay-ust button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.ay-ust button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.ay-kart.g-disi{display:none !important}
+.ay-mod{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.ay-mod b{flex:1;font-weight:500}.ay-mod small{display:block;color:var(--ink-3);font-weight:400}
+.ay-nav{display:none !important}
 .ay-nav a{padding:9px 12px;border-radius:9px;color:var(--ink-2);text-decoration:none;font-size:calc(var(--yazi, 14px) * 1)}
 .ay-nav a:hover{background:var(--card-2)}
 .ay-nav a.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
-.ay-kol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ay-kol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.ay-kol > .genis{grid-column:1/-1}
 .ay-ornek{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:9px;color:var(--ink-2)}
 /* son bölüm de başa gelebilsin (184) */
-@media (min-width:861px){ .ay-kol::after{content:"";display:block;height:calc(100vh - 230px)} }
+
 
 .ay-kart{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 22px;scroll-margin-top:90px}
 .ay-kart > h2{font:600 calc(var(--yazi, 14px) * 1.286) "Barlow Condensed",sans-serif;letter-spacing:.2px;margin:0 0 2px}
@@ -88,9 +97,8 @@
 .anahtar2 input:checked + span:after{transform:translateX(18px)}
 .ay-kart .segment{max-width:260px}
 @media (max-width:860px){
-  .ay-duzen{grid-template-columns:1fr}
-  .ay-nav{position:static;flex-direction:row;overflow-x:auto;gap:4px}
-  .ay-nav a{white-space:nowrap}
+  .ay-kol{grid-template-columns:minmax(0,1fr)}
+  .ay-ust{overflow-x:auto}.ay-ust button{white-space:nowrap}
   .sk-grup,.sk-form .fsatir{grid-template-columns:1fr 1fr}
   .sk-alan.genis,.sk-form .genis{grid-column:1/-1}
 }
@@ -137,7 +145,13 @@
 <body>
 <div id="sp-icerik">
   <div class="ay-duzen">
-    <nav class="ay-nav" id="ay-nav">
+    <nav class="ay-ust" id="ay-ust" role="tablist" aria-label="Ayar grupları">
+      <button type="button" role="tab" data-g="sirket" aria-selected="true">Şirket</button>
+      <button type="button" role="tab" data-g="akis" aria-selected="false">İş akışı</button>
+      <button type="button" role="tab" data-g="kisisel" aria-selected="false">Kişisel</button>
+    </nav>
+    <!-- eski bölüm listesi (gizli; bölümlerin görünürlüğü onun üzerinden de işaretleniyordu) -->
+    <nav class="ay-nav" id="ay-nav" hidden>
       <a href="#sirket" data-b="sirket">Şirket</a>
       <a href="#saha" data-b="saha" hidden>Saha</a>
       <a href="#sablon" data-b="sablon" hidden>Hakediş şablonları</a>
@@ -149,7 +163,7 @@
     </nav>
     <div class="ay-kol">
 
-      <section class="ay-kart" id="sirket" hidden>
+      <section class="ay-kart genis" id="sirket" data-g="sirket" hidden>
         <h2>Şirket bilgileri</h2>
         <div class="alt">Programı kullanan şirketin bilgileri. Hakediş, aylık rapor ve işveren panelinin başlığında çıkar.</div>
         <div class="sk-oku">
@@ -162,26 +176,6 @@
           <div class="sk-grup" id="sk-grup"></div>
           <div id="sk-msg"></div>
           <div class="sk-kat" id="sk-kat"></div>
-          <!-- Sürüm 82 · 196, 197: işveren onayı ve yazışma ayarları -->
-          <div class="sk-yz" id="sk-yz" hidden>
-            <h4>İşveren onayı ve yazışma</h4>
-            <div class="ay-sat"><div class="k">İşveren onay süresi<small>İşveren bir vardiyayı bu sürede onaylamaz ya da itiraz etmezse vardiya <b>onaylanmış sayılır</b> ve öyle işaretlenir.
-              İşverenin açık sorusu varken süre işlemez. Boş bırakılırsa süre yoktur. İşverene özel süre, işveren kartından girilir.</small></div>
-              <span class="sk-yz-g"><input id="yz-sure" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="—" aria-label="İşveren onay süresi (gün)"> gün</span></div>
-            <div class="ay-sat"><div class="k">Şantiye şefi işverene yanıt yazabilsin<small>Kapalıyken işverenin sorusunu şef de görür, yanıtı yönetici yazar.</small></div>
-              <label class="anahtar2"><input type="checkbox" id="yz-sef" aria-label="Şantiye şefi işverene yanıt yazabilsin"><span></span></label></div>
-            <div><button class="btn sm" type="button" id="yz-kaydet">Kaydet</button> <span id="yz-msg"></span></div>
-          </div>
-          <!-- Sürüm 90 · 234: prim maaşla mı ayrı mı ödenir -->
-          <div class="sk-yz" id="sk-prim" hidden>
-            <h4>Prim ödemesi</h4>
-            <div class="ay-sat"><div class="k">Prim nasıl ödenir<small><b>Maaşla birlikte:</b> Puantaj ve maaş'ta Prim sütunu çıkar, Ödenecek = hak edilen + prim − avans.
-              <b>Ayrı:</b> maaş tablosunda prim yok; Puantaj ve maaş'ta ayrı prim listesi (ödendi / ödenmedi). Değişiklik kapanmış ayları değiştirmez.</small></div>
-              <span class="sk-prim-s" id="pr-odeme" role="radiogroup" aria-label="Prim ödemesi">
-                <label><input type="radio" name="pr-odeme" value="maasla"> Maaşla birlikte</label>
-                <label><input type="radio" name="pr-odeme" value="ayri"> Ayrı</label></span></div>
-            <div><span id="pr-msg"></span></div>
-          </div>
           <div class="sk-not">Belgelerde böyle görünür</div>
           <div class="antet" id="sk-antet"></div>
         </div>
@@ -229,17 +223,23 @@
         </div>
       </section>
 
-      <section class="ay-kart" id="moduller" hidden>
+      <section class="ay-kart" id="moduller" data-g="sirket" hidden>
         <h2>Modüller</h2>
-        <div class="alt">Şirketin kullandığı bölümler.</div>
-        <div class="ay-sat"><div class="k">Stok takibi<small>Açıkken şantiyeye gelen malzeme girilir, sarf stoktan düşer, asgari stok izlenir.
-          Kapalıyken yalnız tüketim ve maliyet tutulur; kayıtlar silinmez.</small></div>
-          <label class="anahtar2"><input type="checkbox" id="sb-stok"><span></span></label></div>
-        <div id="stok-msg"></div>
+        <div class="alt">Aboneliğinizdeki bölümler. Açmak ya da kapatmak için Collarlog ile görüşün.</div>
+        <div id="mod-liste"></div>
+        <div id="kr-bicim-k" hidden>
+        <h4 class="kr-h">Çalışma biçimi</h4>
+        <div class="kr-bicim" id="kr-bicim" role="radiogroup" aria-label="Çalışma biçimi">
+          <label><input type="radio" name="kr-b" value="yuklenici"><span><b>Yüklenici</b><small>Başkasının sahasında sondaj yapar, işverene hakediş keser. İşveren bakım, arıza, matkap bilgisini görmez.</small></span></label>
+          <label><input type="radio" name="kr-b" value="kendi_filosu"><span><b>Kendi filosu</b><small>Kendi sahasında kendi kuleleriyle çalışır. Hakediş ekranları menüden kalkar; maliyet bütçeyle izlenir.</small></span></label>
+          <label><input type="radio" name="kr-b" value="ikisi"><span><b>İkisi birden</b><small>Hem kendi kuleleri hem yüklenicileri var. Hakediş de bütçe de açık; ekipman bilgisi işverene açılabilir.</small></span></label>
+        </div>
+        <div id="kr-msg"></div>
+        </div>
       </section>
 
       <!-- Sürüm 91 · 196, 236: saha akışı, kule tabletleri, sondör PIN'leri -->
-      <section class="ay-kart" id="saha" hidden>
+      <section class="ay-kart genis" id="saha" data-g="akis" hidden>
         <h2>Saha</h2>
         <div class="alt">Vardiyayı kim girer, kim onaylar. Sondör kulenin tabletinden girer, şantiye şefi kontrol eder, yönetici onaylar, vardiya işverene açılır.</div>
         <h4 class="kr-h">Saha akışı</h4>
@@ -262,16 +262,10 @@
       </section>
 
       <!-- Sürüm 87 · Kurumsal modül (219, 223): çalışma biçimi ve kişiye özel yetkiler -->
-      <section class="ay-kart" id="kurumsal" hidden>
-        <h2>Kurumsal</h2>
-        <div class="alt">Kendi kule filosuyla çalışan firmalar ve büyük şirketler için. Bütçe, makine maliyeti, işverene ekipman bilgisi ve kişiye özel yetkiler.</div>
-        <h4 class="kr-h">Çalışma biçimi</h4>
-        <div class="kr-bicim" id="kr-bicim" role="radiogroup" aria-label="Çalışma biçimi">
-          <label><input type="radio" name="kr-b" value="yuklenici"><span><b>Yüklenici</b><small>Başkasının sahasında sondaj yapar, işverene hakediş keser. İşveren bakım, arıza, matkap bilgisini görmez.</small></span></label>
-          <label><input type="radio" name="kr-b" value="kendi_filosu"><span><b>Kendi filosu</b><small>Kendi sahasında kendi kuleleriyle çalışır. Hakediş ekranları menüden kalkar; maliyet bütçeyle izlenir.</small></span></label>
-          <label><input type="radio" name="kr-b" value="ikisi"><span><b>İkisi birden</b><small>Hem kendi kuleleri hem yüklenicileri var. Hakediş de bütçe de açık; ekipman bilgisi işverene açılabilir.</small></span></label>
-        </div>
-        <div id="kr-msg"></div>
+      <section class="ay-kart" id="kurumsal" data-g="sirket" hidden>
+        <h2>Kullanıcılar ve yetkiler</h2>
+        <div class="alt">Kişiye özel kısıtlar ve şirket hesabıyla giriş (Kurumsal modül).</div>
+        
         <h4 class="kr-h">Kullanıcı yetkileri</h4>
         <div class="alt" style="margin-top:0">Rolün üstüne kişiye özel kısıt: hangi şantiyeleri görür, fiyat ve hakediş, maliyet ve bütçe, vardiyaları işverene açma. Firma yöneticisi kısıtlanmaz. Her değişiklik iz kaydına yazılır.</div>
         <div id="kr-yetki"></div>
@@ -284,8 +278,37 @@
         <div id="kr-sso-msg"></div>
       </section>
 
+<section class="ay-kart" id="sk-yz" data-g="akis" hidden>
+            <h2>İşveren onayı</h2>
+        <div class="alt">İşverenin vardiya onayı ve yazışma kuralları.</div>
+            <div class="ay-sat"><div class="k">İşveren onay süresi<small>İşveren bir vardiyayı bu sürede onaylamaz ya da itiraz etmezse vardiya <b>onaylanmış sayılır</b> ve öyle işaretlenir.
+              İşverenin açık sorusu varken süre işlemez. Boş bırakılırsa süre yoktur. İşverene özel süre, işveren kartından girilir.</small></div>
+              <span class="sk-yz-g"><input id="yz-sure" type="number" min="1" max="60" step="1" inputmode="numeric" placeholder="—" aria-label="İşveren onay süresi (gün)"> gün</span></div>
+            <div class="ay-sat"><div class="k">Şantiye şefi işverene yanıt yazabilsin<small>Kapalıyken işverenin sorusunu şef de görür, yanıtı yönetici yazar.</small></div>
+              <label class="anahtar2"><input type="checkbox" id="yz-sef" aria-label="Şantiye şefi işverene yanıt yazabilsin"><span></span></label></div>
+            <div><button class="btn sm" type="button" id="yz-kaydet">Kaydet</button> <span id="yz-msg"></span></div>
+          </section>
+
+      <section class="ay-kart" id="sk-prim" data-g="akis" hidden>
+            <h2>Puantaj ve prim</h2>
+        <div class="alt">Primin nasıl ödeneceği.</div>
+            <div class="ay-sat"><div class="k">Prim nasıl ödenir<small><b>Maaşla birlikte:</b> Puantaj ve maaş'ta Prim sütunu çıkar, Ödenecek = hak edilen + prim − avans.
+              <b>Ayrı:</b> maaş tablosunda prim yok; Puantaj ve maaş'ta ayrı prim listesi (ödendi / ödenmedi). Değişiklik kapanmış ayları değiştirmez.</small></div>
+              <span class="sk-prim-s" id="pr-odeme" role="radiogroup" aria-label="Prim ödemesi">
+                <label><input type="radio" name="pr-odeme" value="maasla"> Maaşla birlikte</label>
+                <label><input type="radio" name="pr-odeme" value="ayri"> Ayrı</label></span></div>
+            <div><span id="pr-msg"></span></div>
+          </section>
+
+      <!-- Sürüm 92 · 244: Seçim listeleri Ayarlar'dan açılır -->
+      <section class="ay-kart" id="secim" data-g="akis" hidden>
+        <h2>Seçim listeleri</h2>
+        <div class="alt">Programlar, birimler, malzeme kategorileri, gider kalemleri, bekleme sebepleri: ekranlardaki açılır listeler.</div>
+        <a class="btn gh sm" href="yonetim.html?bolum=liste" style="text-decoration:none">Seçim listelerini aç</a>
+      </section>
+
       <!-- Sürüm 91 · 154: müşteriye özel hakediş Excel şablonu -->
-      <section class="ay-kart" id="sablon" hidden>
+      <section class="ay-kart genis" id="sablon" data-g="akis" hidden>
         <h2>Hakediş şablonları</h2>
         <div class="alt">Her işveren hakedişi kendi Excel biçiminde ister. İşverenin boş hakediş dosyasını yükleyin; hücrelere alan kodlarını yazın
           (ör. <code>{{hakedis_no}}</code>, <code>{{net}}</code>). Kalem satırı için satırın bir hücresine <code>{{s.kalem}}</code> gibi bir kod yazın: o satır her kalem için çoğalır.
@@ -305,7 +328,7 @@
         <div id="sb-s-b-msg"></div>
       </section>
 
-      <section class="ay-kart" id="hesap">
+      <section class="ay-kart" id="hesap" data-g="kisisel">
         <h2>Hesabım</h2>
         <div class="alt">Bu oturumun sahibi.</div>
         <div class="ay-sat"><div class="k">Ad soyad</div><div class="v" id="h-ad"></div></div>
@@ -318,23 +341,20 @@
         <div class="ay-sat"><div class="k">Oturum<small id="h-ayri-not">Bu sekmedeki oturum öbür sekmelerle ortak.</small></div><span class="ay-dug"><button class="btn gh sm" type="button" id="h-yeni-sekme">Başka hesapla yeni sekme</button> <button class="btn gh sm" type="button" id="h-cikis">Çıkış yap</button></span></div>
       </section>
 
-      <section class="ay-kart" id="gorunum">
-        <h2>Görünüm</h2>
-        <div class="alt">Renkler cihazınızın açık / koyu ayarını izler.</div>
+      <section class="ay-kart" id="gorunum" data-g="kisisel">
+        <h2>Görünüm ve dil</h2>
+        <div class="alt">Renkler cihazınızın açık / koyu ayarını izler. Sayı, para ve tarih biçimi bilgi içindir.</div>
         <div class="ay-sat"><div class="k">Yazı boyutu<small>Yalnız bu cihazda geçerli.</small></div>
           <div class="segment" data-seg="yazi"><button type="button" data-v="">Normal</button><button type="button" data-v="buyuk">Büyük</button></div></div>
         <div class="ay-ornek"><span class="hint">Böyle görünür:</span> Kasım 2026 · Amasya Şantiyesi · 94 vardiya · 856 m</div>
-      </section>
-
-      <section class="ay-kart" id="bolge">
-        <h2>Dil ve bölge</h2>
-        <div class="alt">Sayı, para ve tarih biçimi. Bilgi içindir; değiştirilecek bir ayar yok.</div>
         <div class="ay-sat"><div class="k">Dil<small>Ofis ekranları şimdilik yalnız Türkçe. İşveren paneli, işverenin diline göre İngilizce de açılır.</small></div><div class="v">Türkçe</div></div>
         <div class="ay-sat"><div class="k">Para birimi</div><div class="v">Türk lirası (₺)</div></div>
         <div class="ay-sat"><div class="k">Tarih biçimi</div><div class="v">GG.AA.YYYY</div></div>
       </section>
 
-      <section class="ay-kart" id="hakkinda">
+      
+
+      <section class="ay-kart" id="hakkinda" data-g="kisisel">
         <h2>Hakkında</h2>
         <div class="ay-sat"><div class="k">Collarlog</div><div class="v" id="hk-surum"></div></div>
       </section>
@@ -343,8 +363,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91.1"></script>
-<script src="hakedis-sablon.js?v=91.1"></script>
+<script src="app-shell.js?v=92"></script>
+<script src="hakedis-sablon.js?v=92"></script>
 <script>
 (function(){
 "use strict";
@@ -540,6 +560,46 @@ document.addEventListener("click", function(ev){
   }
 });
 
+/* Sürüm 92 · 245: modüller salt okunur liste (abonelik) */
+var MOD_TANIM = [["saha", "Saha", "Günlük rapor, vardiya girişi, ay sonu kapanışı, projeler, kadro ve ekipman", true],
+  ["finans", "Muhasebe ve finans", "Hakediş, fatura ve tahsilat, harcamalar, puantaj ve maaş; maliyet ve kârlılık analizleri"],
+  ["isveren", "İşveren paneli", "İşverenin vardiyaları görmesi, onaylaması, yazışma"],
+  ["rapor", "Raporlar", "Aylık rapor"],
+  ["stok", "Malzeme ve stok", "Sahadaki stok, stok hareketi, stok durumu"],
+  ["kurumsal", "Kurumsal", "Bütçe, holding, kişiye özel yetkiler, şirket hesabıyla giriş"]];
+function modulCiz(e){
+  var l = (e && e.moduller) || [];
+  $("#mod-liste").innerHTML = MOD_TANIM.map(function(m){
+    var acik = m[3] || (m[0] === "stok" ? !!(SIRKET && SIRKET.stok) : l.indexOf(m[0]) > -1);
+    return '<div class="ay-mod"><b>' + esc(m[1]) + '<small>' + esc(m[2]) + '</small></b>' +
+      (acik ? '<span class="pill ok">açık</span>' : '<span class="pill">kapalı</span>') + '</div>'; }).join("");
+}
+var GRUP = null;
+var ESKI_HASH = {sirket:"sirket", "sirket-duzenle":"sirket", moduller:"sirket", kurumsal:"sirket",
+  saha:"akis", "sk-yz":"akis", "sk-prim":"akis", sablon:"akis", secim:"akis",
+  hesap:"kisisel", gorunum:"kisisel", bolge:"kisisel", hakkinda:"kisisel", akis:"akis", kisisel:"kisisel"};
+function grupAc(g, kaydir){
+  GRUP = g;
+  document.querySelectorAll("#ay-ust button").forEach(function(b){ b.setAttribute("aria-selected", String(b.dataset.g === g)); });
+  document.querySelectorAll(".ay-kol > section[data-g]").forEach(function(x){ x.classList.toggle("g-disi", x.dataset.g !== g); });
+  if(kaydir){ var h = document.getElementById(kaydir); if(h && !h.hidden && h.dataset.g === g) setTimeout(function(){ h.scrollIntoView({block:"start"}); }, 50); }
+}
+function grupKur(){
+  /* bölümü olmayan grubun sekmesi gizli */
+  var var_ = {};
+  document.querySelectorAll(".ay-kol > section[data-g]").forEach(function(x){ if(!x.hidden) var_[x.dataset.g] = 1; });
+  document.querySelectorAll("#ay-ust button").forEach(function(b){ b.hidden = !var_[b.dataset.g]; });
+  if(GRUP && var_[GRUP]) return grupAc(GRUP);
+  var h = (location.hash || "").slice(1), g = ESKI_HASH[h];
+  /* bölümün kendi adresi (#sk-yz gibi): o bölümün sekmesi */
+  if(!g && h){ var he = document.getElementById(h); var hs = he && he.closest && he.closest("section[data-g]"); if(hs) g = hs.dataset.g; }
+  if(!g || !var_[g]) g = ["sirket", "akis", "kisisel"].filter(function(x){ return var_[x]; })[0] || "kisisel";
+  grupAc(g, h);
+}
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest && ev.target.closest("#ay-ust button"); if(!b) return;
+  grupAc(b.dataset.g); history.replaceState(null, "", "#" + b.dataset.g); window.scrollTo(0, 0);
+});
 SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
   sb = SP.sb;
   $("#h-ad").textContent = e.kullanici || "—";
@@ -562,9 +622,10 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
     var yazar = e.sayfalar.tanimlar === "gir" || e.sayfalar.tanimlar === "yaz";
     sb.rpc("tanim_sirket").then(function(r){
       if(r.error){ msg($("#sb-msg"), esc(r.error.message), "err"); return; }
-      SIRKET = r.data || {}; ciz(); $("#sb-stok").checked = !!SIRKET.stok;
+      SIRKET = r.data || {}; ciz(); modulCiz(e);
     });
-    if(!yazar){ $("#sk-duzenle").hidden = true; $("#sb-stok").disabled = true; }
+    if(!yazar){ $("#sk-duzenle").hidden = true; }
+    $("#secim").hidden = false;
     /* Sürüm 82 · işveren onay süresi ve şefin işverene yanıtı (merkezde 92. adım yoksa gizli kalır) */
     Promise.resolve(sb.rpc("yazisma_ayarlari")).then(function(r){
       if(r.error || !r.data) return;
@@ -629,23 +690,13 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
         msg($("#sk-msg"), "Kaydedildi.", "ok");
       }, function(x){ b.disabled = false; msg($("#sb-msg"), esc(String(x && x.message || x)), "err"); });
     });
-    $("#sb-stok").addEventListener("change", function(){
-      var c = this; c.disabled = true; msg($("#stok-msg"), "Kaydediliyor…");
-      sb.rpc("tanim_sirket_kaydet", {p:Object.assign({}, SIRKET.kimlik || {}, {unvan:SIRKET.unvan, stok:c.checked})}).then(function(r){
-        c.disabled = false;
-        if(r.error){ c.checked = !c.checked; msg($("#stok-msg"), esc(r.error.message), "err"); return; }
-        SIRKET = r.data || SIRKET;
-        msg($("#stok-msg"), "Stok takibi " + (SIRKET.stok ? "açık." : "kapalı.") + " Sayfaları yenileyince geçerli olur.", "ok");
-        document.body.classList.toggle("stoksuz", !SIRKET.stok);
-      });
-    });
     $("#btn-sb-vazgec").addEventListener("click", function(){ $("#sirket").classList.remove("duzende"); msg($("#sb-msg"), ""); });
   } else {
     document.querySelector('#ay-nav a[data-b="sirket"]').remove();
   }
   /* Sürüm 87 · Kurumsal: modül açıksa ve kişi Kayıtlar'a girebiliyorsa */
   if((e.moduller || []).indexOf("kurumsal") > -1 && (e.sayfalar || {}).tanimlar){
-    $("#kurumsal").hidden = false; document.querySelector('#ay-nav a[data-b="kurumsal"]').hidden = false;
+    $("#kurumsal").hidden = false; $("#kr-bicim-k").hidden = false; document.querySelector('#ay-nav a[data-b="kurumsal"]').hidden = false;
     var KR = null, KRA = null, ROL = {platform_admin:"Platform yöneticisi", tenant_admin:"Firma yöneticisi", manager:"Yönetici", owner:"Patron", accountant:"Mali işler", site_chief:"Şantiye şefi", viewer:"Görüntüleyici"};
     var YT = [["fiyat", "Fiyat ve hakediş"], ["maliyet", "Maliyet, kârlılık, bütçe"], ["onay", "Vardiyaları işverene açma"]];
     sb.rpc("kurumsal_ayarlari").then(function(r){
@@ -757,30 +808,9 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
   $("#h-yeni-sekme").addEventListener("click", function(){ SP.ayriSekmeAc(); });
   if(SP.ayriSekme && SP.ayriSekme()) $("#h-ayri-not").textContent = "Bu sekme ayrı oturum: hesap yalnız bu sekmede geçerli; sekme kapanınca oturum biter.";
   if(location.hash === "#sirket-duzenle") setTimeout(function(){ $("#sk-duzenle").click(); }, 600);
-  /* Sürüm 81 · 184: basılan satır hemen işaretlenir ve bölüm başa gelir.
-     Eskiden işaret yalnız kaydırmaya bakıyordu; alttaki kısa bölümler başa
-     gelemediği için "Dil ve bölge"ye basınca "Hesabım" işaretli kalıyordu. */
-  var nav = document.querySelectorAll("#ay-nav a"), SECILEN = null, SEC_ZAMAN = 0;
-  var ustPay = function(){ var u = document.querySelector(".sp-top, #sp-ust, header"); return (u ? u.getBoundingClientRect().bottom : 70) + 24; };
-  var isaret = function(on){ nav.forEach(function(a){ a.classList.toggle("on", a === on); }); };
-  var isaretle = function(){
-    if(SECILEN && Date.now() - SEC_ZAMAN < 1200) return isaret(SECILEN);
-    var on = null, pay = ustPay() + 40;
-    nav.forEach(function(a){ var s = document.getElementById(a.dataset.b);
-      if(s && !s.hidden && s.getBoundingClientRect().top < pay) on = a; });
-    /* en alttayken: basılan satır, yoksa son bölüm */
-    if(innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = SECILEN || nav[nav.length - 1];
-    isaret(on || nav[0]);
-  };
-  nav.forEach(function(a){ a.addEventListener("click", function(e){
-    var s = document.getElementById(a.dataset.b); if(!s) return;
-    e.preventDefault(); SECILEN = a; SEC_ZAMAN = Date.now(); isaret(a);
-    history.replaceState(null, "", "#" + a.dataset.b);
-    scrollTo({top: scrollY + s.getBoundingClientRect().top - ustPay() + 12, behavior:"smooth"});
-  }); });
-  addEventListener("wheel", function(){ SECILEN = null; }, {passive:true});
-  addEventListener("touchmove", function(){ SECILEN = null; }, {passive:true});
-  addEventListener("scroll", isaretle, {passive:true}); isaretle();
+  /* Sürüm 92 · 244: üstte üç sekme. Adresin #'i bölümün grubunu açar (#saha → İş akışı). */
+  grupKur();
+  setTimeout(grupKur, 1200); setTimeout(grupKur, 3000);   /* geç gelen bölümler (Saha, şablonlar) */
 }});
 })();
 </script>

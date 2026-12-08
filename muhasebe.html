@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=91.1">
+<link rel="stylesheet" href="app.css?v=92">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -31,7 +31,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <div id="sp-icerik">
   <div id="scr-main">
     <div class="antet" id="antet"></div>
-    <div class="card">
+    <div class="card" id="donem-kart">
       <div class="row">
         <div class="field"><label>Yıl</label><select id="f-year"></select></div>
         <div class="field"><label>Ay</label><select id="f-month"></select></div>
@@ -41,7 +41,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <div class="tiles" id="tiles" style="margin-top:14px"></div>
     </div>
 
-    <div class="tabs" id="tabs">
+    <!-- Sürüm 92 · 241: sayfa bölündü; bölümler menüde ve üst şeritte (?bolum=…). Eski sekme çubuğu gizli. -->
+    <div class="tabs" id="tabs" hidden>
       <button data-t="gider" class="on">Gider girişi</button>
       <button data-t="fatura">Faturalar</button>
       <button data-t="tahsilat">Tahsilat</button>
@@ -130,6 +131,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
         <div id="t-msg"></div>
       </div>
       <div class="card"><h3>Tahsilatlar</h3><div class="scroll" id="tahsilat-tablo"></div></div>
+    </section>
+
+    <!-- Sürüm 92 · 241: çek / senet kendi sekmesinde (Hakediş ve tahsilat › Çek / senet) -->
+    <section data-p="cek" hidden>
       <div class="card"><h3>Vadesi gelecek çek / senet</h3><div class="scroll" id="vadeli-tablo"></div></div>
     </section>
 
@@ -268,7 +273,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=91.1"></script>
+<script src="app-shell.js?v=92"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -360,14 +365,32 @@ function aktarExcel(){
   var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = yap; document.head.appendChild(sc);
 }
 
-SP.boot({sayfa:"muhasebe", baslik:"Muhasebe", hazir:function(){
+/* Sürüm 92 · 241: Muhasebe sayfası bölündü. Hangi bölüm açılacağı adresten:
+   muhasebe.html?bolum=fatura … Menü anahtarı bölüme göre (app-shell SAYFALAR). */
+var BOLUM_AD = {gider:["muhasebe","Harcamalar"], fatura:["fatura","Faturalar"], tahsilat:["tahsilat","Tahsilatlar"],
+  cek:["cek","Çek / senet"], banka:["banka","Banka ekstresi"], sozlesme:["sozlesme","Sözleşmeler"],
+  arac:["aracbelge","Araç belgeleri"], aktar:["aktarim","Muhasebe aktarımı"]};
+var BOLUM = (function(){ try{ var b = new URLSearchParams(location.search).get("bolum");
+  if(BOLUM_AD[b]) return b;
+  /* eski adresler (sürüm 91'e kadar ?sekme=…): aynı bölüme; Özet → Analizler › Maliyet */
+  var es = new URLSearchParams(location.search).get("sekme");
+  if(es === "ozet"){ location.replace("analiz.html?sekme=maliyet"); return "gider"; }
+  if(BOLUM_AD[es]) return es; }catch(e){} return "gider"; })();
+function bolumAc(){
+  $$("section[data-p]").forEach(function(s){ s.hidden = (s.dataset.p !== BOLUM); });
+  /* dönem seçimi ve özet kutuları yalnız para hareketi gösteren bölümlerde */
+  $("#donem-kart").hidden = !({gider:1, fatura:1, tahsilat:1, cek:1, banka:1})[BOLUM];
+  if(BOLUM === "arac") aracYukle();
+}
+SP.boot({sayfa:BOLUM_AD[BOLUM][0], baslik:BOLUM_AD[BOLUM][1], esanahtar:["muhasebe"], hazir:function(){
   sb = SP.sb;
   if(!SP.girebilir()) SP.$$("#sp-icerik button.btn").forEach(function(b){
     if(b.id && b.id.indexOf("btn-") === 0 && b.id !== "btn-load") b.disabled = true; });
   boot();
   aktarKur();
-  /* Sürüm 82 · 191: zilden gelindiyse Araç belgeleri sekmesi açık gelir */
-  if(ARAC_HEDEF){ var ab = document.querySelector('#tabs button[data-t="arac"]'); if(ab) ab.click(); }
+  bolumAc();
+  if(BOLUM === "aktar" && $("#tab-aktar").hidden)
+    $("section[data-p=aktar]").innerHTML = '<div class="card"><div class="msg">Muhasebe aktarımı Kurumsal modülde.</div></div>';
 }});
 
 $("#btn-load").addEventListener("click", load);

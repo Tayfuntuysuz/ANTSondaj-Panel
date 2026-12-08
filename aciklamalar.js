@@ -97,7 +97,7 @@ window.ACIKLAMA = {
     sayfa: "Puantaj: personelin gün gün çalıştığı, izinli ya da raporlu olduğu günler. Vardiya girilen günler kendiliğinden işlenir; izin, rapor ve devamsızlık elle girilir. Maaş bu tablodan hesaplanır. Ödenecek = hak edilen + prim (maaşla ödeniyorsa) − avans. Ofisten verilen avans \"Avanslar\"dan girilir."
   },
   muhasebe: {
-    sayfa: "Paranın giriş ve çıkışı: harcamalar, kesilen faturalar, tahsilatlar, sözleşmeler, banka ekstresi ve araç belgeleri. Maliyet ve kârlılık hesapları buradaki harcamaları kullanır. Ay sonunda kayıtlar \"Muhasebe programına aktarım\" ile muhasebecinin programına Excel / CSV olarak verilir.",
+    sayfa: "Şantiyelerin ve merkezin harcamaları: fiş ve faturalar girilir, dönem dönem listelenir. Maliyet ve kârlılık hesapları (Analizler › Maliyet) buradaki harcamaları kullanır.",
     kart: [
       ["Toplam gider", "Seçilen dönemde girilen bütün harcamaların toplamı (KDV dahil)."],
       ["Nakit", "Nakit ödenen harcamalar."],
@@ -162,7 +162,7 @@ window.ACIKLAMA = {
     ]
   },
   ayarlar: {
-    sayfa: "Şirketin ve hesabınızın ayarları: şirket bilgileri (belgelerin üst bilgisi), işveren onayı ve yazışma kuralları, açık modüller, Kurumsal ayarlar (çalışma biçimi, kullanıcı yetkileri, şirket hesabıyla giriş), görünüm ve dil.",
+    sayfa: "Üç sekme. Şirket: şirket bilgileri (belgelerin üst bilgisi), açık modüller, kullanıcılar ve yetkiler. İş akışı: saha akışı ve kule tabletleri, işveren onayı, puantaj ve prim, seçim listeleri, belge şablonları. Kişisel: hesabınız, görünüm ve dil.",
     kart: [
       ["Şirket bilgileri", "Unvan, vergi bilgileri, adres ve logo; hakediş, rapor ve PDF'lerin üst bilgisinde görünür."],
       ["İşveren onayı ve yazışma", "İşverenin vardiyayı kaç gün içinde onaylaması gerektiği ve şantiye şefinin işverene yanıt yazıp yazamayacağı."],
@@ -175,9 +175,38 @@ window.ACIKLAMA = {
       ["Dil ve bölge", "Sayı, para ve tarih biçimi."]
     ]
   },
+  fatura: {
+    sayfa: "İşverenlere kesilen faturalar. Kesilen hakedişlere fatura numarası ve tarihi işlenir; açık alacak buradan izlenir.",
+    kart: [["Fatura / hakediş kesimi", "Kesilen hakedişlere fatura bilgisi (numara, tarih) işlenir."]]
+  },
+  tahsilat: {
+    sayfa: "İşverenden gelen ödemeler girilir ve ilgili faturaya bağlanır. Açık alacak tahsilat girildikçe düşer.",
+    kart: [["Tahsilat girişi", "İşverenden gelen ödemeler girilir ve ilgili faturaya bağlanır."]]
+  },
+  cek: {
+    sayfa: "Alınan çek ve senetler vadesine göre: vadesi yaklaşan, geçen ve tahsil edilenler."
+  },
+  banka: {
+    sayfa: "Bankanın Excel ekstresi yüklenir; satırlar harcama ya da tahsilat olarak eşleştirilir.",
+    kart: [["Banka ekstresi aktarımı", "Bankanın Excel ekstresi yüklenir; satırlar harcama ya da tahsilat olarak eşleştirilir."]]
+  },
+  aktarim: {
+    sayfa: "Seçilen dönemin hakediş, tahsilat, harcama ve yakıt kayıtları muhasebecinin programına Excel ya da CSV olarak verilir (Kurumsal modül)."
+  },
+  sozlesme: {
+    sayfa: "Projelerin imzalı sözleşmeleri saklanır; proje tanımının yanında durur.",
+    kart: [["Sözleşme yükleme", "İmzalı sözleşmelerin dosyası saklanır."]]
+  },
+  aracbelge: {
+    sayfa: "Araç muayenesi, sigorta, kasko gibi belgelerin bitiş tarihleri; süresi dolan ve dolmak üzere olanlar üstte.",
+    kart: [["Süresi dolan ve dolmak üzere olan belgeler", "Araç muayenesi, sigorta, kasko gibi belgelerin bitiş tarihleri."]]
+  },
+  secimliste: {
+    sayfa: "Formlardaki açılır listelerin seçenekleri (duruş sebepleri, çaplar, harcama türleri gibi). Buradaki değişiklik bütün şantiyelerde geçerli olur."
+  },
   isveren: {
-    sayfa: "Yüklenicinin size açtığı sondaj verisi: genel durum, kuyular, günlük rapor ve dönem raporu. Yalnız yöneticinin kontrol edip onayladığı vardiyalar görünür. Vardiya onayı istenen projelerde her vardiyayı kartından onaylar ya da itiraz edersiniz; sorunuzu o vardiyanın kartına yazarsınız, yazışma kayıtlı kalır.",
-    sayfa_en: "Drilling data released to you by the contractor: overview, holes, daily report and period report. Only shifts checked and approved by the contractor's manager are shown. Where shift approval is requested, approve or object to each shift from its card; write your question on that shift's card and the conversation is kept.",
+    sayfa: "Yüklenicinin size açtığı sondaj verisi. Vardiyalar: gün gün vardiyalar, onayınızı bekleyenler, itirazlar ve yazışmalar. Genel bakış: projenin rakamları ve son 7 gün. Kuyular: kesit ve ölçümler. Analizler: üretim ortalamaları, zaman ve duruş, kuyu ilerlemesi. Raporlar: dönem raporu (PDF / Excel). Yalnız yöneticinin kontrol edip onayladığı vardiyalar görünür. Vardiya onayı istenen projelerde her vardiyayı kartından onaylar ya da itiraz edersiniz; sorunuzu o vardiyanın kartına yazarsınız, yazışma kayıtlı kalır.",
+    sayfa_en: "Drilling data released to you by the contractor. Shifts: day by day, those awaiting your approval, objections and messages. Overview: the project's figures and the last 7 days. Holes: section and surveys. Analysis: production averages, time and downtime, hole progress. Reports: period report (PDF / Excel). Only shifts checked and approved by the contractor's manager are shown. Where shift approval is requested, approve or object to each shift from its card; write your question on that shift's card and the conversation is kept.",
     kart: [
       ["Vardiya onayı", "Onayınızı bekleyen vardiyalar güne göre; \"Kartı aç\" ile vardiyanın ayrıntısı, yazışması ve onay düğmeleri açılır.", "Shifts awaiting your approval by day; \"Open card\" shows the shift details, messages and approval buttons."],
       ["Kuyular", "Projenin kuyuları, derinlikleri ve durumu; kuyuya basınca kesit ve ölçümler.", "The project's holes, depths and status; click a hole for its section and surveys."]
