@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=92">
+<link rel="stylesheet" href="app.css?v=93">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -42,6 +42,8 @@
 .ay-kart > .alt{font-size:calc(var(--yazi, 14px) * 0.893);color:var(--ink-3);margin-bottom:14px}
 /* şirket kimliği */
 .sk-ust{display:flex;gap:18px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line-soft)}
+/* sürüm 93 · 247: telefonda logo ve ad alt alta */
+@media (max-width:640px){ .sk-ust{flex-wrap:wrap;gap:12px} .sk-ust .sk-ad{flex:1 1 100%;order:2} .sk-ust #sk-duzenle{margin-left:auto} }
 .sk-logo{width:76px;height:76px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;
   background:var(--card-2);overflow:hidden;flex:none;font:700 26px "Barlow Condensed",sans-serif;color:var(--ink-3)}
 .sk-logo img{max-width:100%;max-height:100%;object-fit:contain}
@@ -363,8 +365,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=92"></script>
-<script src="hakedis-sablon.js?v=92"></script>
+<script src="app-shell.js?v=93"></script>
+<script src="hakedis-sablon.js?v=93"></script>
 <script>
 (function(){
 "use strict";

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "92";
+var SURUM = "93";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -254,7 +254,12 @@ function kabukKur(){
         '<img class="urun" src="logo/collarlog-logo-beyaz.svg" alt="Collarlog" ' +
           'onerror="this.onerror=null;this.src=\'logo.png\'">' +
       '</div>' +
+      /* Sürüm 93 · 247: telefonda yatay menü yerine "Menü" düğmesi; menü
+         soldan çekmece olarak açılır (grup başlıklarıyla). Masaüstünde gizli. */
+      '<button class="sp-hamb" id="sp-hamb" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="sp-menu">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menü</span></button>' +
       '<div id="sp-menu"></div>' +
+      '<div class="sp-perde" id="sp-perde" hidden></div>' +
       /* Ürün logosu 24 Kasım'da yukarı, sol üst köşeye taşındı.
          Burada iki kere görünmesi gerekmiyor; altta yalnız sürüm
          kalıyor. */
@@ -511,6 +516,21 @@ function menuSatirlari(){
   });
 }
 
+/* Sürüm 93 · 247: telefonda menü çekmecesi */
+function cekmeceAc(ac){
+  document.documentElement.classList.toggle("sp-menu-acik", !!ac);
+  var b = document.getElementById("sp-hamb"), p = document.getElementById("sp-perde");
+  if(b) b.setAttribute("aria-expanded", ac ? "true" : "false");
+  if(p) p.hidden = !ac;
+}
+function cekmeceKur(){
+  var b = document.getElementById("sp-hamb"); if(!b || b.dataset.kuruldu) return;
+  b.dataset.kuruldu = "1";
+  b.addEventListener("click", function(){ cekmeceAc(!document.documentElement.classList.contains("sp-menu-acik")); });
+  document.getElementById("sp-perde").addEventListener("click", function(){ cekmeceAc(false); });
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#sp-cek-kapat")) cekmeceAc(false); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") cekmeceAc(false); });
+}
 function menuKur(){
   var gruplar = {};
   menuSatirlari().forEach(function(r){ (gruplar[r.g] = gruplar[r.g] || []).push(r); });
@@ -550,7 +570,10 @@ function menuKur(){
                '<span>'+esc(r.ad)+'</span></a>';
       }).join("") + '</nav></div>';
   }).join("");
-  $("#sp-menu").innerHTML = html || '<div class="sp-grp"><div class="lbl">Menü boş</div></div>';
+  $("#sp-menu").innerHTML = '<div class="sp-cek-bas"><b>Menü</b>' +   /* logo yan barda tek (marka kuralı) */
+    '<button type="button" class="sp-cek-kapat" id="sp-cek-kapat" aria-label="Menüyü kapat">✕</button></div>' +
+    (html || '<div class="sp-grp"><div class="lbl">Menü boş</div></div>');
+  cekmeceKur();
   /* Eylem satirlari: sayfaya gitmiyor, islev cagiriyor. Dinleyici
      menuye BIR KERE takiliyor — menuKur yeniden cagrildiginda
      innerHTML degisiyor ama element ayni, dinleyici birikirdi. */
@@ -701,6 +724,22 @@ function ustAraclarKur(){
   a.innerHTML = '<input id="ust-q" type="search" placeholder="Kuyu, kule ya da kişi ara" autocomplete="off" ' +
     'aria-label="Kuyu, kule ya da kişi ara"><div class="ust-liste" id="ust-sonuc" hidden></div>';
   k.insertBefore(a, k.firstChild);
+  /* Sürüm 93 · 247: telefonda arama kutusu büyüteç düğmesine iner; basınca açılır */
+  var ab = document.createElement("button"); ab.type = "button"; ab.className = "ust-ara-ac"; ab.id = "ust-ara-ac";
+  ab.setAttribute("aria-label", "Ara");
+  ab.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  a.insertBefore(ab, a.firstChild);
+  ab.addEventListener("click", function(e){
+    e.stopPropagation();
+    var ac = !document.documentElement.classList.contains("ust-ara-acik");
+    document.documentElement.classList.toggle("ust-ara-acik", ac);
+    if(ac) setTimeout(function(){ var qq = $("#ust-q"); if(qq) qq.focus(); }, 30);
+  });
+  document.addEventListener("click", function(e){
+    if(!document.documentElement.classList.contains("ust-ara-acik")) return;
+    if(e.target.closest && e.target.closest(".ust-ara")) return;
+    if(!($("#ust-q").value || "").trim()) document.documentElement.classList.remove("ust-ara-acik");
+  });
   var q = $("#ust-q"), kutu = $("#ust-sonuc"), sayac = 0, bekle = null;
   var ciz = function(d, metin){
     var h = "";
@@ -944,7 +983,9 @@ function aciklamaUygula(){
     var kapali = {}; try{ kapali = JSON.parse(localStorage.getItem(ACIK_GIZLI) || "{}"); }catch(e){}
     var d = document.createElement("details");
     d.id = "sp-ne"; d.className = "sp-ne no-print";
-    if(!kapali[AYAR.sayfa]) d.open = true;
+    /* Sürüm 93 · 247: telefonda kapalı gelir (başlığı durur, dokununca açılır) */
+    var telefonda = window.matchMedia && window.matchMedia("(max-width:900px)").matches;
+    if(!kapali[AYAR.sayfa] && !telefonda) d.open = true;
     d.innerHTML = '<summary><span class="sp-ne-i" aria-hidden="true">i</span>' + (en ? "What is this page for?" : "Bu sayfa ne işe yarar?") + '</summary><div class="sp-ne-m">' + esc(metin) + '</div>';
     d.addEventListener("toggle", function(){
       try{ var k = JSON.parse(localStorage.getItem(ACIK_GIZLI) || "{}"); if(d.open) delete k[AYAR.sayfa]; else k[AYAR.sayfa] = 1;
@@ -1170,6 +1211,17 @@ function kuyuKesiti(p){
          (CAP_RENK[g.cap] || "var(--accent)") + '"/>';
     if(h > 19) s += '<text x="'+(X+GEN/2)+'" y="'+(y+h/2+4)+'" font-size="11.5" font-weight="600" ' +
       'fill="#fff" text-anchor="middle" font-family="Barlow Condensed">'+esc(g.cap)+'</text>';
+  });
+
+  /* Sürüm 93: çap geçişlerinde kesikli çizgi ve derinlik (kaça kadar PQ ile inildi) */
+  var gecisler = (p.caplar||[]).filter(function(g){ return (Number(g.son)||0) > (Number(g.bas)||0); }), sonY = -99;
+  gecisler.slice(0, -1).forEach(function(g, i){
+    var e = Number(g.son)||0, ye = m2p(e), sonraki = gecisler[i+1];
+    s += '<line class="ks-gecis" x1="70" y1="'+ye+'" x2="'+(X+GEN+6)+'" y2="'+ye+'" stroke="#E8731A" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    if(ye - sonY >= 20){ sonY = ye;
+      s += '<rect x="'+(X+GEN+18)+'" y="'+(ye-10)+'" width="96" height="19" rx="5" fill="#fff" stroke="#E8731A"/>' +
+           '<text class="ks-gecis-m" x="'+(X+GEN+24)+'" y="'+(ye+4)+'" font-size="10.5" font-weight="700" fill="#c2410c">'+
+           esc(g.cap)+(sonraki ? ' → '+esc(sonraki.cap) : '')+' · '+tl(e, Math.abs(e-Math.round(e)) < 0.005 ? 0 : 1)+' m</text>'; }
   });
 
   (p.olcumler||[]).forEach(function(o){

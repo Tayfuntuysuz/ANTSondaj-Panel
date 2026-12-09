@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=92">
+<link rel="stylesheet" href="app.css?v=93">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -227,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=92"></script>
-<script src="kart.js?v=92"></script>
+<script src="app-shell.js?v=93"></script>
+<script src="kart.js?v=93"></script>
 <script>
 (function(){
 "use strict";
@@ -999,6 +999,8 @@ function kuyuCiz(kaydir){
         ["Başlangıç", function(x){ return '<span class="num">' + tl(x.bas) + '</span>'; }],
         ["Bitiş", function(x){ return '<span class="num">' + tl(x.son) + '</span>'; }],
         ["Metre", function(x){ return '<span class="num"><b>' + tl(x.metre) + '</b></span>'; }],
+        ["Pay", function(x){ var top = (p.caplar || []).reduce(function(a, c){ return a + (Number(c.metre) || 0); }, 0);
+          return '<span class="num">' + (top ? '%' + tl(Number(x.metre) / top * 100, 0) : '—') + '</span>'; }],
         ["Gün", function(x){ return x.gun; }]
       ], p.caplar, "Manevra kaydı yok.") + '</div>';
   });

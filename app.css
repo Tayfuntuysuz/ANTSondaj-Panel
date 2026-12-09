@@ -1038,3 +1038,50 @@ tbody tr.hedef td:first-child{box-shadow:inset 3px 0 0 var(--accent), inset 0 2p
 .menu-rozet[role=button]{cursor:pointer}
 @media (prefers-color-scheme:dark){ .dk-serit{background:color-mix(in srgb, #c9701a 14%, var(--card))} .dk-serit .et{color:#f0a55a} .dk-t{background:#5a3a12;color:#ffd9a8} .dk-t.ariza{background:#5a1f1a;color:#ffb3aa} }
 @media (max-width:700px){ .dk-serit{flex-wrap:wrap} .dk-serit .ic{flex-basis:100%;order:3} }
+
+/* ---------- Sürüm 93 · 247: telefon görünümü ----------
+   Masaüstü değişmez. 900 px altında: yatay menü yerine "Menü" düğmesi ve
+   soldan çekmece; üst çubukta sayfa adı solda, arama (büyüteç) · zil ·
+   baş harf yuvarlağı sağda. */
+.sp-hamb,.sp-perde,.sp-cek-bas,.ust-ara-ac{display:none}
+@media (max-width:900px){
+  .sp-shell{grid-template-rows:auto 1fr}   /* kısa sayfada menü satırı uzamasın */
+  .sp-side{overflow:visible;justify-content:space-between;padding:0 8px 0 4px;min-height:52px}
+  .sp-hamb{display:inline-flex;align-items:center;gap:7px;flex:none;border:0;cursor:pointer;
+    background:rgba(255,255,255,.09);color:var(--dolu-yazi);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600}
+  .sp-hamb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #sp-menu{display:none}
+  .sp-menu-acik #sp-menu{display:block;position:fixed;top:0;bottom:0;left:0;z-index:91;width:min(330px,84vw);
+    overflow-y:auto;background:var(--nav);padding:12px 10px 24px;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  .sp-menu-acik #sp-menu .sp-grp{display:block;padding:0}
+  .sp-menu-acik #sp-menu .lbl{display:block;padding:14px 12px 6px}
+  .sp-menu-acik #sp-menu .sp-nav{display:block}
+  .sp-menu-acik #sp-menu .sp-nav a{display:flex;align-items:center;justify-content:space-between;white-space:normal;padding:11px 12px;font-size:15.5px;margin:1px 0}
+  .sp-menu-acik #sp-menu .sp-grp-ayarlar{margin-top:10px;border-top:1px solid var(--nav-cizgi);padding-top:8px}
+  .sp-menu-acik .sp-cek-bas{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 12px;border-bottom:1px solid var(--nav-cizgi);margin-bottom:4px}
+  .sp-cek-bas b{color:var(--dolu-yazi);font-size:15px;padding-left:6px}
+  .sp-cek-kapat{all:unset;cursor:pointer;color:var(--dolu-yazi);font-size:20px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%}
+  .sp-cek-kapat:focus-visible{outline:2px solid var(--accent)}
+  .sp-perde:not([hidden]){display:block;position:fixed;inset:0;z-index:90;background:rgba(8,18,30,.5)}
+  /* üst çubuk: tek satır */
+  .sp-top{flex-wrap:nowrap;gap:10px;padding:8px 13px 10px}
+  .sp-top > div:first-child{min-width:0;flex:1}
+  .sp-top h1{font-size:21px;overflow-wrap:anywhere}
+  .sp-top .sp{flex-wrap:nowrap;gap:7px;flex:none}
+  #sp-ust{order:0;flex:none}
+  .sp-kisi{padding:3px;border-radius:50%}
+  .sp-kisi > span:not(.av){display:none}
+  .sp-sirket{max-width:110px}
+  .ust-ara{flex:none}
+  .ust-ara-ac{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06);color:var(--dolu-yazi);cursor:pointer;padding:0}
+  .ust-ara input{display:none}
+  /* zil listesi: üst çubuğun altında, ekrana sığar (zil artık sağ kenarda değil) */
+  .sp-top .ust-zil{position:static}
+  .sp-top .ust-zil .ust-liste.sag{top:100%;right:8px;left:auto;width:min(360px,calc(100vw - 16px))}
+  /* açılınca arama kutusu üst çubuğun hemen altında tam genişlik */
+  .ust-ara-acik .ust-ara{position:static}
+  .ust-ara-acik .sp-top{padding-bottom:58px}
+  .ust-ara-acik .ust-ara input{display:block;position:absolute;left:13px;right:13px;bottom:10px;width:auto;font-size:16px;padding:9px 12px}
+  .ust-ara-acik .ust-ara .ust-liste{top:100%;left:8px;right:8px;width:auto;max-width:none}
+}
