@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -48,7 +48,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       <button data-t="tahsilat">Tahsilat</button>
       <button data-t="sozlesme">Sözleşmeler</button>
       <button data-t="banka">Banka ekstresi</button>
-      <button data-t="arac">Araç belgeleri<span id="arac-rozet" class="pill bad" hidden></span></button>
+      <button data-t="arac" hidden>Araç belgeleri<span id="arac-rozet" class="pill bad" hidden></span></button>
       <button data-t="ozet">Özet</button>
       <button data-t="aktar" hidden id="tab-aktar">Muhasebeye aktar</button>
     </div>
@@ -273,7 +273,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=93"></script>
+<script src="app-shell.js?v=94"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -376,6 +376,11 @@ var BOLUM = (function(){ try{ var b = new URLSearchParams(location.search).get("
   var es = new URLSearchParams(location.search).get("sekme");
   if(es === "ozet"){ location.replace("analiz.html?sekme=maliyet"); return "gider"; }
   if(BOLUM_AD[es]) return es; }catch(e){} return "gider"; })();
+/* Sürüm 94 · 252: araç belgeleri Personel ve ekipman › Araç ve ekipman'da, aracın kartında.
+   Eski adresler (menü, zildeki belge uyarısı ?sekme=arac&arac=…&tur=…) oraya gider. */
+if(BOLUM === "arac"){ (function(){ var u = new URLSearchParams(location.search), h = "yonetim.html?bolum=sirket&sekme=araclar";
+  if(u.get("arac")) h += "&arac=" + encodeURIComponent(u.get("arac")) + (u.get("tur") ? "&tur=" + encodeURIComponent(u.get("tur")) : "");
+  location.replace(h); })(); }
 function bolumAc(){
   $$("section[data-p]").forEach(function(s){ s.hidden = (s.dataset.p !== BOLUM); });
   /* dönem seçimi ve özet kutuları yalnız para hareketi gösteren bölümlerde */

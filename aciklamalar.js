@@ -152,13 +152,14 @@ window.ACIKLAMA = {
     ]
   },
   tanimlar: {
-    sayfa: "Şirketin kadrosu ve ekipmanı: personel, makineler (kuleler, araçlar), malzemeler ve matkap fiyatları. Vardiya girişinde seçilen kişi, kule ve malzeme listeleri buradan gelir; maliyet hesapları buradaki ücret ve fiyatları kullanır.",
+    sayfa: "Şirketin personeli ve ekipmanı: kişiler, kuleler, araçlar, malzemeler ve matkaplar. Her sekmede liste önde; satıra basınca sağda kartı açılır (kişi kartı, kule kartı, araç kartı). Ekleme ve düzeltme pencerede. Vardiya girişinde seçilen kişi, kule ve malzeme listeleri buradan gelir; maliyet hesapları buradaki ücret ve fiyatları kullanır.",
     kart: [
-      ["Personel tanımı", "Çalışanlar, görevleri ve şantiyeleri. Ücret Puantaj ve maaş sayfasından girilir."],
-      ["Makine tanımı", "Kuleler ve araçlar; hangi şantiyede çalıştıkları. Kurumsal modülde makine maliyeti Bütçe sayfasından girilir."],
-      ["Süresi dolan araç belgeleri", "Muayene, sigorta, kasko gibi belgelerin bitiş tarihleri; yaklaşan tarih uyarı verir."],
-      ["Malzeme tanımı", "Sahada kullanılan malzemeler ve birim fiyatları; maliyet hesabı bu fiyatları kullanır."],
-      ["Matkap markaları ve alış fiyatları", "Matkap markaları, türleri ve alış fiyatları; matkap maliyeti ve ömür analizi bu fiyatlardan çıkar."]
+      ["Personel", "Kişiler; \"Şantiyeye göre\" görünümde şantiyenin kadrosu (kule başına 2 sondör, 4 yardımcı, 2 şoför ve 1 şef) eksik / fazla rozetleriyle. Kişi kartında çalışma, şantiye geçmişi, izin hakkı, maaş, PIN ve zimmet."],
+      ["İzin düzenleri", "Haftalık, rotasyon (ör. 21 gün çalış / 7 gün izin), kıdeme göre yıllık ya da yılda sabit gün. Her göreve bir düzen; kişide istisna. Kullanılan izin puantajdaki izin günlerinden gelir."],
+      ["Makineler", "Kuleler: bugün çalışıyor mu, bu ayın metresi, motor saati, bakıma kalan, tablet. Kule kartından taşıma ve bakım kaydı."],
+      ["Araç ve ekipman", "Araçlar, zimmet, belgeler (muayene, sigorta, kasko) ve bu ayın yakıtı. Belgeler aracın kartından girilir; 30 gün kala uyarı çıkar. Aynı plaka ikinci kez kaydedilmez."],
+      ["Malzeme", "Malzemeler gruplu; bu ayın kullanımı ve güncel alış fiyatı. Fiyatlar \"Fiyatları güncelle\" ile tek tarihle girilir."],
+      ["Matkap", "Matkaplar: hangisi takılı, depoda, bitti; satıra basınca kule ve kuyu geçmişi. Markalar ve fiyatlar: çap başına alış fiyatı."]
     ]
   },
   ayarlar: {

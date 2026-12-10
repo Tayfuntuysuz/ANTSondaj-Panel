@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "93";
+var SURUM = "94";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -174,16 +174,15 @@ var SAYFALAR = [
   {k:"aktarim",  yetki:"muhasebe", d:"muhasebe.html?bolum=aktar", ad:"Muhasebe aktarımı", i:"rapor",
                  g:"Analiz ve raporlar", modul:["finans","kurumsal"], cift:"rapor", sekme:"Muhasebe aktarımı"},
 
-  /* TANIMLAR — sürüm 79 (170) "Kayıtlar": Projeler · Kadro ve ekipman.
-     Sözleşmeler Projeler'e, araç belgeleri Kadro ve ekipman'a geldi (241). */
+  /* TANIMLAR — sürüm 79 (170) "Kayıtlar": Projeler · Personel ve ekipman (sürüm 94'e kadar "Kadro ve ekipman").
+     Sözleşmeler Projeler'e geldi (241). Sürüm 94 (252): araç belgeleri araç kartında; şeritteki ayrı sekme kalktı
+     (muhasebe.html?bolum=arac eski adresi araç sekmesine gider). */
   {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Tanımlar",
                  cift:"proje", bas:1, sekme:"Projeler"},
   {k:"sozlesme", yetki:"muhasebe", d:"muhasebe.html?bolum=sozlesme", ad:"Sözleşmeler", i:"ofis", g:"Tanımlar",
                  modul:"finans", cift:"proje", sekme:"Sözleşmeler"},
-  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Kadro ve ekipman", i:"ofis", g:"Tanımlar",
-                 cift:"kadro", bas:1, sekme:"Kadro ve ekipman"},
-  {k:"aracbelge", yetki:"muhasebe", d:"muhasebe.html?bolum=arac", ad:"Araç belgeleri", i:"ofis", g:"Tanımlar",
-                 modul:"finans", cift:"kadro", sekme:"Araç belgeleri"},
+  {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Personel ve ekipman", i:"ofis", g:"Tanımlar",
+                 cift:"kadro", bas:1, sekme:"Personel ve ekipman"},
   {k:"kullanicilar", d:"kullanicilar.html", ad:"Kullanıcılar", i:"kisi", g:"Tanımlar", yok:1},
 
   /* AYARLAR — altta. Şirket bilgileri ve Seçim listeleri menüde satırsız ("gizli");

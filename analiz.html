@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -227,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=93"></script>
-<script src="kart.js?v=93"></script>
+<script src="app-shell.js?v=94"></script>
+<script src="kart.js?v=94"></script>
 <script>
 (function(){
 "use strict";
@@ -548,7 +548,7 @@ var BILGI = {
   /* Malzemeler */
   "Çalışan matkap": ["Dönemde kullanılan matkap sayısı.", "Matkap giriş/çıkış kayıtları.", ""],
   "Ortalama ömür": ["Biten ya da matris döken matkapların ortalama deldiği metre.", "Çıkış metresi − giriş metresi.", "Marka karşılaştırması kartında marka marka."],
-  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Kayıtlar › Kadro ve ekipman › Matkap'tan girilir."],
+  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Tanımlar › Personel ve ekipman › Matkap'tan girilir."],
   "Malzeme değeri": ["Tüketilen malzemenin alış fiyatıyla değeri.", "Tüketim × alış fiyatı.", "Bilgi içindir; parası harcamalarda olduğu için maliyete ikinci kez eklenmez."],
   "Matkap ömrü (m)": ["Her matkabın bu kullanımda deldiği metre.", "Çıkış − giriş metresi; takılı olanlarda bugünkü derinlik − giriş.", "Kırmızı: ortalama ömrün yarısına varmadan biten."],
   "Marka karşılaştırması": ["Marka ve çapa göre ortalama ömür ve metre başı maliyet.", "Çıkan matkapların ortalaması.", "Az sayıda matkapla yapılan kıyas yanıltıcı olabilir — matkap sayısına bakın."],
@@ -627,7 +627,7 @@ function dipYaz(){
     kuyular: "Şantiyedeki kuyular döneme bakmadan bütün kuyulardır; liste seçilen dönemin kuyularını gösterir: delgide olanlar, dönemde tamamlanan ya da iptal edilenler, 30 günden uzun süredir vardiyası olmayan (kapatılmamış) açık kuyular. Tahmini bitiş son 7 günün hızıyla.",
     karlilik: "Hakedişi kesilmiş ayda gelir, kesilen hakedişin tutarıdır (KDV hariç, düzeltme ve ek işler dahil, kesintiler düşülmüş); kesilmemiş ayda tahmindir. Tahmin projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
     maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
-    matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Kayıtlar › Kadro ve ekipman › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
+    matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Tanımlar › Personel ve ekipman › Malzeme); bilgi içindir, maliyete eklenmez — parası harcamalarda var."
   };
   $("#dip").textContent = t[SEKME] || "";
 }
@@ -1321,7 +1321,7 @@ function matkap(kok){
       ['<span class="num">Alış fiyatı</span>', function(k){ return '<span class="num">' + (k.fiyat == null ? '<span class="hint">girilmemiş</span>' : tlm(k.fiyat)) + '</span>'; }],
       ['<span class="num">Değer</span>', function(k){ return '<span class="num">' + (k.tutar == null ? '—' : tlm(k.tutar)) + '</span>'; }]
     ], kl, "Bu dönemde malzeme tüketimi yazılmamış.") + '</div>',
-    {tam:true, not: mz.fiyatsiz ? 'Alış fiyatları Kayıtlar › Kadro ve ekipman › Malzeme sekmesinden girilir.' : ''});
+    {tam:true, not: mz.fiyatsiz ? 'Alış fiyatları Tanımlar › Personel ve ekipman › Malzeme sekmesinden girilir.' : ''});
   /* şantiye kıyası */
   var sk = mz.santiyeler || [];
   var anaMlz = ["Karot kasası", "Bentonit", "Polimer"].filter(function(a){ return sk.some(function(x){ return x.malzeme === a; }); });

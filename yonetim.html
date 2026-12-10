@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -307,6 +307,65 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 .fg-kl input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--accent)}
 .fg-kl label.bu{background:var(--card-2)}
 .fg-kl label b{font-weight:600;white-space:nowrap}.fg-kl label small{color:var(--ink-3);font-size:.85em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ Sürüm 94 · Personel ve ekipman ============ */
+.ek-ust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:64px;z-index:5;background:var(--bg);padding:8px 0 12px}
+.ek-ust .fl-cubuk{position:static;padding:0;flex:1 1 420px;min-width:0}
+.ek-sag{display:flex;gap:8px;align-items:center;margin-inline-start:auto;flex-wrap:wrap}
+.ek-izgara{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.ek-izgara.acik{grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
+.ek-liste{padding:6px 8px;overflow-x:auto}
+.ek-izgara.acik .pk-gizle{display:none}
+.ek-t tbody tr[data-id],.ek-t tbody tr[data-env]{cursor:pointer}
+.ek-t tbody tr[data-id]:hover td,.ek-t tbody tr[data-env]:hover td{background:var(--card-2,var(--bg))}
+.ek-t tbody tr.sec td{background:var(--accent-soft)}
+.ek-t tbody tr.sec td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.ek-t td.num,.ek-t th.num{text-align:right!important}
+.ek-t td:last-child,.ek-t th:last-child{text-align:left}
+.ek-t td{vertical-align:top}
+.ek-kart{position:sticky;top:130px;max-height:calc(100vh - 150px);overflow:auto}
+.pk{padding:16px 18px}
+.pk-bas{display:flex;gap:10px;align-items:flex-start}.pk-bas h2{margin:0;font-size:calc(var(--yazi, 14px) * 1.5)}
+.pk-alt{color:var(--ink-2);font-size:calc(var(--yazi, 14px) * .96);margin:3px 0 10px}
+.pk-x{margin-inline-start:auto;border:0;background:none;font-size:18px;color:var(--ink-3);cursor:pointer;padding:2px 6px}
+.pk-dug{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.pk-bl{border-top:1px solid var(--line);padding:11px 0}
+.pk-bl h4{margin:0 0 7px;font-size:11px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;font-weight:700}
+.pk-not{text-transform:none;letter-spacing:0;font-weight:400}
+.pk-ik{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pk-ik div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--ink-3)}
+.pk-ik b{display:block;font-size:calc(var(--yazi, 14px) * 1.1);color:var(--ink);margin-top:2px}
+.pk-sat{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:calc(var(--yazi, 14px) * .96)}
+.pk-sat>span:first-child{color:var(--ink-2)}.pk-sat>span:last-child{text-align:end}
+.pk-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg);border-radius:10px;padding:10px;margin-top:6px}
+.pk-form input,.pk-form select{max-width:200px}
+.pk-form .hint{flex-basis:100%}
+.pk-konum .bk-form,.pk-bakim .bk-form{background:var(--bg)}
+.ek-bar{display:inline-block;width:70px;height:6px;border-radius:4px;background:var(--line);overflow:hidden;vertical-align:middle;margin-inline-end:6px}
+.ek-bar i{display:block;height:100%;background:var(--accent)}
+.ek-grp td{background:var(--bg);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:7px 10px}
+.ek-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.ek-seg button{border:0;background:none;padding:7px 12px;font:inherit;font-size:calc(var(--yazi, 14px) * .93);color:var(--ink-2);cursor:pointer}
+.ek-seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.ek-alt{margin:0 0 4px}
+.ek-bant{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.ek-bant input{margin-inline-start:6px}
+.ek-ozet{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.ek-ozet div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;color:var(--ink-3)}
+.ek-ozet b{display:block;font-size:22px;color:var(--ink)}
+.sa-kart{margin-bottom:14px;padding:12px 14px}.sa-bas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.sa-bas b{font-size:calc(var(--yazi, 14px) * 1.15)}
+.ek-ortu{position:fixed;inset:0;background:rgba(15,28,40,.45);display:grid;place-items:center;z-index:60;padding:16px}
+.ek-pen{background:var(--card);border-radius:16px;width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ek-pen-bas{display:flex;align-items:center;margin-bottom:10px}.ek-pen-bas b{font-size:calc(var(--yazi, 14px) * 1.3)}
+.ek-pen-alt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.ek-alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.ek-alanlar .genis{grid-column:1 / -1}
+.iz-gorev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.iz-gorev .field span{font-size:12px;color:var(--ink-3)}
+.mf-in{width:110px;text-align:right}
+.ek-bilgi{display:none}   /* ⓘ yeri: açıklama düğmesi bunun yanına, araç çubuğunun sonuna gelir */
+@media (max-width:1100px){.ek-izgara.acik{grid-template-columns:minmax(0,1fr)}.ek-kart{position:static;max-height:none}}
+@media (max-width:640px){.ek-alanlar,.iz-gorev{grid-template-columns:minmax(0,1fr)}.pk-ik{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -384,141 +443,73 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
     </div>
   </section>
 
-  <!-- PERSONEL -->
+  <!-- PERSONEL — sürüm 94 · 250: liste önde, satıra basınca kişi kartı, "+ Personel ekle" penceresi, şantiyeye göre görünüm -->
   <section data-bol="personel" hidden>
-    <div class="card">
-      <h3>Personel tanımı</h3>
-      <div class="satir">
-        <div class="field"><label for="pe-ad">Ad soyad *</label><input id="pe-ad"></div>
-        <div class="field"><label for="pe-gorev">Görev</label>
-          <select id="pe-gorev">
-            <option value="sondor">Sondör</option>
-            <option value="formen">Formen</option>
-            <option value="yardimci">Yardımcı personel</option>
-            <option value="sofor">Şoför</option>
-            <option value="santiye_sefi">Şantiye şefi</option>
-            <option value="ofis">Merkez ofis</option>
-          </select></div>
-        <button class="btn" id="btn-personel-kaydet" type="button">Kaydet</button>
-      </div>
-      <div class="not">Kişiyi şantiyeye almak için Kayıtlar › Projeler › “+ Yeni proje” sihirbazının 7. adımını ya da
-        şefin panelindeki saha ekibi kartını kullanın.</div>
-      <div id="personel-msg"></div>
-    </div>
-    <div class="sz-cubuk fl-cubuk" data-sz="personel-tablo"></div>
-    <div class="card"><div id="personel-tablo"></div></div>
+    <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="personel-tablo" id="personel-sz"></div>
+      <div class="ek-sag"><span class="ek-seg" role="group" aria-label="Görünüm"><button type="button" data-pe-gor="liste" aria-pressed="true">Liste</button><button type="button" data-pe-gor="santiye" aria-pressed="false">Şantiyeye göre</button></span>
+        <button class="btn gh" type="button" id="btn-izin-duzenleri-ust" data-izin-ac>İzin düzenleri</button>
+        <button class="btn" type="button" data-pe-ekle="">+ Personel ekle</button><span class="ek-bilgi" data-aciklama="Personel"></span></div></div>
+    <div class="ek-izgara"><div class="ek-sol"><div class="card ek-liste"><div id="personel-tablo"></div></div><div id="personel-santiye" hidden></div></div>
+      <aside class="ek-kart" id="kart-personel" hidden></aside></div>
   </section>
-  <!-- MAKİNELER -->
+  <!-- MAKİNELER — sürüm 94 · 251: kule listesi + kule kartı -->
   <section data-bol="makineler" hidden>
-    <div class="card">
-      <h3>Makine tanımı</h3>
-      <div class="not">Her fiziksel kule <b>bir kere</b> tanımlanır. Aynı kule için şantiye başına
-        ayrı kayıt açılmaz — bakım saati ve arıza geçmişi tek kayıtta birikmek zorunda.</div>
-      <div class="satir">
-        <div class="field"><label for="m-kod">Kod *</label><input id="m-kod" placeholder="ANT 2500-13"></div>
-        <div class="field"><label for="m-model">Model</label><input id="m-model"></div>
-        <div class="field"><label for="m-seri">Seri no</label><input id="m-seri"></div>
-      </div>
-      <div class="satir">
-        <div class="field"><label for="m-plaka">Plaka</label><input id="m-plaka"></div>
-        <div class="field"><label for="m-gun">Bakım aralığı (gün)</label><input id="m-gun" type="number" value="10"></div>
-        <div class="field"><label for="m-saat">Bakım aralığı (motor saati)</label><input id="m-saat" type="number" value="250"></div>
-        <button class="btn" id="btn-makine-kaydet" type="button">Kaydet</button>
-      </div>
-      <div id="makine-msg"></div>
-    </div>
-    <div class="sz-cubuk fl-cubuk" data-sz="makine-tablo"></div>
-    <div class="card"><div id="makine-tablo"></div></div>
+    <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="makine-tablo"></div>
+      <div class="ek-sag"><button class="btn" type="button" id="btn-makine-ekle">+ Kule ekle</button><span class="ek-bilgi" data-aciklama="Makineler"></span></div></div>
+    <div class="ek-izgara"><div class="ek-sol"><div class="card ek-liste"><div id="makine-tablo"></div></div></div>
+      <aside class="ek-kart" id="kart-makine" hidden></aside></div>
   </section>
 
-  <!-- ARAÇLAR -->
+  <!-- ARAÇLAR — sürüm 94 · 251–253: araç listesi + araç kartı; belgeler kartta (Araç belgeleri sekmesi buraya geldi) -->
   <section data-bol="araclar" hidden>
-    <!-- ============================================================
-         ARAÇ BELGE UYARISI — 1 Kasım 2026 (62. dosya)
-         ============================================================
-         Tayfun: "Araç belgeleri uyarısı yönetici ve muhasebe
-         panellerinde uygun bir bölümde olsun. Süresi dolunca uyarı
-         versin. Araç sekmesi."
-
-         Genel bakıştan kalktı, buraya geldi. Tarihleri muhasebe
-         giriyor; burası yalnız okuyor. Eşik 30 gün (53. SQL).
-         Kart yalnız UYARI VARSA çıkıyor: "uyarı yok" diye bir kart
-         ekranda yer kaplamıyor.
-         ============================================================ -->
+    <!-- Süresi dolan belge listesi (62. dosya): yalnız uyarı varsa çıkar. -->
     <div class="card" id="belge-kart" hidden style="margin-bottom:14px">
       <h3>Süresi dolan araç belgeleri</h3>
-      <div class="not">30 gün kala uyarı veriyor, süresi geçince kırmızı.
-        Tarihleri muhasebe giriyor; yenileme girildiğinde eski kayıt
-        uyarı vermeyi bırakıyor.</div>
+      <div class="not">30 gün kala uyarı veriyor, süresi geçince kırmızı. Yenilemeyi aracın kartındaki
+        “+ Belge ekle” ile girin; eski kayıt uyarı vermeyi bırakır.</div>
       <div id="belge-uyari" style="margin-top:10px"></div>
     </div>
-    <div class="card">
-      <h3>Araç ve ekipman tanımı</h3>
-      <div class="not">Tür, yakıt raporunu belirler: <b>saha ekipmanı</b> (traktör, su pompası)
-        sondaj yakıtına girer; pikap, kamyon ve servis araç gideri sayılır.</div>
-      <div class="satir">
-        <div class="field"><label for="a-plaka">Plaka / ad *</label><input id="a-plaka" placeholder="34 ABC 123 ya da TRAKTÖR"></div>
-        <div class="field"><label for="a-tur">Tür</label>
-          <select id="a-tur">
-            <option value="kule_destek">Saha ekipmanı (traktör, pompa)</option>
-            <option value="pickup">Pikap</option>
-            <option value="kamyon">Kamyon</option>
-            <option value="servis">Servis</option>
-            <option value="bilinmiyor">Bilinmiyor</option>
-          </select></div>
-        <div class="field"><label for="a-proje">Şantiye</label><select id="a-proje"></select></div>
-        <button class="btn" id="btn-arac-kaydet" type="button">Kaydet</button>
-      </div>
-      <div id="arac-msg"></div>
-    </div>
-    <div class="sz-cubuk fl-cubuk" data-sz="arac-tablo"></div>
-    <div class="card"><div id="arac-tablo"></div></div>
+    <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="arac-tablo"></div>
+      <div class="ek-sag"><button class="btn" type="button" id="btn-arac-ekle">+ Araç ekle</button><span class="ek-bilgi" data-aciklama="Araç ve ekipman"></span></div></div>
+    <div class="ek-izgara"><div class="ek-sol"><div class="card ek-liste"><div id="arac-tablo"></div></div></div>
+      <aside class="ek-kart" id="kart-arac" hidden></aside></div>
   </section>
 
+  <!-- MALZEME — sürüm 94 · 251: okuma tablosu; fiyatlar "Fiyatları güncelle" kipinde -->
   <section data-bol="malzeme" hidden>
-    <div class="card">
-      <h3>Malzeme tanımı</h3>
-      <div class="satir">
-        <div class="field"><label for="ml-ad">Malzeme adı *</label><input id="ml-ad"></div>
-        <div class="field"><label for="ml-birim">Birim</label>
-          <select id="ml-birim"><option>adet</option><option>metre</option><option>litre</option>
-            <option>kg</option><option>torba</option><option>bidon</option><option>takım</option></select></div>
-        <div class="field"><label for="ml-kat">Kategori</label><input id="ml-kat" placeholder="sarf / ekipman"></div>
-        <button class="btn" id="btn-malzeme-kaydet" type="button">Kaydet</button>
-      </div>
-      <div id="malzeme-msg"></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h3>Malzeme alış fiyatları</h3>
-      <div class="not">Malzeme hakedişe girmez, işverene hiç gösterilmez: bu fiyat yalnız kendi
-        maliyetimiz için. Fiyat değişince eskisi silinmez — yeni tarihle girin; tüketim o günün
-        fiyatıyla maliyetlenir. Şef fiyatı görmez.</div>
-      <div id="mf-uyari"></div>
-      <div class="sz-cubuk fl-cubuk" data-sz="malzeme-tablo" style="position:static"></div>
-      <div class="scroll"><div id="malzeme-tablo">Yükleniyor…</div></div>
-      <div id="mf-msg"></div>
-    </div>
+    <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="malzeme-tablo"></div>
+      <div class="ek-sag" id="mf-ust-dug"><button class="btn gh" type="button" id="btn-mf-kip" data-fiyat="1">Fiyatları güncelle</button>
+        <button class="btn" type="button" id="btn-malzeme-ekle">+ Malzeme ekle</button><span class="ek-bilgi" data-aciklama="Malzeme"></span></div></div>
+    <div class="ek-bant" id="mf-bant" hidden><b>Fiyatları güncelle</b><label class="hint">Geçerlilik tarihi <input id="mf-tarih" type="date"></label>
+      <span class="hint">Boş bırakılan değişmez · eski fiyat geçmişte kalır · tüketim o günün fiyatıyla maliyetlenir</span>
+      <span class="ek-sag"><button class="btn gh" type="button" id="btn-mf-vazgec">Vazgeç</button><button class="btn" type="button" id="btn-mf-kaydet" data-fiyat="1">Fiyatları kaydet</button></span></div>
+    <div id="mf-uyari"></div>
+    <div class="card ek-liste"><div class="scroll"><div id="malzeme-tablo">Yükleniyor…</div></div>
+      <div class="not" style="margin-top:8px">Malzeme hakedişe girmez, işverene gösterilmez; alış fiyatı yalnız kendi maliyetimiz için. Şef fiyat görmez.</div>
+      <div id="mf-msg"></div></div>
   </section>
 
+  <!-- MATKAP — sürüm 94 · 251: Matkaplar (envanter) · Markalar ve fiyatlar -->
   <section data-bol="matkap" hidden>
-    <div class="card">
-      <h3>Matkap markaları ve alış fiyatları</h3>
-      <div class="not">Marka ve çap başına adet fiyatı. Şef matkap takarken fiyat görmez, girmez.
-        Fiyat değişince eskisi silinmez: geçerlilik tarihini yazıp yeni fiyatı girin. Marka adı, durumu
-        ve fiyatları bu tabloda; aynı marka iki kez yazıldıysa <b>Birleştir</b>.</div>
-      <div class="satir" style="max-width:420px">
-        <div class="field"><label for="mt-gecerli">Yeni fiyatların geçerlilik başlangıcı</label>
-          <input id="mt-gecerli" type="date"></div>
-      </div>
-      <div class="satir" id="mt-ekle-satir" style="max-width:520px">
-        <div class="field"><label for="mt-yeni-marka">Yeni marka</label><input id="mt-yeni-marka" placeholder="Wattel Bordo"></div>
-        <button class="btn gh" id="btn-mt-marka-ekle" type="button">Ekle</button>
-      </div>
+    <div class="ek-seg ek-alt" role="group" aria-label="Matkap"><button type="button" data-mt-alt="env" aria-pressed="true">Matkaplar</button><button type="button" data-mt-alt="marka" aria-pressed="false">Markalar ve fiyatlar</button></div>
+    <div id="mt-env-bolum">
+      <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="matkap-env"></div>
+        <div class="ek-sag"><button class="btn" type="button" id="btn-matkap-ekle">+ Matkap ekle</button><span class="ek-bilgi" data-aciklama="Matkap"></span></div></div>
+      <div class="ek-ozet" id="mt-ozet"></div>
+      <div class="card ek-liste"><div class="scroll"><div id="matkap-env"></div></div>
+        <div class="not" style="margin-top:8px">Satıra basınca matkabın kule ve kuyu geçmişi açılır. Matkap takma ve çıkarmayı şef girer.</div></div>
+    </div>
+    <div id="mt-marka-bolum" hidden>
+      <div class="ek-ust"><div class="sz-cubuk fl-cubuk" data-sz="matkap-tablo"></div>
+        <div class="ek-sag" id="mt-ust-dug"><button class="btn gh" type="button" id="btn-mt-kip" data-fiyat="1">Fiyatları güncelle</button>
+          <button class="btn" type="button" id="btn-mt-marka-ac">+ Marka ekle</button></div></div>
+      <div class="ek-bant" id="mt-bant" hidden><b>Fiyatları güncelle</b><label class="hint">Geçerlilik tarihi <input id="mt-gecerli" type="date"></label>
+        <span class="hint">Boş bırakılan değişmez · eski fiyat geçmişte kalır</span>
+        <span class="ek-sag"><button class="btn gh" type="button" id="btn-mt-vazgec">Vazgeç</button><button class="btn" id="btn-matkap-kaydet" type="button" data-fiyat="1">Fiyatları kaydet</button></span></div>
       <div id="mt-benzer"></div>
-      <div class="sz-cubuk fl-cubuk" data-sz="matkap-tablo" style="position:static"></div>
-      <div class="scroll"><div id="matkap-tablo">Yükleniyor…</div></div>
-      <button class="btn" id="btn-matkap-kaydet" type="button" data-fiyat="1" style="margin-top:10px">Yazılan fiyatları kaydet</button>
-      <div id="mt-msg"></div>
+      <div class="card ek-liste"><div class="scroll"><div id="matkap-tablo">Yükleniyor…</div></div>
+        <div class="not" style="margin-top:8px">Marka ve çap başına adet alış fiyatı. Şef matkap takarken fiyat görmez. Aynı marka iki kez yazıldıysa ⋯ › <b>Birleştir</b>.</div>
+        <div id="mt-msg"></div></div>
     </div>
   </section>
 
@@ -593,7 +584,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
     </div>
     <div class="card" data-adim="6" hidden>
       <h3>6 · Makineler</h3>
-      <div class="not">Bu şantiyede çalışacak kuleler (Kadro ve ekipman'daki listeden). Makine başka
+      <div class="not">Bu şantiyede çalışacak kuleler (Personel ve ekipman'daki listeden). Makine başka
         şantiyedeyse buraya alındığında oradaki görevi kapanır.</div>
       <div class="secimler" id="makine-sec"></div>
     </div>
@@ -661,8 +652,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=93"></script>
-<script src="isveren-ayar.js?v=93"></script>
+<script src="app-shell.js?v=94"></script>
+<script src="isveren-ayar.js?v=94"></script>
 <script>
 (function(){
 "use strict";
@@ -687,7 +678,7 @@ var SEKMELER = {
   proje:  [["projeler","Projeler"],["fiyatlar","Fiyatlar"]]
 };
 var ROL = "", YAZAR = false, FIYAT_YAZAR = false;
-var KIP_AD = {bilgi:"Şirket bilgileri", sirket:"Kadro ve ekipman", proje:"Projeler", liste:"Seçim listeleri"}[KIP];
+var KIP_AD = {bilgi:"Şirket bilgileri", sirket:"Personel ve ekipman", proje:"Projeler", liste:"Seçim listeleri"}[KIP];
 document.title = "Collarlog · " + KIP_AD;
 document.body.classList.add("kip-" + KIP);
 
@@ -716,7 +707,7 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
     /* Sürüm 82 · 191: bakım durumu listeyle birlikte; zilden gelindiyse
        (?sekme=makineler&proje=…&suz=bakim) o sekme, o şantiye ve
        "Bakımı geçenler" süzgeci hazır gelir. */
-    Promise.resolve(yukle()).then(bakimYukle).then(konumYukle).then(function(){
+    Promise.all([yukle(), bakimYukle(), konumYukle()]).then(function(){
       var u = new URLSearchParams(location.search), sk = u.get("sekme"), pr = u.get("proje");
       if(sk === "makineler" && u.get("suz") === "bakim"){
         var ids = {}, sahaAd = "", n = 0;
@@ -727,7 +718,14 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
       }
       ciz();
       if(sk && SEKMELER.sirket.some(function(x){ return x[0] === sk; })) sekmeAc(sk);
+      /* Sürüm 94: ?kisi= · ?makine= · ?arac=(&tur=) kartı açar (zildeki belge uyarısı buraya gelir) · ?izin=1 */
+      var ki = u.get("kisi"), ma = u.get("makine"), ar = u.get("arac"), bt = u.get("tur");
+      if(ki){ sekmeAc("personel"); kartAc("personel", ki); }
+      if(ma){ sekmeAc("makineler"); kartAc("makine", ma); }
+      if(ar){ sekmeAc("araclar"); kartAc("arac", ar, function(){ if(bt && BELGE_AD[bt] && KART_V && KART_V.belge_yazar){ BELGE_AC = bt; kartCiz(); var x = $(KK_KOK.arac); if(x) x.scrollIntoView({block:"start"}); } }); }
+      if(u.get("izin")){ sekmeAc("personel"); izinPencere(); }
     });
+    slDegYukle();
     belgeRozet();
   } else {
     YENI_FE = FiyatEditor($("#y-fiyat"));
@@ -781,8 +779,8 @@ function sekmeAc(s){
   /* Sekmeye girildiğinde o sekmenin kendi verisi okunuyor. */
   if(s === "araclar") belgeYukle();
   if(s === "listeler") listelerAc();
-  if(s === "malzeme" && !MF) malzemeFiyatYukle();
-  if(s === "matkap" && !MT) matkapYukle();
+  if(s === "malzeme" && !MF) malzemeKulYukle().then(malzemeFiyatYukle);
+  if(s === "matkap") matkapGorunum();
   if(s === "fiyatlar") fiyatSekmesi();
 }
 
@@ -805,7 +803,9 @@ function belgeRozet(){
 }
 
 function yukle(){
-  return sb.rpc("anaveri").then(function(r){
+  /* Sürüm 94: Personel ve ekipman'da listeler ve kart da yeniden okunur */
+  return Promise.all([sb.rpc("anaveri"), KIP === "sirket" ? ekYukle() : null]).then(function(rr){
+    var r = rr[0];
     if(r.error){ msg($("#msg"), esc(r.error.message), "err"); return; }
     D = r.data || {};
     ciz();
@@ -840,7 +840,7 @@ function secDoldur(sel, liste, alanAd, bos){
 }
 function kutuCiz(sel, liste, etiket, ad){
   var el = $(sel); if(!el) return;
-  if(!liste || !liste.length){ el.innerHTML = '<div class="hint">Önce '+ad+' tanımlayın (Kayıtlar › Kadro ve ekipman).</div>'; return; }
+  if(!liste || !liste.length){ el.innerHTML = '<div class="hint">Önce '+ad+' tanımlayın (Tanımlar › Personel ve ekipman).</div>'; return; }
   el.innerHTML = liste.map(function(x){
     return '<label><input type="checkbox" value="'+x.id+'"> '+esc(etiket(x))+'</label>'; }).join("");
   el.querySelectorAll("input").forEach(function(i){
@@ -857,18 +857,19 @@ function hataYaz(sel, e){ msg($(sel), esc((e && e.message) || String(e)), "err")
    Her listenin üstünde: Ara + sütundan seçme kutuları + işaret kutuları.
    Süzgeç satırı gizler; tablo yeniden çizilince yeniden uygulanır. */
 var SZ = {
-  "personel-tablo": {ara:"Ad", sec:[["Şantiye","Şantiye",{"atanmamış":"Şantiyesiz"}],["Görev","Görev"]], durum:1},
-  "makine-tablo":   {ara:"Kod, model, seri no", sec:[["Şantiye","Şantiye"],["Model","Model"]], isaret:[["Bakımı geçenler","Bakım durumu",/Zamanı geçti/]], durum:1},
-  "arac-tablo":     {ara:"Plaka", sec:[["Şantiye","Şantiye",{"bağlı değil — her sahada görünür":"Bağlı değil"}],["Tür","Tür"]], durum:1},
-  "malzeme-tablo":  {ara:"Malzeme", sec:[["Kategori","Kategori"],["Birim","Birim"]], isaret:[["Fiyatı girilmemiş","Güncel alış fiyatı",/girilmedi/]], durum:1},
-  "matkap-tablo":   {ara:"Marka", isaret:[["Fiyatı eksik olan","*",/—|girilmedi/]]}
+  "personel-tablo": {ara:"Ad, telefon", sec:[["Şantiye","Şantiye",{"atanmamış":"Şantiyesiz"}],["Görev","Görev"]]},
+  "makine-tablo":   {ara:"Kule, model", sec:[["Şantiye","Şantiye"]], isaret:[["Bakımı geçenler","Bakıma",/Zamanı geçti/],["Arızada","Bugün",/Arızada/]]},
+  "arac-tablo":     {ara:"Plaka, marka", sec:[["Şantiye","Şantiye",{"bağlı değil — her sahada görünür":"Bağlı değil"}],["Tür","Tür"]], isaret:[["Belgesi dolan / yaklaşan","Belgeler",/doldu|gün$/]]},
+  "malzeme-tablo":  {ara:"Malzeme", sec:[["Birim","Birim"]], isaret:[["Fiyatı girilmemiş","Güncel fiyat",/girilmedi/]]},
+  "matkap-tablo":   {ara:"Marka", isaret:[["Fiyatı eksik olan","*",/—|girilmedi/]]},
+  "matkap-env":     {ara:"Seri no, marka", sec:[["Durum","Durum"],["Çap","Çap"]]}
 };
 var SZ_SEC = {}, SZ_HEDEF = null;
 function szKur(id){
   var c = SZ[id], bar = document.querySelector('[data-sz="' + id + '"]'), t = document.querySelector("#" + id + " table");
   if(!c || !bar || !t) return;
   var th = [].map.call(t.querySelectorAll("thead th"), function(x){ return x.textContent.trim(); });
-  var tr = [].slice.call(t.querySelectorAll("tbody tr:not(.mt-birlestir)"));
+  var tr = [].slice.call(t.querySelectorAll("tbody tr:not(.mt-birlestir):not(.ek-grp)"));
   var hucre = function(r, ad){ if(ad === "Kategori"){ var k = r.querySelector("td .hint"); return k ? k.textContent.trim() : ""; }
     var i = th.indexOf(ad); return i < 0 ? "" : r.children[i].textContent.trim(); };
   var ses = SZ_SEC[id] || {};
@@ -1020,42 +1021,674 @@ document.addEventListener("click", function(e){
   }
 });
 
+/* ============================================================
+   Sürüm 94 · 250–253 · PERSONEL VE EKİPMAN
+   Tayfun (10 Aralık): görseller onaylı · Araç belgeleri araç kartına ·
+   izin düzenleri bu pakette · tek sürüm.
+   Her sekmede liste önde; satıra basınca sağda kart açılır (kişi,
+   kule, araç). Ekleme ve düzeltme pencerede. Malzeme ve matkap
+   fiyatları "Fiyatları güncelle" kipinde girilir.
+   ============================================================ */
+var EK = {pe:[], kadro:[], mk:[], ar:[]}, KART = null, KART_V = null, KART_AC = null;
+var PE_GOR = "liste", MF_KIP = false, MT_KIP = false, MT_ALT = "env", MT_MENU = null, ENV = null, MKU = {}, ENV_AC = {};
+var IZ = null;   /* izin düzenleri listesi */
+var IZIN_TUR = {haftalik:"Haftalık", rotasyon:"Rotasyon", yillik:"Yıllık (kıdeme göre)", elle:"Yılda sabit gün"};
+var UCRET_AD = {aylik:" / ay", gunluk:" / gün", saatlik:" / saat"};
+var VARD_AD = {gunduz:"gündüz", gece:"gece"};
+var AY_AD = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+var KK_RPC = {personel:"kisi_karti", makine:"kule_karti", arac:"arac_karti"};
+var KK_KOK = {personel:"#kart-personel", makine:"#kart-makine", arac:"#kart-arac"};
+
+function ekYukle(){
+  return Promise.all([sb.rpc("personel_listesi"), sb.rpc("kadro_durumu"), sb.rpc("makine_listesi"), sb.rpc("arac_listesi")]).then(function(r){
+    var h = r.filter(function(x){ return x && x.error; })[0];
+    if(h) msg($("#msg"), esc(h.error.message), "err");
+    EK.pe = r[0].data || []; EK.kadro = r[1].data || []; EK.mk = r[2].data || []; EK.ar = r[3].data || [];
+    KART_V = null;
+  });
+}
+function bas(s){ s = String(s || ""); return s ? s.charAt(0).toLocaleUpperCase("tr") + s.slice(1) : ""; }
+function kidem(t){
+  if(!t) return "";
+  var a = new Date(String(t).slice(0, 10)), b = new Date(bugun()), ay = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() - (b.getDate() < a.getDate() ? 1 : 0);
+  if(ay < 0) return ""; var y = Math.floor(ay / 12), m = ay % 12;
+  return (y ? y + " yıl" : "") + (y && m ? " " : "") + (m ? m + " ay" : "") || "1 aydan az";
+}
+function gunAy(t){ return t ? trd(t).slice(0, 5) : "—"; }
+function sayi(n, d){ return n == null || n === "" ? '<span class="hint">—</span>' : tl(n, d == null ? 0 : d); }
+function kkSat(a, b){ return '<div class="pk-sat"><span>' + a + '</span><span>' + b + '</span></div>'; }
+function kkBl(baslik, ic, ek){ return '<div class="pk-bl"' + (ek || '') + '><h4>' + baslik + '</h4>' + ic + '</div>'; }
+function aktifProjeler(){ return (D.projects || []).filter(function(p){ return (p.status || "active") === "active"; }); }
+function projeSecenek(secili, bos){
+  return (bos ? '<option value="">' + bos + '</option>' : '') + aktifProjeler().map(function(p){
+    return '<option value="' + esc(p.id) + '"' + (p.id === secili ? ' selected' : '') + '>' + esc(p.site_name || p.name) + '</option>'; }).join("");
+}
+
+/* ---------------- tablo ---------------- */
+function ekTablo(tur, cols, rows, bos){
+  if(!rows.length) return '<div class="hint" style="padding:12px">' + bos + '</div>';
+  var sec = KART && KART.tur === tur ? KART.id : null;
+  /* c[2]: sayı sütunu · c[3]: kart açıkken gizlenir (bilgisi kartta) */
+  var sinif = function(c){ var k = (c[2] ? 'num ' : '') + (c[3] ? 'pk-gizle' : ''); return k.trim() ? ' class="' + k.trim() + '"' : ''; };
+  return '<table class="kayit-tablo ek-t"><thead><tr>' + cols.map(function(c){ return '<th' + sinif(c) + '>' + c[0] + '</th>'; }).join("") +
+    '</tr></thead><tbody>' + rows.map(function(r){
+      return '<tr data-ek="' + tur + '" data-id="' + esc(r.id) + '"' + (sec === r.id ? ' class="sec"' : '') + '>' +
+        cols.map(function(c){ return '<td' + sinif(c) + '>' + c[1](r) + '</td>'; }).join("") + '</tr>'; }).join("") +
+    '</tbody></table>';
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest || KIP !== "sirket") return;
+  var tr = e.target.closest("tr[data-ek]");
+  if(tr && !e.target.closest("button, a, input, select, label")){ kartAc(tr.dataset.ek, tr.dataset.id); return; }
+  if(e.target.closest("[data-pk-kapat]")){ kartKapat(); return; }
+});
+
+/* ---------------- kart ---------------- */
+function kartAc(tur, id, sonra){
+  KART = {tur:tur, id:id}; KART_V = null; KART_AC = null;
+  $$("tr[data-ek]").forEach(function(t){ t.classList.toggle("sec", t.dataset.ek === tur && t.dataset.id === id); });
+  var kok = $(KK_KOK[tur]); if(!kok) return;
+  kok.hidden = false; kok.closest(".ek-izgara").classList.add("acik");
+  kok.innerHTML = '<div class="card"><div class="hint">Yükleniyor…</div></div>';
+  return kartGetir().then(function(){ if(sonra) sonra(); });
+}
+var KART_P = null;   /* süren okuma: aynı kart için ikinci istek gitmez */
+function kartGetir(){
+  if(!KART) return Promise.resolve();
+  var k = KART;
+  if(KART_P && KART_P.k === k) return KART_P.p;
+  var p = Promise.resolve(sb.rpc(KK_RPC[k.tur], k.tur === "personel" ? {p_kisi:k.id} : k.tur === "makine" ? {p_makine:k.id} : {p_arac:k.id})).then(function(r){
+    if(KART_P && KART_P.p === p) KART_P = null;
+    if(KART !== k) return;
+    if(r.error){ $(KK_KOK[k.tur]).innerHTML = '<div class="card"><div class="msg err">' + esc(r.error.message) + '</div></div>'; return; }
+    KART_V = r.data || {}; kartCiz();
+  });
+  KART_P = {k:k, p:p};
+  return p;
+}
+function kartKapat(){
+  if(!KART) return; var kok = $(KK_KOK[KART.tur]);
+  if(kok){ kok.hidden = true; kok.innerHTML = ""; kok.closest(".ek-izgara").classList.remove("acik"); }
+  $$("tr[data-ek].sec").forEach(function(t){ t.classList.remove("sec"); });
+  KART = null; KART_V = null; KART_AC = null; TASI_AC = null; BAKIM_AC = null;
+}
+function kartCiz(){
+  if(!KART) return;
+  var kok = $(KK_KOK[KART.tur]); if(!kok) return;
+  if(!KART_V){ kartGetir(); return; }
+  kok.hidden = false; kok.closest(".ek-izgara").classList.add("acik");
+  var h = KART.tur === "personel" ? kisiKarti(KART_V) : KART.tur === "makine" ? kuleKarti(KART_V) : aracKarti(KART_V);
+  kok.innerHTML = '<div class="card pk">' + h + '</div>';
+}
+function kkBaslik(ad, alt, tur, id, ekDug){
+  return '<div class="pk-bas"><div><h2>' + ad + '</h2><div class="pk-alt">' + alt + '</div></div>' +
+    '<button class="pk-x" type="button" data-pk-kapat aria-label="Kartı kapat">✕</button></div>' +
+    (YAZAR ? '<div class="pk-dug"><button class="btn gh sm" type="button" data-duzenle="' + tur + '" data-id="' + id + '">Düzenle</button>' + (ekDug || '') +
+      '<button class="btn gh sm" type="button" data-pasif="' + tur + '" data-id="' + id + '">Pasife al</button></div>' : '') +
+    '<div id="pk-msg"></div>';
+}
+
+/* ---------------- PERSONEL ---------------- */
+function personelCiz(){
+  var aktif = EK.pe.filter(function(r){ return r.aktif; });
+  $$("[data-pe-gor]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.peGor === PE_GOR)); });
+  $("#personel-sz").hidden = PE_GOR !== "liste";
+  $("#personel-tablo").hidden = PE_GOR !== "liste"; $("#personel-tablo").closest(".ek-liste").hidden = PE_GOR !== "liste";
+  $("#personel-santiye").hidden = PE_GOR !== "santiye";
+  $("#personel-tablo").innerHTML = ekTablo("personel", [
+    ["Ad soyad", function(r){ return '<b>' + esc(r.ad) + '</b>' + (r.ornek ? ' <span class="pill">örnek</span>' : ''); }],
+    ["Görev", function(r){ return esc(GOREV_AD[r.gorev] || r.gorev || "—"); }],
+    ["Şantiye", function(r){ return r.santiye ? esc(r.santiye) : (r.merkez ? 'Merkez ofis' : '<span class="hint">atanmamış</span>'); }],
+    ["Telefon", function(r){ return r.telefon ? esc(r.telefon) : '<span class="hint">—</span>'; }, 0, 1],
+    ["İşe giriş", function(r){ return r.ise_giris ? trd(r.ise_giris) : '<span class="hint">—</span>'; }, 0, 1],
+    ["Son vardiya", function(r){ return r.son_vardiya ? gunAy(r.son_vardiya) + ' · ' + esc(VARD_AD[r.son_slot] || r.son_slot || "") : '<span class="hint">—</span>'; }],
+    ["PIN", function(r){ return r.pin == null ? '<span class="hint">—</span>' : r.pin ? '<span class="pill good">PIN var</span>' : '<span class="pill warn">PIN yok</span>'; }, 0, 1]
+  ], aktif, "Personel tanımlanmamış.");
+  if(PE_GOR === "santiye") santiyeGorunum(aktif);
+}
+function kadroRozet(g, x){
+  if(!x || x.sinir == null) return "";
+  var k = x.kadro, s = x.sinir, ad = {santiye_sefi:"Şef", sondor:"Sondör", yardimci:"Yardımcı", sofor:"Şoför"}[g];
+  var cls = k === s ? "good" : k < s ? "warn" : "", ek = k === s ? "" : k < s ? " · eksik " + (s - k) : " · fazla " + (k - s);
+  return '<span class="pill ' + cls + '">' + ad + ' ' + k + ' / ' + s + ek + '</span>';
+}
+function santiyeGorunum(aktif){
+  var h = "", kul = {};
+  EK.kadro.forEach(function(s){
+    var kisiler = aktif.filter(function(r){ return r.proje === s.proje; }); kisiler.forEach(function(r){ kul[r.id] = 1; });
+    var roz = ["santiye_sefi", "sondor", "yardimci", "sofor"].map(function(g){ return kadroRozet(g, (s.gorevler || {})[g]); }).join(" ");
+    h += '<div class="card sa-kart"><div class="sa-bas"><b>' + esc(s.santiye) + '</b><span class="hint">' + s.kule + ' kule · ' + kisiler.length + ' kişi</span>' + roz +
+      (YAZAR ? '<button class="lnk" type="button" data-pe-ekle="' + esc(s.proje) + '" style="margin-inline-start:auto">+ Bu şantiyeye kişi al</button>' : '') + '</div>' +
+      santiyeTablo(kisiler) + '</div>';
+  });
+  var bos = aktif.filter(function(r){ return !kul[r.id] && !r.merkez; }), mer = aktif.filter(function(r){ return !kul[r.id] && r.merkez; });
+  if(bos.length) h += '<div class="card sa-kart"><div class="sa-bas"><b>Şantiyesiz</b><span class="hint">' + bos.length + ' kişi · hiçbir şantiyede değil</span></div>' + santiyeTablo(bos) + '</div>';
+  if(mer.length) h += '<div class="card sa-kart"><div class="sa-bas"><b>Merkez ofis</b><span class="hint">' + mer.length + ' kişi</span></div>' + santiyeTablo(mer) + '</div>';
+  $("#personel-santiye").innerHTML = h || '<div class="hint">Şantiye yok.</div>';
+}
+function santiyeTablo(l){
+  var sira = {santiye_sefi:0, formen:1, sondor:2, yardimci:3, sofor:4, ofis:5};
+  l = l.slice().sort(function(a, b){ return (sira[a.gorev] || 9) - (sira[b.gorev] || 9) || a.ad.localeCompare(b.ad, "tr"); });
+  return ekTablo("personel", [
+    ["Ad soyad", function(r){ return '<b>' + esc(r.ad) + '</b>' + (r.ornek ? ' <span class="pill">örnek</span>' : ''); }],
+    ["Görev", function(r){ return esc(GOREV_AD[r.gorev] || r.gorev); }],
+    ["Telefon", function(r){ return r.telefon ? esc(r.telefon) : '<span class="hint">—</span>'; }],
+    ["Son vardiya", function(r){ return r.son_vardiya ? gunAy(r.son_vardiya) + ' · ' + esc(VARD_AD[r.son_slot] || "") : '<span class="hint">—</span>'; }],
+    ["PIN", function(r){ return r.pin == null ? '<span class="hint">—</span>' : r.pin ? '<span class="pill good">PIN var</span>' : '<span class="pill warn">PIN yok</span>'; }]
+  ], l, "Kimse yok.");
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var g = e.target.closest("[data-pe-gor]"); if(g){ PE_GOR = g.dataset.peGor; personelCiz(); return; }
+  var a = e.target.closest("[data-pe-ekle]"); if(a){ personelPencere(null, a.dataset.peEkle || ""); return; }
+  if(e.target.closest("#btn-izin-duzenleri")){ izinPencere(); return; }
+});
+
+function kisiKarti(k){
+  var c = k.calisma || {}, s = k.santiye, iz = k.izin || {}, m = k.maas || {}, ay = c.ay ? AY_AD[Number(String(c.ay).slice(5, 7)) - 1] + " " + String(c.ay).slice(0, 4) : "Bu ay";
+  var sondor = k.gorev === "sondor" || k.gorev === "formen";
+  var alt = [esc(GOREV_AD[k.gorev] || k.gorev), s ? esc(s.ad) : (k.merkez ? "Merkez ofis" : "şantiyesi yok"),
+             k.ise_giris ? "işe giriş " + trd(k.ise_giris) + (kidem(k.ise_giris) ? " (" + kidem(k.ise_giris) + ")" : "") : "işe giriş girilmemiş",
+             k.telefon ? esc(k.telefon) : ""].filter(Boolean).join(" · ");
+  var h = kkBaslik(esc(k.ad) + (k.ornek ? ' <span class="pill">örnek</span>' : ''), alt, "personel", k.id);
+  /* çalışma */
+  var son = c.son ? gunAy(c.son.tarih) + " · " + esc(VARD_AD[c.son.vardiya] || c.son.vardiya || "") : "—";
+  h += kkBl("Çalışma · " + ay, '<div class="pk-ik"><div>Çalıştığı gün<b>' + (c.gun || 0) + ' / ' + (c.takvim || 0) + '</b></div><div>Vardiya<b>' + (c.vardiya || 0) + '</b></div>' +
+    (sondor ? '<div>Delinen<b>' + (c.metre ? tl(c.metre) + ' m' : '—') + '</b></div><div>Vardiya başına<b>' + (c.metre && c.vardiya ? tl(c.metre / c.vardiya, 1) + ' m' : '—') + '</b></div>' : '') +
+    '<div>Son vardiya<b>' + son + '</b></div><div>Kule<b>' + esc(c.kule || (c.son && c.son.kule) || "—") + '</b></div></div>');
+  /* şantiye */
+  var st = kkSat("Bugün", s ? '<b>' + esc(s.ad) + '</b>' + (s.beri ? ' · ' + trd(s.beri) + "'den beri" : '') : '<span class="hint">şantiyede değil</span>');
+  if(YAZAR) st += KART_AC === "santiye"
+    ? '<div class="pk-form"><select id="ps-yer" aria-label="Yeni şantiye">' + projeSecenek(null, s ? "Şantiyeden çıkar" : null).replace('value="' + (s && s.proje) + '"', 'value="' + (s && s.proje) + '" disabled') + '</select>' +
+      '<input type="date" id="ps-tarih" value="' + bugun() + '" max="' + bugun() + '" aria-label="Tarih">' +
+      '<button class="btn sm" type="button" data-ps-kaydet>Kaydet</button><button class="btn gh sm" type="button" data-pk-ac="">Vazgeç</button>' +
+      '<div class="hint">Tarih: yeni şantiyeye geldiği gün (çıkarılıyorsa ayrıldığı gün). Eski şantiyedeki görevi bir gün önce kapanır.</div></div>'
+    : '<div style="text-align:end"><button class="lnk" type="button" data-pk-ac="santiye">Şantiyesini değiştir</button></div>';
+  var ge = (k.gecmis || []).filter(function(x){ return !x.suruyor; });
+  st += ge.slice(0, 4).map(function(x){ return kkSat("Önce", esc(x.santiye) + ' · ' + trd(x.giris) + ' – ' + trd(x.cikis)); }).join("");
+  h += kkBl("Şantiye", st);
+  /* izin */
+  var iz_h = "";
+  if(!iz.duzen_id) iz_h = '<div class="hint">Bu görev için izin düzeni seçilmemiş.</div>';
+  else {
+    var kal = iz.kalan == null ? "—" : (iz.kalan < 0 ? '<span style="color:var(--bad)">' + tl(iz.kalan, 0) + '</span>' : tl(iz.kalan, 0));
+    iz_h = kkSat("Düzen", '<b>' + esc(iz.duzen) + '</b>' + (iz.kaynak === "gorev" ? ' <span class="hint">(görevin düzeni)</span>' : '')) +
+      '<div class="hint" style="text-align:end;margin:-2px 0 6px">' + esc(iz.aciklama || "") + '</div>' +
+      '<div class="pk-ik"><div>Hak<b>' + tl(iz.hak, 0) + ' gün</b></div><div>Kullanılan<b>' + (iz.kullanilan || 0) + ' gün</b></div><div>Kalan<b>' + kal + ' gün</b></div></div>' +
+      '<div class="hint" style="margin-top:6px">' + trd(iz.donem_bas) + "'den bugüne" + (iz.tur === "yillik" ? " (işe giriş yıl dönümünden)" : iz.tur === "haftalik" ? " (bu ay)" : "") +
+        (Number(iz.duzeltme) ? ' · elle düzeltme ' + (iz.duzeltme > 0 ? "+" : "") + tl(iz.duzeltme, 0) + ' gün' : '') +
+        (iz.rapor ? ' · rapor ' + iz.rapor + ' gün' : '') + (iz.ucretsiz ? ' · ücretsiz izin ' + iz.ucretsiz + ' gün' : '') + '</div>' +
+      (iz.siradaki != null ? kkSat("Sıradaki izin", iz.siradaki === 0 ? '<span class="pill warn">izin zamanı geldi</span>' : iz.siradaki + ' çalışma günü sonra') : '');
+  }
+  if(YAZAR){
+    iz_h += KART_AC === "izin"
+      ? '<div class="pk-form"><label class="hint" for="iz-duzen">Düzen</label><select id="iz-duzen"><option value="">Görevin düzeni</option>' +
+          ((IZ && IZ.duzenler) || []).filter(function(d){ return d.aktif; }).map(function(d){ return '<option value="' + d.id + '"' + (d.id === k.izin_duzeni_id ? ' selected' : '') + '>' + esc(d.ad) + '</option>'; }).join("") +
+        '</select><button class="btn sm" type="button" data-iz-kaydet>Kaydet</button><button class="btn gh sm" type="button" data-pk-ac="">Vazgeç</button></div>'
+      : KART_AC === "duzelt"
+      ? '<div class="pk-form"><input id="iz-gun" type="number" step="1" placeholder="± gün" style="max-width:90px" aria-label="Gün"><input id="iz-not" placeholder="Neden (zorunlu)" aria-label="Açıklama">' +
+        '<button class="btn sm" type="button" data-iz-duzelt>Kaydet</button><button class="btn gh sm" type="button" data-pk-ac="">Vazgeç</button>' +
+        '<div class="hint">Artı gün hakkı artırır, eksi gün azaltır. Kim, ne zaman yaptı kaydedilir.</div></div>'
+      : '<div class="pk-dug" style="justify-content:flex-end;margin:8px 0 0"><button class="lnk" type="button" data-pk-ac="izin">Düzeni değiştir</button>' +
+        '<button class="lnk" type="button" data-pk-ac="duzelt">± Elle düzelt</button><button class="lnk" type="button" id="btn-izin-duzenleri">İzin düzenleri</button></div>';
+  }
+  h += kkBl("İzin", iz_h);
+  /* maaş */
+  var g = m.guncel;
+  h += kkBl('Maaş <span class="pk-not">· yalnız yönetici, patron ve muhasebe</span>',
+    (g ? kkSat("Güncel ücret (net)", '<b>₺' + tl(g.tutar, 0) + '</b>' + esc(UCRET_AD[g.tur] || "") + ' · ' + trd(g.gecerli) + "'den") : '<div class="hint">Ücret girilmemiş.</div>') +
+    (m.gecmis || []).slice(1, 4).map(function(x){ return kkSat("Önce", '₺' + tl(x.tutar, 0) + esc(UCRET_AD[x.tur] || "") + ' · ' + trd(x.gecerli) + "'den"); }).join("") +
+    '<div style="text-align:end"><a class="lnk" href="maaslar.html">Maaş tablosu →</a></div>');
+  /* PIN */
+  if(k.pin){
+    var p = k.pin;
+    h += kkBl("Sondör PIN'i", kkSat("PIN", (p.var ? '<span class="pill good">PIN var</span>' + (p.at ? ' · ' + trd(p.at) : '') : '<span class="pill warn">PIN yok</span>') + (p.kilitli ? ' <span class="pill bad">kilitli</span>' : '')) +
+      (YAZAR ? (KART_AC === "pin"
+        ? '<div class="pk-form"><input id="pin-yeni" inputmode="numeric" maxlength="6" placeholder="4–6 rakam" style="max-width:120px" aria-label="Yeni PIN">' +
+          '<button class="btn sm" type="button" data-pin-kaydet>Kaydet</button><button class="btn gh sm" type="button" data-pk-ac="">Vazgeç</button>' +
+          '<div class="hint">Sondör kule tabletinde bu PIN ile girer. Aynı PIN şirkette ikinci kişiye verilmez.</div></div>'
+        : '<div style="text-align:end"><button class="lnk" type="button" data-pk-ac="pin">' + (p.var ? 'PIN\'i yenile' : 'PIN ver') + '</button></div>') : ''));
+  }
+  /* zimmet */
+  h += kkBl("Zimmet", (k.zimmet || []).length ? k.zimmet.map(function(z){
+      return kkSat('<button class="lnk" type="button" data-arac-git="' + z.id + '">' + esc(z.plaka) + '</button>', esc(TUR_AD[z.tur] || z.tur || "") + (z.marka ? ' · ' + esc(z.marka) : '')); }).join("")
+    : '<div class="hint">Üstüne kayıtlı araç yok.</div>');
+  return h;
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest || !KART) return;
+  var a = e.target.closest("[data-pk-ac]");
+  if(a){ KART_AC = a.dataset.pkAc || null; TASI_AC = null; BAKIM_AC = null;
+    if(KART_AC === "izin" && !IZ) return izinYukle().then(kartCiz);
+    kartCiz(); var f = $(".pk-form input, .pk-form select"); if(f) f.focus(); return; }
+  var b;
+  if((b = e.target.closest("[data-ps-kaydet]"))){
+    var yer = $("#ps-yer").value || null, t = $("#ps-tarih").value;
+    kkIstek(b, "personel_santiye", {p_kisi:KART.id, p_proje:yer, p_tarih:t}, function(d){
+      return yer ? (d.durum === "zaten_var" ? "Zaten o şantiyede." : "Şantiyesi değişti (" + trd(t) + ").") : "Şantiyeden çıkarıldı (son gün " + trd(new Date(new Date(t) - 864e5).toISOString().slice(0, 10)) + ")."; }, true);
+    return;
+  }
+  if((b = e.target.closest("[data-iz-kaydet]"))){ kkIstek(b, "kisi_izin_duzeni", {p_kisi:KART.id, p_duzen:$("#iz-duzen").value || null}, "İzin düzeni değişti.", true); return; }
+  if((b = e.target.closest("[data-iz-duzelt]"))){
+    var gn = Number($("#iz-gun").value);
+    if(!gn){ msg($("#pk-msg"), "Gün sayısını yazın (ör. 2 ya da -1).", "err"); return; }
+    kkIstek(b, "izin_duzeltme_ekle", {p_kisi:KART.id, p_gun:gn, p_aciklama:$("#iz-not").value.trim()}, "İzin hakkı düzeltildi (" + (gn > 0 ? "+" : "") + gn + " gün).", false);
+    return;
+  }
+  if((b = e.target.closest("[data-pin-kaydet]"))){
+    var pin = $("#pin-yeni").value.trim();
+    if(!/^[0-9]{4,6}$/.test(pin)){ msg($("#pk-msg"), "PIN 4–6 rakam olmalı.", "err"); return; }
+    kkIstek(b, "sondor_pin_ver", {p_kisi:KART.id, p_pin:pin}, "PIN kaydedildi. Sondöre kendiniz iletin; ekranda bir daha gösterilmez.", true); return;
+  }
+  if((b = e.target.closest("[data-arac-git]"))){ var id = b.dataset.aracGit; sekmeAc("araclar"); kartAc("arac", id); return; }
+});
+/* Kart içi istek: başarıda kart (ve gerekirse listeler) yenilenir */
+function kkIstek(btn, rpc, p, not, listeDa){
+  btn.disabled = true; msg($("#pk-msg"), "Kaydediliyor…");
+  return Promise.resolve(sb.rpc(rpc, p)).then(function(r){
+    btn.disabled = false;
+    if(r.error){ msg($("#pk-msg"), esc(r.error.message), "err"); return; }
+    KART_AC = null;
+    var yaz = function(){ msg($("#pk-msg"), typeof not === "function" ? not(r.data || {}) : not, "ok"); };
+    return (listeDa ? yukle() : kartGetir()).then(function(){ if(KART && !KART_V) return kartGetir(); }).then(yaz);
+  }, function(err){ btn.disabled = false; hataYaz("#pk-msg", err); });
+}
+
+/* ---------------- İZİN DÜZENLERİ (pencere) ---------------- */
+function izinYukle(){
+  return Promise.resolve(sb.rpc("izin_duzenleri_liste")).then(function(r){ IZ = r.error ? {duzenler:[], varsayilan:{}, hata:r.error.message} : r.data; });
+}
+var IZ_AC = null;   /* düzenlenen düzen: id ya da "yeni" */
+function izinPencere(){
+  return izinYukle().then(function(){
+    pencere("İzin düzenleri", '<div id="iz-govde"></div>', '<button class="btn gh" type="button" data-pen-kapat>Kapat</button>');
+    izinCiz();
+  });
+}
+function izinCiz(){
+  var g = $("#iz-govde"); if(!g) return;
+  if(IZ.hata){ g.innerHTML = '<div class="msg err">' + esc(IZ.hata) + '</div>'; return; }
+  var yaz = IZ.yazabilir, ds = IZ.duzenler || [];
+  var h = '<p class="hint" style="margin:0 0 10px">Her göreve bir düzen seçilir; kişide istisna kişi kartından yapılır. Kullanılan izin, şefin puantaja girdiği “izin” günlerinden gelir.</p>' +
+    '<table class="kayit-tablo"><thead><tr><th>Düzen</th><th>Kural</th><th class="num">Kişide</th><th></th></tr></thead><tbody>' +
+    ds.map(function(d){
+      return '<tr><td><b>' + esc(d.ad) + '</b>' + (d.aktif ? '' : ' <span class="pill">pasif</span>') + '</td><td>' + esc(d.aciklama || "") + '</td><td class="num">' + (d.kisi || 0) + '</td>' +
+        '<td>' + (yaz ? '<span class="kd"><button class="btn gh sm" type="button" data-izd="' + d.id + '">Düzenle</button>' +
+          (d.kisi || (d.gorev || []).length ? '' : '<button class="btn gh sm" type="button" data-izd-sil="' + d.id + '">Kaldır</button>') + '</span>' : '') + '</td></tr>' +
+        (IZ_AC === d.id ? '<tr class="mt-birlestir"><td colspan="4">' + izinForm(d) + '</td></tr>' : ''); }).join("") + '</tbody></table>';
+  if(yaz) h += IZ_AC === "yeni" ? izinForm({}) : '<div style="margin:10px 0 4px"><button class="btn gh sm" type="button" data-izd="yeni">+ Yeni düzen</button></div>';
+  h += '<h4 style="margin:16px 0 8px">Görev başına düzen</h4><div class="iz-gorev">' +
+    ["santiye_sefi", "formen", "sondor", "yardimci", "sofor", "ofis"].map(function(gr){
+      return '<label class="field"><span>' + esc(GOREV_AD[gr]) + '</span><select data-izv="' + gr + '"' + (yaz ? '' : ' disabled') + '><option value="">— seçilmedi —</option>' +
+        ds.filter(function(d){ return d.aktif; }).map(function(d){ return '<option value="' + d.id + '"' + ((IZ.varsayilan || {})[gr] === d.id ? ' selected' : '') + '>' + esc(d.ad) + '</option>'; }).join("") +
+        '</select></label>'; }).join("") + '</div><div id="iz-msg"></div>';
+  g.innerHTML = h;
+  izinTurAyar();
+}
+function izinForm(d){
+  var tab = (d.yillik_tablo || [{yil:1, gun:14}, {yil:5, gun:20}, {yil:15, gun:26}]).map(function(x){ return x.yil + "=" + x.gun; }).join(" · ");
+  return '<div class="pk-form iz-form"><input id="izf-ad" placeholder="Ad (ör. Rotasyon 14 / 7)" value="' + esc(d.ad || "") + '" aria-label="Düzen adı">' +
+    '<select id="izf-tur" aria-label="Tür">' + Object.keys(IZIN_TUR).map(function(t){ return '<option value="' + t + '"' + (d.tur === t ? ' selected' : '') + '>' + IZIN_TUR[t] + '</option>'; }).join("") + '</select>' +
+    '<span data-izt="haftalik">Haftada <input id="izf-hi" type="number" min="1" max="3" value="' + esc(d.tur === "haftalik" ? d.izin_gun : 1) + '" style="width:64px"> gün izin</span>' +
+    '<span data-izt="rotasyon"><input id="izf-rc" type="number" min="1" max="90" value="' + esc(d.tur === "rotasyon" ? d.calis_gun : 21) + '" style="width:64px"> gün çalış · <input id="izf-ri" type="number" min="1" max="60" value="' + esc(d.tur === "rotasyon" ? d.izin_gun : 7) + '" style="width:64px"> gün izin</span>' +
+    '<span data-izt="yillik">Kıdem yılı = gün: <input id="izf-yt" value="' + esc(tab) + '" style="min-width:200px" aria-label="Kıdem tablosu"></span>' +
+    '<span data-izt="elle">Yılda <input id="izf-yg" type="number" min="0" max="90" value="' + esc(d.tur === "elle" ? d.yillik_gun : 14) + '" style="width:64px"> gün</span>' +
+    '<button class="btn sm" type="button" data-izf-kaydet="' + esc(d.id || "") + '">Kaydet</button><button class="btn gh sm" type="button" data-izd="">Vazgeç</button>' +
+    '<div class="hint" data-izt="yillik">Örnek: 1=14 · 5=20 · 15=26 (İş Kanunu 53. madde). Hak, işe giriş yıl dönümünde yenilenir.</div>' +
+    '<div class="hint" data-izt="rotasyon haftalik">Hak çalışılan günlerden birikir: her çalışılan gün için izin ÷ çalışma kadar.</div></div>';
+}
+function izinTurAyar(){ var t = $("#izf-tur"); if(!t) return;
+  $$("[data-izt]").forEach(function(x){ x.hidden = x.dataset.izt.split(" ").indexOf(t.value) < 0; }); }
+document.addEventListener("change", function(e){
+  if(e.target.id === "izf-tur") izinTurAyar();
+  var v = e.target.closest && e.target.closest("[data-izv]");
+  if(v) izIstek("izin_varsayilan_kaydet", {p_gorev:v.dataset.izv, p_duzen:v.value || null}, esc(GOREV_AD[v.dataset.izv]) + " için düzen kaydedildi.");
+});
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var a = e.target.closest("[data-izd]"); if(a){ IZ_AC = a.dataset.izd || null; izinCiz(); var i = $("#izf-ad"); if(i) i.focus(); return; }
+  var s = e.target.closest("[data-izd-sil]"); if(s){ izIstek("izin_duzeni_sil", {p_id:s.dataset.izdSil}, "Düzen kaldırıldı."); return; }
+  var k = e.target.closest("[data-izf-kaydet]");
+  if(k){
+    var tur = $("#izf-tur").value, p = {id:k.dataset.izfKaydet || null, ad:$("#izf-ad").value.trim(), tur:tur};
+    if(tur === "haftalik") p.izin_gun = $("#izf-hi").value;
+    if(tur === "rotasyon"){ p.calis_gun = $("#izf-rc").value; p.izin_gun = $("#izf-ri").value; }
+    if(tur === "elle") p.yillik_gun = $("#izf-yg").value;
+    if(tur === "yillik"){
+      p.yillik_tablo = $("#izf-yt").value.split(/[·,;\n]+/).map(function(x){ var m = x.trim().match(/^(\d+)\s*[=:]\s*(\d+)$/); return m ? {yil:Number(m[1]), gun:Number(m[2])} : null; });
+      if(p.yillik_tablo.some(function(x){ return !x; }) || !p.yillik_tablo.length){ msg($("#iz-msg"), "Kıdem tablosunu “1=14 · 5=20 · 15=26” biçiminde yazın.", "err"); return; }
+    }
+    izIstek("izin_duzeni_kaydet", {p:p}, "“" + esc(p.ad) + "” kaydedildi.");
+  }
+});
+function izIstek(rpc, p, not){
+  msg($("#iz-msg"), "Kaydediliyor…");
+  return Promise.resolve(sb.rpc(rpc, p)).then(function(r){
+    if(r.error){ msg($("#iz-msg"), esc(r.error.message), "err"); return; }
+    IZ = r.data && r.data.duzenler ? r.data : IZ; IZ_AC = null; izinCiz(); msg($("#iz-msg"), not, "ok");
+    if(KART && KART.tur === "personel") kartGetir();
+  });
+}
+
+/* ---------------- PENCERE ---------------- */
+function pencere(baslik, govde, alt){
+  pencereKapat();
+  var o = document.createElement("div"); o.className = "ek-ortu"; o.id = "ek-pencere";
+  o.innerHTML = '<div class="ek-pen" role="dialog" aria-modal="true" aria-label="' + esc(baslik) + '"><div class="ek-pen-bas"><b>' + esc(baslik) + '</b>' +
+    '<button class="pk-x" type="button" data-pen-kapat aria-label="Kapat">✕</button></div>' + govde + '<div class="ek-pen-alt">' + alt + '</div></div>';
+  document.body.appendChild(o);
+  var i = o.querySelector("input:not([type=hidden]), select"); if(i) i.focus();
+  return o;
+}
+function pencereKapat(){ var p = $("#ek-pencere"); if(p) p.remove(); }
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  if(e.target.closest("[data-pen-kapat]") || (e.target.id === "ek-pencere")) pencereKapat();
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && $("#ek-pencere")) pencereKapat(); });
+function penAlan(id, etiket, ic, genis){ return '<div class="field' + (genis ? ' genis' : '') + '"><label for="' + id + '">' + etiket + '</label>' + ic + '</div>'; }
+function penKaydet(btnId, rpc, p, msgSel, sonra){
+  var b = $("#" + btnId); b.disabled = true; msg($(msgSel), "Kaydediliyor…");
+  return Promise.resolve(sb.rpc(rpc, p)).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($(msgSel), esc(r.error.message), "err"); return; }
+    pencereKapat();
+    return yukle().then(function(){ if(sonra) return sonra(r.data); });
+  }, function(err){ b.disabled = false; hataYaz(msgSel, err); });
+}
+
+/* Personel ekle / düzelt */
+function personelPencere(id, santiye){
+  var r = id ? (EK.pe.filter(function(x){ return x.id === id; })[0] || {}) : {};
+  var gorev = ["sondor", "formen", "yardimci", "sofor", "santiye_sefi", "ofis"];
+  pencere(id ? "Kişiyi düzelt" : "Personel ekle",
+    '<div class="ek-alanlar">' +
+    penAlan("pe-ad", "Ad soyad *", '<input id="pe-ad" value="' + esc(r.ad || "") + '">', true) +
+    penAlan("pe-gorev", "Görev", '<select id="pe-gorev">' + gorev.map(function(g){ return '<option value="' + g + '"' + (r.gorev === g ? ' selected' : '') + '>' + esc(GOREV_AD[g]) + '</option>'; }).join("") + '</select>') +
+    penAlan("pe-tel", "Telefon", '<input id="pe-tel" inputmode="tel" placeholder="0532 123 45 67" value="' + esc(r.telefon || "") + '">') +
+    penAlan("pe-giris", "İşe giriş", '<input id="pe-giris" type="date" max="' + bugun() + '" value="' + esc(r.ise_giris || "") + '">') +
+    (id ? '' : penAlan("pe-santiye", "Şantiye", '<select id="pe-santiye">' + projeSecenek(santiye || null, "— şimdilik şantiyesiz —") + '</select>') +
+              penAlan("pe-starih", "Şantiyeye geliş", '<input id="pe-starih" type="date" max="' + bugun() + '" value="' + bugun() + '">')) +
+    '</div>' + (id ? '<div class="hint">Şantiyeyi kişi kartındaki “Şantiyesini değiştir” ile değiştirin (tarihli kalır).</div>' : '') +
+    '<div id="personel-msg"></div>',
+    '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-personel-kaydet" type="button">' + (id ? 'Değişikliği kaydet' : 'Kaydet') + '</button>');
+  $("#btn-personel-kaydet").addEventListener("click", function(){
+    if(!$("#pe-ad").value.trim()){ msg($("#personel-msg"), "Ad soyad zorunlu.", "err"); $("#pe-ad").focus(); return; }
+    var p = {id:id || null, ad:$("#pe-ad").value.trim(), gorev:$("#pe-gorev").value, telefon:$("#pe-tel").value.trim(), ise_giris:$("#pe-giris").value || null};
+    if(!id){ p.santiye = $("#pe-santiye").value || null; p.santiye_tarih = $("#pe-starih").value || null; }
+    penKaydet("btn-personel-kaydet", "personel_kaydet", {p:p}, "#personel-msg", function(d){
+      msg($("#msg"), "“" + esc(d.ad) + "” " + (id ? "güncellendi." : "eklendi."), "ok"); if(!id) PE_GOR = PE_GOR || "liste";
+      sekmeAc("personel"); return kartAc("personel", d.id); });
+  });
+}
+
+/* ---------------- MAKİNELER ---------------- */
+var DURUM_PILL = {calisiyor:["good","Çalışıyor"], ariza:["bad","Arızada"], bosta:["","Boşta"], depoda:["warn","Boşta"]};
+function makineCiz(){
+  $("#makine-tablo").innerHTML = ekTablo("makine", [
+    ["Kule", function(r){ return '<b>' + esc(r.kod) + '</b>' + (r.model ? '<div class="hint">' + esc(r.model) + '</div>' : ''); }],
+    ["Şantiye", function(r){ var k = (KONUM || {})[r.id] || {};
+      return (r.santiye ? esc(r.santiye) : '<span class="hint">şantiyede değil</span>') + (r.beri ? '<div class="hint">' + trd(r.beri) + "'den beri</div>" : ''); }],
+    ["Bugün", function(r){ var d = DURUM_PILL[r.durum] || ["", r.durum], sb2 = r.durum === "depoda" && r.bos_sebep ? " · " + (BOSTA_AD[r.bos_sebep] || r.bos_sebep).toLowerCase() : "";
+      return '<span class="pill ' + d[0] + '">' + d[1] + sb2 + '</span>' + (r.kuyu && r.durum !== "depoda" ? ' <span class="hint">' + esc(r.kuyu) + '</span>' : '') +
+        (r.durum !== "calisiyor" && r.son_vardiya ? '<div class="hint">son vardiya ' + gunAy(r.son_vardiya) + '</div>' : ''); }],
+    ["Bu ay", function(r){ return r.ay_metre ? tl(r.ay_metre, 0) + ' m' : '<span class="hint">—</span>'; }, 1],
+    ["Motor saati", function(r){ return sayi(r.motor, 1); }, 1, 1],
+    ["Bakıma", function(r){ return bakimKisa(r); }],
+    ["Tablet", function(r){ return r.tablet ? '<span class="pill good">bağlı</span>' : '<span class="hint">yok</span>'; }, 0, 1]
+  ], EK.mk, "Kule tanımlanmamış.");
+}
+function bakimKisa(r){
+  var b = BAKIM && BAKIM[r.id];
+  if(!b) return '<span class="hint" data-mk="' + esc(r.id) + '">—</span>';
+  if(b.durum === "gecti") return '<span class="pill bad" data-mk="' + esc(r.id) + '">Zamanı geçti</span>' + (b.saat != null ? '<div class="hint">' + tl(b.saat, 0) + ' sa / ' + (b.gun || 0) + ' gün önce bakım</div>' : '');
+  if(b.durum === "kayit_yok") return '<span class="hint" data-mk="' + esc(r.id) + '">bakım kaydı yok</span>';
+  var ara = Number(r.maint_hours || 250), kal = Math.max(0, ara - Number(b.saat || 0)), gk = Math.max(0, Number(r.maint_days || 10) - Number(b.gun || 0));
+  if(b.durum === "yaklasti") return '<span class="pill warn" data-mk="' + esc(r.id) + '">' + tl(kal, 0) + ' sa · ' + gk + ' gün kaldı</span>';
+  return '<span data-mk="' + esc(r.id) + '"><span class="ek-bar"><i style="width:' + Math.min(100, Math.round(100 * (ara - kal) / ara)) + '%"></i></span><span class="hint">' + tl(kal, 0) + ' sa · ' + gk + ' gün</span></span>';
+}
+function kuleKarti(k){
+  var r = EK.mk.filter(function(x){ return x.id === k.id; })[0] || {};
+  var mr = {id:k.id, project_id:r.proje || null, santiye:r.santiye};
+  var alt = [esc(k.model || "model yok"), r.santiye ? esc(r.santiye) : "şantiyede değil",
+             k.seri ? "seri no " + esc(k.seri) : (YAZAR ? '<button class="lnk" type="button" data-duzenle="makine" data-id="' + k.id + '">seri no ekle</button>' : "seri no yok"),
+             k.demirbas ? "demirbaş " + esc(k.demirbas) : ""].filter(Boolean).join(" · ");
+  var h = kkBaslik(esc(k.kod), alt, "makine", k.id);
+  var d = DURUM_PILL[r.durum] || ["", r.durum || "—"], s = k.son || {};
+  h += kkBl("Bugün", kkSat("Durum", '<span class="pill ' + d[0] + '">' + d[1] + '</span>' + (s.kuyu ? ' · ' + esc(s.kuyu) + (s.derinlik ? ' · ' + tl(s.derinlik) + " m'de" : '') : '')) +
+    (k.ariza ? kkSat("Arıza", '<span class="pill bad">' + esc(bas(k.ariza.tur) || "arıza") + '</span> · ' + trd(k.ariza.beri) + "'den beri" + (k.ariza.not ? ' · ' + esc(k.ariza.not) : '')) : '') +
+    kkSat("Takılı matkap", r.matkap ? esc(r.matkap.seri || "") + ' · ' + esc(r.matkap.marka || "") + ' · ' + esc(r.matkap.cap || "") : '<span class="hint">yok</span>') +
+    kkSat("Son vardiya", s.tarih ? trd(s.tarih) + ' · ' + esc(VARD_AD[s.vardiya] || s.vardiya || "") + (s.sondor ? ' · ' + esc(s.sondor) : '') : '—'));
+  var ay = k.ay || {};
+  h += kkBl("Bu ay", '<div class="pk-ik"><div>Delinen<b>' + (ay.metre ? tl(ay.metre, 0) + ' m' : '—') + '</b></div><div>Vardiya<b>' + (ay.vardiya || 0) + '</b></div>' +
+    '<div>Vardiya başı<b>' + (ay.metre && ay.vardiya ? tl(ay.metre / ay.vardiya, 1) + ' m' : '—') + '</b></div><div>Motor saati<b>' + (ay.motor ? tl(ay.motor, 0) + ' sa' : '—') + '</b></div>' +
+    '<div>Arıza<b>' + (ay.ariza || 0) + '</b></div><div>Toplam motor<b>' + sayi(k.motor, 1) + '</b></div></div>');
+  h += kkBl("Şantiye", (r.santiye ? kkSat("Şimdi", '<b>' + esc(r.santiye) + '</b>') : '') + '<div class="pk-konum">' + konumHucre(mr) + '</div>');
+  h += kkBl("Bakım", kkSat("Aralık", (k.maint_hours || 250) + ' sa / ' + (k.maint_days || 10) + ' gün') + '<div class="pk-bakim">' + bakimHucre(mr) + '</div>' +
+    (k.bakimlar || []).slice(0, 3).map(function(b){ return kkSat(trd(b.tarih), (b.saat ? tl(b.saat, 0) + ' sa · ' : '') + esc(b.tur || "") + (b.not ? ' · ' + esc(b.not) : '')); }).join(""));
+  if((k.arizalar || []).length) h += kkBl("Arızalar", k.arizalar.map(function(a){ return kkSat(trd(a.bas), esc(bas(a.tur)) + ' · ' + (a.bit ? trd(a.bit) + ' giderildi' : '<span class="pill bad">sürüyor</span>')); }).join(""));
+  if((k.matkaplar || []).length) h += kkBl("Son matkaplar", k.matkaplar.slice(0, 4).map(function(m){
+    return kkSat(esc(m.seri || "—") + ' · ' + esc(m.cap || ""), esc(m.kuyu || "") + ' · ' + gunAy(m.takildi) + (m.cikti ? '–' + gunAy(m.cikti) + ' · ' + (m.metre != null ? tl(m.metre) + ' m · ' : '') + esc(m.sonuc) : ' · takılı')); }).join(""));
+  var tb = k.tablet;
+  h += kkBl("Tablet", kkSat("Kule tableti", tb ? (tb.etkin ? '<span class="pill good">bağlı</span>' : '<span class="pill">kapalı</span>') + (tb.son_giris ? ' · son giriş ' + trd(tb.son_giris) : '') : '<span class="hint">kurulmamış</span>') +
+    '<div style="text-align:end"><a class="lnk" href="ayarlar.html#saha">Kule tabletleri →</a></div>');
+  return h;
+}
+/* Makine ekle / düzelt */
+function makinePencere(id){
+  var r = id ? (EK.mk.filter(function(x){ return x.id === id; })[0] || {}) : {};
+  pencere(id ? "Kuleyi düzelt" : "Kule ekle",
+    '<div class="hint" style="margin:-4px 0 10px">Her fiziksel kule <b>bir kere</b> tanımlanır; şantiye değişince yeni kayıt açılmaz, “Taşı” kullanılır.</div><div class="ek-alanlar">' +
+    penAlan("m-kod", "Kod *", '<input id="m-kod" placeholder="ANT 2500-13" value="' + esc(r.kod || "") + '">') +
+    penAlan("m-model", "Model", '<input id="m-model" value="' + esc(r.model || "") + '">') +
+    penAlan("m-seri", "Seri no", '<input id="m-seri" value="' + esc(r.seri || "") + '">') +
+    penAlan("m-plaka", "Plaka", '<input id="m-plaka" value="' + esc(r.plaka || "") + '">') +
+    penAlan("m-gun", "Bakım aralığı (gün)", '<input id="m-gun" type="number" min="1" value="' + esc(r.maint_days || 10) + '">') +
+    penAlan("m-saat", "Bakım aralığı (motor saati)", '<input id="m-saat" type="number" min="1" value="' + esc(r.maint_hours || 250) + '">') +
+    '</div><div id="makine-msg"></div>',
+    '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-makine-kaydet" type="button">' + (id ? 'Değişikliği kaydet' : 'Kaydet') + '</button>');
+  $("#btn-makine-kaydet").addEventListener("click", function(){
+    if(!$("#m-kod").value.trim()){ msg($("#makine-msg"), "Kule kodu zorunlu.", "err"); return; }
+    penKaydet("btn-makine-kaydet", "save_machine", {p_code:$("#m-kod").value.trim(), p_model:$("#m-model").value.trim(), p_serial:$("#m-seri").value.trim(),
+      p_plate:$("#m-plaka").value.trim(), p_maint_days:Number($("#m-gun").value) || 10, p_maint_hours:Number($("#m-saat").value) || 250, p_id:id || null},
+      "#makine-msg", function(mid){ return bakimYukle().then(konumYukle).then(function(){ ciz(); msg($("#msg"), "Kule kaydedildi.", "ok"); if(mid) return kartAc("makine", mid); }); });
+  });
+}
+
+/* ---------------- ARAÇLAR ---------------- */
+function belgeOzet(l, tur){
+  l = l || [];
+  if(!l.length) return tur === "kule_destek" ? '<span class="hint">—</span>' : '<span class="hint">girilmedi</span>';
+  var g = l.filter(function(x){ return x.durum === "gecti"; }), y = l.filter(function(x){ return x.durum === "yaklasti"; });
+  if(g.length) return '<span class="pill bad">' + esc(BELGE_AD[g[0].tur] || g[0].tur) + ' doldu</span>';
+  if(y.length) return '<span class="pill warn">' + esc(BELGE_AD[y[0].tur] || y[0].tur) + ' · ' + y[0].kalan + ' gün</span>';
+  return '<span class="pill good">geçerli · ' + l.length + '</span>';
+}
+function aracCiz(){
+  $("#arac-tablo").innerHTML = ekTablo("arac", [
+    ["Plaka / ad", function(r){ return '<b>' + esc(r.plaka) + '</b>'; }],
+    ["Tür", function(r){ return esc(TUR_AD[r.tur] || r.tur || "—"); }],
+    ["Marka / model", function(r){ return r.marka_model ? esc(r.marka_model) + (r.model_yili ? ' <span class="hint">' + r.model_yili + '</span>' : '') : '<span class="hint">—</span>'; }, 0, 1],
+    ["Şantiye", function(r){ return r.santiye ? esc(r.santiye) : '<span class="hint">bağlı değil — her sahada görünür</span>'; }],
+    ["Zimmetli", function(r){ return r.zimmetli ? esc(r.zimmetli) : '<span class="hint">—</span>'; }],
+    ["Belgeler", function(r){ return belgeOzet(r.belgeler, r.tur); }],
+    ["Mülkiyet", function(r){ return r.kiralik ? 'Kiralık' : '<span class="hint">Özmal</span>'; }, 0, 1]
+  ], EK.ar, "Araç tanımlanmamış.");
+}
+var BELGE_AC = null;
+function aracKarti(k){
+  var alt = [esc(TUR_AD[k.tur] || k.tur || ""), k.marka_model ? esc(k.marka_model) : "", k.model_yili || "", k.kiralik ? "kiralık" : "özmal"].filter(Boolean).join(" · ");
+  var h = kkBaslik(esc(k.plaka), alt, "arac", k.id);
+  h += kkBl("Nerede, kimde", kkSat("Şantiye", k.santiye ? '<b>' + esc(k.santiye) + '</b>' : '<span class="hint">bağlı değil — her sahada görünür</span>') +
+    kkSat("Zimmetli", k.zimmetli ? esc(k.zimmetli) + (k.zimmetli_gorev ? ' <span class="hint">' + esc(GOREV_AD[k.zimmetli_gorev] || "") + '</span>' : '') : '<span class="hint">yok</span>'));
+  var bl = (k.belgeler || []).map(function(b){
+    var p = b.durum === "gecti" ? '<span class="pill bad">' + Math.abs(b.kalan) + ' gün önce doldu</span>' : b.durum === "yaklasti" ? '<span class="pill warn">' + b.kalan + ' gün kaldı</span>' : '<span class="pill good">geçerli</span>';
+    return kkSat(esc(BELGE_AD[b.tur] || b.tur), trd(b.bitis) + ' ' + p + (b.sirket ? '<div class="hint">' + esc(b.sirket) + (b.tutar ? ' · ₺' + tl(b.tutar, 0) : '') + '</div>' : ''));
+  }).join("") || '<div class="hint">Belge girilmemiş.</div>';
+  if(k.belge_yazar) bl += BELGE_AC
+    ? '<div class="pk-form ab-form"><select id="ab-tur" aria-label="Belge türü">' + Object.keys(BELGE_AD).map(function(t){ return '<option value="' + t + '"' + (BELGE_AC === t ? ' selected' : '') + '>' + esc(BELGE_AD[t]) + '</option>'; }).join("") + '</select>' +
+      '<label class="hint">Başlangıç <input id="ab-bas" type="date"></label><label class="hint">Bitiş * <input id="ab-bit" type="date"></label>' +
+      '<input id="ab-sirket" placeholder="Şirket (NEOVA, QUICK…)"><input id="ab-tutar" type="number" step="0.01" min="0" inputmode="decimal" data-para placeholder="Tutar">' +
+      '<input id="ab-not" placeholder="Not"><button class="btn sm" id="btn-ab-kaydet" type="button">Kaydet</button><button class="btn gh sm" type="button" data-belge-ac="">Vazgeç</button>' +
+      '<div class="hint">Yenileme girilince eski kayıt uyarı vermeyi bırakır; 30 gün kala uyarı çıkar.</div></div>'
+    : '<div style="text-align:end"><button class="lnk" type="button" data-belge-ac="muayene">+ Belge ekle</button></div>';
+  h += kkBl("Belgeler", bl);
+  var y = k.yakit || {};
+  h += kkBl("Yakıt · bu ay", '<div class="pk-ik"><div>Fiş<b>' + (y.fis || 0) + '</b></div><div>Litre<b>' + (y.litre ? tl(y.litre, 0) + ' L' : '—') + '</b></div><div>Tutar<b>' + (y.tutar ? '₺' + tl(y.tutar, 0) : '—') + '</b></div></div>');
+  if(k.kiralik) h += kkBl("Kira", kkSat("Başlangıç", trd(k.kira_baslangic) + (k.kira_baslangic_km != null ? ' · ' + tl(k.kira_baslangic_km, 0) + ' km' : '')) +
+    kkSat("Aylık km hakkı", k.kira_aylik_km != null ? tl(k.kira_aylik_km, 0) + ' km' : '—') + kkSat("Teslim", trd(k.kira_teslim)));
+  if(k.not) h += kkBl("Not", '<div>' + esc(k.not) + '</div>');
+  return h;
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var a = e.target.closest("[data-belge-ac]"); if(a){ BELGE_AC = a.dataset.belgeAc || null; kartCiz(); var t = $("#ab-bit"); if(t) t.focus(); return; }
+  if(e.target.closest("#btn-ab-kaydet")){
+    var bit = $("#ab-bit").value, bs = $("#ab-bas").value || null, b = $("#btn-ab-kaydet");
+    if(!bit){ msg($("#pk-msg"), "Bitiş tarihi zorunlu — uyarı ona dayanıyor.", "err"); return; }
+    if(bs && bs > bit){ msg($("#pk-msg"), "Bitiş, başlangıçtan önce olamaz.", "err"); return; }
+    BELGE_AC = null;
+    kkIstek(b, "arac_belge_kaydet", {p_vehicle:KART.id, p_kind:$("#ab-tur").value, p_ends:bit, p_starts:bs, p_company:$("#ab-sirket").value.trim() || null,
+      p_amount:$("#ab-tutar").value === "" ? null : Number($("#ab-tutar").value), p_note:$("#ab-not").value.trim() || null},
+      function(d){ BELGE_OKUNDU = false; belgeYukle(true); belgeRozet(); return esc(BELGE_AD[d.tur] || "Belge") + " · " + trd(d.bitis) + " kaydedildi."; }, true);
+  }
+});
+/* Araç ekle / düzelt */
+function aracPencere(id){
+  var r = id ? (KART_V && KART_V.id === id ? KART_V : (EK.ar.filter(function(x){ return x.id === id; })[0] || {})) : {};
+  var kisiler = (D.personnel || []).slice().sort(function(a, b){ return a.full_name.localeCompare(b.full_name, "tr"); });
+  pencere(id ? "Aracı düzelt" : "Araç ekle",
+    '<div class="hint" style="margin:-4px 0 10px">Tür yakıt raporunu belirler: <b>saha ekipmanı</b> (traktör, pompa) sondaj yakıtına girer; pikap, kamyon ve servis araç gideri sayılır. Plaka boşluklu yazılır (55 ANT 707); aynı plaka ikinci kez kaydedilmez.</div><div class="ek-alanlar">' +
+    penAlan("a-plaka", "Plaka / ad *", '<input id="a-plaka" placeholder="34 ABC 123 ya da TRAKTÖR" value="' + esc(r.plaka || "") + '">') +
+    penAlan("a-tur", "Tür", '<select id="a-tur">' + ["kule_destek", "pickup", "kamyon", "servis", "bilinmiyor"].map(function(t){ return '<option value="' + t + '"' + ((r.tur || "bilinmiyor") === t ? ' selected' : '') + '>' + esc(t === "kule_destek" ? "Saha ekipmanı (traktör, pompa)" : TUR_AD[t]) + '</option>'; }).join("") + '</select>') +
+    penAlan("a-marka", "Marka / model", '<input id="a-marka" placeholder="Ford Ranger" value="' + esc(r.marka_model || "") + '">') +
+    penAlan("a-yil", "Model yılı", '<input id="a-yil" type="number" min="1950" max="2100" value="' + esc(r.model_yili || "") + '">') +
+    penAlan("a-proje", "Şantiye", '<select id="a-proje">' + projeSecenek(r.proje || null, "— şantiyeye bağlı değil —") + '</select>') +
+    penAlan("a-zimmet", "Zimmetli", '<select id="a-zimmet"><option value="">— yok —</option>' + kisiler.map(function(p){ return '<option value="' + p.id + '"' + (p.id === r.zimmetli_id ? ' selected' : '') + '>' + esc(p.full_name) + '</option>'; }).join("") + '</select>') +
+    '<label class="anahtar genis"><input type="checkbox" id="a-kiralik"' + (r.kiralik ? ' checked' : '') + '> Kiralık araç</label>' +
+    '<div class="ek-alanlar genis" id="a-kira"' + (r.kiralik ? '' : ' hidden') + '>' +
+      penAlan("a-kb", "Kira başlangıcı", '<input id="a-kb" type="date" value="' + esc(r.kira_baslangic || "") + '">') +
+      penAlan("a-kkm", "Başlangıç km", '<input id="a-kkm" type="number" min="0" value="' + esc(r.kira_baslangic_km == null ? "" : r.kira_baslangic_km) + '">') +
+      penAlan("a-kay", "Aylık km hakkı", '<input id="a-kay" type="number" min="0" value="' + esc(r.kira_aylik_km == null ? "" : r.kira_aylik_km) + '">') +
+      penAlan("a-kt", "Teslim tarihi", '<input id="a-kt" type="date" value="' + esc(r.kira_teslim || "") + '">') + '</div>' +
+    penAlan("a-not", "Not", '<input id="a-not" value="' + esc(r.not || "") + '">', true) +
+    '</div><div id="arac-msg"></div>',
+    '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-arac-kaydet" type="button">' + (id ? 'Değişikliği kaydet' : 'Kaydet') + '</button>');
+  $("#a-kiralik").addEventListener("change", function(){ $("#a-kira").hidden = !this.checked; });
+  $("#btn-arac-kaydet").addEventListener("click", function(){
+    if(!$("#a-plaka").value.trim()){ msg($("#arac-msg"), "Plaka ya da ad zorunlu.", "err"); return; }
+    var p = {id:id || null, plaka:$("#a-plaka").value.trim(), tur:$("#a-tur").value, marka_model:$("#a-marka").value.trim(), model_yili:$("#a-yil").value || null,
+             santiye:$("#a-proje").value || null, zimmetli:$("#a-zimmet").value || null, kiralik:$("#a-kiralik").checked,
+             kira_baslangic:$("#a-kb").value || null, kira_baslangic_km:$("#a-kkm").value || null, kira_aylik_km:$("#a-kay").value || null,
+             kira_teslim:$("#a-kt").value || null, not:$("#a-not").value.trim()};
+    penKaydet("btn-arac-kaydet", "arac_kaydet", {p:p}, "#arac-msg", function(d){
+      msg($("#msg"), esc(d.plaka) + (id ? " güncellendi." : " eklendi."), "ok"); return kartAc("arac", d.id); });
+  });
+}
+
+/* ---------------- MALZEME ---------------- */
+function malzemeKulYukle(){ return Promise.resolve(sb.rpc("malzeme_ay_kullanim")).then(function(r){ MKU = (r && !r.error && r.data) || {}; }); }
+function mkatListe(){ return (SL_DEG && SL_DEG.mkat) || []; }
+var SL_DEG = null;
+function slDegYukle(){
+  return Promise.resolve(sb.from("secim_degerleri").select("liste,ad,etkin,sira").order("sira")).then(function(r){
+    SL_DEG = {}; ((r && r.data) || []).forEach(function(x){ if(x.etkin) (SL_DEG[x.liste] = SL_DEG[x.liste] || []).push(x.ad); });
+  });
+}
+function malzemePencere(id){
+  var r = id ? ((D.materials || []).filter(function(x){ return x.id === id; })[0] || {}) : {};
+  var birim = ((SL_DEG && SL_DEG.birim) || ["adet", "metre", "litre", "kg", "torba", "bidon", "takım"]).slice(), kat = mkatListe().slice();
+  if(r.unit && birim.indexOf(r.unit) < 0) birim.push(r.unit);
+  if(r.category && kat.indexOf(r.category) < 0) kat.push(r.category);
+  pencere(id ? "Malzemeyi düzelt" : "Malzeme ekle", '<div class="ek-alanlar">' +
+    penAlan("ml-ad", "Malzeme adı *", '<input id="ml-ad" value="' + esc(r.name || "") + '">', true) +
+    penAlan("ml-birim", "Birim", '<select id="ml-birim">' + birim.map(function(b){ return '<option' + (b === (r.unit || "adet") ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join("") + '</select>') +
+    penAlan("ml-kat", "Grup", '<select id="ml-kat"><option value="">— seçin —</option>' + kat.map(function(b){ return '<option value="' + esc(b) + '"' + (b === r.category ? ' selected' : '') + '>' + esc(bas(b)) + '</option>'; }).join("") + '</select>') +
+    '</div><div class="hint">Birim ve grup listeleri Ayarlar › Seçim listeleri\'nden düzenlenir.</div><div id="malzeme-msg"></div>',
+    '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-malzeme-kaydet" type="button">' + (id ? 'Değişikliği kaydet' : 'Kaydet') + '</button>');
+  $("#btn-malzeme-kaydet").addEventListener("click", function(){
+    if(!$("#ml-ad").value.trim()){ msg($("#malzeme-msg"), "Malzeme adı zorunlu.", "err"); return; }
+    penKaydet("btn-malzeme-kaydet", "save_material", {p_name:$("#ml-ad").value.trim(), p_unit:$("#ml-birim").value, p_category:$("#ml-kat").value || null, p_id:id || null},
+      "#malzeme-msg", function(){ MF = null; msg($("#msg"), "Malzeme kaydedildi.", "ok"); return malzemeFiyatYukle(); });
+  });
+}
+
+/* ---------------- MATKAP ENVANTERİ ---------------- */
+var MT_DURUM = {takili:["good","Takılı"], stokta:["","Stokta"], bitti:["","Bitti"], matris_doktu:["bad","Matris döktü"], cap_dusuldu:["warn","Çap düştü"], kuyuda_kaldi:["bad","Kuyuda kaldı"]};
+function envYukle(){ return Promise.resolve(sb.rpc("matkap_envanteri")).then(function(r){ ENV = r.error ? {hata:r.error.message} : (r.data || {}); }); }
+function envCiz(){
+  var kok = $("#matkap-env"); if(!kok) return;
+  if(!ENV){ kok.innerHTML = '<div class="hint">Yükleniyor…</div>'; envYukle().then(envCiz); return; }
+  if(ENV.hata){ kok.innerHTML = '<div class="msg err">' + esc(ENV.hata) + '</div>'; return; }
+  var o = ENV.ozet || {};
+  $("#mt-ozet").innerHTML = ["takili", "stokta", "bitti", "matris_doktu", "cap_dusuldu", "kuyuda_kaldi"].filter(function(k){ return k !== "kuyuda_kaldi" || o[k]; })
+    .map(function(k){ return '<div>' + MT_DURUM[k][1] + '<b>' + (o[k] || 0) + '</b></div>'; }).join("");
+  var l = ENV.matkaplar || [];
+  kok.innerHTML = l.length ? '<table class="kayit-tablo ek-t"><thead><tr><th>Seri no</th><th>Marka</th><th>Çap</th><th>Durum</th><th>Nerede</th><th class="num">Deldiği</th><th>Takılma / bitiş</th></tr></thead><tbody>' +
+    l.map(function(b){
+      var d = MT_DURUM[b.durum] || ["", b.durum], ner = b.durum === "takili" ? esc(b.kule || "") + (b.santiye ? ' · ' + esc(b.santiye) : '') : b.durum === "stokta" ? '<span class="hint">depoda</span>' : (b.kule ? '<span class="hint">son: ' + esc(b.kule) + '</span>' : '<span class="hint">—</span>');
+      return '<tr data-env="' + b.id + '"><td><b>' + esc(b.seri || "—") + '</b>' + (b.ikinci_el ? ' <span class="pill">2. el</span>' : '') + '</td><td>' + esc(b.marka || "—") + '</td><td>' + esc(b.cap || "—") + '</td>' +
+        '<td><span class="pill ' + d[0] + '">' + d[1] + '</span></td><td>' + ner + '</td><td class="num">' + (Number(b.metre) ? tl(b.metre) + ' m' : '<span class="hint">—</span>') + '</td>' +
+        '<td>' + (b.durum === "takili" ? gunAy(b.takildi) : b.cikti ? gunAy(b.cikti) : '<span class="hint">—</span>') + '</td></tr>' +
+        (ENV_AC[b.id] ? '<tr class="mt-birlestir"><td colspan="7">' + envGecmis(ENV_AC[b.id]) + '</td></tr>' : '');
+    }).join("") + '</tbody></table>' : '<div class="hint">Matkap kaydı yok. Şef matkap taktıkça burada görünür; depodaki matkabı “+ Matkap ekle” ile girin.</div>';
+}
+function envGecmis(g){
+  if(g === 1) return '<div class="hint">Yükleniyor…</div>';
+  if(!g.length) return '<div class="hint">Henüz hiçbir kuleye takılmadı.</div>';
+  return '<div class="kutu2" style="display:block">' + g.map(function(x){
+    return '<div class="pk-sat"><span>' + esc(x.kule || "—") + ' · ' + esc(x.kuyu || "—") + (x.santiye ? ' · ' + esc(x.santiye) : '') + '</span><span>' +
+      trd(x.takildi) + ' – ' + (x.cikti ? trd(x.cikti) : 'takılı') + ' · ' + (x.bas_m != null ? tl(x.bas_m) + '–' + (x.bit_m != null ? tl(x.bit_m) : '…') + ' m' : '') +
+      (x.metre != null ? ' (' + tl(x.metre) + ' m)' : '') + (x.sonuc ? ' · ' + esc(x.sonuc) : '') + (x.formasyon ? ' · ' + esc(x.formasyon) : '') + '</span></div>'; }).join("") + '</div>';
+}
+document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
+  var tr = e.target.closest("tr[data-env]");
+  if(tr && !e.target.closest("button")){ var id = tr.dataset.env;
+    if(ENV_AC[id]){ delete ENV_AC[id]; envCiz(); return; }
+    ENV_AC[id] = 1; envCiz();
+    sb.rpc("matkap_gecmisi", {p_bit:id}).then(function(r){ if(ENV_AC[id]){ ENV_AC[id] = r.error ? [] : (r.data || []); var t = $("#matkap-env table"); if(t) delete t.dataset.sz; envCiz(); } });
+    return; }
+  var a = e.target.closest("[data-mt-alt]"); if(a){ MT_ALT = a.dataset.mtAlt; matkapGorunum(); return; }
+  if(e.target.closest("#btn-matkap-ekle")){ matkapPencere(); return; }
+});
+function matkapGorunum(){
+  $$("[data-mt-alt]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.mtAlt === MT_ALT)); });
+  $("#mt-env-bolum").hidden = MT_ALT !== "env"; $("#mt-marka-bolum").hidden = MT_ALT !== "marka";
+  if(MT_ALT === "env") envCiz(); else if(!MT) matkapYukle(); else matkapCiz();
+}
+function matkapPencere(){
+  var mk = ((MT && MT.markalar) || []).filter(function(x){ return x.aktif; }), cp = (MT && MT.caplar) || ["PQ", "HQ", "NQ"];
+  var ac = function(){
+    mk = ((MT && MT.markalar) || []).filter(function(x){ return x.aktif; }); cp = (MT && MT.caplar) || ["PQ", "HQ", "NQ"];
+    pencere("Matkap ekle (depoya)", '<div class="ek-alanlar">' +
+      penAlan("mte-seri", "Seri no *", '<input id="mte-seri" placeholder="YV-1A2B3C">') +
+      penAlan("mte-marka", "Marka *", '<select id="mte-marka"><option value="">— seçin —</option>' + mk.map(function(x){ return '<option>' + esc(x.ad) + '</option>'; }).join("") + '</select>') +
+      penAlan("mte-cap", "Çap *", '<select id="mte-cap">' + cp.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select>') +
+      penAlan("mte-sert", "Sertlik", '<input id="mte-sert" placeholder="5/7, 9-11 …">') +
+      penAlan("mte-metre", "Daha önce deldiği (ikinci el)", '<input id="mte-metre" type="number" min="0" step="0.01" placeholder="0">') +
+      '</div><div class="hint">Şef matkabı takarken bu seri noyu seçer. Yeni marka “Markalar ve fiyatlar”dan eklenir.</div><div id="mte-msg"></div>',
+      '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-mte-kaydet" type="button">Kaydet</button>');
+    $("#btn-mte-kaydet").addEventListener("click", function(){
+      var b = this, p = {seri:$("#mte-seri").value.trim(), marka:$("#mte-marka").value, cap:$("#mte-cap").value, sertlik:$("#mte-sert").value.trim(), metre:$("#mte-metre").value || null};
+      if(!p.seri || !p.marka){ msg($("#mte-msg"), "Seri no ve marka zorunlu.", "err"); return; }
+      b.disabled = true;
+      sb.rpc("matkap_ekle", {p:p}).then(function(r){ b.disabled = false;
+        if(r.error){ msg($("#mte-msg"), esc(r.error.message), "err"); return; }
+        pencereKapat(); ENV = null; envCiz(); msg($("#msg"), esc(r.data.seri) + " depoya eklendi.", "ok"); });
+    });
+  };
+  if(!MT) matkapYukle().then(ac); else ac();
+}
+
 /* ---------------- listeler (anaveri) ---------------- */
 function ciz(){
   if(KIP === "sirket"){
-    $("#makine-tablo").innerHTML = tablo([
-      ["Kod",     function(r){ return "<b>"+esc(r.code)+"</b>"; }],
-      ["Model",   function(r){ return esc(r.model || "—"); }],
-      ["Seri no", function(r){ return esc(r.serial_no || "—"); }],
-      ["Şantiye", function(r){ return r.santiye ? esc(r.santiye) : "Boşta"; }],
-      /* Sürüm 91.1 · 239: kule nerede, ne zamandan beri · Taşı */
-      ["Konum", function(r){ return konumHucre(r); }],
-      ["Bakım aralığı", function(r){ return '<span class="num">'+(r.maint_days||10)+'</span> gün / ' +
-                    '<span class="num">'+tl(r.maint_hours||250,0)+'</span> saat'; }],
-      /* Sürüm 82 · 191: yöneticiye kule kule bakım durumu (bugüne kadar
-         yalnız şefin uygulamasındaydı; zildeki bakım uyarısı buraya gelir) */
-      ["Bakım durumu", function(r){ return bakimHucre(r); }],
-      ["",       function(r){ return islem("makine", r.id); }]
-    ], D.machines, "Makine tanımlanmamış.");
-    $("#arac-tablo").innerHTML = tablo([
-      ["Plaka / ad", function(r){ return "<b>"+esc(r.plate)+"</b>"; }],
-      ["Tür",        function(r){ return esc(TUR_AD[r.fuel_class] || r.fuel_class || "—"); }],
-      ["Şantiye",    function(r){ return r.santiye ? esc(r.santiye) :
-                        '<span class="hint">bağlı değil — her sahada görünür</span>'; }],
-      ["",       function(r){ return islem("arac", r.id); }]
-    ], D.vehicles, "Araç tanımlanmamış.");
-    $("#personel-tablo").innerHTML = tablo([
-      ["Ad soyad", function(r){ return "<b>"+esc(r.full_name)+"</b>"; }],
-      ["Görev",    function(r){ return esc(GOREV_AD[r.kind] || r.kind || "—"); }],
-      ["Şantiye",  function(r){ return r.santiye ? esc(r.santiye) :
-                      '<span class="hint">atanmamış</span>'; }],
-      ["",       function(r){ return islem("personel", r.id); }]
-    ], D.personnel, "Personel tanımlanmamış.");
-    ["personel-tablo", "makine-tablo", "arac-tablo"].forEach(function(id){
-      var t = document.querySelector("#" + id + " table"); if(t) t.classList.add("kayit-tablo"); });
+    /* Sürüm 94 · 250–253: listeler ve açık kart */
+    personelCiz(); makineCiz(); aracCiz();
+    if(MF) malzemeFiyatCiz();
     pasifSay();
-    malzemeListeleri();
-    secDoldur("#a-proje", D.projects, "ad2", "— şantiyeye bağlı değil —");
+    kartCiz();
     return;
   }
   kutuCiz("#makine-sec", D.machines, function(m){
@@ -1133,43 +1766,61 @@ function malzemeFiyatYukle(){
   });
 }
 function malzemeFiyatCiz(){
-  /* Sürüm 79 · 170: pasif malzeme listede yok (anaveri yalnız aktifleri verir) */
+  /* Sürüm 94 · 251: okuma tablosu, gruplu; fiyat ve asgari stok yalnız "Fiyatları güncelle" kipinde */
   var aktif = {}; (D && D.materials || []).forEach(function(m){ aktif[m.id] = 1; });
   var s = (MF.satirlar || []).filter(function(x){ return !D || !D.materials || aktif[x.id]; }), stok = !!MF.stok, yaz = FIYAT_YAZAR && MF.yazabilir;
   var fiyatsiz = s.filter(function(x){ return x.fiyat == null; }).length;
-  msg($("#mf-uyari"), fiyatsiz ? "<b>Fiyatı girilmemiş " + fiyatsiz + " malzeme var.</b> Bunların tüketimi maliyette görünmez." : "",
-      "warn");
-  $("#malzeme-tablo").innerHTML = s.length ? '<table class="mf"><thead><tr><th>Malzeme</th><th>Birim</th>' +
-    '<th class="num">Güncel alış fiyatı</th><th>Yeni fiyat</th><th>Geçerlilik</th>' +
-    (stok ? '<th class="stok-yalniz">Asgari stok</th>' : '') + '<th></th></tr></thead><tbody>' +
-    s.map(function(x){
-      var gecmis = (x.gecmis || []).length;
-      return '<tr data-id="' + x.id + '"><td><b>' + esc(x.ad) + '</b>' + (x.kategori ? '<div class="hint">' + esc(x.kategori) + '</div>' : '') + '</td>' +
-        '<td>' + esc(x.birim || "") + '</td>' +
-        '<td class="num">' + (x.fiyat != null ? '<b>' + tl(x.fiyat) + '</b><div class="hint">' + trd(x.gecerli) + "'den" +
-            (gecmis > 1 ? ' · ' + (gecmis - 1) + ' eski fiyat' : '') + '</div>' : '<span class="pill warn">girilmedi</span>') + '</td>' +
-        '<td><input class="mf-fiyat" type="number" step="0.01" min="0" inputmode="decimal" data-para placeholder="₺ / ' + esc(x.birim || "birim") + '"' + (yaz ? '' : ' disabled') + '></td>' +
-        '<td><input class="mf-tarih" type="date" value="' + bugun() + '"' + (yaz ? '' : ' disabled') + '></td>' +
-        (stok ? '<td class="stok-yalniz"><input class="mf-asgari" type="number" step="0.01" min="0" value="' + esc(x.asgari_stok == null ? "" : x.asgari_stok) + '"' + (yaz ? '' : ' disabled') + '></td>' : '') +
-        '<td><div class="kd"><button class="btn gh sm mf-kaydet" type="button" data-fiyat="1"' + (yaz ? '' : ' disabled') + '>Kaydet</button>' + islem("malzeme", x.id) + '</div></td></tr>';
-    }).join("") + '</tbody></table>' : '<div class="hint">Malzeme tanımlanmamış.</div>';
+  msg($("#mf-uyari"), fiyatsiz && !MF_KIP ? "<b>Fiyatı girilmemiş " + fiyatsiz + " malzeme var.</b> Bunların tüketimi maliyette görünmez — “Fiyatları güncelle”." : "", "warn");
+  $("#mf-bant").hidden = !MF_KIP; $("#mf-ust-dug").hidden = MF_KIP;
+  if(MF_KIP && !$("#mf-tarih").value) $("#mf-tarih").value = bugun();
+  var gr = {}, adlar = [];
+  s.forEach(function(x){ var k = x.kategori || ""; if(!gr[k]){ gr[k] = []; adlar.push(k); } gr[k].push(x); });
+  /* sıra: sarf · sondaj · muhafaza · öbürleri (abc) · diğer · grupsuz */
+  var on = ["sarf", "sondaj", "muhafaza"], son = function(k){ return k === "" ? 3 : trk(k) === "diğer" ? 2 : on.indexOf(trk(k)) < 0 ? 1 : 0; };
+  adlar.sort(function(a, b){ return son(a) - son(b) || (on.indexOf(trk(a)) + 1 || 99) - (on.indexOf(trk(b)) + 1 || 99) || a.localeCompare(b, "tr"); });
+  var kol = 5 + (stok ? 1 : 0) + 1;
+  $("#malzeme-tablo").innerHTML = s.length ? '<table class="kayit-tablo ek-t mf"><thead><tr><th>Malzeme</th><th>Birim</th><th class="num">Bu ay kullanılan</th>' +
+    '<th class="num">Güncel fiyat</th><th>Fiyat tarihi</th>' + (stok ? '<th class="num stok-yalniz">Asgari stok</th>' : '') + '<th>' + (MF_KIP ? 'Yeni fiyat' : '') + '</th></tr></thead><tbody>' +
+    adlar.map(function(k){
+      return '<tr class="ek-grp"><td colspan="' + kol + '">' + esc(bas(k) || "Grupsuz") + '</td></tr>' + gr[k].map(function(x){
+        var q = MKU[x.id], gecmis = (x.gecmis || []).length;
+        return '<tr data-id="' + x.id + '"><td><b>' + esc(x.ad) + '</b></td><td>' + esc(x.birim || "") + '</td>' +
+          '<td class="num">' + (q ? tl(q, 0) + ' ' + esc(x.birim || "") : '<span class="hint">—</span>') + '</td>' +
+          '<td class="num">' + (x.fiyat != null ? '<b>₺' + tl(x.fiyat) + '</b>' : '<span class="pill warn">girilmedi</span>') + '</td>' +
+          '<td>' + (x.gecerli ? trd(x.gecerli) + (gecmis > 1 ? ' <span class="hint">· ' + (gecmis - 1) + ' eski</span>' : '') : '<span class="hint">—</span>') + '</td>' +
+          (stok ? '<td class="num stok-yalniz">' + (MF_KIP ? '<input class="mf-asgari mf-in" type="number" step="0.01" min="0" value="' + esc(x.asgari_stok == null ? "" : x.asgari_stok) + '"' + (yaz ? '' : ' disabled') + ' aria-label="Asgari stok">'
+                                                     : (x.asgari_stok != null ? tl(x.asgari_stok, 0) : '<span class="hint">—</span>')) + '</td>' : '') +
+          '<td>' + (MF_KIP ? '<input class="mf-fiyat mf-in" type="number" step="0.01" min="0" inputmode="decimal" data-para placeholder="' + (x.fiyat != null ? tl(x.fiyat) : '₺ / ' + esc(x.birim || "birim")) + '"' + (yaz ? '' : ' disabled') + ' aria-label="Yeni fiyat">'
+                           : islem("malzeme", x.id)) + '</td></tr>';
+      }).join(""); }).join("") + '</tbody></table>' : '<div class="hint">Malzeme tanımlanmamış.</div>';
 }
-$("#malzeme-tablo").addEventListener("click", function(e){
-  var b = e.target.closest(".mf-kaydet"); if(!b) return;
-  var tr = b.closest("tr"), x = (MF.satirlar || []).filter(function(s){ return s.id === tr.dataset.id; })[0] || {};
-  var f = tr.querySelector(".mf-fiyat").value, as = tr.querySelector(".mf-asgari");
-  var asgariDegisti = !!(as && String(as.value) !== String(x.asgari_stok == null ? "" : x.asgari_stok));
-  if(f === "" && !asgariDegisti){ msg($("#mf-msg"), "Önce yeni fiyatı yazın.", "err"); tr.querySelector(".mf-fiyat").focus(); return; }
-  if(f !== "" && Number(f) < 0){ msg($("#mf-msg"), "Fiyat eksi olamaz.", "err"); return; }
+$("#btn-mf-kip").addEventListener("click", function(){ MF_KIP = true; $("#mf-tarih").value = bugun(); malzemeFiyatCiz(); var i = $("#malzeme-tablo .mf-fiyat"); if(i) i.focus(); });
+$("#btn-mf-vazgec").addEventListener("click", function(){ MF_KIP = false; malzemeFiyatCiz(); msg($("#mf-msg"), ""); });
+$("#malzeme-tablo").addEventListener("input", function(e){ var i = e.target.closest(".mf-fiyat, .mf-asgari"); if(i) i.classList.toggle("degisti", true); mfSay(); });
+function mfSay(){ var n = $$("#malzeme-tablo tr[data-id]").filter(mfDegisti).length; $("#btn-mf-kaydet").textContent = n ? n + " malzemeyi kaydet" : "Fiyatları kaydet"; }
+function mfDegisti(tr){
+  var x = (MF.satirlar || []).filter(function(s){ return s.id === tr.dataset.id; })[0] || {}, f = tr.querySelector(".mf-fiyat"), as = tr.querySelector(".mf-asgari");
+  return (f && f.value !== "") || !!(as && String(as.value) !== String(x.asgari_stok == null ? "" : x.asgari_stok));
+}
+$("#btn-mf-kaydet").addEventListener("click", function(){
+  var b = this, isler = [], tarih = $("#mf-tarih").value || bugun();
+  $$("#malzeme-tablo tr[data-id]").forEach(function(tr){
+    if(!mfDegisti(tr)) return;
+    var x = (MF.satirlar || []).filter(function(s){ return s.id === tr.dataset.id; })[0] || {}, f = tr.querySelector(".mf-fiyat").value, as = tr.querySelector(".mf-asgari");
+    isler.push({ad:x.ad, p:{p_malzeme:tr.dataset.id, p_fiyat:f === "" ? null : Number(f), p_gecerli:tarih,
+      p_asgari:as && as.value !== "" ? Number(as.value) : null, p_asgari_yaz:!!(as && String(as.value) !== String(x.asgari_stok == null ? "" : x.asgari_stok))}});
+  });
+  if(!isler.length){ msg($("#mf-msg"), "Hiçbir fiyat değişmedi.", "err"); return; }
+  if(isler.some(function(x){ return x.p.p_fiyat != null && x.p.p_fiyat < 0; })){ msg($("#mf-msg"), "Fiyat eksi olamaz.", "err"); return; }
   b.disabled = true; msg($("#mf-msg"), "Kaydediliyor…");
-  sb.rpc("malzeme_fiyat_kaydet", {p_malzeme:tr.dataset.id, p_fiyat:f === "" ? null : Number(f),
-    p_gecerli:tr.querySelector(".mf-tarih").value || null,
-    p_asgari:as && as.value !== "" ? Number(as.value) : null, p_asgari_yaz:asgariDegisti}).then(function(r){
+  var hata = null, sira = Promise.resolve();
+  isler.forEach(function(x){ sira = sira.then(function(){ if(hata) return;
+    return sb.rpc("malzeme_fiyat_kaydet", x.p).then(function(r){ if(r.error) hata = "“" + x.ad + "”: " + r.error.message; else MF = r.data || MF; }); }); });
+  sira.then(function(){
     b.disabled = false;
-    if(r.error){ msg($("#mf-msg"), esc(r.error.message), "err"); return; }
-    MF = r.data || {}; malzemeFiyatCiz();
-    msg($("#mf-msg"), "“" + esc(x.ad) + "” kaydedildi.", "ok");
-  }, function(err){ b.disabled = false; hataYaz("#mf-msg", err); });
+    if(hata){ msg($("#mf-msg"), esc(hata), "err"); return; }
+    MF_KIP = false; malzemeFiyatCiz(); msg($("#mf-msg"), isler.length + " malzeme kaydedildi (" + trd(tarih) + "'den geçerli).", "ok");
+  }, function(e){ b.disabled = false; hataYaz("#mf-msg", e); });
 });
 
 /* ============================================================
@@ -1183,32 +1834,46 @@ function matkapYukle(){
   });
 }
 function matkapCiz(){
-  /* Sürüm 80 · 176: markanın adı, durumu, kullanımı ve fiyatları tek tabloda */
+  /* Sürüm 94 · 251: okuma tablosu; fiyat kutuları "Fiyatları güncelle" kipinde; ad · birleştir · pasif ⋯ altında */
   var caplar = MT.caplar || [], m = MT.markalar || [];
-  var yaz = FIYAT_YAZAR && MT.yazabilir, myaz = YAZAR && MT.marka_yazar, kol = caplar.length + 3 + (myaz ? 1 : 0);
-  $("#mt-ekle-satir").hidden = !myaz;
+  var yaz = FIYAT_YAZAR && MT.yazabilir, myaz = YAZAR && MT.marka_yazar, kol = caplar.length + 4;
+  $("#btn-mt-marka-ac").hidden = !myaz;
+  $("#mt-bant").hidden = !MT_KIP; $("#mt-ust-dug").hidden = MT_KIP;
+  if(!$("#mt-gecerli").value) $("#mt-gecerli").value = bugun();
   var b = benzerMarkalar(m.filter(function(x){ return x.aktif; }).map(function(x){ return x.ad; }));
   $("#mt-benzer").innerHTML = b.length ? '<div class="mt-benzer">⚠ <div><b>Benzer adlı markalar:</b> ' + b.map(function(g){ return g.map(esc).join(" · "); }).join(" ⁄ ") +
-    '. Aynı marka farklı yazıldıysa <b>Birleştir</b> ile tek markada toplayın — geçmiş matkap kayıtları ve alış fiyatları da taşınır.</div></div>' : '';
-  $("#matkap-tablo").innerHTML = m.length ? '<table class="mf mt"><thead><tr><th>Marka</th>' +
-    caplar.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join("") + '<th class="num">Kullanım</th><th>Durum</th>' + (myaz ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    '. Aynı marka farklı yazıldıysa ⋯ › <b>Birleştir</b> ile tek markada toplayın — geçmiş matkap kayıtları ve alış fiyatları da taşınır.</div></div>' : '';
+  var son = function(x){ var t = ""; Object.keys(x.fiyatlar || {}).forEach(function(c){ var g = x.fiyatlar[c].gecerli; if(g > t) t = g; }); return t; };
+  $("#matkap-tablo").innerHTML = m.length ? '<table class="kayit-tablo ek-t mf mt"><thead><tr><th>Marka</th>' +
+    caplar.map(function(c){ return '<th class="num">' + esc(c) + '</th>'; }).join("") + '<th class="num">Kullanım</th><th>Fiyat tarihi</th><th></th></tr></thead><tbody>' +
     m.map(function(x){
-      return '<tr data-id="' + x.id + '"' + (x.aktif ? '' : ' class="pasif"') + '><td><b>' + esc(x.ad) + '</b></td>' +
+      return '<tr data-id="' + x.id + '"' + (x.aktif ? '' : ' class="pasif"') + '><td><b>' + esc(x.ad) + '</b>' + (x.aktif ? '' : ' <span class="pill warn">pasif</span>') + '</td>' +
         caplar.map(function(c){ var f = (x.fiyatlar || {})[c];
-          return '<td><div class="mt-guncel">' + (f ? tl(f.fiyat) + ' <span class="hint">' + trd(f.gecerli) + '</span>' : '<span class="hint">—</span>') + '</div>' +
-            '<input class="mt-f" data-cap="' + esc(c) + '" type="number" step="0.01" min="0" inputmode="decimal" data-para placeholder="yeni"' + (yaz ? '' : ' disabled') + '></td>'; }).join("") +
+          return '<td class="num">' + (MT_KIP ? '<input class="mt-f mf-in" data-cap="' + esc(c) + '" type="number" step="0.01" min="0" inputmode="decimal" data-para placeholder="' + (f ? tl(f.fiyat, 0) : 'yeni') + '"' + (yaz ? '' : ' disabled') + ' aria-label="' + esc(x.ad + " " + c) + '">'
+                                         : (f ? '₺' + tl(f.fiyat, 0) : '<span class="hint">—</span>')) + '</td>'; }).join("") +
         '<td class="num">' + (x.kullanim ? x.kullanim + ' <span class="hint">matkap</span>' : '<span class="hint">kullanılmamış</span>') + '</td>' +
-        '<td>' + (x.aktif ? '<span class="pill">etkin</span>' : '<span class="pill warn">pasif</span>') + '</td>' +
-        (myaz ? '<td style="white-space:nowrap;text-align:right"><button class="btn gh sm" type="button" data-mt="ad">Adını düzelt</button> ' +
+        '<td>' + (son(x) ? trd(son(x)) : '<span class="hint">—</span>') + '</td>' +
+        '<td>' + (myaz && !MT_KIP ? '<button class="btn gh sm" type="button" data-mt="menu" aria-label="İşlemler">⋯</button>' : '') + '</td>' +
+        '</tr>' + (MT_MENU === x.id && !MT_ACIK ? '<tr class="mt-birlestir"><td colspan="' + kol + '"><div class="kutu2"><button class="btn gh sm" type="button" data-mt="ad">Adını düzelt</button> ' +
           '<button class="btn gh sm" type="button" data-mt="birles">Birleştir</button> ' +
           (x.aktif ? (x.kullanim ? '<button class="btn gh sm" type="button" data-mt="pasif">Pasife al</button>' : '<button class="btn gh sm" type="button" data-mt="sil">Sil</button>')
-                   : '<button class="btn gh sm" type="button" data-mt="etkin">Geri al</button>') + '</td>' : '') +
-        '</tr>' + markaSatirEk(x, kol); }).join("") + '</tbody></table>' : '<div class="hint">Matkap markası tanımlanmamış.</div>';
+                   : '<button class="btn gh sm" type="button" data-mt="etkin">Geri al</button>') +
+          ' <button class="btn gh sm" type="button" data-mt="vazgec">Kapat</button></div></td></tr>' : '') + markaSatirEk(x, kol); }).join("") + '</tbody></table>' : '<div class="hint">Matkap markası tanımlanmamış.</div>';
 }
-$("#btn-mt-marka-ekle").addEventListener("click", function(){
-  var ad = $("#mt-yeni-marka").value.trim();
-  if(!ad){ msg($("#mt-msg"), "Marka adını yazın.", "err"); $("#mt-yeni-marka").focus(); return; }
-  markaIstek("matkap_marka_ekle", {p_name:ad}, "“" + ad + "” eklendi.").then(function(){ $("#mt-yeni-marka").value = ""; });
+$("#btn-mt-kip").addEventListener("click", function(){ MT_KIP = true; MT_MENU = null; MT_ACIK = null; $("#mt-gecerli").value = bugun(); matkapCiz(); var i = $("#matkap-tablo .mt-f"); if(i) i.focus(); });
+$("#btn-mt-vazgec").addEventListener("click", function(){ MT_KIP = false; matkapCiz(); msg($("#mt-msg"), ""); });
+$("#btn-mt-marka-ac").addEventListener("click", function(){
+  pencere("Marka ekle", '<div class="ek-alanlar">' + penAlan("mt-yeni-marka", "Marka adı *", '<input id="mt-yeni-marka" placeholder="Wattel Bordo">', true) +
+    '</div><div class="hint">Benzer adlı marka varsa yeni marka açmak yerine onu kullanın. Sahada şef de yeni marka ekleyebilir.</div><div id="mtp-msg"></div>',
+    '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-mt-marka-ekle" type="button">Ekle</button>');
+  $("#btn-mt-marka-ekle").addEventListener("click", function(){
+    var ad = $("#mt-yeni-marka").value.trim();
+    if(!ad){ msg($("#mtp-msg"), "Marka adını yazın.", "err"); $("#mt-yeni-marka").focus(); return; }
+    var benzer = (MT.markalar || []).filter(function(x){ return trk(x.ad) === trk(ad); })[0];
+    if(benzer){ msg($("#mtp-msg"), "“" + esc(benzer.ad) + "” zaten var.", "err"); return; }
+    pencereKapat();
+    markaIstek("matkap_marka_ekle", {p_name:ad}, "“" + ad + "” eklendi.");
+  });
 });
 $("#btn-matkap-kaydet").addEventListener("click", function(){
   var btn = this, isler = [];
@@ -1224,7 +1889,7 @@ $("#btn-matkap-kaydet").addEventListener("click", function(){
   isler.forEach(function(x){ sira = sira.then(function(){ if(hata) return;
     return sb.rpc("matkap_fiyat_kaydet", x).then(function(r){ if(r.error) hata = r.error; else MT = r.data || MT; }); }); });
   sira.then(function(){
-    btn.disabled = false; matkapCiz();
+    btn.disabled = false; if(!hata) MT_KIP = false; matkapCiz();
     if(hata) msg($("#mt-msg"), esc(hata.message), "err");
     else msg($("#mt-msg"), isler.length + " fiyat kaydedildi.", "ok");
   }, function(e){ btn.disabled = false; hataYaz("#mt-msg", e); });
@@ -2379,50 +3044,28 @@ function kaydet(rpc, veri, msgSel, temizle){
    Kayıt silinmez; geçmiş vardiya ve raporlarda kalır. Değişiklikler
    sunucuda kayda geçer (kim, ne zaman, eski → yeni). */
 var DUZEN = null;
+/* Sürüm 94: düzeltme pencerede; pasife alma kartta ve satırda (iki adım). */
 var TUR_BILGI = {
-  personel: {form:"#btn-personel-kaydet", msg:"#personel-msg", tablo:"personnel", liste:function(){ return D.personnel; },
-             ad:function(r){ return r.full_name; }, alanlar:"id, full_name, kind", baslik:"Personel tanımı"},
-  makine:   {form:"#btn-makine-kaydet", msg:"#makine-msg", tablo:"machines", liste:function(){ return D.machines; },
-             ad:function(r){ return r.code; }, alanlar:"id, code, model", baslik:"Makine tanımı"},
-  arac:     {form:"#btn-arac-kaydet", msg:"#arac-msg", tablo:"vehicles", liste:function(){ return D.vehicles; },
-             ad:function(r){ return r.plate; }, alanlar:"id, plate, fuel_class", baslik:"Araç ve ekipman tanımı"},
-  malzeme:  {form:"#btn-malzeme-kaydet", msg:"#malzeme-msg", tablo:"materials", liste:function(){ return D.materials; },
-             ad:function(r){ return r.name; }, alanlar:"id, name, unit", baslik:"Malzeme tanımı"}
+  personel: {msg:"#msg", tablo:"personnel", ad:function(r){ return r.full_name; }, alanlar:"id, full_name, kind"},
+  makine:   {msg:"#msg", tablo:"machines",  ad:function(r){ return r.code; },      alanlar:"id, code, model"},
+  arac:     {msg:"#msg", tablo:"vehicles",  ad:function(r){ return r.plate; },     alanlar:"id, plate, fuel_class"},
+  malzeme:  {msg:"#msg", tablo:"materials", ad:function(r){ return r.name; },      alanlar:"id, name, unit"}
 };
 function islem(tur, id){
   if(!YAZAR) return "";
   return '<span class="kd"><button class="btn gh sm" type="button" data-duzenle="' + tur + '" data-id="' + id + '">Düzenle</button>' +
          '<button class="btn gh sm" type="button" data-pasif="' + tur + '" data-id="' + id + '">Pasife al</button></span>';
 }
-function formKarti(tur){ return $(TUR_BILGI[tur].form).closest(".card"); }
-function duzenBitir(){
-  if(!DUZEN) return;
-  var t = TUR_BILGI[DUZEN.tur], k = formKarti(DUZEN.tur);
-  k.classList.remove("duzenleniyor"); k.querySelector("h3").textContent = t.baslik;
-  $(t.form).textContent = "Kaydet";
-  var v = k.querySelector(".vazgec"); if(v) v.remove();
-  k.querySelectorAll("input:not([type=date]):not([type=file])").forEach(function(i){ if(i.id !== "m-gun" && i.id !== "m-saat") i.value = ""; });
-  DUZEN = null;
-}
+function duzenBitir(){ DUZEN = null; }
 function duzenBasla(tur, id){
-  duzenBitir();
-  var r = (TUR_BILGI[tur].liste() || []).filter(function(x){ return x.id === id; })[0]; if(!r) return;
-  if(tur === "personel"){ $("#pe-ad").value = r.full_name || ""; $("#pe-gorev").value = r.kind || "sondor"; }
-  if(tur === "makine"){ $("#m-kod").value = r.code || ""; $("#m-model").value = r.model || ""; $("#m-seri").value = r.serial_no || "";
-    $("#m-plaka").value = r.plate || ""; $("#m-gun").value = r.maint_days || 10; $("#m-saat").value = r.maint_hours || 250; }
-  if(tur === "arac"){ $("#a-plaka").value = r.plate || ""; $("#a-tur").value = r.fuel_class || $("#a-tur").value; $("#a-proje").value = r.project_id || ""; }
-  if(tur === "malzeme"){ $("#ml-ad").value = r.name || ""; $("#ml-birim").value = r.unit || "adet"; $("#ml-kat").value = r.category || ""; }
-  DUZEN = {tur:tur, id:id};
-  var k = formKarti(tur), b = $(TUR_BILGI[tur].form);
-  k.classList.add("duzenleniyor"); k.querySelector("h3").textContent = "Düzenleniyor: " + TUR_BILGI[tur].ad(r);
-  b.textContent = "Değişikliği kaydet";
-  var v = document.createElement("button"); v.type = "button"; v.className = "btn gh vazgec"; v.textContent = "Vazgeç";
-  v.addEventListener("click", duzenBitir); b.after(v);
-  k.scrollIntoView({block:"start"}); window.scrollBy(0, -80);
-  msg($(TUR_BILGI[tur].msg), "");
+  if(tur === "personel") personelPencere(id);
+  else if(tur === "makine") makinePencere(id);
+  else if(tur === "arac") aracPencere(id);
+  else if(tur === "malzeme") malzemePencere(id);
 }
-function duzenId(tur){ return DUZEN && DUZEN.tur === tur ? DUZEN.id : null; }
+function duzenId(tur){ return null; }
 document.addEventListener("click", function(e){
+  if(!e.target.closest) return;
   var d = e.target.closest("[data-duzenle]");
   if(d){ duzenBasla(d.dataset.duzenle, d.dataset.id); return; }
   var p = e.target.closest("[data-pasif]");
@@ -2435,6 +3078,10 @@ document.addEventListener("click", function(e){
   if(g) durumYaz(g.dataset.geri, g.dataset.id, true, g);
   var ps = e.target.closest("[data-pasifler]");
   if(ps) pasifGoster(ps.dataset.pasifler);
+  if(e.target.closest("#btn-makine-ekle")) makinePencere(null);
+  if(e.target.closest("#btn-arac-ekle")) aracPencere(null);
+  if(e.target.closest("#btn-malzeme-ekle")) malzemePencere(null);
+  if(e.target.closest("[data-izin-ac]")) izinPencere();
 });
 function durumYaz(tur, id, aktif, btn){
   btn.disabled = true;
@@ -2442,7 +3089,7 @@ function durumYaz(tur, id, aktif, btn){
     btn.disabled = false;
     if(r.error){ msg($(TUR_BILGI[tur].msg), esc(r.error.message), "err"); return; }
     msg($(TUR_BILGI[tur].msg), aktif ? "Geri alındı; kayıt yeniden listede." : "Pasife alındı. Kayıt silinmedi; geçmiş raporlarda duruyor, “Pasifleri göster” ile görünür.", "ok");
-    if(DUZEN && DUZEN.id === id) duzenBitir();
+    if(KART && KART.id === id && !aktif) kartKapat();
     yukle().then(function(){ if(tur === "malzeme"){ MF = null; malzemeFiyatYukle(); } var a = $("#pasif-" + tur); if(a && a.dataset.acik) pasifGoster(tur, true); });
   }, function(err){ btn.disabled = false; hataYaz(TUR_BILGI[tur].msg, err); });
 }
@@ -2470,32 +3117,6 @@ function pasifGoster(tur, yenile){
       '</tbody></table>' : '<div class="hint">Pasif kayıt yok.</div>';
   });
 }
-$("#btn-makine-kaydet").addEventListener("click", function(){
-  if(!$("#m-kod").value.trim()){ msg($("#makine-msg"), "Makine kodu zorunlu.", "err"); return; }
-  kaydet("save_machine", {p_code:$("#m-kod").value.trim(), p_model:$("#m-model").value.trim(),
-    p_serial:$("#m-seri").value.trim(), p_plate:$("#m-plaka").value.trim(),
-    p_maint_days:Number($("#m-gun").value)||10, p_maint_hours:Number($("#m-saat").value)||250, p_id:duzenId("makine")},
-    "#makine-msg", ["#m-kod","#m-model","#m-seri","#m-plaka"]).then(function(ok){ if(ok) duzenBitir(); });
-});
-$("#btn-arac-kaydet").addEventListener("click", function(){
-  if(!$("#a-plaka").value.trim()){ msg($("#arac-msg"), "Plaka ya da ad zorunlu.", "err"); return; }
-  kaydet("save_vehicle", {p_plate:$("#a-plaka").value.trim(), p_kind:"arac",
-    p_fuel_class:$("#a-tur").value, p_project:$("#a-proje").value || null, p_id:duzenId("arac")},
-    "#arac-msg", ["#a-plaka"]).then(function(ok){ if(ok) duzenBitir(); });
-});
-$("#btn-personel-kaydet").addEventListener("click", function(){
-  if(!$("#pe-ad").value.trim()){ msg($("#personel-msg"), "Ad soyad zorunlu.", "err"); return; }
-  var id = duzenId("personel");
-  (id ? kaydet("personel_duzenle", {p_id:id, p_ad:$("#pe-ad").value.trim(), p_kind:$("#pe-gorev").value}, "#personel-msg", ["#pe-ad"])
-      : kaydet("add_personnel", {p_name:$("#pe-ad").value.trim(), p_kind:$("#pe-gorev").value}, "#personel-msg", ["#pe-ad"])).then(function(ok){ if(ok) duzenBitir(); });
-});
-$("#btn-malzeme-kaydet").addEventListener("click", function(){
-  if(!$("#ml-ad").value.trim()){ msg($("#malzeme-msg"), "Malzeme adı zorunlu.", "err"); return; }
-  kaydet("save_material", {p_name:$("#ml-ad").value.trim(), p_unit:$("#ml-birim").value,
-    p_category:$("#ml-kat").value.trim() || null, p_id:duzenId("malzeme")}, "#malzeme-msg", ["#ml-ad","#ml-kat"]).then(function(ok){
-      if(!ok) return; duzenBitir(); MF = null; malzemeFiyatYukle(); });
-});
-
 /* ============================================================
    ARAÇ BELGE UYARISI (62. dosya · 1 Kasım)
    ============================================================
@@ -2581,19 +3202,19 @@ var SL_TANIM = {
     not:"Kendi eksiğimizden olmayan beklemenin sebebi. Fiyat listesinde hangi sebebin ücretli olduğu ve sebebe göre bekleme kuralı bu listeden seçilir. Ad düzeltilince eski kayıtlar da yeni adı alır.",
     nerede:["Şefin formu · bekleme","Kayıtlar › Projeler › Fiyatlar · 3 · Bekleme","Hakediş · ücretli bekleme"]},
   birim: {ad:"Malzeme birimleri", g:"Malzeme ve ekipman", birim:"malzeme", ornek:"ton",
-    nerede:["Kadro ve ekipman › Malzeme","Şefin formu · malzeme miktarı"]},
-  mkat: {ad:"Malzeme kategorileri", g:"Malzeme ve ekipman", birim:"malzeme", ornek:"Kimyasal",
+    nerede:["Personel ve ekipman › Malzeme","Şefin formu · malzeme miktarı"]},
+  mkat: {ad:"Malzeme grupları", g:"Malzeme ve ekipman", birim:"malzeme", ornek:"Kimyasal",
     not:"Malzeme tanımında listeden seçilir.",
-    nerede:["Kadro ve ekipman › Malzeme","Analizler › Malzemeler"]},
+    nerede:["Personel ve ekipman › Malzeme","Analizler › Malzemeler"]},
   arac: {ad:"Araç ve ekipman türleri", g:"Malzeme ve ekipman", sabit:1, birim:"araç",
-    nerede:["Kadro ve ekipman › Araç ve ekipman","Yakıt kaydı"],
+    nerede:["Personel ve ekipman › Araç ve ekipman","Yakıt kaydı"],
     kayit:[["kule_destek","Saha ekipmanı (traktör, pompa)"],["pickup","Pikap"],["kamyon","Kamyon"],["servis","Servis"],["bilinmiyor","Bilinmiyor"]]},
   gider: {ad:"Gider kategorileri", g:"Finans", birim:"gider", ornek:"Yemek", grup:1,
     not:"Grup, raporlarda kategorilerin toplandığı başlıktır.",
     nerede:["Muhasebe · gider girişi","Şefin formu · saha gideri","Analizler › Maliyet"]},
   etkinlik: {ad:"Vardiya etkinlik türleri", g:"Sabit", sabit:1, nerede:["Şefin formu · zaman çizelgesi","Hakediş","Analizler"],
     kayit:["Delgi","Muhafaza","Bekleme","Arıza","Nakliye","Takım","Temizlik","Kuyu bitimi","Manevra","Kuyu hazırlık","Bakım","Diğer"]},
-  gorev: {ad:"Personel görevleri", g:"Sabit", sabit:1, nerede:["Kadro ve ekipman › Personel","Vardiya ekibi","Kadro sınırı"],
+  gorev: {ad:"Personel görevleri", g:"Sabit", sabit:1, nerede:["Personel ve ekipman › Personel","Vardiya ekibi","Kadro sınırı"],
     kayit:["Şantiye şefi","Formen","Sondör","Yardımcı","Şoför","Merkez ofis"]},
   cap: {ad:"Çaplar", g:"Sabit", sabit:1, nerede:["Şefin formu · delgi","Fiyat listesi","Matkap"], kayit:["PQ","HQ","NQ","BQ","PW"]}
 };
@@ -2755,17 +3376,8 @@ document.addEventListener("keydown", function(e){
 
 /* Malzeme formu: birim ve kategori listeden (176) */
 function malzemeListeleri(){
-  return Promise.resolve(sb.from("secim_degerleri").select("liste,ad,etkin,sira").order("sira")).then(function(r){
-    var l = (r && r.data) || []; if(!l.length) return;
-    var sec = $("#ml-birim"), deger = sec.value;
-    var birim = l.filter(function(x){ return x.liste === "birim" && x.etkin; }).map(function(x){ return x.ad; });
-    if(deger && birim.indexOf(deger) < 0) birim.push(deger);
-    sec.innerHTML = birim.map(function(b){ return '<option>' + esc(b) + '</option>'; }).join("");
-    if(deger) sec.value = deger;
-    var dl = $("#ml-kat-liste");
-    if(!dl){ dl = document.createElement("datalist"); dl.id = "ml-kat-liste"; document.body.appendChild(dl); $("#ml-kat").setAttribute("list", "ml-kat-liste"); }
-    dl.innerHTML = l.filter(function(x){ return x.liste === "mkat" && x.etkin; }).map(function(x){ return '<option value="' + esc(x.ad) + '">'; }).join("");
-  });
+  /* Sürüm 94: malzeme formu pencerede; seçim listesi değişince pencerenin birim ve grup listeleri yenilenir */
+  return slDegYukle();
 }
 
 /* ============================================================
@@ -2797,15 +3409,16 @@ function markaIstek(ad, p, not){
   msg($("#mt-msg"), "Kaydediliyor…");
   return sb.rpc(ad, p).then(function(r){
     if(r.error){ msg($("#mt-msg"), esc(r.error.message), "err"); return; }
-    MT_ACIK = null;
+    MT_ACIK = null; MT_MENU = null;
     return matkapYukle().then(function(){ msg($("#mt-msg"), typeof not === "function" ? not(r.data) : not, "ok"); });
   });
 }
 document.addEventListener("click", function(e){
   var b = e.target.closest && e.target.closest("#matkap-tablo [data-mt], #mt-benzer [data-mt]"); if(!b) return;
-  var tr = b.closest("tr[data-id]"), id = tr ? tr.dataset.id : (MT_ACIK && MT_ACIK.id), is = b.dataset.mt;
-  if(is === "ad" || is === "birles"){ MT_ACIK = {id:id, tur:is}; matkapCiz(); var i = $("#mt-yeni-ad"); if(i){ i.focus(); i.select(); } return; }
-  if(is === "vazgec"){ MT_ACIK = null; matkapCiz(); return; }
+  var tr = b.closest("tr[data-id]"), id = tr ? tr.dataset.id : (MT_ACIK && MT_ACIK.id) || MT_MENU, is = b.dataset.mt;   /* ⋯ menüsü satırının kimliği yok */
+  if(is === "menu"){ MT_MENU = MT_MENU === id ? null : id; MT_ACIK = null; matkapCiz(); return; }
+  if(is === "ad" || is === "birles"){ MT_ACIK = {id:id, tur:is}; MT_MENU = null; matkapCiz(); var i = $("#mt-yeni-ad"); if(i){ i.focus(); i.select(); } return; }
+  if(is === "vazgec"){ MT_ACIK = null; MT_MENU = null; matkapCiz(); return; }
   if(is === "ad-kaydet"){
     var ad = $("#mt-yeni-ad").value.trim(); if(!ad){ msg($("#mt-msg"), "Marka adı boş olamaz.", "err"); return; }
     markaIstek("matkap_marka_guncelle", {p_id:id, p_name:ad}, function(x){ return "Ad düzeltildi" + (x && x.matkap ? "; " + x.matkap + " matkap kaydı da taşındı." : "."); }); return;

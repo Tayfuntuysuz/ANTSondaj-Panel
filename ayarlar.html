@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -253,7 +253,7 @@
           <label class="anahtar2"><input type="checkbox" id="sh-yeter"><span></span></label></div>
         <div id="sh-msg"></div>
         <h4 class="kr-h">Kule tabletleri</h4>
-        <div class="alt" style="margin-top:0">Her kuleye bir tablet. <b>Kurmak için</b> tablette uygulamayı açın, giriş ekranında <b>Kule tableti kur</b>'a dokunun; siz ya da şantiye şefi kendi hesabınızla onaylayıp kuleyi seçersiniz. Parola yazılmaz, kimseye gösterilmez. Tablet kulenin bulunduğu şantiyede çalışır; kule başka şantiyeye taşınınca (Kadro ve ekipman › Makineler › Taşı) tablet de geçer. Sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
+        <div class="alt" style="margin-top:0">Her kuleye bir tablet. <b>Kurmak için</b> tablette uygulamayı açın, giriş ekranında <b>Kule tableti kur</b>'a dokunun; siz ya da şantiye şefi kendi hesabınızla onaylayıp kuleyi seçersiniz. Parola yazılmaz, kimseye gösterilmez. Tablet kulenin bulunduğu şantiyede çalışır; kule başka şantiyeye taşınınca (Personel ve ekipman › Makineler › kule kartı › Taşı) tablet de geçer. Sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
         <div class="scroll"><table class="tb" id="sh-tablet"></table></div>
         <div id="sh-yeni"></div>
         <div id="sh-t-msg"></div>
@@ -301,6 +301,13 @@
                 <label><input type="radio" name="pr-odeme" value="ayri"> Ayrı</label></span></div>
             <div><span id="pr-msg"></span></div>
           </section>
+
+      <!-- Sürüm 94 · 179: izin düzenleri (yönetimi Personel sekmesinde) -->
+      <section class="ay-kart" id="izin" data-g="akis" hidden>
+        <h2>İzin düzenleri</h2>
+        <div class="alt">Haftalık, rotasyon (21 / 7 gibi), kıdeme göre yıllık ya da yılda sabit gün. Her göreve bir düzen seçilir; kişide istisna kişi kartından yapılır. Kullanılan izin, puantajdaki izin günlerinden gelir.</div>
+        <a class="btn gh sm" href="yonetim.html?bolum=sirket&amp;sekme=personel&amp;izin=1" style="text-decoration:none">İzin düzenlerini aç</a>
+      </section>
 
       <!-- Sürüm 92 · 244: Seçim listeleri Ayarlar'dan açılır -->
       <section class="ay-kart" id="secim" data-g="akis" hidden>
@@ -365,8 +372,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=93"></script>
-<script src="hakedis-sablon.js?v=93"></script>
+<script src="app-shell.js?v=94"></script>
+<script src="hakedis-sablon.js?v=94"></script>
 <script>
 (function(){
 "use strict";

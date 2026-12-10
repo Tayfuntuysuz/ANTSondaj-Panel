@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=93">
+<link rel="stylesheet" href="app.css?v=94">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -445,6 +445,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .on-t2 td{text-align:start;white-space:normal;padding:9px 10px;border-top:1px solid var(--line-soft);vertical-align:middle}
 .on-t2 .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .on-t2 tr.on-gn td{font-weight:600;font-size:12.5px;color:var(--ink-2);padding:10px 10px 6px;border-top:1px solid var(--line)}
+/* Sürüm 94: gün başlığı kaydırırken üst çubuğun altında kalır; hangi günün vardiyası olduğu hep görünür */
+.on-t2 tr.on-gn td{position:sticky;top:var(--isv-ust, 64px);z-index:2;background:var(--card);box-shadow:0 1px 0 var(--line)}
+#onay-out.scroll,#yz-out.scroll{overflow:visible}   /* kaydırma kabı sticky'yi bozuyordu; tablo zaten sığıyor */
+@media (max-width:760px){.on-t2 tr.on-gn{position:sticky;top:var(--isv-ust, 56px);z-index:2;background:var(--card);box-shadow:0 1px 0 var(--line)}.on-t2 tr.on-gn td{position:static;box-shadow:none}}
 .on-t2 tr.on-gn td span{color:var(--ink-3);font-weight:400;margin-inline-start:6px}
 .on-t2 tr.on-gn .lnk{margin-inline-start:8px;font-size:12px}
 .on-t2 tr.on-v td:nth-child(-n+4){white-space:nowrap}
@@ -595,8 +599,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=93"></script>
-<script src="kart-duzenle.js?v=93"></script>
+<script src="app-shell.js?v=94"></script>
+<script src="kart-duzenle.js?v=94"></script>
 <script>
 (function(){
 "use strict";
@@ -1194,7 +1198,11 @@ function kartGetir(gun, id, kutu){
   });
 }
 
+/* Sürüm 94: sabit gün başlığı üst çubuğun hemen altında dursun (yüksekliği ekrana göre değişiyor) */
+function ustOlc(){ var t=document.querySelector(".sp-top"); document.documentElement.style.setProperty("--isv-ust", (t ? Math.round(t.getBoundingClientRect().height) : 0)+"px"); }
+window.addEventListener("resize", ustOlc);
 function boot(){
+  ustOlc(); setTimeout(ustOlc, 400);
   var d=new Date(); d.setDate(d.getDate()-1);
   $("#g-date").value=iso(d); $("#rp-gun").value=iso(d);
   var first=new Date(); first.setDate(1);
