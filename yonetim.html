@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94">
+<link rel="stylesheet" href="app.css?v=94.1">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -360,6 +360,27 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 .ek-pen-alt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .ek-alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .ek-alanlar .genis{grid-column:1 / -1}
+/* 94.1 · İzin düzenleri penceresi */
+.ek-pen.ek-pen-genis{width:min(920px,100%)}
+.iz-tablo{width:100%}.iz-tablo td{white-space:normal;vertical-align:top}.iz-tablo td:last-child{white-space:nowrap}
+.iz-tablo .iz-tel{display:none;font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.iz-form{display:block}.iz-form > * + *{margin-top:8px}
+.iz-form .iz-sat{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:0 0 auto;align-content:flex-start}
+.iz-form .iz-sat > span:not(.iz-bos){display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.iz-form #izf-ad{flex:1 1 240px;max-width:none}.iz-form #izf-tur{flex:0 1 230px;max-width:none}
+.iz-form #izf-yt{flex:1 1 200px;min-width:180px;max-width:none}.iz-form .iz-bos{flex:1}
+.iz-form .hint{margin:0}
+.iz-tablo td:last-child{width:1%}.iz-tablo tr.mt-birlestir td{white-space:normal;width:auto}.iz-tablo .kd{display:inline-flex;gap:6px;flex-wrap:nowrap}.iz-form [hidden]{display:none!important}
+.iz-tablo .iz-form,.iz-form input,.iz-form select{text-align:left}
+.iz-form .iz-sat > span[data-izt]{flex:1 1 300px;flex-wrap:nowrap}
+@media (max-width:640px){
+  .iz-tablo thead{display:none}
+  .iz-tablo,.iz-tablo tbody,.iz-tablo tr,.iz-tablo td{display:block;width:100%}
+  .iz-tablo td:last-child{width:100%;text-align:right;padding-top:0}
+  .iz-tablo .iz-gen{display:none}.iz-tablo .iz-tel{display:block}
+  .iz-form .iz-sat > span[data-izt]{flex-wrap:wrap}
+  .iz-form #izf-ad,.iz-form #izf-tur,.iz-form #izf-yt{flex:1 1 100%;min-width:0}
+  .iz-form .iz-bos{display:none}}
 .iz-gorev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
 .iz-gorev .field span{font-size:12px;color:var(--ink-3)}
 .mf-in{width:110px;text-align:right}
@@ -652,8 +673,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94"></script>
-<script src="isveren-ayar.js?v=94"></script>
+<script src="app-shell.js?v=94.1"></script>
+<script src="isveren-ayar.js?v=94.1"></script>
 <script>
 (function(){
 "use strict";
@@ -1301,7 +1322,7 @@ function izinYukle(){
 var IZ_AC = null;   /* düzenlenen düzen: id ya da "yeni" */
 function izinPencere(){
   return izinYukle().then(function(){
-    pencere("İzin düzenleri", '<div id="iz-govde"></div>', '<button class="btn gh" type="button" data-pen-kapat>Kapat</button>');
+    pencere("İzin düzenleri", '<div id="iz-govde"></div>', '<button class="btn gh" type="button" data-pen-kapat>Kapat</button>', "ek-pen-genis");
     izinCiz();
   });
 }
@@ -1310,9 +1331,11 @@ function izinCiz(){
   if(IZ.hata){ g.innerHTML = '<div class="msg err">' + esc(IZ.hata) + '</div>'; return; }
   var yaz = IZ.yazabilir, ds = IZ.duzenler || [];
   var h = '<p class="hint" style="margin:0 0 10px">Her göreve bir düzen seçilir; kişide istisna kişi kartından yapılır. Kullanılan izin, şefin puantaja girdiği “izin” günlerinden gelir.</p>' +
-    '<table class="kayit-tablo"><thead><tr><th>Düzen</th><th>Kural</th><th class="num">Kişide</th><th></th></tr></thead><tbody>' +
+    '<table class="kayit-tablo iz-tablo"><thead><tr><th>Düzen</th><th class="iz-gen">Kural</th><th class="iz-gen">Kullanan</th><th></th></tr></thead><tbody>' +
     ds.map(function(d){
-      return '<tr><td><b>' + esc(d.ad) + '</b>' + (d.aktif ? '' : ' <span class="pill">pasif</span>') + '</td><td>' + esc(d.aciklama || "") + '</td><td class="num">' + (d.kisi || 0) + '</td>' +
+      var kul = izinKullanan(d);
+      return '<tr><td><b>' + esc(d.ad) + '</b>' + (d.aktif ? '' : ' <span class="pill">pasif</span>') +
+        '<div class="iz-tel">' + esc(d.aciklama || "") + '<br>' + kul + '</div></td><td class="iz-gen">' + esc(d.aciklama || "") + '</td><td class="iz-gen">' + kul + '</td>' +
         '<td>' + (yaz ? '<span class="kd"><button class="btn gh sm" type="button" data-izd="' + d.id + '">Düzenle</button>' +
           (d.kisi || (d.gorev || []).length ? '' : '<button class="btn gh sm" type="button" data-izd-sil="' + d.id + '">Kaldır</button>') + '</span>' : '') + '</td></tr>' +
         (IZ_AC === d.id ? '<tr class="mt-birlestir"><td colspan="4">' + izinForm(d) + '</td></tr>' : ''); }).join("") + '</tbody></table>';
@@ -1325,15 +1348,23 @@ function izinCiz(){
   g.innerHTML = h;
   izinTurAyar();
 }
+/* 94.1 · "Kullanan": bu düzeni varsayılan seçen görevler + kişi kartında istisna olarak seçilen kişi sayısı */
+function izinKullanan(d){
+  var g = (d.gorev || []).map(function(x){ return GOREV_AD[x] || x; }), k = d.kisi || 0;
+  var p = [];
+  if(g.length) p.push(esc(g.join(", ")));
+  if(k) p.push(k + " kişi (istisna)");
+  return p.length ? p.join(" · ") : '<span class="hint">Kullanan yok</span>';
+}
 function izinForm(d){
   var tab = (d.yillik_tablo || [{yil:1, gun:14}, {yil:5, gun:20}, {yil:15, gun:26}]).map(function(x){ return x.yil + "=" + x.gun; }).join(" · ");
-  return '<div class="pk-form iz-form"><input id="izf-ad" placeholder="Ad (ör. Rotasyon 14 / 7)" value="' + esc(d.ad || "") + '" aria-label="Düzen adı">' +
-    '<select id="izf-tur" aria-label="Tür">' + Object.keys(IZIN_TUR).map(function(t){ return '<option value="' + t + '"' + (d.tur === t ? ' selected' : '') + '>' + IZIN_TUR[t] + '</option>'; }).join("") + '</select>' +
+  return '<div class="pk-form iz-form"><div class="iz-sat"><input id="izf-ad" placeholder="Ad (ör. Rotasyon 14 / 7)" value="' + esc(d.ad || "") + '" aria-label="Düzen adı">' +
+    '<select id="izf-tur" aria-label="Tür">' + Object.keys(IZIN_TUR).map(function(t){ return '<option value="' + t + '"' + (d.tur === t ? ' selected' : '') + '>' + IZIN_TUR[t] + '</option>'; }).join("") + '</select></div><div class="iz-sat">' +
     '<span data-izt="haftalik">Haftada <input id="izf-hi" type="number" min="1" max="3" value="' + esc(d.tur === "haftalik" ? d.izin_gun : 1) + '" style="width:64px"> gün izin</span>' +
     '<span data-izt="rotasyon"><input id="izf-rc" type="number" min="1" max="90" value="' + esc(d.tur === "rotasyon" ? d.calis_gun : 21) + '" style="width:64px"> gün çalış · <input id="izf-ri" type="number" min="1" max="60" value="' + esc(d.tur === "rotasyon" ? d.izin_gun : 7) + '" style="width:64px"> gün izin</span>' +
-    '<span data-izt="yillik">Kıdem yılı = gün: <input id="izf-yt" value="' + esc(tab) + '" style="min-width:200px" aria-label="Kıdem tablosu"></span>' +
+    '<span data-izt="yillik">Kıdem yılı = gün: <input id="izf-yt" value="' + esc(tab) + '" aria-label="Kıdem tablosu"></span>' +
     '<span data-izt="elle">Yılda <input id="izf-yg" type="number" min="0" max="90" value="' + esc(d.tur === "elle" ? d.yillik_gun : 14) + '" style="width:64px"> gün</span>' +
-    '<button class="btn sm" type="button" data-izf-kaydet="' + esc(d.id || "") + '">Kaydet</button><button class="btn gh sm" type="button" data-izd="">Vazgeç</button>' +
+    '<span class="iz-bos"></span><button class="btn sm" type="button" data-izf-kaydet="' + esc(d.id || "") + '">Kaydet</button><button class="btn gh sm" type="button" data-izd="">Vazgeç</button></div>' +
     '<div class="hint" data-izt="yillik">Örnek: 1=14 · 5=20 · 15=26 (İş Kanunu 53. madde). Hak, işe giriş yıl dönümünde yenilenir.</div>' +
     '<div class="hint" data-izt="rotasyon haftalik">Hak çalışılan günlerden birikir: her çalışılan gün için izin ÷ çalışma kadar.</div></div>';
 }
@@ -1371,10 +1402,10 @@ function izIstek(rpc, p, not){
 }
 
 /* ---------------- PENCERE ---------------- */
-function pencere(baslik, govde, alt){
+function pencere(baslik, govde, alt, sinif){
   pencereKapat();
   var o = document.createElement("div"); o.className = "ek-ortu"; o.id = "ek-pencere";
-  o.innerHTML = '<div class="ek-pen" role="dialog" aria-modal="true" aria-label="' + esc(baslik) + '"><div class="ek-pen-bas"><b>' + esc(baslik) + '</b>' +
+  o.innerHTML = '<div class="ek-pen' + (sinif ? ' ' + sinif : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(baslik) + '"><div class="ek-pen-bas"><b>' + esc(baslik) + '</b>' +
     '<button class="pk-x" type="button" data-pen-kapat aria-label="Kapat">✕</button></div>' + govde + '<div class="ek-pen-alt">' + alt + '</div></div>';
   document.body.appendChild(o);
   var i = o.querySelector("input:not([type=hidden]), select"); if(i) i.focus();
