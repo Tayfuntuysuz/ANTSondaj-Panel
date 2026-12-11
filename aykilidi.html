@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94.2">
+<link rel="stylesheet" href="app.css?v=94.3">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -270,9 +270,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94.2"></script>
-<script src="kart.js?v=94.2"></script>
-<script src="kart-duzenle.js?v=94.2"></script>
+<script src="app-shell.js?v=94.3"></script>
+<script src="kart.js?v=94.3"></script>
+<script src="kart-duzenle.js?v=94.3"></script>
 <script>
 (function(){
 "use strict";
@@ -327,7 +327,8 @@ var DT = null,        // {pid, ay, d, s, a, bitti}
     PR = null,        // prim_ay
     PUE = null,       // puantajı işlenen kişi
     PRD = null,       // primi düzeltilen kişi ("+" = elle ekle)
-    ISTEK = null;     // işverenden onay isteme sonucu
+    ISTEK = null,     // işverenden onay isteme sonucu
+    AYONAY = false;   // 94.3 · "Bu şantiyenin ayını onayla" onay sorusu açık
 
 SP.boot({sayfa:"aykilidi", baslik:"Ay sonu kapanışı", hazir:function(){ sb = SP.sb; YAZ = SP.girebilir(); boot(); }});
 
@@ -598,6 +599,13 @@ function govde(k){
     var v = OB.vardiyalar || [], grup = {}, sira = [];
     v.forEach(function(x){ if(!grup[x.gun]){ grup[x.gun] = []; sira.push(x.gun); } grup[x.gun].push(x); });
     h = '<p class="kl-not">Gün gün, en eski üstte. Satıra basınca vardiya kartı burada açılır; yanlış varsa ✎ ile burada düzeltilir.</p>';
+    /* 94.3 · 264: ayın bütün günlerini tek seferde onaylama — önce sayılar gösterilir, onay istenir */
+    if(YAZ){ var ayMt = v.reduce(function(t, x){ return t + Number(x.metre || 0); }, 0);
+      h += '<div class="kl-duz kl-ayonay"><div class="a"><b>' + s.onay.n + ' vardiya' + (OB.kesildi ? '' : ' · ' + tl(ayMt) + ' m') + ' · ' + sira.length + (OB.kesildi ? '+' : '') + ' gün onay bekliyor</b>' +
+        '<small>Gün gün de onaylayabilirsiniz. Tablette yazılmakta olan ya da sondöre geri gönderilmiş vardiyalar onaylanmaz.</small></div>' +
+        (AYONAY ? '<div class="s"><b>' + esc(DT.s.ad || "") + ' · ' + ayAdi(DT.ay) + ': ' + s.onay.n + ' vardiya onaylanıp işverene açılsın mı?</b> ' +
+            '<button class="btn sm" type="button" data-ay-onay="evet">Evet, onayla</button> <button class="btn gh sm" type="button" data-ay-onay="vazgec">Vazgeç</button></div>'
+          : '<button class="btn sm" type="button" data-ay-onay="sor">Bu şantiyenin ayını onayla</button>') + '</div>'; }
     sira.forEach(function(g){ var l = grup[g], top = l.reduce(function(t, x){ return t + Number(x.metre || 0); }, 0), bk = l[0].bekleme;
       h += '<div class="kl-gun" data-gun="' + g + '"><div class="kl-gbas' + (bk > 3 ? ' eski' : '') + '"><div><b>' + trdG(g) + '</b><small>' + l.length + ' vardiya · ' + tl(top) + ' m · ' +
         (bk > 0 ? bk + ' gündür bekliyor' : 'bugün') + '</small></div>' +
@@ -702,6 +710,9 @@ function cubukCiz(){
   else if(d === "sur") h = dr("Ay sürüyor — " + DT.d.kalan_gun + " gün kaldı", "Kapatma ay bitince." + (s.engel ? " " + esc(engeller) + "; şimdiden çözülebilir." : "")) +
     (YAZ && SEBEP !== "kapat" ? '<button class="lnk" type="button" data-cb="engelle">Yine de kapat</button>' : '') +
     (SEBEP === "kapat" ? sebepForm("kapat", "Ay bitmeden neden kapatıyorsunuz (iz kaydına yazılır)", "Şantiye bu ay tamamlandı", ayAd + " ayını şimdi kapat", true) : '');
+  /* 94.3 · 264: kapatmadan önce sorulur (listedeki "Kapat" gibi) */
+  else if(SEBEP === "sor") h = dr(ayAd + " · " + esc(s.ad || "") + " kapatılsın mı?", "Şef artık bu ayı değiştiremez; yönetici düzeltebilir." + (s.uyari ? " " + s.uyari + " uyarı iz kaydına yazılır." : "")) +
+    '<button class="btn" type="button" data-cb="evet-kapat">Evet, kapat</button><button class="btn gh" type="button" data-cb="vazgec">Vazgeç</button>';
   else if(d === "uyari") h = dr("Hazır · " + s.uyari + " uyarıyla", "Uyarılar kapatmayı engellemez; iz kaydına yazılır.") + (YAZ ? '<button class="btn" type="button" data-cb="kapat">' + ayAd + ' ayını kapat</button>' : '');
   else if(d === "hazir") h = dr("Hazır", "Bütün kontroller tamam.") + (YAZ ? '<button class="btn" type="button" data-cb="kapat">' + ayAd + ' ayını kapat</button>' : '');
   else h = dr("Bu ayda çalışma yok", "Kapatmak gerekmez; isterseniz kapatabilirsiniz.") + (YAZ ? '<button class="btn gh" type="button" data-cb="kapat">' + ayAd + ' ayını kapat</button>' : '');
@@ -813,7 +824,7 @@ function primIcerik(){
   var ust = PR.kesin ? '<span class="kl-et kesin">✓ Kesinleşti · ay kapalı</span>' : PR.kilit ? '<span class="kl-et">ay kapalı</span>' : '<span class="kl-et">ay açık · düzeltilebilir</span>';
   h += '<div class="kl-oz" id="kl-pr-oz">' + kutuOz("Toplam prim", tl(PR.toplam, 0) + ' TL', l.length + ' kişi') +
     kutuOz("Ödeme", PR.odeme === "ayri" ? 'Ayrı ödenir' : 'Maaşla ödenir', PR.odeme === "ayri" ? 'prim listesi Puantaj ve maaş\'ta' : 'Ödenecek\'e eklenir') +
-    (sk ? kutuOz("Prim tablosu", trd(sk.gecerli) + "'den", (sk.kademeler || []).length + ' kademe · gün paydası ' + (sk.gun_payda === "sabit_30" ? "30" : "ayın günü")) : '') + '</div>';
+    (sk ? kutuOz("Prim tablosu", trd(sk.gecerli) + " tarihinden", (sk.kademeler || []).length + ' kademe · gün paydası ' + (sk.gun_payda === "sabit_30" ? "30" : "ayın günü")) : '') + '</div>';
   h += '<div class="kl-kutu"><h4>Kişi kişi prim ' + ust + '<span class="bos"></span>' +
     (yaz && PRD !== "+" ? '<button class="btn gh sm" type="button" data-prd="+">+ Elle prim ekle</button>' : '') +
     '<a class="btn gh sm" href="yonetim.html?prim=' + DT.pid + '">Prim tablosu →</a></h4>' +
@@ -970,6 +981,16 @@ document.addEventListener("click", function(e){
   /* kontrol listesi */
   if((b = t.closest("[data-kl]"))){ var k = b.dataset.kl; if(ACIK[k]) delete ACIK[k]; else ACIK[k] = 1; detayCiz(); if(k === "onay" && ACIK.onay && DT.s.onay.n && !kapaliMi()) onayYukle(); return; }
   if((b = t.closest("[data-kart]"))){ kartAc(b); return; }
+  if((b = t.closest("[data-ay-onay]"))){ var ne = b.dataset.ayOnay;
+    if(ne === "sor"){ AYONAY = true; detayCiz(); return; }
+    if(ne === "vazgec"){ AYONAY = false; detayCiz(); return; }
+    b.disabled = true; b.textContent = "Onaylanıyor…";
+    sb.rpc("ay_onayla", {p_project:DT.pid, p_ay:DT.ay}).then(function(r){
+      AYONAY = false;
+      if(r.error){ b.disabled = false; bildirim(temiz(r.error.message)); detayCiz(); return; }
+      var x = r.data || {};
+      bildirim(ayAdi(DT.ay) + ": " + (x.vardiya || 0) + " vardiya onaylandı (" + (x.gun || 0) + " gün)." + (x.kalan ? " " + x.kalan + " vardiya şefte ya da sondörde bekliyor." : ""));
+      yenile(); }); return; }
   if((b = t.closest("[data-gun-onay]"))){ b.disabled = true;
     sb.rpc("gun_onayla", {p_project:DT.pid, p_gun:b.dataset.gunOnay, p_ac:true}).then(function(r){
       if(r.error){ b.disabled = false; bildirim(r.error.message); return; }
@@ -988,7 +1009,8 @@ document.addEventListener("click", function(e){
       ARIZA = null; bildirim("Arıza giderildi olarak kapatıldı."); yenile(); }); return; }
   /* kapatma çubuğu */
   if((b = t.closest("[data-cb]"))){ var c = b.dataset.cb, sv;
-    if(c === "kapat"){ kapat(null, b); return; }
+    if(c === "kapat"){ SEBEP = "sor"; cubukCiz(); return; }
+    if(c === "evet-kapat"){ kapat(null, b); return; }
     if(c === "engelle"){ SEBEP = "kapat"; cubukCiz(); $("#kl-sebep").focus(); return; }
     if(c === "ac"){ SEBEP = "ac"; cubukCiz(); $("#kl-sebep").focus(); return; }
     if(c === "vazgec"){ SEBEP = null; cubukCiz(); return; }

@@ -2499,8 +2499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=94.2"></script>
-<script src="kart-duzenle.js?v=94.2"></script>
+<script src="kart.js?v=94.3"></script>
+<script src="kart-duzenle.js?v=94.3"></script>
 <script>
 (function(){
 "use strict";
@@ -9716,7 +9716,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "94.2";
+var SURUM = "94.3";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10090,16 +10090,18 @@ function skListeAc(){ spAc("Kontrol bekleyen vardiyalar", ""); $("#sp-panel").da
    vardiyanın başı (makine bütün vardiya çalıştıysa arıza ondan önce bitmiştir). */
 function skArizaKutusu(x){
   if(!(Number(x.ariza) > 0 && Number(x.metre) > 0)) return "";
-  var f = (ACIK_ARIZA || []).filter(function(a){ return a.makine === x.kule; })[0];
+  /* 94.3 · aynı kulede birden çok açık arıza olabilir: hepsi listelenir, hepsi aynı saatle kapanır */
+  var fs = (ACIK_ARIZA || []).filter(function(a){ return a.makine === x.kule; });
   var sl = slotBilgi(x.proje, x.slot), bas = x.gun + "T" + String((sl && sl.starts) || "08:00").slice(0, 5);
   var h = '<div class="msg warn" style="margin-top:8px">⚠ Bu vardiyada <b>' + tl(x.metre) + ' m delgi</b> ve <b>' + sureYaz(x.ariza) + ' arıza</b> birlikte görünüyor. ';
-  if(!f) return h + 'Kulenin arıza kaydının bitiş saati bu vardiyadan sonra olabilir; Makine › Açık arızalar\'a ya da yöneticiye bakın.</div>';
-  return h + esc(x.kule) + ' kulesinde açık arıza kayıtlı: ' + esc(f.tip) + (f.aciklama ? ' · ' + esc(f.aciklama) : '') +
-    ', başlangıç ' + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)) + '.</div>' +
+  if(!fs.length) return h + 'Kulenin arıza kaydının bitiş saati bu vardiyadan sonra olabilir; Makine › Açık arızalar\'a ya da yöneticiye bakın.</div>';
+  return h + esc(x.kule) + ' kulesinde ' + (fs.length > 1 ? fs.length + ' açık arıza' : 'açık arıza') + ' kayıtlı: ' +
+    fs.map(function(f){ return esc(f.tip) + (f.aciklama ? ' · ' + esc(f.aciklama) : '') + ', başlangıç ' + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)); }).join('; ') + '.</div>' +
     '<div class="sk-ar" style="margin-top:6px"><label class="hint" for="sk-ar-' + esc(x.id) + '">Makine ne zaman çalışmaya başladı?</label>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">' +
     '<input type="datetime-local" id="sk-ar-' + esc(x.id) + '" value="' + esc(bas) + '" style="max-width:240px">' +
-    '<button type="button" class="btn ghost" data-sk="ariza-kapat" data-id="' + esc(x.id) + '" data-fault="' + esc(f.id) + '">Arızayı kapat</button></div></div>';
+    '<button type="button" class="btn ghost" data-sk="ariza-kapat" data-id="' + esc(x.id) + '" data-fault="' + fs.map(function(f){ return esc(f.id); }).join(",") + '">' +
+      (fs.length > 1 ? 'Arızaları kapat' : 'Arızayı kapat') + '</button></div></div>';
 }
 function skListeCiz(){
   var l = (SK && SK.liste) || [], yeter = SK && SK.ayar && SK.ayar.sef_onayi_yeter;
@@ -10132,7 +10134,13 @@ function skIslem(b){
     var z = document.getElementById("sk-ar-" + id);
     if(!z || !z.value){ msg(m, "Makinenin çalışmaya başladığı tarihi ve saati yazın.", "err"); return; }
     b.disabled = true;
-    arizaDurum(b.dataset.fault, "giderildi", z.value + ":00", m).then(function(ok){ if(!ok) b.disabled = false; });
+    /* 94.3: birden çok arıza sırayla kapanır; yazılan saatten SONRA başlamış arıza kapanmaz */
+    var an = z.value + ":00", idler = b.dataset.fault.split(",").filter(function(fid){
+      var f = (ACIK_ARIZA || []).filter(function(a){ return a.id === fid; })[0];
+      return !f || String(f.baslangic || "").slice(0, 16) <= z.value; });
+    if(!idler.length){ b.disabled = false; msg(m, "Yazdığınız saatte arıza henüz başlamamış; saati kontrol edin.", "err"); return; }
+    idler.reduce(function(p, fid){ return p.then(function(ok){ return ok === false ? false : arizaDurum(fid, "giderildi", an, m); }); }, Promise.resolve(true))
+      .then(function(ok){ if(!ok) b.disabled = false; });
     return;
   }
   var not = null;

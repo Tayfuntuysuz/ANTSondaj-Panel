@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "94.2";
+var SURUM = "94.3";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -181,7 +181,7 @@ var SAYFALAR = [
      (muhasebe.html?bolum=arac eski adresi araç sekmesine gider). */
   {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Tanımlar",
                  cift:"proje", bas:1, sekme:"Projeler"},
-  {k:"sozlesme", yetki:"muhasebe", d:"muhasebe.html?bolum=sozlesme", ad:"Sözleşmeler", i:"ofis", g:"Tanımlar",
+  {k:"sozlesme", yetki:"muhasebe", d:"muhasebe.html?bolum=sozlesme", ad:"Projeler", i:"ofis", g:"Tanımlar",
                  modul:"finans", cift:"proje", sekme:"Sözleşmeler"},
   {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Personel ve ekipman", i:"ofis", g:"Tanımlar",
                  cift:"kadro", bas:1, sekme:"Personel ve ekipman"},
