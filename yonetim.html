@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94.3">
+<link rel="stylesheet" href="app.css?v=94.4">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -673,8 +673,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94.3"></script>
-<script src="isveren-ayar.js?v=94.3"></script>
+<script src="app-shell.js?v=94.4"></script>
+<script src="isveren-ayar.js?v=94.4"></script>
 <script>
 (function(){
 "use strict";
@@ -984,6 +984,7 @@ document.addEventListener("click", function(e){
    (boşta: yolda / depoda / bakımda, isteğe bağlı). Arada kimse bir
    şey girmez; kulenin tableti şantiyesiyle birlikte değişir.
    ============================================================ */
+var TS_EKIP = {}, TS_SATIR = null;   /* 94.4 · 266: taşı formunda kulenin ekibi */
 var KONUM = null, TASI_AC = null, BOSTA_AD = {yolda:"Yolda", depoda:"Depoda", bakimda:"Bakımda"};
 function konumYukle(){
   return Promise.resolve(sb.rpc("kule_konumlari")).then(function(r){
@@ -1007,6 +1008,7 @@ function konumHucre(r){
       '<input type="date" id="ts-tarih" value="' + bugun() + '" max="' + bugun() + '" aria-label="Tarih">' +
       '<select id="ts-sebep" aria-label="Sebep (isteğe bağlı)"><option value="">Sebep (isteğe bağlı)</option><option value="yolda">Yolda</option><option value="depoda">Depoda</option><option value="bakimda">Bakımda</option></select>' +
       '<input id="ts-not" placeholder="Not (isteğe bağlı)" aria-label="Taşıma notu">' +
+      tsEkipCiz(r) +
       '<button class="btn sm" type="button" data-ts-kaydet="' + r.id + '">Kaydet</button>' +
       '<button class="btn gh sm" type="button" data-ts-vazgec>Vazgeç</button>' +
       '<div class="hint ts-ipucu">' + (r.project_id ? 'Tarih: kulenin şantiyeden ayrıldığı gün ya da yeni şantiyeye vardığı gün. ' : 'Tarih: kulenin şantiyeye vardığı gün. ') +
@@ -1017,26 +1019,56 @@ function konumHucre(r){
       return trd(x.tarih) + ' ' + esc(x.nereden || "boşta") + ' → ' + esc(x.nereye || ("boşta" + (x.sebep ? " (" + (BOSTA_AD[x.sebep] || x.sebep).toLowerCase() + ")" : ""))); }).join(" · ") + '</div>';
   return h;
 }
-function tasiSebepAyar(){ var y = $("#ts-yer"), s = $("#ts-sebep"); if(y && s){ s.disabled = !!y.value; if(y.value) s.value = ""; } }
-document.addEventListener("change", function(e){ if(e.target && e.target.id === "ts-yer") tasiSebepAyar(); });
+function tsEkipCiz(r){
+  TS_SATIR = r;
+  if(!r.project_id) return '';
+  var l = TS_EKIP[r.id];
+  if(l === undefined) return '<div class="ts-ekip hint" data-ts-ekip-wrap>Kulenin ekibi getiriliyor…</div>';
+  if(!l.length) return '<div class="ts-ekip hint" data-ts-ekip-wrap>Son 14 günde bu kulede çalışan ve şantiyede kayıtlı kişi yok.</div>';
+  var GA = {sondor:"sondör", formen:"formen", yardimci:"yardımcı", sofor:"şoför"};
+  return '<div class="ts-ekip" data-ts-ekip-wrap style="flex-basis:100%;margin-top:6px"><label><input type="checkbox" id="ts-ekip-hep" checked> <b>Kulenin ekibi de taşınsın</b></label>' +
+    '<div class="hint" style="margin:4px 0">Son 14 günde bu kulede çalışan, şantiyede kayıtlı kişiler. Taşınmayacak olanın işaretini kaldırın.</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px 14px">' + l.map(function(k){
+      return '<label><input type="checkbox" data-ts-kisi="' + esc(k.id) + '" checked> ' + esc(k.ad) + ' <span class="hint">' + esc(GA[k.gorev] || k.gorev) + '</span></label>'; }).join("") + '</div></div>';
+}
+function tsEkipYukle(id){
+  if(TS_EKIP[id] !== undefined) return;
+  Promise.resolve(sb.rpc("kule_ekibi", {p_makine:id})).then(function(r){
+    TS_EKIP[id] = (r && !r.error && r.data) || [];
+    var w = document.querySelector("[data-ts-ekip-wrap]"), row = TS_SATIR;
+    if(w && row && TASI_AC === id){ var t = document.createElement("div"); t.innerHTML = tsEkipCiz(row); w.replaceWith(t.firstChild); tasiSebepAyar(); }
+  }, function(){ TS_EKIP[id] = []; });
+}
+function tasiSebepAyar(){ var y = $("#ts-yer"), s = $("#ts-sebep"); if(y && s){ s.disabled = !!y.value; if(y.value) s.value = ""; }
+  /* boşa çıkarırken ekip taşınmaz */
+  var e = document.querySelector("[data-ts-ekip-wrap]"); if(e) e.hidden = !(y && y.value); }
+document.addEventListener("change", function(e){ if(e.target && e.target.id === "ts-yer") tasiSebepAyar();
+  if(e.target && e.target.id === "ts-ekip-hep") $$("[data-ts-kisi]").forEach(function(c){ c.checked = e.target.checked; }); });
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
   var a = e.target.closest("[data-ts-ac]");
-  if(a){ TASI_AC = a.dataset.tsAc; BAKIM_AC = null; ciz(); tasiSebepAyar(); var y = $("#ts-yer"); if(y) y.focus(); return; }
+  if(a){ TASI_AC = a.dataset.tsAc; BAKIM_AC = null; tsEkipYukle(TASI_AC); ciz(); tasiSebepAyar(); var y = $("#ts-yer"); if(y) y.focus(); return; }
   if(e.target.closest("[data-ts-vazgec]")){ TASI_AC = null; ciz(); return; }
   var k = e.target.closest("[data-ts-kaydet]");
   if(k){
     var id = k.dataset.tsKaydet, yer = $("#ts-yer").value || null, tarih = $("#ts-tarih").value;
+    var ekip = yer ? $$("[data-ts-kisi]").filter(function(c){ return c.checked; }).map(function(c){ return c.dataset.tsKisi; }) : [];
     if(!tarih){ msg($("#ts-msg"), "Tarihi seçin.", "err"); return; }
     k.disabled = true;
     sb.rpc("kule_tasi", {p_makine:id, p_proje:yer, p_tarih:tarih, p_sebep:yer ? null : ($("#ts-sebep").value || null),
                          p_not:$("#ts-not").value.trim() || null}).then(function(r){
       if(r.error){ k.disabled = false; msg($("#ts-msg"), esc(r.error.message), "err"); return; }
-      var d = r.data || {}; TASI_AC = null;
-      return yukle().then(bakimYukle).then(konumYukle).then(function(){
+      var d = r.data || {}; TASI_AC = null; delete TS_EKIP[id];
+      /* 94.4 · ekip kuleyle aynı tarihte yeni şantiyeye geçer (kişi kartındaki şantiye geçmişine yazılır) */
+      var tasinan = 0, kalan = [];
+      return ekip.reduce(function(p, kid){ return p.then(function(){
+          return Promise.resolve(sb.rpc("personel_santiye", {p_kisi:kid, p_proje:yer, p_tarih:tarih})).then(function(x){ if(x && x.error) kalan.push(x.error.message); else tasinan++; }); }); }, Promise.resolve())
+        .then(function(){ d.ekip = tasinan; d.ekip_hata = kalan; return yukle(); }).then(bakimYukle).then(konumYukle).then(function(){
         var t = $("#makine-tablo table"); if(t) delete t.dataset.sz; ciz();
         msg($("#msg"), esc(d.kule) + (d.bosta ? " şantiyeden çıkarıldı (" + trd(d.tarih) + "). Tableti boşta; vardiya girilmez."
-                                                : " " + esc(d.nereye) + " şantiyesine taşındı (" + trd(d.tarih) + "). Tableti de oraya geçti."), "ok");
+                                                : " taşındı → " + esc(d.nereye) + " (" + trd(d.tarih) + "). Tableti de oraya geçti." +
+                                                  (d.ekip ? " Ekipten " + d.ekip + " kişi de taşındı." : "") +
+                                                  ((d.ekip_hata || []).length ? " Taşınamayan: " + esc(d.ekip_hata.join(" · ")) : "")), (d.ekip_hata || []).length ? "warn" : "ok");
       });
     });
   }

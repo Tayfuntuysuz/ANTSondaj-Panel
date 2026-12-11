@@ -2499,8 +2499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=94.3"></script>
-<script src="kart-duzenle.js?v=94.3"></script>
+<script src="kart.js?v=94.4"></script>
+<script src="kart-duzenle.js?v=94.4"></script>
 <script>
 (function(){
 "use strict";
@@ -3193,7 +3193,7 @@ function fillMachines(){
   var pid = $("#f-project").value;
   var liste = projeMakineleri(pid);
   opt("#f-machine", liste, function(m){ return makineEtiketi(m, pid); });
-  if(liste.length === 1) $("#f-machine").value = liste[0].id;
+  if(liste.length === 1){ $("#f-machine").value = liste[0].id; if(!DUZELT_YUKLENIYOR) sayacNotuCiz(null); }
   bitMakineleri();
 }
 /* Yakıt "kime verildi": o şantiyenin kuleleri + traktör/pompa/araçlar.
@@ -3609,7 +3609,14 @@ function sayacNotuCiz(kart){
 var SON_SAYAC = null;
 function sayacDenetle(){
   var u = $("#sayac-uyari"); if(!u) return;
-  var v = $("#f-sayac") ? $("#f-sayac").value : "";
+  var v = $("#f-sayac") ? $("#f-sayac").value : "", vb = $("#f-sayac-bas") ? $("#f-sayac-bas").value : "";
+  /* 94.4 · 266: vardiya başı ve vardiya içindeki fark da denetlenir (başı elle yazılır — 98. dosya, "şef elle yazsın") */
+  if(vb !== "" && v !== "" && isFinite(Number(vb)) && isFinite(Number(v))){
+    if(Number(v) < Number(vb)){ msg(u, "Vardiya sonu sayacı (" + tl(v, 1) + ") vardiya başından (" + tl(vb, 1) + ") küçük. Sayaç geriye gitmez; rakamları kontrol edin.", "warn"); return; }
+    if(Number(v) - Number(vb) > 14){ msg(u, "Vardiya içinde " + tl(Number(v) - Number(vb), 1) + " saat görünüyor. Bir vardiyada bu kadar çalışılmaz — rakamları kontrol edin (ondalık ayıracı nokta).", "warn"); return; }
+  }
+  if(vb !== "" && SON_SAYAC && isFinite(Number(vb)) && Math.abs(Number(vb) - Number(SON_SAYAC.sayac)) > 24 && !DUZELT){
+    msg(u, "Vardiya başı sayacı (" + tl(vb, 1) + ") son okumadan (" + tl(SON_SAYAC.sayac, 1) + " · " + (SON_SAYAC.okuma_gunu || "") + ") çok farklı. Rakamı kontrol edin.", "warn"); return; }
   if(v === "" || !SON_SAYAC){ msg(u, ""); return; }
   var yeni = Number(v), eski = Number(SON_SAYAC.sayac);
   if(!isFinite(yeni) || !isFinite(eski)){ msg(u, ""); return; }
@@ -3841,6 +3848,7 @@ $("#f-machine").addEventListener("change", function(){
   sayacNotuCiz(null);   /* son okuma MAKİNEYE bağlı */
 });
 $("#f-sayac").addEventListener("input", sayacDenetle);
+if($("#f-sayac-bas")){ $("#f-sayac-bas").addEventListener("input", sayacDenetle); $("#f-sayac-bas").addEventListener("change", sayacDenetle); }
 $("#f-sayac").addEventListener("change", sayacDenetle);
 /* ============================================================
    KUYU SEÇİLDİ — METRE YAZILMIYOR, SÖYLENİYOR (9a · 88. dosya)
@@ -5253,7 +5261,9 @@ function runFormReady(){
    Artık uyarı yalnız şef O ALANLARA DOKUNDUKTAN ya da bir düğmeye
    bastıktan sonra çıkıyor. Bayrak `resetForm`da sıfırlanıyor.
    ============================================================ */
-var MV_UYAR = false;
+var MV_UYAR = false, CAP_ONAY = null;
+var KUYU_BITTI_YAZI = "Bu kartta kuyu bitti (kuyu bitimi eklendi). Bitmiş kuyuya delgi yazılmaz. Yeni kuyuya geçildiyse nakliyeyi buraya ekleyip kartı kaydedin; " +
+  "sonra aynı tarih ve vardiyada yeni kuyuyu seçin — ikinci kuyu kartı açılır ve saatleri bu kartın bitişinden başlar.";
 function updateRunButton(){
   /* İlerleme yokken manevra alanları gizli — doldurulmayan alanı "eksik"
      diye göstermek çelişki oluyordu (58. dosya). */
@@ -5323,6 +5333,8 @@ mvNoCiz();
 $("#btn-add-run").addEventListener("click", function(){
   var v = parseFloat(String($("#f-to").value).replace(",","."));
   if(ILERLEME_YOK) return;            /* alanlar gizliyken tetiklenmesin */
+  /* 94.4 · 266: kuyu bittiyse bu kartta delgi yok (bitmiş kuyuya metre yazılıyordu) */
+  if(opVar("kuyu_bitimi")){ msg($("#op-msg"), KUYU_BITTI_YAZI, "err"); return; }   /* #run-msg delgi alanlarıyla gizli */
   MV_UYAR = true;
   if(!runFormReady()) {
     updateRunButton();
@@ -5333,6 +5345,14 @@ $("#btn-add-run").addEventListener("click", function(){
     (!$("#f-dia").value ? $("#f-dia") : $("#f-to")).scrollIntoView({block:"center"});
     return; }
   if(v <= depth()){ msg($("#run-msg"), "Kuyu tabanı mevcut derinlikten (" + tl(depth()) + " m) büyük olmalı.", "err"); return; }
+  /* 94.4 · çap büyüyemez (SQ → PQ → HQ → NQ → BQ küçülür): ilk basışta uyarı, ikinci basışta eklenir */
+  var CAP_BOY = ["SQ", "PQ", "HQ", "NQ", "BQ"], capOnce = runs.length ? runs[runs.length - 1].diameter : ((currentWell() || {}).drop_diameter || ""),
+      capYeni = $("#f-dia").value, capAnahtar = capOnce + ">" + capYeni + "@" + v;
+  if(CAP_BOY.indexOf(capOnce) >= 0 && CAP_BOY.indexOf(capYeni) >= 0 && CAP_BOY.indexOf(capYeni) < CAP_BOY.indexOf(capOnce) && CAP_ONAY !== capAnahtar){
+    CAP_ONAY = capAnahtar;
+    msg($("#run-msg"), "Çap büyüyor: " + capOnce + " → " + capYeni + ". Delgide çap yalnız küçülür; yanlış seçtiyseniz düzeltin. Doğruysa yeniden “Manevra ekle”ye basın.", "warn");
+    return; }
+  CAP_ONAY = null;
   /* 109. dosya · saat aralığı zorunlu. Başlangıç hesaplanıyor,
      yalnız bitiş seçiliyor; seçici zaten geriye dönük saat
      göstermediği için çakışma oluşamıyor. */
@@ -5364,7 +5384,7 @@ $("#btn-add-run").addEventListener("click", function(){
              personnel_id:$("#f-driller1").value || null,
              bas_saat:$("#mv-bas").value || null, bit_saat:$("#mv-bit").value || null,
              basDk:sonBitisDk(), bitDk:mvBitDk});
-  opCiz(); kuyuBitimiYansit();
+  opCiz(); kuyuBitimiYansit(); opSureYaz();
   $("#f-to").value = ""; $("#f-mv-boy").value = "";
   renderRuns(); mvNoCiz(); refreshState();
   MV_UYAR = false;   /* 94.2 · 262: sonraki operasyonda alanlara dokunulmadan "Eksik" çıkmasın */
@@ -5453,7 +5473,10 @@ function opAlanCiz(){
      manevra ekle olacak." İkisi birden görünmüyor. */
   if($("#btn-op-ekle")) $("#btn-op-ekle").hidden = !OP_TUR || OP_TUR === "delgi";
   var mv = $("#mv-alanlar");
-  if(mv) mv.hidden = OP_TUR !== "delgi";
+  if(mv) mv.hidden = OP_TUR !== "delgi" || opVar("kuyu_bitimi");
+  /* 94.4 · kuyu bittiyse delgi alanları yerine yol gösteren yazı */
+  if(OP_TUR === "delgi" && opVar("kuyu_bitimi")) msg($("#op-msg"), KUYU_BITTI_YAZI, "warn");
+  else if($("#op-msg") && $("#op-msg").textContent.indexOf(KUYU_BITTI_YAZI) >= 0) msg($("#op-msg"), "");
   if($("#op-kuyu-not")){
     $("#op-kuyu-not").textContent = ($("#op-kuyu-durum") && $("#op-kuyu-durum").value === "kuyu_iptali")
       ? "İptal sebebini açıklamaya yazın." : "Kuyu sonu metrajı manevralardan geliyor.";
@@ -5466,8 +5489,10 @@ function opSureYaz(){
   var t = OPERASYONLAR.reduce(function(x,o){ return x + (Number(o.saat) || 0); }, 0);
   var a = vardiyaAralik();
   if(!OPERASYONLAR.length){ el.textContent = ""; return; }
+  /* 94.4 · 266: "delgiye kalan" delgi girildikten sonra da aynı kalıyordu */
+  var dg = (runs || []).reduce(function(x, r){ return x + ((r.bitDk != null && r.basDk != null) ? (r.bitDk - r.basDk) / 60 : 0); }, 0);
   el.textContent = a
-    ? "Saatli operasyon " + tl(t,1) + " sa · delgiye kalan " + tl(Math.max(a.sure/60 - t, 0), 1) + " sa"
+    ? "Delgi " + tl(dg, 1) + " sa · öbür işler " + tl(t, 1) + " sa · kalan " + tl(Math.max((a.sure - sonBitisDk()) / 60, 0), 1) + " sa"
     : tl(t,1) + " sa";
 }
 /* ============================================================
@@ -5515,7 +5540,7 @@ function saatiDkYap(a, t){
   return ((m - a.basDk) + 24*60) % (24*60);
 }
 function sonBitisDk(){
-  var son = 0;
+  var son = DUZELT ? 0 : (IKINCI_BAS_DK || 0);   /* 94.4: ikinci kuyu kartı birinci kartın bitişinden */
   function bak(x){ if(x != null && x > son) son = x; }
   (OPERASYONLAR || []).forEach(function(o){ bak(o.bitDk); });
   (runs || []).forEach(function(r){ bak(r.bitDk); });
@@ -5615,7 +5640,7 @@ function opCiz(){
       sil.setAttribute("aria-label", (i+1) + ". operasyonu sil");
       sil.addEventListener("click", function(){
         OPERASYONLAR.splice(i,1); opCiz(); kuyuBitimiYansit();
-        saatAkisiCiz(); refreshState(); });
+        saatAkisiCiz(); refreshState(); opAlanCiz(); });   /* 94.4: kuyu bitimi silinince delgi alanları geri gelir */
       row.appendChild(sil);
     }
     box.appendChild(row);
@@ -5684,7 +5709,7 @@ function opEkle(){
   ["#op-bas","#op-bit","#op-from","#op-to","#op-cap"].forEach(function(id){
     if($(id)) $(id).value = ""; });
   opTurCiz(); opAlanCiz(); opCiz(); kuyuBitimiYansit(); saatAkisiCiz();
-  msg($("#op-msg"), OP_ADI[o.tur] + " eklendi.", "ok");
+  msg($("#op-msg"), OP_ADI[o.tur] + " eklendi." + (o.tur === "kuyu_bitimi" ? " " + KUYU_BITTI_YAZI : ""), "ok");
   refreshState();
 }
 $("#btn-op-ekle").addEventListener("click", opEkle);
@@ -7323,7 +7348,7 @@ function showDone(wellCode, metraj, fuel, date, slot){
   loadRecent();
 }
 function resetForm(){
-  runs = [];
+  runs = []; IKINCI_BAS_DK = 0;
   $("#f-to").value = ""; $("#f-fuel").value = ""; $("#f-note").value = "";
   $("#f-paper").value = ""; $("#f-end").value = "";
   $("#f-check-note").value = "";
@@ -9716,7 +9741,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "94.3";
+var SURUM = "94.4";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10116,6 +10141,7 @@ function skListeCiz(){
         (x.bas != null ? tl(x.bas) + ' → ' + tl(x.bit) + ' m · ' : '') + '<b>' + tl(x.metre) + ' m</b>' +
         (Number(x.bekleme) ? ' · bekleme ' + sureYaz(x.bekleme) : '') + (Number(x.ariza) ? ' · arıza ' + sureYaz(x.ariza) : '') + '</div>' +
       ((bek || kendi) ? skArizaKutusu(x) : '') +
+      (x.cakisma ? '<div class="msg warn" style="margin-top:8px">⚠ Aynı kule aynı vardiya: ' + esc(x.cakisma) + '. Saatleri kontrol edin (Düzelt ya da Geri gönder).</div>' : '') +
       (x.durum === "geri" ? '<div class="not">Geri gönderdiniz: “' + esc(x.sef_not || "") + '”</div>' : '') +
       ((bek || kendi) ? '<div class="s"><button type="button" class="btn" data-sk="onayla" data-id="' + esc(x.id) + '">' + (yeter ? 'Onayla · işverene aç' : 'Onayla') + '</button>' +
         '<button type="button" class="btn ghost" data-sk="duzelt" data-id="' + esc(x.id) + '">Düzelt</button>' +
@@ -10322,6 +10348,8 @@ function teyitAc(){
     '<div style="font-size:22px;font-weight:700">' + esc(vd ? vd.label : "") + ' vardiyası' + (vd && vd.starts ? ' <small style="font-weight:400;opacity:.7">(' + esc(String(vd.starts).slice(0, 5)) + '–' + esc(String(vd.ends || "").slice(0, 5)) + ')</small>' : '') + '</div>' +
     '<div style="font-size:17px;margin-top:6px">' + [mkKod, w.code].filter(Boolean).map(esc).join(' · ') + ' · ' + tl(totalM()) + ' m</div>' +
     (KS && kuleMi() ? '<div class="hint" style="margin-top:6px">Giren: ' + esc(KS.ad) + '</div>' : '') + ar +
+    /* 94.4 · sayaç uyarısı kaydetmeden önce de görünür */
+    (($("#sayac-uyari") && $("#sayac-uyari").innerText.trim()) ? '<div class="msg warn" style="text-align:left;margin-top:10px">⚠ Motor sayacı: ' + esc($("#sayac-uyari").innerText.trim()) + '</div>' : '') +
     '<p style="font-size:17px;margin:16px 0 8px">Tarih ve vardiya doğru mu?</p></div>' +
     '<div class="s" style="display:flex;gap:10px"><button type="button" class="btn" id="teyit-evet" style="flex:1">Evet, kaydet</button>' +
     '<button type="button" class="btn ghost" id="teyit-hayir" style="flex:1">Hayır, düzelt</button></div>');
@@ -10332,30 +10360,36 @@ function teyitAc(){
    kuyuya taşıma yapıldı ve orada çalışmaya başladılar." Aynı kule aynı
    vardiyada başka kuyuya ikinci kart açabilir; ekip ve kontrol listesi
    birinci karttan gelir. */
-var IKINCI = null;
+var IKINCI = null, IKINCI_BAS_DK = 0;   /* 94.4 · 266: ikinci kartın ilk saati = birinci kartın son saati */
+function ikinciBasAyarla(dk){ if(IKINCI_BAS_DK === dk) return; IKINCI_BAS_DK = dk; if(typeof saatAkisiCiz === "function" && vardiyaAralik()) saatAkisiCiz(); }
 function ikinciKartBak(){
   var el = $("#f-ikinci"); if(!el) return;
   if(DUZELT || TASLAK_YUKLENIYOR || DUZELT_YUKLENIYOR || !sb || !navigator.onLine){ el.hidden = true; return; }
   var m = $("#f-machine").value, d = $("#f-date").value, sl = secilenSlot(), w = $("#f-well").value;
-  if(!m || !d || !sl){ el.hidden = true; IKINCI = null; return; }
+  if(!m || !d || !sl){ el.hidden = true; IKINCI = null; ikinciBasAyarla(0); return; }
   var anahtar = m + "|" + d + "|" + sl;
   Promise.resolve(sb.from("shifts").select("id,well_id,pre_checks").eq("machine_id", m).eq("work_date", d).eq("shift_slot", sl).is("deleted_at", null)).then(function(r){
     if(anahtar !== $("#f-machine").value + "|" + $("#f-date").value + "|" + secilenSlot()) return;
     var l = (r && r.data) || [];
-    if(!l.length){ el.hidden = true; IKINCI = null; return; }
+    if(!l.length){ el.hidden = true; IKINCI = null; ikinciBasAyarla(0); return; }
     var ayni = l.filter(function(x){ return x.well_id === w; })[0], ilk = l.filter(function(x){ return x.well_id !== w; })[0] || l[0];
     var wk = function(id){ var x = (MASTER.wells || []).filter(function(y){ return y.id === id; })[0]; return x ? x.code : "başka kuyu"; };
     el.hidden = false;
-    if(ayni){ el.className = "msg err"; el.innerHTML = 'Bu kulenin bu vardiyada <b>' + esc(wk(w)) + '</b> kartı zaten var. Düzeltmek için Son kayıtlar\'dan açın; başka kuyuya geçildiyse kuyuyu değiştirin.'; IKINCI = null; return; }
+    if(ayni){ el.className = "msg err"; el.innerHTML = 'Bu kulenin bu vardiyada <b>' + esc(wk(w)) + '</b> kartı zaten var. Düzeltmek için Son kayıtlar\'dan açın; başka kuyuya geçildiyse kuyuyu değiştirin.'; IKINCI = null; ikinciBasAyarla(0); return; }
     el.className = "msg ok";
     Promise.all([
       sb.from("shift_crew").select("personnel_id,crew_role").eq("shift_id", ilk.id),
       sb.from("shift_runs").select("bit_saat").eq("shift_id", ilk.id),
       sb.from("shift_activities").select("bit_saat").eq("shift_id", ilk.id)
     ]).then(function(res){
-      var son = [].concat((res[1].data || []), (res[2].data || [])).map(function(x){ return x.bit_saat; }).filter(Boolean).sort().pop();
+      /* 94.4 · gece sarmasında metin sıralaması yanılır: vardiya başından dakikayla bakılır */
+      var a0 = vardiyaAralik(), sonDk = 0, son = null;
+      [].concat((res[1].data || []), (res[2].data || [])).forEach(function(x){
+        if(!x.bit_saat || !a0) return; var dk = saatiDkYap(a0, String(x.bit_saat).slice(0, 5)); if(dk === 0) dk = a0.sure;
+        if(dk > sonDk){ sonDk = dk; son = x.bit_saat; } });
+      ikinciBasAyarla(Math.min(sonDk, a0 ? a0.sure : sonDk));
       el.innerHTML = '<b>İkinci kuyu kartı.</b> Bu vardiyada kulenin <b>' + esc(wk(ilk.well_id)) + '</b> kartı var' + (son ? ' (son kayıt ' + esc(String(son).slice(0, 5)) + ')' : '') +
-        '. Ekip ve kontrol listesi oradan alındı. Bu kartın saatleri birinci kartın bitişinden başlamalı; iki kartın saati vardiyayı aşmamalı.';
+        '. Ekip ve kontrol listesi oradan alındı. Bu kartın saatleri birinci kartın bitişinden' + (son ? ' (' + esc(String(son).slice(0, 5)) + ')' : '') + ' başlıyor.';
       if(IKINCI === anahtar) return;
       IKINCI = anahtar;
       var crew = res[0].data || [];
