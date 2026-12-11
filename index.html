@@ -2499,8 +2499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=94.4"></script>
-<script src="kart-duzenle.js?v=94.4"></script>
+<script src="kart.js?v=94.5"></script>
+<script src="kart-duzenle.js?v=94.5"></script>
 <script>
 (function(){
 "use strict";
@@ -2591,6 +2591,13 @@ function hataTr(m){
     return "Zorunlu bir alan boş kalmış.";
   return m;
 }
+var KART_BEKLE_YAZI = "Vardiyanın kartı henüz tam gitmedi; kart gidince bu da sırayla gidecek.";
+/* 94.5 · kuyruk kaydına "bu adım gitti" işareti: yeniden denemede ekleyen adımlar tekrarlanmaz */
+function obIsaret(id, alan){ return tx("readwrite").then(function(s){ return new Promise(function(res){
+  var g=s.get(id);
+  g.onsuccess=function(){ var it=g.result; if(!it){ res(); return; }
+    it[alan] = true; var q=s.put(it); q.onsuccess=function(){res();}; q.onerror=function(){res();}; };
+  g.onerror=function(){ res(); }; }); }); }
 /* Takılan kaydın sebebini kaydın üstüne yazar: şef neden gitmediğini görsün. */
 function obHata(id, mesaj){ return tx("readwrite").then(function(s){ return new Promise(function(res){
   var g=s.get(id);
@@ -3793,6 +3800,7 @@ $("#f-project").addEventListener("change", function(){
     $("#f-driller1").value = ""; ISCI = [];
   }
   sondorListesiCiz(); isciCiz(); ekipNotuCiz();
+  kuleSondorDoldur();
   sayacNotuCiz(null);
   kilitBak();
   basligiCiz();   /* başlığın alt satırındaki şantiye adı da değişiyor */
@@ -7101,9 +7109,27 @@ function sayiSorunlari(){
   return u;
 }
 
+var KAYDEDILEN = {};
+var AYNI_KART_YAZI = "Bu kulenin bu vardiyada bu kuyuya kartı zaten kayıtlı. Aynı kart ikinci kez kaydedilmez. " +
+  "Düzeltmek için Son kayıtlar'dan açın; başka kuyuya geçildiyse kuyuyu değiştirin.";
+function kuyruktaKart(k){
+  if(DUZELT) return Promise.resolve(false);
+  return obAll().then(function(l){
+    return l.some(function(x){ var p = x.payload || {};
+      return x.kind === "shift" && [p.machine_id, p.work_date, p.shift_slot, p.well_id].join("|") === k; });
+  }, function(){ return false; });
+}
 $("#btn-save-shift").addEventListener("click", function(){
   /* Sürüm 91 · tablette PIN ile girilmeden kayıt olmaz */
   if(kuleMi() && !ksOku()){ kuleGirisAc(); return; }
+  /* 94.5 · 268: aynı kart ikinci kez kaydedilmez — "Evet, kaydet"e iki kez basılınca ikinci
+     kart kuyruğa girip kalıcı olarak takılıyordu; kart merkezdeyken de kaydedilebiliyordu. */
+  var kartAnahtar = [$("#f-machine").value, $("#f-date").value, secilenSlot(), $("#f-well").value].join("|");
+  if(!DUZELT && !ydzMi() && ((KAYDEDILEN[kartAnahtar] && Date.now() - KAYDEDILEN[kartAnahtar] < 120000) || AYNI_KART === kartAnahtar)){
+    TEYIT_GECTI = false;
+    if(AYNI_KART === kartAnahtar) msg($("#shift-msg"), AYNI_KART_YAZI, "err");
+    return;
+  }
   /* 84. dosya · 8. madde: eksik uyarıları ANCAK buradan sonra görünür. */
   MV_UYAR = true; updateRunButton();
   var fi = firstIncomplete();
@@ -7122,7 +7148,13 @@ $("#btn-save-shift").addEventListener("click", function(){
      vardiyayı ikinci kez giriyor. */
   msg($("#shift-msg"), ""); msg($("#step-msg"), "");
   /* Sürüm 91 · 120 D: kaydetmeden önce tarih ve vardiya büyük yazıyla sorulur (yönetici düzeltmesinde sorulmaz) */
-  if(!TEYIT_GECTI && !ydzMi()){ teyitAc(); return; }
+  if(!TEYIT_GECTI && !ydzMi()){
+    kuyruktaKart(kartAnahtar).then(function(var_){
+      if(var_) msg($("#shift-msg"), "Bu kart bu tablette kayıtlı, gönderilmeyi bekliyor (üstteki şerit). Aynı kart ikinci kez kaydedilmez.", "err");
+      else teyitAc();
+    });
+    return;
+  }
   TEYIT_GECTI = false;
   /* Sayı kontrolü (41. dosya, 1c). Kaydı ENGELLEMİYOR — kaydet düğmesi
      kilitlenmez kuralı. Ama 0/eksi satırlar gönderilmeden eleniyordu ve
@@ -7222,6 +7254,7 @@ $("#btn-save-shift").addEventListener("click", function(){
      `client_uuid`den buluyor. Vardiya henüz gitmemişse açık hata dönüp
      kuyrukta kalıyorlar — sessizce kaybolmuyorlar (20 Ekim dersi). */
   var cu = item.payload.client_uuid;
+  if(!duzeltmeMi) KAYDEDILEN[[item.payload.machine_id, item.payload.work_date, item.payload.shift_slot, item.payload.well_id].join("|")] = Date.now();
   var durusKuyrugu = [];
   /* 98. dosya · operasyon listesi her kayıtta toplu gidiyor. Boş liste
      de gönderiliyor: düzeltmede şef bütün operasyonları sildiyse
@@ -7976,15 +8009,24 @@ function syncAll(){
       .map(function(x){ return {ref:x.id,
         pid:(x.payload && x.payload.project_id) || ""}; });
     items.sort(function(a,b){ return a.created - b.created; });
+    /* 94.5 · 268: bağlantı kart gönderilirken koparsa "gönder" kaydı yine gidiyor, vardiya
+       şefe 0 metreyle düşüp kilitleniyordu. Kartı kuyrukta duran vardiyanın öbür kayıtları beklenir. */
+    var bekleyenKart = {};
+    items.forEach(function(x){ if(x.kind === "shift" && x.payload && x.payload.client_uuid) bekleyenKart[x.payload.client_uuid] = true; });
     return items.reduce(function(ch, it){
       return ch.then(function(){
         /* sendItem bazı dallarda SENKRON throw ediyor (örn. "matkap henüz
            merkeze gitmedi"). Promise.resolve onu yakalamaz, zincir yine
            kopardı — try/catch şart. */
+        var kcu = it.payload && it.payload.client_uuid;
+        if(it.kind !== "shift" && kcu && bekleyenKart[kcu]){
+          takilan++;
+          return obHata(it.id, KART_BEKLE_YAZI);
+        }
         var pr;
         try { pr = Promise.resolve(sendItem(it, tenant)); }
         catch(e){ pr = Promise.reject(e); }
-        return pr.catch(function(e){
+        return pr.then(function(){ if(it.kind === "shift" && kcu) delete bekleyenKart[kcu]; }, function(e){
           takilan++;
           return obHata(it.id, hataTr((e && e.message) ? e.message : String(e)));
         });
@@ -8157,18 +8199,31 @@ function sendItem(it, tenant){
           }
           /* Kuyuda kullanılan malzeme — çoklu satır, kuyuda kalan değil */
           if(!it.used || !it.used.length) return null;
-          return sb.from("shift_materials").insert(it.used.map(function(u){
-            return {tenant_id:tenant, shift_id:sid, material_id:u.material_id,
-                    qty:Number(u.qty), lost_in_hole:false}; }))
-            .then(bak("Kullanılan malzeme kaydedilemedi"));
+          /* 94.5 · 268: önceki deneme yazdıysa (cevabı yolda kaybolsa da) yeniden eklenmez */
+          return sb.from("shift_materials").select("id").eq("shift_id", sid).eq("lost_in_hole", false)
+            .then(bak("Malzeme okunamadı")).then(function(er){
+              if(er && er.data && er.data.length) return null;
+              return sb.from("shift_materials").insert(it.used.map(function(u){
+                return {tenant_id:tenant, shift_id:sid, material_id:u.material_id,
+                        qty:Number(u.qty), lost_in_hole:false}; }))
+                .then(bak("Kullanılan malzeme kaydedilemedi"));
+            });
         }).then(function(){
           /* Kuyu sonu: muhafaza borusu, kuyuda kalan malzeme ve ölçümler */
           if(!it.kuyusonu) return null;
           var k = it.kuyusonu;
           if(!(k.casings||[]).length && !(k.other||[]).length && !(k.surveys||[]).length) return null;
-          return sb.rpc("kuyu_sonu_kaydet", {p_shift:sid, p_well:wid,
-            p_casings:k.casings||[], p_other:k.other||[], p_surveys:k.surveys||[]})
-            .then(bak("Kuyu sonu kaydedilemedi"));
+          /* 94.5 · kuyu sonu da ekliyor: gittiyse yeniden gönderilmez */
+          if(it.kuyuSonuGitti) return null;
+          return Promise.resolve((k.other||[]).length
+              ? sb.from("shift_materials").select("id").eq("shift_id", sid).eq("lost_in_hole", true) : {data:[]})
+            .then(function(er){
+              if(er && er.data && er.data.length) return obIsaret(it.id, "kuyuSonuGitti");
+              return sb.rpc("kuyu_sonu_kaydet", {p_shift:sid, p_well:wid,
+                p_casings:k.casings||[], p_other:k.other||[], p_surveys:k.surveys||[]})
+                .then(bak("Kuyu sonu kaydedilemedi"))
+                .then(function(){ return obIsaret(it.id, "kuyuSonuGitti"); });
+            });
         }).then(function(){ return obDel(it.id); });
       });
   }
@@ -8337,6 +8392,18 @@ $("#btn-sync").addEventListener("click", function(){ msg($("#sync-msg"), "Gönde
    şeridi tazeliyor. */
 window.addEventListener("online", function(){ refreshQueue().then(syncAll); });
 window.addEventListener("offline", refreshQueue);
+/* 94.5 · 268: "sessiz kopma" — çubuk var, internet yok. Bağlantı dönünce "online" olayı
+   gelmiyor; kuyrukta bekleyen varsa dakikada bir ve ekran açılınca yeniden denenir.
+   Kalıcı sebeple takılan (ör. aynı kart merkezde var) kayıt için boşuna denenmez. */
+var KUYRUK_YENIDEN = /Merkeze ulaşılamadı|henüz merkeze gitmedi|henüz tam gitmedi|henüz oluşturulmadı|Oturum süresi/;
+function kuyrukYokla(){
+  if(syncing || !navigator.onLine || !sb || !MASTER) return;
+  obAll().then(function(l){
+    if(l.some(function(x){ return !x.hata || KUYRUK_YENIDEN.test(x.hata); })) syncAll();
+  }).catch(function(){});
+}
+setInterval(kuyrukYokla, 60000);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") kuyrukYokla(); });
 
 /* ============================================================
    SON KAYITLAR ARTIK KUYU BAZLI
@@ -9741,7 +9808,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "94.4";
+var SURUM = "94.5";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -9931,6 +9998,13 @@ function kuleKimCiz(){
   el.hidden = false;
   el.innerHTML = '<span>' + (KS ? 'Sondör: <b>' + esc(KS.ad) + '</b>' : 'Sondör seçilmedi') +
     ' · ' + esc((KULE && KULE.kule) || "Kule") + '</span><button type="button" id="kule-degis">' + (KS ? 'Sondör değiştir' : 'PIN ile gir') + '</button>';
+  kuleSondorDoldur();
+}
+/* 94.5 · PIN'le giren sondör, oturum açık kaldıkça 1. sondör alanına gelir (yalnız alan boşsa) */
+function kuleSondorDoldur(){
+  if(!kuleMi() || !KS || DUZELT || DUZELT_YUKLENIYOR) return;
+  var d1 = $("#f-driller1"); if(!d1 || d1.value) return;
+  d1.value = KS.id; try{ d1.dispatchEvent(new Event("change")); }catch(e){}
 }
 /* ---------- PIN ekranı ---------- */
 var KG = {kisi:null, ad:"", pin:""};
@@ -9982,7 +10056,17 @@ function kgDene(){
     return;
   }
   msg($("#kg-msg"), "Denetleniyor…");
+  /* 94.5 · 268: çubuk var ama merkeze ulaşılamıyorsa da tabletteki PIN izine bakılır */
+  function agHatasi(m){ return /Failed to fetch|NetworkError|network|^ağ:|Load failed/i.test(String(m || "")); }
+  function izleGir(){
+    pinIzi(kisi, pin).then(function(iz){
+      if(iz && pinIzleri()[kisi] === iz){ msg($("#kg-msg"), ""); girdi(); return; }
+      KG.pin = ""; kgNokta();
+      msg($("#kg-msg"), "Merkeze ulaşılamadı. Bu tablette daha önce giriş yapmamışsanız PIN denetlenemiyor; bağlantı gelince yeniden deneyin.", "err");
+    });
+  }
   Promise.resolve(sb.rpc("kule_giris", {p_kisi:kisi, p_pin:pin})).then(function(r){
+    if(r.error && agHatasi(r.error.message)){ izleGir(); return; }
     if(r.error){ KG.pin = ""; kgNokta(); msg($("#kg-msg"), hataTr(r.error.message), "err"); return; }
     if(!r.data || !r.data.olur){
       KG.pin = ""; kgNokta();
@@ -9991,7 +10075,8 @@ function kgDene(){
       if(iz){ var m = pinIzleri(); m[kisi] = iz; try{ localStorage.setItem("sp_kule_pin", JSON.stringify(m)); }catch(e){} }
       msg($("#kg-msg"), ""); girdi();
     });
-  }, function(e){ KG.pin = ""; kgNokta(); msg($("#kg-msg"), hataTr((e && e.message) || String(e)), "err"); });
+  }, function(e){ if(agHatasi(e && e.message)){ izleGir(); return; }
+    KG.pin = ""; kgNokta(); msg($("#kg-msg"), hataTr((e && e.message) || String(e)), "err"); });
 }
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
@@ -10360,12 +10445,13 @@ function teyitAc(){
    kuyuya taşıma yapıldı ve orada çalışmaya başladılar." Aynı kule aynı
    vardiyada başka kuyuya ikinci kart açabilir; ekip ve kontrol listesi
    birinci karttan gelir. */
-var IKINCI = null, IKINCI_BAS_DK = 0;   /* 94.4 · 266: ikinci kartın ilk saati = birinci kartın son saati */
+var IKINCI = null, IKINCI_BAS_DK = 0, AYNI_KART = null;   /* AYNI_KART: merkezde zaten olan kartın anahtarı (94.5) */   /* 94.4 · 266: ikinci kartın ilk saati = birinci kartın son saati */
 function ikinciBasAyarla(dk){ if(IKINCI_BAS_DK === dk) return; IKINCI_BAS_DK = dk; if(typeof saatAkisiCiz === "function" && vardiyaAralik()) saatAkisiCiz(); }
 function ikinciKartBak(){
   var el = $("#f-ikinci"); if(!el) return;
   if(DUZELT || TASLAK_YUKLENIYOR || DUZELT_YUKLENIYOR || !sb || !navigator.onLine){ el.hidden = true; return; }
   var m = $("#f-machine").value, d = $("#f-date").value, sl = secilenSlot(), w = $("#f-well").value;
+  AYNI_KART = null;
   if(!m || !d || !sl){ el.hidden = true; IKINCI = null; ikinciBasAyarla(0); return; }
   var anahtar = m + "|" + d + "|" + sl;
   Promise.resolve(sb.from("shifts").select("id,well_id,pre_checks").eq("machine_id", m).eq("work_date", d).eq("shift_slot", sl).is("deleted_at", null)).then(function(r){
@@ -10375,7 +10461,7 @@ function ikinciKartBak(){
     var ayni = l.filter(function(x){ return x.well_id === w; })[0], ilk = l.filter(function(x){ return x.well_id !== w; })[0] || l[0];
     var wk = function(id){ var x = (MASTER.wells || []).filter(function(y){ return y.id === id; })[0]; return x ? x.code : "başka kuyu"; };
     el.hidden = false;
-    if(ayni){ el.className = "msg err"; el.innerHTML = 'Bu kulenin bu vardiyada <b>' + esc(wk(w)) + '</b> kartı zaten var. Düzeltmek için Son kayıtlar\'dan açın; başka kuyuya geçildiyse kuyuyu değiştirin.'; IKINCI = null; ikinciBasAyarla(0); return; }
+    if(ayni){ AYNI_KART = [m, d, sl, w].join("|"); el.className = "msg err"; el.innerHTML = 'Bu kulenin bu vardiyada <b>' + esc(wk(w)) + '</b> kartı zaten var. Düzeltmek için Son kayıtlar\'dan açın; başka kuyuya geçildiyse kuyuyu değiştirin.'; IKINCI = null; ikinciBasAyarla(0); return; }
     el.className = "msg ok";
     Promise.all([
       sb.from("shift_crew").select("personnel_id,crew_role").eq("shift_id", ilk.id),
