@@ -1268,6 +1268,12 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
              Delgide SAAT YOK: geri kalan süre delgiye sayılıyor. Öteki
              türlerin hepsi başlangıç–bitiş saati istiyor.
              ============================================================ -->
+        <!-- 94.2 · 262: kulede açık arıza varken vardiya girilince bu kart çıkar
+             (98. dosyada Duruş bandıyla birlikte kalkmıştı; açık arıza vardiyaya
+             12 saat arıza yazdırıyordu). #ar-msg de onunla gitmişti: "İlerle" ve
+             arıza düğmeleri o kutuya yazmaya çalışıp duruyordu. -->
+        <div id="devam-ariza"></div>
+        <div id="ar-msg"></div>
         <div class="arasi" style="margin-top:16px">
           <span class="eyebrow">Operasyonlar</span>
           <span class="hint" id="op-sure"></span>
@@ -1493,8 +1499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <div class="adim-ic" id="bant-ic-4" hidden>
       <div class="card" data-pane="4" style="margin-top:0">
         <div class="field"><label for="f-fuel">Bu vardiyada <b>harcanan</b> mazot (litre) <span class="req">*</span></label><input id="f-fuel" type="number" min="0" inputmode="decimal" data-req="4"></div>
-        <div class="hint">Bu kulenin bu vardiyada <b>yaktığı</b> mazot. Sahaya gelen tankeri buraya değil,
-          Gider sekmesindeki "Sahaya gelen akaryakıt" kartına yazın. Hiç yakılmadıysa 0.</div>
+        <div class="hint">Bu kulenin bu vardiyada <b>yaktığı</b> mazot. Sahaya gelen tankeri
+          buraya yazmayın (şef Gider bölümüne girer). Hiç yakılmadıysa 0.</div>
         <!-- ============================================================
              101. dosya · SIK KULLANILAN DÖRT KALEM HAZIR GELİYOR
              ============================================================
@@ -2099,8 +2105,10 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <span></span>
           <button class="btn ghost sm" id="btn-ariza-yenile" type="button">Yenile</button>
         </div>
-        <div class="hint">Yeni arıza girişi Vardiya sekmesinin 3. adımında. Makine fabrikaya
-          gönderildiyse burada işaretleyin; arıza kapanana kadar takip sürer.</div>
+        <div class="hint">Yeni arıza girişi Vardiya sekmesinin 3. adımında. Arıza giderildiyse
+          "Giderildi"ye basıp makinenin çalışmaya başladığı saati yazın; fabrikaya gönderildiyse
+          "Fabrikaya" ile işaretleyin.</div>
+        <div id="ar-liste-msg"></div>
         <div id="mak-ariza"><div class="hint">Yenile'ye basın.</div></div>
       <!-- ============================================================
            ARAÇ BELGELERİ — şefin kendi şantiyesi ve kendi zimmeti
@@ -2491,8 +2499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=94.1"></script>
-<script src="kart-duzenle.js?v=94.1"></script>
+<script src="kart.js?v=94.2"></script>
+<script src="kart-duzenle.js?v=94.2"></script>
 <script>
 (function(){
 "use strict";
@@ -2535,7 +2543,7 @@ function paraSim(){
 var uuid = function(){ return (crypto.randomUUID ? crypto.randomUUID()
   : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
       var r=Math.random()*16|0, v=c==="x"?r:(r&0x3|0x8); return v.toString(16);})); };
-function msg(el, text, kind){ el.innerHTML = text ? '<div class="msg ' + (kind||"") + '">' + text + '</div>' : ""; }
+function msg(el, text, kind){ if(!el) return; el.innerHTML = text ? '<div class="msg ' + (kind||"") + '">' + text + '</div>' : ""; }
 
 /* ---------------- IndexedDB ---------------- */
 var DB;
@@ -2949,7 +2957,7 @@ function uyariListe(){
         '<b>' + esc((x.maddeler || []).join(", ")) + ' — uygun değil</b><small>' + esc([x.kule, trd2(x.gun), VR_AD[x.vardiya] || x.vardiya, x.saha].filter(Boolean).join(" · ")) + '</small>' +
         '<div class="s"><input class="uy-not" maxlength="500" placeholder="Ne yapıldı? (ör. yağ ve su tamamlandı)" aria-label="Giderildi notu"><button type="button" class="btn" data-uy-kaydet="' + esc(x.shift_id) + '">Giderildi</button></div><div class="uy-msg"></div></div>'; }).join("") +
       a.map(function(x){ return '<div class="uy-k"><span class="kim">Açık arıza</span><b>' + esc(x.kule || "") + ' · ' + (x.gun > 0 ? x.gun + ' gündür açık' : 'bugün açıldı') + '</b><small>' + esc([x.saha, x.not].filter(Boolean).join(" · ")) +
-        '. Arıza giderildiyse Vardiya › Duruş bölümünden bitişini girin.</small></div>'; }).join("")
+        '. Giderildiyse Makine › Açık arızalar\'da "Giderildi"ye basıp saatini yazın.</small></div>'; }).join("")
     : '<div class="hint">Açık uyarı yok.</div>';
 }
 document.addEventListener("click", function(e){
@@ -4458,25 +4466,35 @@ function makineninArizasi(){
 }
 function devamArizaCiz(){
   var el = $("#devam-ariza"); if(!el) return;
+  /* 94.2 · açık arızalar artık kendiliğinden yükleniyor: eskiden yalnız
+     Makine sekmesi açılınca geliyordu, kart hiç çıkmıyordu. */
+  var pid = $("#f-project").value;
+  if(pid && ACIK_PID !== pid && navigator.onLine && sb){ acikArizaYukle(); return; }
   var f = makineninArizasi();
   if(!f){
     el.innerHTML = "";
     if($("#durus-giris")) $("#durus-giris").hidden = false;
     return;
   }
-  /* Açık arıza varken yeni duruş girişi kapanıyor: ikinci kayıt aynı
-     duruşu iki kere saydırır. */
   if($("#durus-giris")) $("#durus-giris").hidden = true;
-
+  var bilgi = esc(f.makine) + ' · ' + esc(f.tip) + (f.kuyu ? ' · ' + esc(f.kuyu) : "") + ' · ' +
+      "başlangıç " + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)) +
+      (f.aciklama ? ' · ' + esc(f.aciklama) : '');
+  /* Tablet arıza kaydını değiştiremez (yetki şefte): yalnız bilgi verir. */
+  if(kuleMi()){
+    el.innerHTML = '<div class="kayit" style="border-color:var(--warn);background:var(--warn-soft)">' +
+      '<div class="kayit-ust"><b>BU KULEDE AÇIK ARIZA KAYITLI</b><span class="pill warn">açık</span></div>' +
+      '<div class="hint">' + bilgi + '</div>' +
+      '<div class="hint" style="margin-top:6px">Makine bu vardiyada çalıştıysa vardiyanızı normal girin; ' +
+        'şefiniz kontrolde arızayı kapatır. Makine hiç çalışmadıysa şefinize haber verin.</div></div>';
+    return;
+  }
   el.innerHTML =
     '<div class="kayit" style="border-color:var(--warn);background:var(--warn-soft)">' +
       '<div class="kayit-ust"><b>DEVAM EDEN ARIZA</b>' +
         '<span class="pill ' + (f.durum === "fabrikada" ? "bad" : "warn") + '">' +
         (f.durum === "fabrikada" ? "fabrikada" : "açık") + '</span></div>' +
-      '<div class="hint">' + esc(f.makine) + ' · ' + esc(f.tip) +
-        (f.kuyu ? ' · ' + esc(f.kuyu) : "") + ' · ' +
-        esc(String(f.baslangic||"").slice(0,16).replace("T"," ")) + "'den beri · " +
-        sureYaz(f.saat) + '</div>' +
+      '<div class="hint">' + bilgi + '</div>' +
       '<div class="field" style="margin-top:10px"><label>Bu vardiyada</label>' +
         '<div class="secim" id="dv-son">' +
           '<button type="button" class="chip" data-dv="calisti" aria-pressed="false">Makine çalışmaya başladı</button>' +
@@ -4484,12 +4502,10 @@ function devamArizaCiz(){
           '<button type="button" class="chip" data-dv="fabrika" aria-pressed="false">Fabrikada</button>' +
         '</div></div>' +
       '<div class="field" id="dv-saat-wrap" hidden><label for="dv-saat">Çalışmaya başladığı saat</label>' +
-        '<select id="dv-saat"></select></div>' +
+        '<select id="dv-saat"></select>' +
+        '<div class="hint">Vardiyadan önce giderildiyse vardiyanın ilk saatini seçin.</div></div>' +
       '<button class="btn ghost sm" id="btn-dv-kaydet" type="button">Kaydet</button>' +
-      '<button class="btn ghost sm" id="btn-hic-calismadi" type="button" style="margin-top:8px">' +
-        'Makine arızası — bu vardiyada hiç çalışmadı</button>' +
     '</div>';
-
   var DV = "";
   $$('#dv-son .chip').forEach(function(b){
     b.addEventListener("click", function(){
@@ -4500,21 +4516,13 @@ function devamArizaCiz(){
       if(DV === "calisti") saatSeciciKur("#dv-saat", 0);
     });
   });
-
   $("#btn-dv-kaydet").addEventListener("click", function(){
     if(!DV){ msg($("#ar-msg"), "Bu vardiyada arızanın ne olduğunu seçin.", "err"); return; }
-    if(DV === "durdu"){
-      hicCalismadiIsaretle(f.tip);
-      return;
-    }
-    if(DV === "fabrika"){ arizaDurum(f.id, "fabrikada"); return; }
+    if(DV === "durdu"){ hicCalismadiIsaretle(f.tip); return; }
+    if(DV === "fabrika"){ arizaDurum(f.id, "fabrikada", null, $("#ar-msg")); return; }
     var an = secilenAn("#dv-saat");
     if(!an){ msg($("#ar-msg"), "Makinenin çalışmaya başladığı saati seçin.", "err"); return; }
-    arizaDurum(f.id, "giderildi", an.ts);
-  });
-
-  $("#btn-hic-calismadi").addEventListener("click", function(){
-    hicCalismadiIsaretle(f.tip);
+    arizaDurum(f.id, "giderildi", an.ts, $("#ar-msg"));
   });
 }
 
@@ -4560,12 +4568,15 @@ function acikArizaYukle(){
   var pid = $("#f-project").value;
   ["#acik-ariza","#mak-ariza"].forEach(function(s){ if($(s)) $(s).innerHTML = ""; });
   if(!pid || !navigator.onLine || !sb) return;
+  ACIK_PID = pid;
   sb.rpc("open_faults", {p_project:pid}).then(function(r){
     if(r.error) return;
     ACIK_ARIZA = r.data || [];
     acikArizaCiz();
+    if($("#sp-panel") && $("#sp-panel").dataset.ne === "sk") skListeCiz();
   });
 }
+var ACIK_PID = null;
 var ACIK_ARIZA = [];
 /* Kuyunun makinesi arızalı mı? (30g, 30h)
    `open_faults` 38. adımdan beri kuyuyu da döndürüyor; eski merkezlerde
@@ -4594,95 +4605,69 @@ function kuyuArizaCiz(){
   });
 }
 function acikArizaCiz(){
-  var html;
+  var html, yetki = !kuleMi();
   if(!ACIK_ARIZA.length){
     html = '<div class="hint">Açık arıza yok.</div>';
   } else {
     html = ACIK_ARIZA.map(function(f){
-      return '<div class="kayit"><div class="kayit-ust"><b>' + f.makine + '</b> · ' + f.tip +
+      return '<div class="kayit"><div class="kayit-ust"><b>' + esc(f.makine) + '</b> · ' + esc(f.tip) +
         '<span class="pill ' + (f.durum === "fabrikada" ? "bad" : "warn") + '">' +
         (f.durum === "fabrikada" ? "fabrikada" : "açık") + '</span>' +
-        '<span class="hint">' + String(f.baslangic||"").slice(0,16).replace("T"," ") +
-        '’den beri · ' + sureYaz(f.saat) + '</span></div>' +
-        '<div class="kayit-alt"><span class="hint">' + (f.aciklama || "") + '</span>' +
-        '<span class="kayit-dugme">' +
+        '<span class="hint">başlangıç ' + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)) +
+        ' · ' + sureYaz(f.saat) + '</span></div>' +
+        '<div class="kayit-alt"><span class="hint">' + esc(f.aciklama || "") + '</span>' +
+        (yetki ? '<span class="kayit-dugme">' +
           (f.durum === "fabrikada" ? "" :
             '<button class="btn ghost mini ar-fab" type="button" data-id="' + f.id + '">Fabrikaya</button>') +
           '<button class="btn ghost mini ar-bitti" type="button" data-id="' + f.id + '">Giderildi</button>' +
-        '</span></div></div>';
+        '</span>' : '') + '</div>' +
+        (yetki ? '<div class="ar-kapat" data-ar-kapat="' + f.id + '" hidden>' +
+          '<label class="hint" for="ar-zaman-' + f.id + '">Makine ne zaman çalışmaya başladı?</label>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">' +
+          '<input type="datetime-local" id="ar-zaman-' + f.id + '" class="ar-zaman" style="max-width:240px">' +
+          '<button class="btn sm ar-kapat-ok" type="button" data-id="' + f.id + '">Arızayı kapat</button></div>' +
+          '<div class="hint">Saat geçmiş vardiyalara da işlenir: arızanın değdiği her vardiyanın arıza saati yeniden hesaplanır.</div>' +
+        '</div>' : '') + '</div>';
     }).join("");
   }
   ["#acik-ariza","#mak-ariza"].forEach(function(s){ if($(s)) $(s).innerHTML = html; });
   devamArizaCiz();
   kuyuArizaCiz();
+  var hedef = function(b){ return (b.closest("#mak-ariza") && $("#ar-liste-msg")) || $("#ar-msg"); };
   $$(".ar-fab").forEach(function(b){
-    b.addEventListener("click", function(){ arizaDurum(b.dataset.id, "fabrikada"); }); });
+    b.addEventListener("click", function(){ arizaDurum(b.dataset.id, "fabrikada", null, hedef(b)); }); });
   $$(".ar-bitti").forEach(function(b){
-    b.addEventListener("click", function(){ arizaDurum(b.dataset.id, "giderildi"); }); });
+    b.addEventListener("click", function(){
+      var k = b.closest(".kayit").querySelector("[data-ar-kapat]"); if(!k) return;
+      k.hidden = !k.hidden;
+      var z = k.querySelector(".ar-zaman");
+      if(!k.hidden && !z.value){ var d = new Date(); d.setSeconds(0, 0);
+        z.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        z.max = z.value; z.focus(); }
+    }); });
+  $$(".ar-kapat-ok").forEach(function(b){
+    b.addEventListener("click", function(){
+      var z = document.getElementById("ar-zaman-" + b.dataset.id);
+      if(!z || !z.value){ msg(hedef(b), "Makinenin çalışmaya başladığı tarihi ve saati yazın.", "err"); return; }
+      if(z.max && z.value > z.max){ msg(hedef(b), "İleri bir saat yazılamaz.", "err"); return; }
+      b.disabled = true;
+      arizaDurum(b.dataset.id, "giderildi", z.value + ":00", hedef(b));
+    }); });
 }
-/* 30f: arıza kapatılırken SAAT zorunlu. `fault_state` p_when'i zaten
-   kabul ediyordu, panel göndermiyordu — gece 03:00'te tamir edilen arıza
-   sabah 08:00'de kapatılınca 5 saat fazla duruş yazılıyordu. */
-/* ============================================================
-   ARAÇ BELGE UYARILARI (36e)
-   ============================================================
-   `arac_uyarilarim()` şefin şantiyesindeki ve kendi zimmetindeki
-   araçları birlikte döndürüyor. Eski merkezlerde fonksiyon yoksa kart
-   sessizce boş kalıyor — şef hata ekranı görmüyor.
-   ============================================================ */
-var BELGE_AD = {muayene:"Muayene", sigorta:"Trafik sigortası", kasko:"Kasko",
-                egzoz:"Egzoz", k_belgesi:"K belgesi", diger:"Diğer"};
-function aracBelgeYukle(){
-  var el = $("#arac-belge"); if(!el) return;
-  if(!navigator.onLine || !sb){
-    el.innerHTML = '<div class="hint">Bağlantı gelince yüklenecek.</div>'; return; }
-  el.innerHTML = '<div class="hint">Getiriliyor…</div>';
-  Promise.resolve(sb.rpc("arac_uyarilarim")).then(function(r){
-    if(r && r.error){
-      el.innerHTML = '<div class="hint">Araç belgeleri getirilemedi: ' +
-        esc(hataTr(r.error.message)) + '</div>';
-      return;
-    }
-    aracBelgeCiz(r.data || []);
-  }).catch(function(e){
-    el.innerHTML = '<div class="hint">Araç belgeleri getirilemedi.</div>';
-  });
-}
-function aracBelgeCiz(liste){
-  var el = $("#arac-belge"); if(!el) return;
-  var onemli = (liste || []).filter(function(x){
-    return x.durum === "gecti" || x.durum === "yaklasti"; });
-  if(!onemli.length){
-    el.innerHTML = '<div class="hint">Süresi dolmak üzere olan belge yok.</div>';
-    return;
-  }
-  onemli.sort(function(a,b){ return Number(a.kalan) - Number(b.kalan); });
-  el.innerHTML = onemli.map(function(x){
-    var gun = Number(x.kalan);
-    var ne = gun < 0 ? Math.abs(gun) + " gün önce doldu" : gun + " gün kaldı";
-    return '<div class="kayit" style="border-color:var(--' + (x.durum === "gecti" ? "bad" : "warn") +
-      ');background:var(--' + (x.durum === "gecti" ? "bad" : "warn") + '-soft)">' +
-      '<div class="kayit-ust"><b>' + esc(x.plaka) + '</b>' +
-        '<span class="pill ' + (x.durum === "gecti" ? "bad" : "warn") + '">' +
-        esc(BELGE_AD[x.tur] || x.tur) + '</span>' +
-        '<span class="hint">' + esc(ne) + '</span></div>' +
-      '<div class="kayit-alt"><span class="hint">' + esc(x.arac || "") +
-        (x.zimmetli ? ' · zimmet: ' + esc(x.zimmetli) : "") +
-        ' · bitiş ' + esc(trd2(x.bitis)) + '</span></div></div>';
-  }).join("");
-}
-var _ab = $("#btn-arac-yenile");
-if(_ab) _ab.addEventListener("click", aracBelgeYukle);
 
-function arizaDurum(id, durum, nezaman){
-  if(!navigator.onLine || !sb){ msg($("#ar-msg"), "Durum değiştirmek için bağlantı gerekiyor.", "err"); return; }
-  Promise.resolve(sb.rpc("fault_state", {p_fault:id, p_state:durum, p_when:nezaman || null})).then(function(r){
-    if(r.error){ msg($("#ar-msg"), hataTr(r.error.message), "err"); return; }
-    msg($("#ar-msg"), durum === "fabrikada"
+function arizaDurum(id, durum, nezaman, hedef){
+  var m = hedef || $("#ar-msg") || $("#ar-liste-msg");
+  if(!navigator.onLine || !sb){ msg(m, "Durum değiştirmek için bağlantı gerekiyor.", "err"); return Promise.resolve(false); }
+  return Promise.resolve(sb.rpc("fault_state", {p_fault:id, p_state:durum, p_when:nezaman || null})).then(function(r){
+    if(r.error){ msg(m, hataTr(r.error.message), "err"); acikArizaCiz(); return false; }
+    msg(m, durum === "fabrikada"
       ? "Makine fabrikaya gönderildi olarak işaretlendi. Takip sürüyor."
-      : "Arıza giderildi olarak kapatıldı. Kayıp saat yeniden hesaplandı.", "ok");
+      : "Arıza kapatıldı" + (nezaman ? " (" + esc(trd2(nezaman) + " " + String(nezaman).slice(11, 16)) + ")" : "") +
+        ". Değdiği vardiyaların arıza saati yeniden hesaplandı.", "ok");
     acikArizaYukle();
-  });
+    setTimeout(sahaBak, 600);
+    return true;
+  }, function(e){ msg(m, hataTr((e && e.message) || String(e)), "err"); acikArizaCiz(); return false; });
 }
 
 /* ============================================================
@@ -5382,6 +5367,7 @@ $("#btn-add-run").addEventListener("click", function(){
   opCiz(); kuyuBitimiYansit();
   $("#f-to").value = ""; $("#f-mv-boy").value = "";
   renderRuns(); mvNoCiz(); refreshState();
+  MV_UYAR = false;   /* 94.2 · 262: sonraki operasyonda alanlara dokunulmadan "Eksik" çıkmasın */
   /* Kutu temizlendiği için "eksik bitiş metresi" uyarısı yeniden çıkmasın;
      yerine ne olduğunu söyleyen onay göster. */
   msg($("#run-msg"), "Manevra eklendi. Kuyu tabanı " + tl(depth()) +
@@ -7011,7 +6997,9 @@ function refreshQueue(){
     });
   });
 }
-function enqueue(item){ return obAdd(item).then(refreshQueue).then(function(){ if(navigator.onLine) return syncAll(); }); }
+function enqueue(item){ return obAdd(item).then(refreshQueue).then(function(){ if(navigator.onLine) return syncAll(); })
+  /* 94.2 · 262: düzeltilen vardiya gidince "geri gönderildi" bandı sayfa yenilenene kadar kalıyordu */
+  .then(function(v){ setTimeout(sahaBak, 300); return v; }); }
 
 /* ------------------------------------------------------------
    YÖNETİCİYE BİLDİR — kuyruğa giren bir çağrı (59. adım)
@@ -7309,7 +7297,7 @@ function showDone(wellCode, metraj, fuel, date, slot){
   c.className = "done-card";
   c.innerHTML = "<b>Vardiya kaydedildi</b>" +
     "<div>" + wellCode + " · " + tl(metraj) + " m · " + tl(fuel) + " lt mazot</div>" +
-    "<div class='hint'>" + date + " · " + shift + " vardiyası · " +
+    "<div class='hint'>" + trd2(date) + " · " + shift + " vardiyası · " +
     (navigator.onLine ? "merkeze gönderiliyor" : "bağlantı gelince gönderilecek") + "</div>";
   /* Sayı uyarıları buraya yazılıyor: kayıt gitti ama bir satır elendiyse
      şef bunu görmeli (41. dosya, 1c). */
@@ -9728,7 +9716,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "94.1";
+var SURUM = "94.2";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10094,7 +10082,25 @@ function skSerit(){
     ? '<span><b>' + bek.length + ' vardiya kontrolünüzü bekliyor</b><small>' + (yeter ? 'Onayınız vardiyayı işverene açar' : 'Onayladığınız vardiya yöneticiye gider') + (geri.length ? ' · ' + geri.length + ' sondörde' : '') + '</small></span><i>Kontrol et ›</i>'
     : '<span>Kontrol bekleyen yok · ' + geri.length + ' vardiya sondörde düzeltiliyor</span><i>Aç ›</i>';
 }
-function skListeAc(){ spAc("Kontrol bekleyen vardiyalar", ""); $("#sp-panel").dataset.ne = "sk"; skListeCiz(); }
+function skListeAc(){ spAc("Kontrol bekleyen vardiyalar", ""); $("#sp-panel").dataset.ne = "sk"; skListeCiz();
+  /* 94.2 · açık arızalar listede kullanılıyor */
+  if($("#f-project").value && navigator.onLine && sb) acikArizaYukle(); }
+/* 94.2 · 262: vardiyada hem metre hem arıza varsa kulede unutulmuş açık arıza olabilir.
+   Şef arızayı buradan, makinenin çalışmaya başladığı saatle kapatır; varsayılan saat
+   vardiyanın başı (makine bütün vardiya çalıştıysa arıza ondan önce bitmiştir). */
+function skArizaKutusu(x){
+  if(!(Number(x.ariza) > 0 && Number(x.metre) > 0)) return "";
+  var f = (ACIK_ARIZA || []).filter(function(a){ return a.makine === x.kule; })[0];
+  var sl = slotBilgi(x.proje, x.slot), bas = x.gun + "T" + String((sl && sl.starts) || "08:00").slice(0, 5);
+  var h = '<div class="msg warn" style="margin-top:8px">⚠ Bu vardiyada <b>' + tl(x.metre) + ' m delgi</b> ve <b>' + sureYaz(x.ariza) + ' arıza</b> birlikte görünüyor. ';
+  if(!f) return h + 'Kulenin arıza kaydının bitiş saati bu vardiyadan sonra olabilir; Makine › Açık arızalar\'a ya da yöneticiye bakın.</div>';
+  return h + esc(x.kule) + ' kulesinde açık arıza kayıtlı: ' + esc(f.tip) + (f.aciklama ? ' · ' + esc(f.aciklama) : '') +
+    ', başlangıç ' + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)) + '.</div>' +
+    '<div class="sk-ar" style="margin-top:6px"><label class="hint" for="sk-ar-' + esc(x.id) + '">Makine ne zaman çalışmaya başladı?</label>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px">' +
+    '<input type="datetime-local" id="sk-ar-' + esc(x.id) + '" value="' + esc(bas) + '" style="max-width:240px">' +
+    '<button type="button" class="btn ghost" data-sk="ariza-kapat" data-id="' + esc(x.id) + '" data-fault="' + esc(f.id) + '">Arızayı kapat</button></div></div>';
+}
 function skListeCiz(){
   var l = (SK && SK.liste) || [], yeter = SK && SK.ayar && SK.ayar.sef_onayi_yeter;
   var h = '<p class="hint" style="margin-top:0">' + (yeter
@@ -10107,6 +10113,7 @@ function skListeCiz(){
       '<div class="alt">' + (x.sondor ? 'Sondör ' + esc(x.sondor) + ' · ' : 'Sizin girdiğiniz · ') +
         (x.bas != null ? tl(x.bas) + ' → ' + tl(x.bit) + ' m · ' : '') + '<b>' + tl(x.metre) + ' m</b>' +
         (Number(x.bekleme) ? ' · bekleme ' + sureYaz(x.bekleme) : '') + (Number(x.ariza) ? ' · arıza ' + sureYaz(x.ariza) : '') + '</div>' +
+      ((bek || kendi) ? skArizaKutusu(x) : '') +
       (x.durum === "geri" ? '<div class="not">Geri gönderdiniz: “' + esc(x.sef_not || "") + '”</div>' : '') +
       ((bek || kendi) ? '<div class="s"><button type="button" class="btn" data-sk="onayla" data-id="' + esc(x.id) + '">' + (yeter ? 'Onayla · işverene aç' : 'Onayla') + '</button>' +
         '<button type="button" class="btn ghost" data-sk="duzelt" data-id="' + esc(x.id) + '">Düzelt</button>' +
@@ -10121,6 +10128,13 @@ function skIslem(b){
   var id = b.dataset.id, ne = b.dataset.sk, m = document.querySelector('[data-sk-msg="' + id + '"]');
   if(ne === "duzelt"){ vardiyaAcDuzelt(id); return; }
   if(ne === "geri-ac"){ var g = document.querySelector('[data-sk-geri="' + id + '"]'); g.hidden = !g.hidden; if(!g.hidden) g.querySelector("textarea").focus(); return; }
+  if(ne === "ariza-kapat"){
+    var z = document.getElementById("sk-ar-" + id);
+    if(!z || !z.value){ msg(m, "Makinenin çalışmaya başladığı tarihi ve saati yazın.", "err"); return; }
+    b.disabled = true;
+    arizaDurum(b.dataset.fault, "giderildi", z.value + ":00", m).then(function(ok){ if(!ok) b.disabled = false; });
+    return;
+  }
   var not = null;
   if(ne === "geri"){
     not = (document.querySelector('[data-sk-geri="' + id + '"] textarea').value || "").trim();
@@ -10280,14 +10294,26 @@ function teyitAc(){
   var AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   var vd = slotBilgi($("#f-project").value, secilenSlot());
   var mk = (MASTER.machines || []).filter(function(x){ return x.id === $("#f-machine").value; })[0] || {};
+  /* 94.2 · tablette makine listesi MASTER'da olmayabiliyor: seçicinin yazısı kullanılır */
+  var mkKod = mk.code || ((($("#f-machine").selectedOptions || [])[0] || {}).textContent || "").trim();
   var w = currentWell() || {};
-  var bugunMu = d === todayStr(), dunMu = (function(){ var x = new Date(); x.setDate(x.getDate() - 1); return d === x.toISOString().slice(0, 10); })();
+  /* 94.2 · "dün" yerel tarihle (eskisi UTC'ydi: Türkiye'de gece 00–03 arası şaşıyordu) */
+  var dun = (function(){ var x = new Date(); x.setDate(x.getDate() - 1);
+    return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
+  var bugunMu = d === todayStr(), dunMu = d === dun;
+  /* 94.2 · 262: kulede açık arıza varken delgi girildiyse söylenir */
+  var f = makineninArizasi(), ar = "";
+  if(f && totalM() > 0)
+    ar = '<div class="msg warn" style="text-align:left;margin-top:12px">⚠ <b>' + esc(f.makine) + ' kulesinde açık arıza kayıtlı</b> (' +
+      esc(f.tip) + ', başlangıç ' + esc(trd2(f.baslangic)) + '). ' + (kuleMi()
+        ? 'Şefiniz kontrolde arızayı kapatınca bu vardiyadaki arıza saati düzelir.'
+        : 'Arıza giderildiyse Operasyon adımındaki “Devam eden arıza” kartından saatini girin; yoksa vardiyaya arıza saati de yazılır.') + '</div>';
   spAc("Kaydetmeden önce", '<div style="text-align:center;padding:10px 0 4px">' +
     '<div style="font-size:15px;opacity:.75">' + (bugunMu ? 'Bugün' : dunMu ? 'Dün' : '<b style="color:#b3261e">Bugün ya da dün değil</b>') + '</div>' +
     '<div style="font-size:26px;font-weight:800;margin:6px 0">' + Number(p[2]) + ' ' + AY[Number(p[1]) - 1] + ' ' + p[0] + ' · ' + GUN[gun.getDay()] + '</div>' +
     '<div style="font-size:22px;font-weight:700">' + esc(vd ? vd.label : "") + ' vardiyası' + (vd && vd.starts ? ' <small style="font-weight:400;opacity:.7">(' + esc(String(vd.starts).slice(0, 5)) + '–' + esc(String(vd.ends || "").slice(0, 5)) + ')</small>' : '') + '</div>' +
-    '<div style="font-size:17px;margin-top:6px">' + esc(mk.code || "") + ' · ' + esc(w.code || "") + ' · ' + tl(totalM()) + ' m</div>' +
-    (KS && kuleMi() ? '<div class="hint" style="margin-top:6px">Giren: ' + esc(KS.ad) + '</div>' : '') +
+    '<div style="font-size:17px;margin-top:6px">' + [mkKod, w.code].filter(Boolean).map(esc).join(' · ') + ' · ' + tl(totalM()) + ' m</div>' +
+    (KS && kuleMi() ? '<div class="hint" style="margin-top:6px">Giren: ' + esc(KS.ad) + '</div>' : '') + ar +
     '<p style="font-size:17px;margin:16px 0 8px">Tarih ve vardiya doğru mu?</p></div>' +
     '<div class="s" style="display:flex;gap:10px"><button type="button" class="btn" id="teyit-evet" style="flex:1">Evet, kaydet</button>' +
     '<button type="button" class="btn ghost" id="teyit-hayir" style="flex:1">Hayır, düzelt</button></div>');

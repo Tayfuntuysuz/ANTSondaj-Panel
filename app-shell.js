@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "94.1";
+var SURUM = "94.2";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -41,7 +41,9 @@ function iso(d){ d=d||new Date(); return new Date(d.getTime()-d.getTimezoneOffse
 function trd(s){ if(!s) return "—"; var p=String(s).slice(0,10).split("-"); return p[2]+"."+p[1]+"."+p[0]; }
 function msg(el,t,k){ if(!el) return; el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
 function bashrf(ad){
-  var p=String(ad||"").replace(/[—-].*/,"").trim().split(/\s+/);
+  /* 94.2 · "Kamuran (Acacia)" → "KA" (eskisi "K(" yazıyordu): harfle başlamayan parça atlanır */
+  var p=String(ad||"").replace(/[—-].*/,"").trim().split(/\s+/)
+        .map(function(w){ return w.replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g,""); }).filter(Boolean);
   return (((p[0]||"")[0]||"")+((p[1]||"")[0]||"")).toLocaleUpperCase("tr");
 }
 var AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",

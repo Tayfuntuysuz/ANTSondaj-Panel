@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94.1">
+<link rel="stylesheet" href="app.css?v=94.2">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94.1"></script>
+<script src="app-shell.js?v=94.2"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=94.1"></script>
-<script src="kart.js?v=94.1"></script>
+<script src="kart-duzenle.js?v=94.2"></script>
+<script src="kart.js?v=94.2"></script>
 <script>
 (function(){
 "use strict";
@@ -1392,13 +1392,13 @@ function kuleKartiYukle(kutu, proje, kule){
    Üç bölüm: onay bekleyen vardiyalar (en eski üstte) · işverenin itiraz
    ettikleri · kayıt girilmemiş günler. Satıra basınca o gün ve o kule
    açılır. Toplu onay yok: gün-şantiye başına "Bu günü onayla". */
-var OB = null;
+var OB = null, OB_P = {};   /* 94.2 · şantiye seçilince o şantiyenin listesi ayrıca gelir */
 function obMsg(t, k){ var e = $("#ob-msg"); if(e) e.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
 function onayBekleyenSay(){
   var b = $("#go-onayb"); if(!b || !sb) return;
   sb.rpc("onay_bekleyenler", {p_proje:null, p_ay:null}).then(function(r){
     if(r.error){ b.hidden = true; return; }
-    OB = r.data || {}; b.hidden = false;
+    OB = r.data || {}; OB_P = {}; b.hidden = false;
     var n = Number(OB.sayi || 0) + Number(OB.itiraz || 0);
     b.classList.toggle("yok", !n);
     b.innerHTML = n ? 'Onay bekleyenler <b>' + n + '</b>' : '✓ Hepsi onaylı';
@@ -1410,6 +1410,11 @@ function obKapat(){ $("#ob-panel").hidden = true; $("#ob-perde").hidden = true; 
 function obCiz(){
   var d = OB || {}, g = $("#ob-govde"), sant = $("#ob-santiye").value, yetki = d.yetki && onayYetkisi();
   var v = (d.vardiyalar || []), iv = (d.isveren || []), ks = (d.kayitsiz || []);
+  /* 94.2 · 262: liste en eski 600 vardiyayla sınırlı; süzgeç sonra uygulanınca birikmiş
+     onay varken başka şantiyenin dünkü vardiyası hiç görünmüyordu. Şantiye seçilince
+     o şantiyenin listesi sunucudan ayrıca alınıyor. */
+  var dp = sant && OB_P[sant];
+  if(dp){ v = dp.vardiyalar || []; iv = dp.isveren || []; ks = dp.kayitsiz || []; }
   /* şantiye seçici (bir kez doldurulur) */
   var sec = $("#ob-santiye");
   if(!sec.dataset.dolu){ sec.dataset.dolu = "1"; var adlar = {};
@@ -1417,10 +1422,11 @@ function obCiz(){
     sec.innerHTML = '<option value="">Bütün şantiyeler</option>' + Object.keys(adlar).sort(function(a, b){ return adlar[a].localeCompare(adlar[b], "tr"); })
       .map(function(k){ return '<option value="' + k + '">' + esc(adlar[k]) + '</option>'; }).join(""); }
   var f = function(l){ return sant ? l.filter(function(x){ return x.proje === sant; }) : l; };
+  var kesildi = dp ? dp.kesildi : d.kesildi;
   v = f(v); iv = f(iv); ks = f(ks);
   var h = '';
   /* 1 · onay bekleyen vardiyalar: gün → şantiye */
-  h += '<section class="ob-bol"><h4>Onay bekleyen vardiyalar <span>' + v.length + (d.kesildi ? '+' : '') + '</span></h4>';
+  h += '<section class="ob-bol"><h4>Onay bekleyen vardiyalar <span>' + v.length + (kesildi ? '+' : '') + '</span></h4>';
   if(!v.length) h += '<div class="ob-bos">✓ Onay bekleyen vardiya yok.</div>';
   var grup = {}, sira = [];
   v.forEach(function(x){ var a = x.gun + "|" + x.proje; if(!grup[a]){ grup[a] = {gun:x.gun, proje:x.proje, saha:x.saha, bekleme:x.bekleme, l:[]}; sira.push(a); } grup[a].l.push(x); });
@@ -1431,7 +1437,7 @@ function obCiz(){
       gr.l.map(function(x){ return '<button class="ob-sat" type="button" data-gun-git="' + esc(x.gun) + '" data-kule-git="' + esc(x.kule || "") + '">' +
         '<span class="k">' + esc(x.kule || "—") + '</span><span class="vr ' + (/gece/i.test(x.vardiya) ? 'c' : 'g') + '">' + (/gece/i.test(x.vardiya) ? 'Gece' : 'Gündüz') + '</span>' +
         '<span class="ky2">' + esc(x.kuyu || "—") + '</span><span class="sf">' + esc(x.sef || "") + '</span><span class="m">' + tl(x.metre) + ' m</span></button>'; }).join("") + '</div>'; });
-  if(d.kesildi) h += '<div class="hint" style="margin:8px 2px">İlk 600 vardiya gösteriliyor. Onayladıkça sıradakiler gelir.</div>';
+  if(kesildi) h += '<div class="hint" style="margin:8px 2px">İlk 600 vardiya gösteriliyor. Onayladıkça sıradakiler gelir.</div>';
   h += '</section>';
   /* 2 · işverenin itiraz ettikleri */
   h += '<section class="ob-bol"><h4>İşverenin itiraz ettiği vardiyalar <span>' + iv.length + '</span></h4>' + (iv.length
@@ -1462,7 +1468,19 @@ document.addEventListener("click", function(e){
     }); return; }
   if(e.target.closest("#ob-panel") && e.target.closest("[data-gun-git]")) obKapat();
 });
-document.addEventListener("change", function(e){ if(e.target && e.target.id === "ob-santiye") obCiz(); });
+document.addEventListener("change", function(e){
+  if(!(e.target && e.target.id === "ob-santiye")) return;
+  var sn = e.target.value;
+  if(sn && OB && OB.kesildi && !OB_P[sn] && sb){
+    $("#ob-govde").innerHTML = '<div class="hint" style="padding:12px">Getiriliyor…</div>';
+    Promise.resolve(sb.rpc("onay_bekleyenler", {p_proje:sn, p_ay:null})).then(function(r){
+      if(!r.error) OB_P[sn] = r.data || {};
+      if($("#ob-santiye").value === sn) obCiz();
+    }, function(){ obCiz(); });
+    return;
+  }
+  obCiz();
+});
 document.addEventListener("keydown", function(e){ if(e.key === "Escape" && $("#ob-panel") && !$("#ob-panel").hidden) obKapat(); });
 
 /* Sürüm 82 · 191: zildeki satır BU sayfayı gösteriyorsa sayfa yeniden
