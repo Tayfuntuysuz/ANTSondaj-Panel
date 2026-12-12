@@ -348,7 +348,8 @@ function isaretler(D){
 }
 function dugmeler(D){
   var V = D.V, kart = D.hedef.querySelector(".vk-kart");
-  if(V.kilit === "kesin"){
+  /* 94.6 · 270: hakedişi kesilmiş ayda, kesilmiş hakedişe GİRMEMİŞ vardiya düzeltilebilir (sunucu: kesin_duzeltilebilir) */
+  if(V.kilit === "kesin" && !V.kesin_duzeltilebilir){
     var u = kart.querySelector(".vk-ust");
     if(u && !kart.querySelector(".vkd-kesin")) u.insertAdjacentHTML("afterend", '<div class="vkd-kesin">🔒 Ay kesin kapandı (hakediş kesildi) — düzeltme yapılamaz.</div>');
     return;
@@ -372,8 +373,9 @@ function dugmeler(D){
     ust.insertAdjacentHTML("beforeend", '<span class="vkd-menu"><button type="button" class="vkd-uc" data-vkd="menu" aria-haspopup="true" aria-expanded="false" aria-label="Diğer işlemler" title="Diğer işlemler">⋯</button>' +
       '<span class="vkd-ml" hidden>' +
         '<button type="button" data-vkd="ac" data-b="form">Form no</button>' +
+        (V.kilit === "kesin" ? '' :
         '<button type="button" data-vkd="ac" data-b="tasi">Taşı (tarih, vardiya, kule, kuyu)</button>' +
-        '<button type="button" data-vkd="ac" data-b="sil" class="kotu">Vardiyayı kaldır</button>' +
+        '<button type="button" data-vkd="ac" data-b="sil" class="kotu">Vardiyayı kaldır</button>') +
         '<a href="index.html?duzenle=' + esc(D.id) + '">Saha formunda aç (ölçümler)</a>' +
       '</span></span>');
   }
@@ -389,6 +391,7 @@ function ac(D, b){
   if(D.acik) kapat(D);
   var V = D.V, kart = D.hedef.querySelector(".vk-kart");
   var govde = '<div class="vkd-ed" data-b="' + b + '">' +
+    (V.kilit === "kesin" && V.kesin_duzeltilebilir ? '<div class="vkd-uy">Bu ayın hakedişi <b>kesildi</b>, ama bu vardiya o hakedişe girmedi (işveren onayı yok ya da itirazlı). Düzeltme kaydedilir ve vardiya düzeltilmiş rakamla sonraki hakedişe girer; işverene yazışmadan haber gider.</div>' : '') +
     (V.kilit === "kapali" ? '<div class="vkd-uy">Bu ay <b>kapalı</b>. Kaydederken önce ay açılır (şef de bu aya yeniden kayıt girebilir); işiniz bitince Ay kapanışı\'ndan yeniden kapatın.</div>' : '') +
     (V.isveren_onay === "onay" && b !== "not" ? '<div class="vkd-uy">İşveren bu vardiyayı <b>onayladı</b>. Düzeltirseniz işverenin onayı düşer; yeniden onaylaması gerekir.</div>' : '') +
     editor(b, V) +
