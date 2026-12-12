@@ -2499,8 +2499,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=94.6"></script>
-<script src="kart-duzenle.js?v=94.6"></script>
+<script src="kart.js?v=95"></script>
+<script src="kart-duzenle.js?v=95"></script>
 <script>
 (function(){
 "use strict";
@@ -4015,8 +4015,22 @@ $("#btn-new-well").addEventListener("click", function(){
       '<input id="nw-az" type="number" inputmode="numeric" min="0" max="360" placeholder="0–360"></div>' +
     '</div>' +
     '<div class="hint">Derece yataydan ölçülüyor: 0° yatay, 90° dik. Eğim ve azimut kuyuya bir kere girilir, sonra değişmez.</div>' +
-    '<div class="field"><label for="nw-planned">Planlanan derinlik (m)</label><input id="nw-planned" type="number" min="0" inputmode="decimal" placeholder="işverenin verdiği derinlik"></div>';
+    '<div class="field"><label for="nw-planned">Planlanan derinlik (m)</label><input id="nw-planned" type="number" min="0" inputmode="decimal" placeholder="işverenin verdiği derinlik"></div>' +
+    /* Sürüm 95 · 271: hedef kuyu tanımlanırken girilir; isteğe bağlı */
+    '<div class="field"><label for="nw-hedef">Hedef bitiş tarihi <span class="hint">· isteğe bağlı</span></label><input id="nw-hedef" type="date"><div class="hint" id="nw-hedef-not"></div></div>';
   var yonSel = wrap.querySelector("#nw-yon");
+  (function(){
+    var hi = wrap.querySelector("#nw-hedef"), pl = wrap.querySelector("#nw-planned"), nt = wrap.querySelector("#nw-hedef-not");
+    if(!hi) return; hi.min = todayStr();
+    var yaz = function(){
+      if(!hi.value){ nt.textContent = ""; return; }
+      var gun = Math.round((new Date(hi.value + "T12:00:00") - new Date(todayStr() + "T12:00:00")) / 864e5) + 1;
+      if(gun < 1){ nt.textContent = "Bugünden önce olamaz."; return; }
+      var p = Number(pl.value || 0);
+      nt.textContent = gun + " gün" + (p > 0 ? " · günde en az " + (p / gun).toLocaleString("tr-TR", {maximumFractionDigits:1}) + " m" : " · planlanan derinliği girin, günde en az kaç metre gerektiği yazsın");
+    };
+    hi.addEventListener("input", yaz); hi.addEventListener("change", yaz); pl.addEventListener("input", yaz);
+  })();
   if(yonSel) yonSel.addEventListener("change", function(){
     var w = wrap.querySelector("#nw-dip-wrap");
     if(w) w.hidden = (yonSel.value === "yatay");
@@ -4048,6 +4062,8 @@ $("#btn-new-well").addEventListener("click", function(){
 
     // Çevrimdışı da olsa kuyu hemen açılır; kaydı kuyruğa alınır.
     var planned = wrap.querySelector("#nw-planned").value ? Number(wrap.querySelector("#nw-planned").value) : null;
+    var hedefT = (wrap.querySelector("#nw-hedef") || {}).value || "";
+    if(hedefT && hedefT < todayStr()){ msg($("#step-msg"), "Hedef bitiş tarihi bugünden önce olamaz.", "err"); ok.disabled = false; return; }
     var localId = "local:" + uuid();
     (MASTER.wells = MASTER.wells || []).push({id:localId, project_id:pid, code:c.toUpperCase(),
       current_depth:0, status:"drilling", dip:dip, dip_yon:yon, azimuth:az, planned_depth:planned});
@@ -4060,7 +4076,12 @@ $("#btn-new-well").addEventListener("click", function(){
     enqueue({ id:uuid(), kind:"well", created:Date.now(),
       title:"Yeni kuyu · " + c, sub:"oluşturulacak",
       payload:{ local_id:localId, project_id:pid, code:c, dip:dip, dip_yon:yon,
-                azimuth:az, planned:planned } });
+                azimuth:az, planned:planned } }).then(function(){
+      /* Sürüm 95 · 271: hedef ayrı kayıt; kuyu merkezde açılınca gider */
+      if(hedefT) return enqueue({ id:uuid(), kind:"kuyu_hedef", created:Date.now(),
+        title:"Kuyu hedefi · " + c, sub:"hedef bitiş " + hedefT.split("-").reverse().join("."),
+        payload:{ well_id:localId, hedef:hedefT } });
+    });
   });
 });
 
@@ -8079,6 +8100,8 @@ function realWellId(id){
   return wellMap()[id] || null;
 }
 
+/* Sürüm 95 · 271: vardiya kartında "Kuyu ve hedef" (şef görür; tablete ve işverene sunucu boş döner) */
+window.VKART_HEDEF = true;
 function sendItem(it, tenant){
   if(it.kind === "well"){
     /* create_well3 azimut da alıyor. Eski sürüm yüklü bir merkezde fonksiyon
@@ -8292,6 +8315,14 @@ function sendItem(it, tenant){
       p_kind:it.payload.kind, p_note:it.payload.note, p_project:it.payload.project_id,
       p_client:it.payload.client_uuid})
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
+  }
+  if(it.kind === "kuyu_hedef"){
+    var hw = realWellId(it.payload.well_id);
+    if(!hw) return Promise.reject(new Error("Kuyu henüz oluşturulmadı, sonraki denemede gönderilecek."));
+    return sb.rpc("kuyu_hedef_ayarla", {p_well:hw, p_hedef:it.payload.hedef, p_sebep:null}).then(function(r){
+      /* bağlantı hatası tekrar denenir; kural hatası (ör. hedefi yönetici değiştirdi) kaydı kuyrukta bekletmez */
+      if(r.error && /fetch|network|load failed|timeout|^ağ:/i.test(r.error.message || "")) throw r.error;
+      return obDel(it.id); });
   }
   if(it.kind === "cap_dus"){
     return sb.rpc("cap_dusur", {p_well:realWellId(it.payload.well_id),
@@ -9808,7 +9839,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "94.6";
+var SURUM = "95";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

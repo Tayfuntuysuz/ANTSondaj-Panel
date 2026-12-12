@@ -504,6 +504,8 @@ function ac(sb, shiftId, hedef, bitti){
       hedef.innerHTML = ciz(r.data);
       kontrolDurumu(sb, shiftId, hedef);
       sahaDurumu(sb, shiftId, hedef);
+      /* sürüm 95 · 271: Genel bakış ve saha uygulamasında kartın sol altında "Kuyu ve hedef" */
+      if(window.VKART_HEDEF) hedefDurumu(sb, shiftId, hedef);
       if(typeof bitti === "function") bitti(r.data);
       return r.data;
     })
@@ -589,5 +591,128 @@ function kdCiz(sb, id, ks, d, duzelt){
   });
 }
 
-return { ciz: ciz, yan: yan, ac: ac, stil: stil };
+/* ============================================================
+   Sürüm 95 · 271 · KUYU VE HEDEF
+   ============================================================
+   Tayfun: "Ayrı hedef diye bir başlık istemiyorum. Kuyu kartlarında,
+   grafiklerde, analizlerde, hatta vardiya kartlarında…" · "Hedeflenen
+   tarihte bitmesi için günlük yapılması gereken min delgi de yazsın
+   sürekli." · "Hız artırılması gerekiyor gibi bir yorum da çıkabilir
+   üstüne gelince." · Vardiya kartında sol altta (3D). İşveren görmez
+   (sunucu işverene boş döner).
+   Veri: vardiya_kuyu_hedef(p_shift), kuyu_hedef_durum(p_project).
+   ============================================================ */
+var HK = {};                       /* well_id → hedef durumu (ipucu için) */
+function t1(n){ return Number(n || 0).toLocaleString("tr-TR", {maximumFractionDigits:1}); }
+function gg(s){ return s ? String(s).slice(8, 10) + "." + String(s).slice(5, 7) : "—"; }
+function hedefSinif(h){ return h.durum === "yetisir" || h.durum === "tamam" ? "ok" : (h.durum === "geride" || h.durum === "gecti") ? "risk" : "not"; }
+function kalanGunYazi(h){
+  var n = Number(h.kalan_gun);
+  if(n <= 0) return "tarih geçti";
+  if(n === 1) return "bugün son gün";
+  return n + " gün kaldı";
+}
+/* üstüne gelince çıkan yorum */
+function hedefIpucu(h, o){
+  o = o || {};
+  var ilk = gg(h.hedef), hizY = h.hiz_kaynak === "ortalama" ? "Kuyunun ortalaması" : "Son 7 gün";
+  if(h.durum === "tamam") return '<span class="t ok">✓ Planlanan derinliğe ulaşıldı</span>Hedef ' + ilk + '; kuyu planlanan ' + t1(h.planlanan) + ' m\'ye indi.';
+  if(h.durum === "plansiz") return '<span class="t">Hedef ' + ilk + '</span>Planlanan derinlik girilmemiş; günde en az kaç metre gerektiği hesaplanamıyor.';
+  if(h.durum === "gecti") return '<span class="t risk">⚠ Hedef tarihi geçti</span>' + ilk + ' geçti; kalan <b>' + t1(h.kalan) + ' m</b>. Yeni hedef tarihini yönetici girer (Analizler › Kuyular).';
+  var bas = (Number(h.kalan_gun) === 1 ? 'Hedef bugün (' + ilk + ')' : ilk + '\'e <b>' + h.kalan_gun + ' gün</b> ' + (h.durum === "geride" ? 'kaldı' : 'var')) +
+            '; kalan <b>' + t1(h.kalan) + ' m</b> için günde <b>en az ' + t1(h.enaz) + ' m</b> ';
+  if(h.durum === "hizsiz") return '<span class="t">Hedef ' + ilk + '</span>' + bas + 'gerekiyor. Hız henüz hesaplanamıyor (en az iki gün delgi gerekir).';
+  if(h.durum === "yetisir") return '<span class="t ok">✓ Hedef tarihe yetişiyor</span>' + bas + 'yeter. ' + hizY + ' <b>' + t1(h.hiz) + ' m/gün</b>' +
+    (o.tahminYok || !h.tahmin ? '.' : ' → bu hızla ~' + gg(h.tahmin) + '\'de biter.');
+  var art = Number(h.hiz) > 0 ? Math.round((Number(h.enaz) / Number(h.hiz) - 1) * 100) : null;
+  return '<span class="t risk">⚠ Hız artırılmalı</span>' + bas + 'gerekiyor. ' + hizY + ' <b>' + t1(h.hiz) + ' m/gün</b>' +
+    (art != null ? ' — hız <b>%' + art + '</b> artmalı.' : ' — son günlerde delgi yok.') +
+    (h.ariza_gun ? '<br>Kule <b>' + h.ariza_gun + ' gündür arızada</b>' + (h.ariza_oncesi ? '; arızadan önce günde en az <b>' + t1(h.ariza_oncesi) + ' m</b> yetiyordu.' : '.') : '');
+}
+/* tek satır: "hedef 27.12 · günde en az 13,9 m ⚠" (Genel bakış kuyu satırı, Analizler) */
+function hedefKisa(h, o){
+  if(!h || !h.hedef) return "";
+  HK[h.well_id] = h; hipStil();
+  var c = hedefSinif(h), yz;
+  if(h.durum === "tamam") yz = "✓ planlanan derinlik";
+  else if(h.durum === "gecti") yz = "geçti · kalan " + t1(h.kalan) + " m ⚠";
+  else if(h.durum === "plansiz") yz = "plan yok";
+  else yz = "günde en az " + t1(h.enaz) + " m" + (c === "risk" ? " ⚠" : "");
+  /* o.tarihsiz: tarih yanında ayrıca yazılıyor (Analizler) */
+  if(!(o && o.tarihsiz)) yz = "hedef " + gg(h.hedef) + (h.durum === "gecti" ? " " : " · ") + yz;
+  return '<small class="kh-s ' + c + '" data-hw="' + esc(h.well_id) + '"' + (o && o.tahminYok ? ' data-ht="1"' : '') + '>' + esc(yz) + '</small>';
+}
+/* vardiya kartı bölümü (sol altta) */
+function hedefBolum(h){
+  var der = Number(h.derinlik || 0), pl = Number(h.planlanan || 0), oran = pl > 0 ? Math.min(100, der / pl * 100) : null;
+  var ust = '<div class="kh-sat"><span>' + esc(h.kod) + ' derinliği</span><b>' + t1(der) + (pl ? ' / ' + t1(pl) + ' m' + (oran != null ? ' · %' + Math.round(oran) : '') : ' m') + '</b></div>' +
+    (oran != null ? '<div class="kh-bar"><i style="width:' + oran + '%"></i></div>' : '');
+  if(!h.hedef){
+    return ust + '<div class="kh-yok">Hedef bitiş tarihi girilmemiş. ' +
+      '<a href="analiz.html?sekme=kuyular&amp;proje=' + esc(h.project_id || "") + '">Analizler › Kuyular\'da gir →</a></div>';
+  }
+  HK[h.well_id] = h;
+  var c = hedefSinif(h), sonuc = {yetisir:'<span class="ok">✓ hedef tarihe yetişir</span>', geride:'<span class="risk">⚠ hız artırılmalı</span>',
+    gecti:'<span class="risk">⚠ hedef tarihi geçti</span>', tamam:'<span class="ok">✓ planlanan derinliğe ulaşıldı</span>',
+    hizsiz:'hız henüz hesaplanamıyor', plansiz:'planlanan derinlik yok'}[h.durum] || '';
+  var enaz = h.enaz != null ? t1(h.enaz) + ' m' : (h.durum === "tamam" ? '—' : h.durum === "gecti" ? t1(h.kalan) + ' m kaldı' : '—');
+  return ust +
+    '<div class="kh-uc">' +
+      '<div><span>Hedef bitiş</span><b>' + trd(h.hedef) + '</b><small>' + kalanGunYazi(h) + '</small></div>' +
+      '<div class="kh-enaz ' + c + '" data-hw="' + esc(h.well_id) + '" tabindex="0"><span>Günde en az</span><b>' + enaz + '</b></div>' +
+      '<div><span>' + (h.hiz_kaynak === "ortalama" ? 'Kuyu ortalaması' : 'Son 7 gün') + '</span><b>' + (h.hiz != null ? t1(h.hiz) + ' m/gün' : '—') + '</b>' +
+        '<small>' + (h.tahmin && h.durum !== "tamam" ? 'bu hızla ~' + gg(h.tahmin) : '&nbsp;') + '</small></div>' +
+    '</div>' +
+    '<div class="kh-alt">bu vardiya <b>' + t1(h.vardiya_m) + ' m</b>' + (sonuc ? ' · ' + sonuc : '') + '</div>';
+}
+function hedefDurumu(sb, id, hedef){
+  Promise.resolve(sb.rpc("vardiya_kuyu_hedef", {p_shift:id})).then(function(r){
+    var h = r && !r.error && r.data; if(!h) return;
+    var sol = hedef.querySelector(".vk-sol"); if(!sol) return;
+    hipStil();
+    var eski = sol.querySelector(".kh-bol"); if(eski) eski.remove();
+    sol.insertAdjacentHTML("beforeend", '<div class="vk-bol kh-bol" style="order:99"><div class="vk-bas">Kuyu ve hedef <small>· bugün itibarıyla</small></div>' +
+      '<div class="vk-ic">' + hedefBolum(h) + '</div></div>');
+  }, function(){});
+}
+var HIP_EKLI = false;
+function hipStil(){
+  if(HIP_EKLI) return; HIP_EKLI = true;
+  var s = document.createElement("style");
+  s.textContent =
+    ".kh-s{display:block;margin-top:4px;font-size:11.5px;font-weight:600;line-height:1.35;color:#14708f;width:max-content;max-width:100%;white-space:normal;cursor:help}" +
+    ".kh-s.risk{color:#c2412d}.kh-s.not{color:inherit;opacity:.75}" +
+    ".kh-bol{background:rgba(20,112,143,.07);border-radius:10px;padding:10px 12px !important;margin-top:8px;border-bottom:0 !important}" +
+    ".kh-bol .vk-bas small{font-weight:500;text-transform:none;letter-spacing:0;opacity:.7}" +
+    ".kh-sat{display:flex;justify-content:space-between;gap:8px;font-size:13px}" +
+    ".kh-bar{height:7px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden;margin:5px 0 10px}.kh-bar i{display:block;height:100%;background:#5a7a96;border-radius:4px}" +
+    ".kh-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12.5px}" +
+    ".kh-uc>div{display:flex;flex-direction:column;gap:1px;min-width:0}.kh-uc span{opacity:.75}.kh-uc b{font-size:15px}.kh-uc small{opacity:.75}" +
+    ".kh-enaz{border-radius:8px;padding:6px 8px;cursor:help;background:rgba(128,128,128,.12)}.kh-enaz b{font-size:18px}" +
+    ".kh-enaz.ok{background:rgba(47,143,91,.13)}.kh-enaz.ok b{color:#2f8f5b}.kh-enaz.risk{background:rgba(194,65,45,.12)}.kh-enaz.risk b{color:#c2412d}" +
+    ".kh-alt{margin-top:8px;font-size:12.5px}.kh-alt .ok{color:#2f8f5b;font-weight:600}.kh-alt .risk{color:#c2412d;font-weight:600}" +
+    ".kh-yok{font-size:12.5px;opacity:.85}" +
+    ".h-ip{position:absolute;z-index:90;max-width:340px;background:#16263a;color:#e9eef3;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.3);pointer-events:none}" +
+    ".h-ip b{color:#fff}.h-ip .t{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;color:#c9d6e2}" +
+    ".h-ip .t.ok{color:#7fd4a2}.h-ip .t.risk{color:#ffb199}";
+  document.head.appendChild(s);
+  var goster = function(e){
+    var el = e.target && e.target.closest && e.target.closest("[data-hw]"); if(!el) return;
+    var h = HK[el.getAttribute("data-hw")]; if(!h) return;
+    var p = document.getElementById("h-ip");
+    if(!p){ p = document.createElement("div"); p.id = "h-ip"; p.className = "h-ip"; p.setAttribute("role", "tooltip"); document.body.appendChild(p); }
+    p.innerHTML = hedefIpucu(h, {tahminYok: el.getAttribute("data-ht") === "1"}); p.hidden = false;
+    var r = el.getBoundingClientRect(), w = Math.min(340, innerWidth - 16);
+    p.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - w - 8)) + "px";
+    p.style.top = (r.bottom + scrollY + 8) + "px";
+  };
+  var gizle = function(e){
+    var el = e.target && e.target.closest && e.target.closest("[data-hw]"); if(!el) return;
+    var p = document.getElementById("h-ip"); if(p) p.hidden = true;
+  };
+  document.addEventListener("mouseover", goster); document.addEventListener("focusin", goster);
+  document.addEventListener("mouseout", gizle); document.addEventListener("focusout", gizle);
+}
+
+return { ciz: ciz, yan: yan, ac: ac, stil: stil, hedefKisa: hedefKisa, hedefIpucu: hedefIpucu };
 })();

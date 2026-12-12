@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94.6">
+<link rel="stylesheet" href="app.css?v=95">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -227,8 +227,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94.6"></script>
-<script src="kart.js?v=94.6"></script>
+<script src="app-shell.js?v=95"></script>
+<script src="kart.js?v=95"></script>
 <script>
 (function(){
 "use strict";
@@ -910,7 +910,9 @@ function kuyular(kok){
           '<td style="white-space:nowrap">' + (k.ilk_gun ? gunAd(k.ilk_gun) + ' → ' + gunAd(son) + ' <span class="hint">' + sure + ' gün</span>' : '—') + '</td>' +
           '<td class="num">' + (k.vardiya_say || '—') + '</td>' +
           '<td class="num">' + (k.vardiya_say ? tl(de / k.vardiya_say) : '—') + '</td>' +
-          '<td>' + (x === "bitti" || x === "iptal" ? '<span class="hint">—</span>' : x === "kapat" ? '<span class="kotu">kapatılmalı</span>' : '<span data-tahmin="' + k.id + '">' + (pl ? '…' : 'plan yok') + '</span>') + '</td></tr>'; }).join("") +
+          '<td>' + (x === "bitti" || x === "iptal" ? '<span class="hint">—</span>' : x === "kapat" ? '<span class="kotu">kapatılmalı</span>' : '<span data-tahmin="' + k.id + '">' + (pl ? '…' : 'plan yok') + '</span>') +
+          /* Sürüm 95 · 271: altında kuyunun hedefi (varsa) */
+          (x === "bitti" || x === "iptal" ? '' : '<span data-hedef="' + k.id + '"></span>') + '</td></tr>'; }).join("") +
       '</tbody></table></div>' + (gos.length > 15 ? '<button class="tumu" type="button" data-tumu>Tümü (' + gos.length + ') →</button>' : '') + '<div class="an-tahmin" id="an-tahmin" hidden></div>'
     : bos(KF === "kapat" ? "Kapatılmamış kuyu yok." : "Bu süzgeçte kuyu yok."),
     {tam:true, ek:'kutulara basınca süzülür · satıra basınca kesit açılır'});
@@ -943,8 +945,53 @@ function kuyular(kok){
 }
 /* 160 · kuyu bitiş tahmini Şantiye karşılaştırma'dan taşındı: son 7 günün
    hızıyla (o hafta metre yoksa kuyunun ortalamasıyla). */
+/* Sürüm 95 · 271: kuyu hedefleri — tabloda "Hedef · günde en az", kesitte "Hedef bitiş · düzenle" (yalnız yönetici) */
+var HEDEF_AN = {kuyular:{}, duzenle:false};
+function hedefYukle(pid){
+  Promise.resolve(sb.rpc("kuyu_hedef_durum", {p_project: pid || null})).then(function(r){
+    var d = (r && !r.error && r.data) || null;
+    HEDEF_AN = {kuyular:{}, duzenle: !!(d && d.duzenle)};
+    ((d && d.kuyular) || []).forEach(function(h){ HEDEF_AN.kuyular[h.well_id] = h; });
+    $$("[data-hedef]").forEach(function(c){ var h = HEDEF_AN.kuyular[c.dataset.hedef];
+      c.innerHTML = h ? VKART.hedefKisa(h, {tahminYok:true}) : ''; });
+    hedefKesit();
+  }, function(){});
+}
+function hedefKesit(){
+  var el = $("#k-hedef"), id = $("#k-sec") && $("#k-sec").value; if(!el || !id) return;
+  var kk = (D.kuyular || []).filter(function(k){ return k.id === id; })[0];
+  var h = HEDEF_AN.kuyular[id], acik = !!kk && kk.durum !== "completed" && kk.durum !== "cancelled";
+  var duz = HEDEF_AN.duzenle && acik;
+  if(!h && !duz){ el.innerHTML = ""; return; }
+  el.innerHTML = '<div class="k-hd"><span>Hedef bitiş</span>' + (h ? ' <b>' + SP.trd(h.hedef) + '</b> · ' + VKART.hedefKisa(h, {tahminYok:true, tarihsiz:true}) : ' <span class="hint">girilmemiş</span>') +
+    (duz ? ' <button class="lnk" type="button" id="k-hd-duz">' + (h ? 'düzenle' : 'hedef gir') + '</button>' : '') + '</div><div id="k-hd-form" hidden></div>';
+  var b = $("#k-hd-duz"); if(b) b.addEventListener("click", function(){ hedefForm(id, h); });
+}
+function hedefForm(id, h){
+  var f = $("#k-hd-form"); if(!f) return; f.hidden = false;
+  var bg = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  f.innerHTML = '<div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px">' +
+    '<div class="field" style="margin:0"><label>Hedef bitiş</label><input type="date" id="k-hd-t" min="' + bg + '" value="' + (h ? h.hedef : '') + '"></div>' +
+    '<div class="field" style="flex:1;min-width:180px;margin:0"><label>Sebep <span class="hint">· isteğe bağlı</span></label><input id="k-hd-s" placeholder="ör. işveren yeni tarih verdi"></div>' +
+    '<button class="btn" type="button" id="k-hd-k">Kaydet</button>' + (h ? '<button class="btn gh" type="button" id="k-hd-x">Hedefi kaldır</button>' : '') +
+    '<button class="btn gh" type="button" id="k-hd-v">Vazgeç</button></div><div id="k-hd-m"></div>';
+  var gonder = function(tarih){
+    if(tarih === "" ){ SP.msg($("#k-hd-m"), "Tarih seçin.", "err"); return; }
+    $$("#k-hd-form button").forEach(function(x){ x.disabled = true; });
+    Promise.resolve(sb.rpc("kuyu_hedef_ayarla", {p_well:id, p_hedef:tarih, p_sebep:($("#k-hd-s").value || "").trim() || null})).then(function(r){
+      $$("#k-hd-form button").forEach(function(x){ x.disabled = false; });
+      if(r.error){ SP.msg($("#k-hd-m"), SP.esc(r.error.message), "err"); return; }
+      hedefYukle($("#f-proje").value);
+    });
+  };
+  $("#k-hd-k").addEventListener("click", function(){ gonder($("#k-hd-t").value); });
+  var x = $("#k-hd-x"); if(x) x.addEventListener("click", function(){ gonder(null); });
+  $("#k-hd-v").addEventListener("click", function(){ f.hidden = true; f.innerHTML = ""; });
+  $("#k-hd-t").focus();
+}
 function tahminYukle(){
   var pid = $("#f-proje").value;
+  hedefYukle(pid);
   (pid ? sb.rpc("kuyu_bitis_tahmini", {p_project:pid}) : sb.rpc("kuyu_bitis_tahmini_hepsi", {})).then(function(r){
     var liste = r.error ? [] : (pid ? [r.data] : (r.data || []));
     var kuyu = {}, satir = [];
@@ -988,11 +1035,12 @@ function kuyuCiz(kaydir){
     if(r.error || !r.data){ $("#k-cizim").innerHTML = '<div class="hint">Kesit okunamadı.</div>'; return; }
     var p = r.data;
     $("#k-cizim").innerHTML = SP.kuyuKesiti(p);
+    setTimeout(hedefKesit, 0);
     $("#k-dolu").style.minHeight = ""; if(kaydir) setTimeout(git, 30);
     var oran = (p.planlanan && Number(p.planlanan) > 0) ? Math.min(100, Number(p.derinlik) / Number(p.planlanan) * 100) : null;
     $("#k-bilgi").innerHTML = '<div class="an-kutular" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
         kutu("Mevcut derinlik", tl(p.derinlik) + '<small> m</small>') + kutu("Planlanan", p.planlanan == null ? '—' : tl0(p.planlanan) + '<small> m</small>') +
-        kutu("Ölçüm", (p.olcumler || []).length) + '</div>' +
+        kutu("Ölçüm", (p.olcumler || []).length) + '</div>' + '<div id="k-hedef"></div>' +
       (oran == null ? '' : '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)"><span>İlerleme</span><span class="num"><b>%' + tl(oran, 1) + '</b></span></div><div class="ilerle"><i style="width:' + oran + '%"></i></div>') +
       '<div style="margin-top:12px">' + SP.tablo([
         ["Çap", function(x){ return '<span class="pill">' + esc(x.cap) + '</span>'; }],

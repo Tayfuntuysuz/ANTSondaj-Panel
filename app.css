@@ -1029,7 +1029,11 @@ tbody tr.hedef td:first-child{box-shadow:inset 3px 0 0 var(--accent), inset 0 2p
 .dk-i b{font-weight:600}
 .dk-git{all:unset;cursor:pointer;color:var(--accent);font-weight:700;white-space:nowrap}
 .dk-t{display:inline-block;font-size:calc(var(--yazi, 14px) * 0.8);font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-end:6px;background:#fde7c7;color:#8a4f0c}
-.dk-t.ariza{background:#fbe0de;color:#b3261e}.dk-t.itiraz{background:#f1e4f7;color:#6c2b8c}.dk-t.sef{background:#dbe9f5;color:#0f3557}.dk-t.calismadi{background:var(--card-2);color:var(--ink-2)}.dk-t.sessiz{background:var(--card-2);color:var(--ink-2)}
+.dk-t.ariza{background:#fbe0de;color:#b3261e}.dk-t.itiraz{background:#f1e4f7;color:#6c2b8c}.dk-t.hedef{background:#fde7d6;color:#b4541a}
+/* Sürüm 95 · 271: Analizler › Kuyular kesitinde hedef satırı */
+.k-hd{margin:10px 0 2px;font-size:13px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.k-hd .kh-s{display:inline;margin:0}
+[data-hedef]{display:block;white-space:normal}[data-hedef] .kh-s{width:auto;margin-top:2px}
+.k-hd .lnk{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:0;font-weight:600}.dk-t.sef{background:#dbe9f5;color:#0f3557}.dk-t.calismadi{background:var(--card-2);color:var(--ink-2)}.dk-t.sessiz{background:var(--card-2);color:var(--ink-2)}
 .dk-serit.vurgu{animation:vkVurgu 1.6s ease-out 1}
 .dk-pop{position:fixed;z-index:60;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.22);padding:10px 12px;font-size:calc(var(--yazi, 14px) * 0.9);color:var(--ink)}
 .dk-pop[hidden]{display:none}

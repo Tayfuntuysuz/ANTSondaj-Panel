@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=94.6">
+<link rel="stylesheet" href="app.css?v=95">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -599,7 +599,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
     <div class="card" data-adim="5" hidden>
       <h3>5 · Kuyular</h3>
       <div class="not">Eğim ve azimut yalnız burada girilir; vardiya formunda bir daha sorulmaz
-        ve kuyu açıldıktan sonra değişmez. Planlanan derinliği işveren verir.</div>
+        ve kuyu açıldıktan sonra değişmez. Planlanan derinliği işveren verir.
+        Hedef bitiş tarihi isteğe bağlı; girilirse "günde en az" her gün yeniden hesaplanır (işveren görmez).</div>
       <div id="kuyu-satirlar"></div>
       <button class="btn gh" id="btn-kuyu-ekle" type="button">Kuyu ekle</button>
     </div>
@@ -673,8 +674,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=94.6"></script>
-<script src="isveren-ayar.js?v=94.6"></script>
+<script src="app-shell.js?v=95"></script>
+<script src="isveren-ayar.js?v=95"></script>
 <script>
 (function(){
 "use strict";
@@ -2714,6 +2715,7 @@ function adimSorun(n){
   if(n === 3 && !$("#y-fiyat-sonra").checked) return YENI_FE.sorun();
   if(n === 4) return santiyeFormSorun(santiyeFormOku("ys"));
   if(n === 5 && !KUYULAR.some(function(k){ return k.kod.trim(); })) return "En az bir kuyu adı.";
+  if(n === 5 && KUYULAR.some(function(k){ return k.kod.trim() && k.hedef && k.hedef < bugun(); })) return "Hedef bitiş tarihi bugünden önce olamaz.";
   return null;
 }
 $("#btn-ileri").addEventListener("click", function(){
@@ -2777,9 +2779,13 @@ $("#btn-proje-kur").addEventListener("click", function(){
   }).then(function(pid){
     var g = bugun(), isler = [];
     KUYULAR.filter(function(k){ return k.kod.trim(); }).forEach(function(k){
-      isler.push(sb.rpc("create_well3", {p_project:pid, p_code:k.kod.trim(),
+      isler.push(Promise.resolve(sb.rpc("create_well3", {p_project:pid, p_code:k.kod.trim(),
         p_dip:Number(k.egim)||90, p_azimuth:k.azimut === "" ? null : Number(k.azimut),
-        p_program:k.program || null, p_planned:k.planlanan === "" ? null : Number(k.planlanan)}));
+        p_program:k.program || null, p_planned:k.planlanan === "" ? null : Number(k.planlanan)})).then(function(r){
+        /* Sürüm 95 · 271: kuyu açıldıysa hedef bitiş tarihi */
+        if(r.error || !k.hedef || !r.data) return r;
+        return sb.rpc("kuyu_hedef_ayarla", {p_well:r.data, p_hedef:k.hedef, p_sebep:null});
+      }));
     });
     secilen("#makine-sec").forEach(function(mid){
       isler.push(sb.rpc("assign_machine", {p_project:pid, p_machine:mid, p_date:g, p_note:"proje kurulumu"}));
@@ -2815,15 +2821,22 @@ $("#btn-proje-kur").addEventListener("click", function(){
 
 /* ---------------- kuyular ---------------- */
 function kuyuEkle(){
-  KUYULAR.push({kod:"", program:"", egim:"90", azimut:"", planlanan:""});
+  KUYULAR.push({kod:"", program:"", egim:"90", azimut:"", planlanan:"", hedef:""});
   kuyuCiz();
+}
+function kuyuEnazYazi(k){
+  if(!k.hedef) return "";
+  var gun = Math.round((new Date(k.hedef + "T12:00:00") - new Date(bugun() + "T12:00:00")) / 864e5) + 1;
+  if(gun < 1) return "bugünden önce olamaz";
+  var p = Number(k.planlanan || 0);
+  return gun + " gün" + (p > 0 ? " · günde en az " + (p / gun).toLocaleString("tr-TR", {maximumFractionDigits:1}) + " m" : "");
 }
 function kuyuCiz(){
   if(!$("#kuyu-satirlar")) return;
   var programlar = (D && D.programs || []).map(function(p){ return p.name; });
   if(!programlar.length) programlar = ["Maden arama","Maden planlama"];
   $("#kuyu-satirlar").innerHTML = KUYULAR.map(function(k, i){
-    return '<div class="satir" data-i="'+i+'">' +
+    return '<div class="satir" data-i="'+i+'" style="padding-bottom:16px">' +
       '<div class="field"><label>Kuyu adı</label><input class="k-kod" value="'+esc(k.kod)+'" placeholder="EBA-01"></div>' +
       '<div class="field"><label>Program</label><select class="k-prog">' +
         '<option value="">— seçin —</option>' +
@@ -2832,6 +2845,9 @@ function kuyuCiz(){
       '<div class="field"><label>Eğim</label><input class="k-egim" type="number" value="'+esc(k.egim)+'"></div>' +
       '<div class="field"><label>Azimut</label><input class="k-az" type="number" value="'+esc(k.azimut)+'"></div>' +
       '<div class="field"><label>Planlanan (m)</label><input class="k-plan" type="number" value="'+esc(k.planlanan)+'"></div>' +
+      /* Sürüm 95 · 271: hedef bitiş tarihi (isteğe bağlı) → günde en az */
+      '<div class="field" style="position:relative"><label>Hedef bitiş</label><input class="k-hedef" type="date" min="'+bugun()+'" value="'+esc(k.hedef || "")+'">' +
+        '<small class="k-enaz hint" style="position:absolute;left:0;top:100%;margin-top:3px;white-space:nowrap">'+esc(kuyuEnazYazi(k))+'</small></div>' +
       '<button class="btn gh k-sil" type="button">×</button></div>';
   }).join("");
   $$("#kuyu-satirlar .satir").forEach(function(s){
@@ -2840,7 +2856,8 @@ function kuyuCiz(){
     s.querySelector(".k-prog").addEventListener("change", function(e){ KUYULAR[i].program = e.target.value; });
     s.querySelector(".k-egim").addEventListener("input", function(e){ KUYULAR[i].egim = e.target.value; });
     s.querySelector(".k-az").addEventListener("input", function(e){ KUYULAR[i].azimut = e.target.value; });
-    s.querySelector(".k-plan").addEventListener("input", function(e){ KUYULAR[i].planlanan = e.target.value; });
+    s.querySelector(".k-plan").addEventListener("input", function(e){ KUYULAR[i].planlanan = e.target.value; s.querySelector(".k-enaz").textContent = kuyuEnazYazi(KUYULAR[i]); });
+    s.querySelector(".k-hedef").addEventListener("input", function(e){ KUYULAR[i].hedef = e.target.value; s.querySelector(".k-enaz").textContent = kuyuEnazYazi(KUYULAR[i]); });
     s.querySelector(".k-sil").addEventListener("click", function(){ KUYULAR.splice(i,1); kuyuCiz(); ozetCiz(); });
   });
 }
