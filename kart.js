@@ -714,5 +714,7 @@ function hipStil(){
   document.addEventListener("mouseout", gizle); document.addEventListener("focusout", gizle);
 }
 
-return { ciz: ciz, yan: yan, ac: ac, stil: stil, hedefKisa: hedefKisa, hedefIpucu: hedefIpucu };
+/* sürüm 95.1: Analizler'deki hedef grafiklerinde satıra gelince aynı yorum */
+function hedefKaydet(l){ hipStil(); (l || []).forEach(function(h){ if(h && h.well_id) HK[h.well_id] = h; }); }
+return { ciz: ciz, yan: yan, ac: ac, stil: stil, hedefKisa: hedefKisa, hedefIpucu: hedefIpucu, hedefKaydet: hedefKaydet };
 })();

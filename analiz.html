@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=95">
+<link rel="stylesheet" href="app.css?v=95.1">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -154,6 +154,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .ky>[data-kuyu]{cursor:pointer}
 /* Kuyular beş kutu = süzgeç (169) */
 .kf5{grid-template-columns:1.3fr repeat(4,1fr)}
+/* sürüm 95.1 · hedef analizleri */
+.ha-svg{display:block;width:100%;height:auto;color:var(--ink)}
+.ha-kay{overflow-x:auto}.ha-kay .ha-svg{min-width:760px}
+.ha-lej{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin:0 0 8px}
+.ha-lej span{display:inline-flex;align-items:center;gap:6px}.ha-lej i{display:inline-block;width:12px;height:8px;border-radius:2px}
+.ha-alt{font-size:12.5px;color:var(--ink-2);margin:10px 0 4px}.ha-alt b{color:var(--ink)}
+.ha-sat{cursor:help}.ha-sat:hover rect:first-child{fill:rgba(128,128,128,.07)}
+.ha-tab{margin-top:6px;font-size:13px}
 .an-k.kf{cursor:pointer}
 .an-k.kf:hover{border-color:var(--accent)}
 .an-k.kf.sec{outline:2.5px solid var(--vurgu-gun);outline-offset:-2.5px}
@@ -227,8 +235,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=95"></script>
-<script src="kart.js?v=95"></script>
+<script src="app-shell.js?v=95.1"></script>
+<script src="kart.js?v=95.1"></script>
 <script>
 (function(){
 "use strict";
@@ -526,6 +534,12 @@ var BILGI = {
   "Bu dönemde tamamlanan": ["Seçilen dönemde biten kuyular ve toplam derinlikleri.", "Kuyunun bitiş (teslim) tarihi döneme düşenler.", "Basınca liste yalnız bunları gösterir: başlangıç, süre, vardiya ve m/vardiya ile."],
   "Bu dönemde iptal": ["Seçilen dönemde iptal edilen kuyular.", "Durumu iptal, bitiş tarihi döneme düşenler.", "İptal edilen kuyunun metresi üretime girer, sondör karnesine girmez."],
   "Kapatılmamış": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü ile bugün arası.", "Olmamalı: kuyu ya tamamlanmış ya iptal edilmiş ya da vardiyası sürüyordur. Bittiyse durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
+  "Hedef takvimi": ["Hedef bitiş tarihi girilmiş açık kuyular: hangisi hedefine yetişiyor, hangisi kaç gün geç kalacak.", "Çubuk kuyunun ilk vardiyasından hedef bitiş tarihine; içi delinen metrenin planlanan derinliğe oranı. ◆ son 7 günün hızıyla bitiş (o hafta metre yoksa kuyunun ortalaması).", "Kırmızı: bu hızla hedef tarihten sonra biter. Satıra gelince \"günde en az\" ve \"Hız artırılmalı\" yorumu. Hedefler kuyu kesitinden girilir / değiştirilir."],
+  "Biten kuyular · hedefe göre": ["Bu dönemde biten, hedefi girilmiş kuyular: hedef tarihine göre kaç gün erken ya da geç bitti.", "Sapma = bitiş tarihi − hedef bitiş tarihi (son geçerli hedef). Hedef ertelemesi: hedef tarihinin kaç kez ve toplam kaç gün ileri alındığı (iz kaydından).", "Sürekli ertelenen şantiye, hedeflerin gerçekçi verilmediğini gösterebilir."],
+  "Hedefe kalan metre": ["Seçilen kuyunun hedefe kalan metresi gün gün; kesik çizgi ilk hedefe göre olması gereken.", "Kalan = planlanan − o günün sonundaki derinlik. Günde en az = gün başında kalan ÷ o günün hedefine kalan gün (bugün dahil). Gölgeli alan: kuyuyu delen kulenin arızalı günleri.", "Mavi çizgi kesik çizginin üstündeyse kuyu hedefin gerisinde. Arıza / duruş günlerinde \"günde en az\" yükselir."],
+  "Hedefe göre günlük metre": ["Son 21 gün: hedefi girilmiş kuyularda delinen metre ve o gün gereken metre.", "Gereken = o gün geçerli hedeflere göre bütün hedefli kuyuların \"günde en az\" toplamı. Yeşil gün gerekeni karşıladı, kırmızı eksik kaldı.", "\"Günde en az\" her kuyunun her gün delineceğini varsayar; şantiyede kule sayısından çok hedefli kuyu varsa gereken, kulelerin toplam hızının üstüne çıkar — hedefler kule kapasitesine göre gerçekçi değil demektir."],
+  "Hedefli kuyular": ["Hedef bitiş tarihi girilmiş açık kuyuların sayısı.", "Yetişiyor: son 7 günün hızı günde en az'a yetiyor. Geride: yetmiyor ya da hedef tarihi geçti.", "Ayrıntı Kuyular sekmesinde Hedef takvimi'nde."],
+  "Kule hızı ve hedef": ["Her kulenin son 7 günlük hızı, delmekte olduğu kuyunun hedefi için gereken günde en az ile yan yana.", "Kule en son hangi kuyuda vardiya girdiyse o kuyunun hedefiyle karşılaştırılır. Yüzde: hızın ne kadar artması gerektiği ya da ne kadar fazlası olduğu.", "Sıra: en çok hızlanması gereken üstte. Arızadaki kule kırmızı notla."],
   "Kuyu listesi": ["Seçilen dönemin kuyuları tek listede: delgide, tamamlanan, iptal ve kapatılmamış.", "Başlangıç = ilk vardiya; m/vardiya = derinlik ÷ vardiya sayısı; tahmini bitiş son 7 günün hızıyla.", "Üstteki kutulara basınca liste süzülür. Satıra basınca kuyunun kesiti açılır."],
   "Kuyu durumları": ["Delgisi süren kuyuların derinliği, planı, durumu ve tahmini bitişi.", "Derinlik / planlanan; turuncu kısım son çalışılan günün metresi. Tahmini bitiş son 7 günün hızıyla (yetmezse kuyunun ortalamasıyla).", "Aktif: son 3 günde vardiya var · Aktif · N gündür vardiya yok: 3–30 gün · Bitmek üzere: planın %90'ı. Satıra basınca kesit açılır."],
   "Kapatılmamış kuyular": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü.", "Büyük ihtimalle bitti ama kapatılmadı. Bittiyse kuyunun durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
@@ -603,6 +617,218 @@ function bilgiKapat(){
 
 /* ---------- çiz ---------- */
 var CIZILDI = {};
+/* ============================================================
+   Sürüm 95.1 · 274 · HEDEF ANALİZLERİ — var olan sekmelerin içinde
+   Tayfun: "Hepsi var olan başlığa giriyorsa yapalım. Özellikle patron ve
+   yöneticiler için çok faydalı analizler."
+     Kuyular        › Hedef takvimi · Biten kuyular · hedefe göre
+     kuyu kesiti    › Hedefe kalan metre
+     Üretim         › "Hedefli kuyular" kutusu · Hedefe göre günlük metre
+     Kule Verimliliği › Kule hızı ve hedef
+   Veri: hedef_analiz(proje, dönem), kuyu_hedef_gecmis(kuyu). İşverene boş.
+   Hedef girilmemişse kartlar hiç çıkmaz.
+   ============================================================ */
+var HA = null, HA_ANAHTAR = "";
+var HC = {ok:"#2f8f5b", risk:"#c2412d", ana:"#14708f", notr:"#5a7a96", iz:"rgba(128,128,128,.28)", ariza:"rgba(194,65,45,.13)", bugun:"#e8731a"};
+function haGg(d){ return d ? String(d).slice(8, 10) + "." + String(d).slice(5, 7) : "—"; }
+function haFark(a, b){ return Math.round((new Date(String(a).slice(0, 10) + "T12:00:00Z") - new Date(String(b).slice(0, 10) + "T12:00:00Z")) / 864e5); }
+function haEkle(d, n){ var x = new Date(String(d).slice(0, 10) + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function haT(v, d){ return Number(v || 0).toLocaleString("tr-TR", {maximumFractionDigits: d == null ? 1 : d}); }
+function haYukle(){
+  var d = donem(), k = ($("#f-proje").value || "") + "|" + d.bas + "|" + d.bit;
+  if(HA && HA_ANAHTAR === k) return Promise.resolve(HA);
+  return Promise.resolve(sb.rpc("hedef_analiz", {p_proje: $("#f-proje").value || null, p_bas: d.bas, p_bit: d.bit})).then(function(r){
+    HA = (r && !r.error && r.data) || {kuyular:[], gunluk:[], biten:[]}; HA_ANAHTAR = k; return HA;
+  }, function(){ return {kuyular:[], gunluk:[], biten:[]}; });
+}
+function haLej(l){ return '<div class="ha-lej">' + l.map(function(x){ return '<span><i style="' + x[0] + '"></i>' + x[1] + '</span>'; }).join("") + '</div>'; }
+function haAcik(l){ return (l || []).filter(function(h){ return h.durum !== "tamam" && h.durum !== "plansiz"; }); }
+
+/* ---- Hedef takvimi (Gantt) ---- */
+function haTakvim(l){
+  var acik = haAcik(l); if(!acik.length) return "";
+  if(window.VKART && VKART.hedefKaydet) VKART.hedefKaydet(acik);
+  var bugun = HA.bugun, ilk = function(h){ return h.ilk && h.ilk < bugun ? h.ilk : bugun; };
+  var bas = acik.map(ilk).sort()[0], sonH = acik.map(function(h){ return h.hedef; }).sort().pop();
+  var sonT = acik.map(function(h){ return h.tahmin || h.hedef; }).sort().pop();
+  var son = [sonH, [haEkle(sonH, 14), sonT].sort()[0]].sort().pop();
+  var x0 = 210, W = 1100 - x0 - 128, gun = haFark(son, bas) + 4, X = function(d){ return x0 + haFark(d, bas) / gun * W; }, RH = 34, top = 28;
+  var adim = Math.max(7, Math.ceil(gun / 12 / 7) * 7);
+  var s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (top + acik.length * RH + 22) + '" role="img" aria-label="Hedef takvimi">';
+  for(var d = bas; d <= haEkle(son, 3); d = haEkle(d, adim))
+    s += '<line x1="' + X(d) + '" x2="' + X(d) + '" y1="' + (top - 6) + '" y2="' + (top + acik.length * RH) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + X(d) + '" y="' + (top - 12) + '" font-size="11" fill="currentColor" fill-opacity=".55" text-anchor="middle">' + haGg(d) + '</text>';
+  acik.forEach(function(h, i){
+    var y = top + i * RH + 10, renk = h.durum === "yetisir" ? HC.ok : h.durum === "hizsiz" ? HC.notr : HC.risk;
+    var gecik = h.tahmin ? haFark(h.tahmin, h.hedef) : null, xh = Math.min(X(h.hedef), X(son)), xi = X(ilk(h));
+    s += '<g data-hw="' + esc(h.well_id) + '" class="ha-sat"><rect x="0" y="' + (y - 9) + '" width="1100" height="' + RH + '" fill="transparent"/>';
+    s += '<text x="0" y="' + (y + 9) + '" font-size="13" font-weight="600" fill="currentColor">' + esc(h.kod) + '</text><text x="92" y="' + (y + 9) + '" font-size="11.5" fill="currentColor" fill-opacity=".6">' + esc(String(h.saha || "").replace(/ Şantiyesi$/, "")) + ' · ' + esc(h.kule || "—") + '</text>';
+    s += '<rect x="' + xi + '" y="' + y + '" width="' + Math.max(4, xh - xi) + '" height="12" rx="4" fill="' + HC.iz + '"/>';
+    s += '<rect x="' + xi + '" y="' + y + '" width="' + Math.max(4, (xh - xi) * Math.min(1, Number(h.derinlik) / Number(h.planlanan || 1))) + '" height="12" rx="4" fill="' + renk + '"/>';
+    if(X(h.hedef) <= X(son)) s += '<line x1="' + xh + '" x2="' + xh + '" y1="' + (y - 4) + '" y2="' + (y + 16) + '" stroke="currentColor" stroke-width="2"/>';
+    if(h.tahmin){ var tx = Math.min(X(h.tahmin), X(son));
+      if(gecik > 0) s += '<line x1="' + xh + '" x2="' + (tx - 7) + '" y1="' + (y + 6) + '" y2="' + (y + 6) + '" stroke="' + HC.risk + '" stroke-width="2" stroke-dasharray="3 3"/>';
+      s += '<path d="M' + tx + ' ' + (y - 1) + ' l7 7 l-7 7 l-7 -7z" fill="' + renk + '" stroke="var(--card,#fff)" stroke-width="2"/>';
+      if(h.tahmin > son) s += '<text x="' + (tx + 9) + '" y="' + (y + 11) + '" font-size="13" fill="' + renk + '">→</text>'; }
+    s += '<text x="' + (1100 - 120) + '" y="' + (y + 10) + '" font-size="12.5" font-weight="600" fill="' + renk + '">' +
+      (h.durum === "hizsiz" ? "hız yok" : h.durum === "gecti" ? "⚠ tarih geçti" : gecik > 0 ? "⚠ " + gecik + " gün geç" : "✓ " + (gecik === 0 ? "tam gününde" : -gecik + " gün erken")) + '</text></g>';
+  });
+  s += '<line x1="' + X(bugun) + '" x2="' + X(bugun) + '" y1="' + (top - 6) + '" y2="' + (top + acik.length * RH) + '" stroke="' + HC.bugun + '" stroke-width="2"/><text x="' + (X(bugun) + 4) + '" y="' + (top + acik.length * RH + 15) + '" font-size="11" font-weight="700" fill="' + HC.bugun + '">bugün</text></svg>';
+  var geri = acik.filter(function(h){ return h.durum === "geride" || h.durum === "gecti"; }).length, hzs = acik.filter(function(h){ return h.durum === "hizsiz"; }).length;
+  return kart("Hedef takvimi", acik.length + ' hedefli kuyu · <span class="iyi">' + (acik.length - geri - hzs) + ' hedefe yetişiyor</span>' + (geri ? ' · <span class="kotu">' + geri + ' geride</span>' : '') + (hzs ? ' · ' + hzs + ' hız yok' : ''),
+    haLej([["background:" + HC.iz, "ilk vardiya → hedef bitiş"], ["background:" + HC.ok, "delinen kısım (yetişiyor)"], ["background:" + HC.risk, "delinen kısım (geride)"],
+           ["background:none;width:auto", "◆ bu hızla bitiş"], ["background:currentColor;width:2px;height:12px", "hedef"]]) + '<div class="ha-kay">' + s + '</div>',
+    {tam:true, bilgi:"Hedef takvimi", ek:'satıra gelince yorum'});
+}
+
+/* ---- Hedefe kalan metre (kuyu kesiti) ---- */
+function haBurndown(g){
+  var gl = g.gunler || []; if(gl.length < 2) return "";
+  var ilk0 = gl[0].gun, bugun = g.bugun, hedef = g.hedef;
+  var son = [haEkle(hedef, 10), [hedef, g.tahmin || hedef].sort().pop()].sort()[0]; if(son < gl[gl.length - 1].gun) son = gl[gl.length - 1].gun;
+  var k0 = Number(gl[0].kalan) || 1, x0 = 50, W = 1040, H1 = 210, gun = haFark(son, ilk0) + 1;
+  var X = function(d){ return x0 + haFark(d, ilk0) / gun * W; }, Y = function(v){ return 18 + (1 - v / k0) * H1; };
+  var s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (H1 + 50) + '">';
+  (g.arizalar || []).forEach(function(a){ s += '<rect x="' + X(a.bas) + '" y="18" width="' + Math.max(2, X(haEkle(a.bit, 1)) - X(a.bas)) + '" height="' + H1 + '" fill="' + HC.ariza + '"><title>' + esc(a.kule) + ' arızada · ' + haGg(a.bas) + '–' + haGg(a.bit) + '</title></rect>'; });
+  if((g.arizalar || []).length) s += '<text x="' + (X(g.arizalar[0].bas) + 4) + '" y="32" font-size="11" fill="' + HC.risk + '">kule arızada</text>';
+  [0, .25, .5, .75, 1].forEach(function(f){ var v = k0 * f; s += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + (x0 - 6) + '" y="' + (Y(v) + 4) + '" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".55">' + haT(v, 0) + '</text>'; });
+  var hIlk = g.ilk_hedef || hedef;
+  s += '<line x1="' + X(ilk0) + '" y1="' + Y(k0) + '" x2="' + X(hIlk) + '" y2="' + Y(0) + '" stroke="currentColor" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 5"/>';
+  s += '<polyline fill="none" stroke="' + HC.ana + '" stroke-width="2" points="' + gl.map(function(x){ return X(x.gun) + ',' + Y(Number(x.kalan)); }).join(" ") + '"/>';
+  var sonG = gl[gl.length - 1], kal = Number(sonG.kalan);
+  if(g.tahmin && kal > 0){ var tz = g.tahmin <= son ? g.tahmin : son, kz = g.tahmin <= son ? 0 : kal * (1 - haFark(son, sonG.gun) / Math.max(1, haFark(g.tahmin, sonG.gun)));
+    s += '<line x1="' + X(sonG.gun) + '" y1="' + Y(kal) + '" x2="' + X(tz) + '" y2="' + Y(kz) + '" stroke="' + HC.ana + '" stroke-opacity=".6" stroke-width="2" stroke-dasharray="2 4"/>'; }
+  s += '<circle cx="' + X(sonG.gun) + '" cy="' + Y(kal) + '" r="5" fill="' + HC.ana + '" stroke="var(--card,#fff)" stroke-width="2"/><text x="' + (X(sonG.gun) + 8) + '" y="' + (Y(kal) - 8) + '" font-size="12" font-weight="600" fill="currentColor">' + (sonG.gun === bugun ? 'bugün ' : haGg(sonG.gun) + ' ') + haT(kal, 0) + ' m kaldı</text>';
+  var sag = X(hedef) > x0 + W - 90;
+  s += '<line x1="' + X(hedef) + '" x2="' + X(hedef) + '" y1="18" y2="' + (H1 + 18) + '" stroke="currentColor" stroke-width="2"/><text x="' + (sag ? X(hedef) - 6 : X(hedef) + 4) + '" y="' + (H1 + 12) + '" font-size="11.5" font-weight="600" text-anchor="' + (sag ? 'end' : 'start') + '" fill="currentColor">hedef ' + haGg(hedef) + '</text>';
+  if(g.tahmin && g.tahmin > hedef) s += '<text x="' + (Math.min(X(g.tahmin), X(son)) - 4) + '" y="' + (H1 - 22) + '" font-size="11.5" font-weight="600" text-anchor="end" fill="' + HC.risk + '">bu hızla ' + haGg(g.tahmin) + (g.tahmin > son ? ' →' : '') + '</text>';
+  s += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + (H1 + 18) + '" y2="' + (H1 + 18) + '" stroke="currentColor" stroke-opacity=".3"/>';
+  for(var d = ilk0; d <= son; d = haEkle(d, Math.max(7, Math.ceil(gun / 10 / 7) * 7))) s += '<text x="' + X(d) + '" y="' + (H1 + 36) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + haGg(d) + '</text>';
+  s += '</svg>';
+  /* günde en az — gün gün (ayrı grafik: tek eksen) */
+  var req = gl.filter(function(x){ return x.gereken != null; });
+  var s2 = "";
+  if(req.length > 1){
+    var vmax = Math.max.apply(null, req.map(function(r){ return Math.max(Number(r.gereken), Number(r.metre)); })) * 1.1 || 1, H2 = 110, bw = Math.max(3, W / gun - 3);
+    var Y2 = function(v){ return 10 + (1 - v / vmax) * H2; };
+    s2 = '<svg class="ha-svg" viewBox="0 0 1100 ' + (H2 + 30) + '">';
+    [0, .5, 1].forEach(function(f){ s2 += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y2(vmax * f) + '" y2="' + Y2(vmax * f) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + (x0 - 6) + '" y="' + (Y2(vmax * f) + 4) + '" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".55">' + haT(vmax * f, 0) + '</text>'; });
+    req.forEach(function(r){ if(Number(r.metre) > 0) s2 += '<rect x="' + (X(r.gun) - bw / 2) + '" y="' + Y2(r.metre) + '" width="' + bw + '" height="' + (Y2(0) - Y2(r.metre)) + '" rx="2" fill="' + HC.notr + '" fill-opacity=".55"><title>' + haGg(r.gun) + ': ' + haT(r.metre) + ' m delindi · günde en az ' + haT(r.gereken) + ' m</title></rect>'; });
+    s2 += '<polyline fill="none" stroke="' + HC.risk + '" stroke-width="2" points="' + req.map(function(r){ return X(r.gun) + ',' + Y2(r.gereken); }).join(" ") + '"/>';
+    var sr = req[req.length - 1]; s2 += '<text x="' + (X(sr.gun) + 6) + '" y="' + (Y2(sr.gereken) + 4) + '" font-size="12" font-weight="600" fill="' + HC.risk + '">' + haT(sr.gereken) + ' m/gün</text>';
+    s2 += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y2(0) + '" y2="' + Y2(0) + '" stroke="currentColor" stroke-opacity=".3"/></svg>';
+  }
+  var r0 = req[0], rS = req[req.length - 1], ozet = esc(g.kod) + ' · hedef ' + haGg(hedef);
+  if(r0 && rS && req.length > 1) ozet += ' · ' + (Number(rS.gereken) > Number(r0.gereken)
+    ? '<span class="kotu">günde en az ' + haT(r0.gereken) + ' m\'den ' + haT(rS.gereken) + ' m\'ye çıktı</span>'
+    : 'günde en az ' + haT(r0.gereken) + ' m\'den ' + haT(rS.gereken) + ' m\'ye indi' + (g.tahmin && g.tahmin > hedef ? ' · <span class="kotu">bu hızla ' + haGg(g.tahmin) + '</span>' : ''));
+  return kart("Hedefe kalan metre", ozet,
+    haLej([["background:" + HC.ana, "kalan metre"], ["background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px);opacity:.5", "hedefe göre olması gereken"], ["background:" + HC.ariza + ";outline:1px solid " + HC.risk, "kule arızada"]]) +
+    '<div class="ha-kay">' + s + '</div>' + (s2 ? '<div class="ha-alt"><b>Günde en az</b> — her gün yeniden hesaplanan gereken hız (kırmızı) ve o gün delinen metre (gri)</div><div class="ha-kay">' + s2 + '</div>' : ''),
+    {tam:true, bilgi:"Hedefe kalan metre", id:"ha-kesit"});
+}
+function haKesitSil(){ var e = $("#ha-kesit"); if(e) e.remove(); }
+function haKesit(id){
+  haKesitSil(); if(!id) return;
+  Promise.resolve(sb.rpc("kuyu_hedef_gecmis", {p_well:id})).then(function(r){
+    if(!r || r.error || !r.data || ($("#k-sec") || {}).value !== id) return;
+    var h = haBurndown(r.data); if(!h) return;
+    haKesitSil(); $("#kart-kesit").insertAdjacentHTML("afterend", h);
+  }, function(){});
+}
+
+/* ---- Üretim: hedefe göre günlük metre ---- */
+function haGunluk(seri){
+  /* hedefli kuyuların ilk vardiyasından önceki boş günler gösterilmez */
+  while(seri.length && !(Number(seri[0].kuyu) > 0)) seri = seri.slice(1);
+  if(seri.length < 2) return "";
+  var vmax = Math.max.apply(null, seri.map(function(r){ return Math.max(Number(r.metre || 0), Number(r.gereken || 0)); })) * 1.12 || 1;
+  var x0 = 50, W = 1040, H1 = 200, n = seri.length, bw = W / n - 6, X = function(i){ return x0 + (i + .5) * W / n; }, Y = function(v){ return 14 + (1 - v / vmax) * H1; };
+  var s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (H1 + 44) + '">';
+  [0, .25, .5, .75, 1].forEach(function(f){ s += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y(vmax * f) + '" y2="' + Y(vmax * f) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + (x0 - 6) + '" y="' + (Y(vmax * f) + 4) + '" font-size="11" text-anchor="end" fill="currentColor" fill-opacity=".55">' + haT(vmax * f, 0) + '</text>'; });
+  seri.forEach(function(r, i){ var m = Number(r.metre || 0), az = m < Number(r.gereken || 0);
+    s += '<rect x="' + (X(i) - bw / 2) + '" y="' + Y(m) + '" width="' + bw + '" height="' + (Y(0) - Y(m)) + '" rx="3" fill="' + (az ? HC.risk : HC.ok) + '" fill-opacity=".8"><title>' + haGg(r.gun) + ': ' + haT(m) + ' m delindi · gereken ' + haT(r.gereken) + ' m (' + r.kuyu + ' kuyu)</title></rect>';
+    if(i % 3 === 0 || i === n - 1) s += '<text x="' + X(i) + '" y="' + (H1 + 32) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + haGg(r.gun) + '</text>'; });
+  s += '<polyline fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" points="' + seri.map(function(r, i){ return X(i) + ',' + Y(Number(r.gereken || 0)); }).join(" ") + '"/>';
+  var sn = seri[n - 1]; s += '<text x="' + (X(n - 1) - 4) + '" y="' + (Y(Number(sn.gereken)) - 8) + '" font-size="12" font-weight="600" text-anchor="end" fill="currentColor">gereken ' + haT(sn.gereken, 0) + ' m/gün</text>';
+  s += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="currentColor" stroke-opacity=".3"/></svg>';
+  var ort7 = seri.slice(-7).reduce(function(t, r){ return t + Number(r.metre || 0); }, 0) / 7;
+  return kart("Hedefe göre günlük metre", 'Hedefler için dün günde ' + haT(sn.gereken, 0) + ' m gerekiyordu; son 7 günde ortalama ' + haT(ort7, 0) + ' m delindi · ' +
+      (ort7 < Number(sn.gereken) ? '<span class="kotu">kuleler hedeflere yetmiyor</span>' : '<span class="iyi">yetiyor</span>'),
+    haLej([["background:" + HC.ok, "gerekeni karşılayan gün"], ["background:" + HC.risk, "eksik kalan gün"], ["background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)", "gereken (hedefli kuyuların günde en az toplamı)"]]) + '<div class="ha-kay">' + s + '</div>',
+    {tam:true, bilgi:"Hedefe göre günlük metre", ek:'son 21 gün'});
+}
+
+/* ---- Kule Verimliliği: kule hızı ve hedef ---- */
+function haKule(l){
+  var kule = {};
+  haAcik(l).forEach(function(h){ if(!h.kule || h.enaz == null) return; var o = kule[h.kule]; if(!o || String(h.son || "") > String(o.son || "")) kule[h.kule] = h; });
+  var k = Object.keys(kule).map(function(x){ return kule[x]; });
+  if(!k.length) return "";
+  if(window.VKART && VKART.hedefKaydet) VKART.hedefKaydet(k);
+  k.sort(function(a, b){ return (Number(b.enaz) / Math.max(Number(b.hiz) || .1, .1)) - (Number(a.enaz) / Math.max(Number(a.hiz) || .1, .1)); });
+  var vmax = Math.max.apply(null, k.map(function(h){ return Math.max(Number(h.enaz), Number(h.hiz || 0)); })) * 1.1 || 1, x0 = 250, W = 640, RH = 46, X = function(v){ return x0 + v / vmax * W; };
+  var s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (k.length * RH + 30) + '">';
+  [0, .25, .5, .75, 1].forEach(function(f){ s += '<line x1="' + X(vmax * f) + '" x2="' + X(vmax * f) + '" y1="0" y2="' + (k.length * RH) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + X(vmax * f) + '" y="' + (k.length * RH + 16) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + haT(vmax * f, 0) + ' m/gün</text>'; });
+  k.forEach(function(h, i){ var y = i * RH + 8, hiz = Number(h.hiz || 0), az = hiz < Number(h.enaz);
+    s += '<g data-hw="' + esc(h.well_id) + '" class="ha-sat"><rect x="0" y="' + (y - 6) + '" width="1100" height="' + RH + '" fill="transparent"/>';
+    s += '<text x="0" y="' + (y + 12) + '" font-size="13" font-weight="600" fill="currentColor">' + esc(h.kule) + '</text><text x="104" y="' + (y + 12) + '" font-size="11.5" fill="currentColor" fill-opacity=".6">' + esc(h.kod) + '</text>';
+    if(h.ariza_gun && az) s += '<text x="0" y="' + (y + 29) + '" font-size="11" fill="' + HC.risk + '">' + h.ariza_gun + ' gündür arızada</text>';
+    s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(3, X(hiz) - x0) + '" height="10" rx="3" fill="' + (az ? HC.risk : HC.ok) + '"/>';
+    s += '<rect x="' + x0 + '" y="' + (y + 13) + '" width="' + (X(h.enaz) - x0) + '" height="8" rx="3" fill="currentColor" fill-opacity=".28"/>';
+    s += '<text x="' + (x0 + W + 20) + '" y="' + (y + 14) + '" font-size="12.5" font-weight="600" fill="' + (az ? HC.risk : HC.ok) + '">' +
+      (az ? (hiz ? '⚠ %' + Math.round((Number(h.enaz) / hiz - 1) * 100) + ' artmalı' : '⚠ son 7 günde delgi yok')
+          : hiz >= 2 * Number(h.enaz) ? '✓ rahat (gerekenin ' + haT(hiz / Number(h.enaz), 0) + ' katı)' : '✓ %' + Math.round((hiz / Number(h.enaz) - 1) * 100) + ' fazlası var') + '</text></g>'; });
+  s += '</svg>';
+  var yavas = k.filter(function(h){ return Number(h.hiz || 0) < Number(h.enaz); }).length;
+  return kart("Kule hızı ve hedef", yavas ? '<span class="kotu">' + yavas + ' kule</span> kuyusunun hedefine göre yavaş' : '<span class="iyi">Bütün kuleler kuyularının hedefine yetiyor</span>',
+    haLej([["background:" + HC.ok, "son 7 gün hızı (yetiyor)"], ["background:" + HC.risk, "son 7 gün hızı (yetmiyor)"], ["background:currentColor;opacity:.28", "kuyusunun hedefi için günde en az"]]) + '<div class="ha-kay">' + s + '</div>',
+    {tam:true, bilgi:"Kule hızı ve hedef", ek:'en çok hızlanması gereken üstte'});
+}
+
+/* ---- Kuyular: biten kuyular · hedefe göre ---- */
+function haBiten(l){
+  if(!l || !l.length) return "";
+  var x0 = 60, W = 980, lim = Math.max(10, Math.min(30, Math.max.apply(null, l.map(function(b){ return Math.abs(Number(b.sapma)); })))), X = function(v){ return x0 + (Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim) * W; }, y = 46, adim = lim > 10 ? 5 : 2;
+  var say = {}, enY = 0;
+  l.forEach(function(b){ var n = say[b.sapma] = (say[b.sapma] || 0) + 1; enY = Math.max(enY, n); });
+  var ust = Math.max(0, (enY - 1) * 18), s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (120 + ust) + '">'; y += ust;
+  for(var v = -lim; v <= lim; v += adim) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (14) + '" y2="' + (y + 30) + '" stroke="currentColor" stroke-opacity="' + (v === 0 ? .5 : .08) + '"' + (v === 0 ? ' stroke-width="2"' : '') + '/><text x="' + X(v) + '" y="' + (y + 48) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + (v === 0 ? 'hedef günü' : (v > 0 ? '+' : '') + v) + '</text>';
+  say = {};
+  l.forEach(function(b){ var n = say[b.sapma] = (say[b.sapma] || 0) + 1, v = Number(b.sapma);
+    s += '<circle cx="' + X(v) + '" cy="' + (y + 8 - (n - 1) * 18) + '" r="7" fill="' + (v <= 0 ? HC.ok : HC.risk) + '" stroke="var(--card,#fff)" stroke-width="2"><title>' + esc(b.kod) + ' · hedef ' + haGg(b.hedef) + ', bitti ' + haGg(b.bitis) + ' (' + (v === 0 ? 'tam gününde' : v < 0 ? -v + ' gün erken' : v + ' gün geç') + ')' + (b.ertele_sayi ? ' · ' + b.ertele_sayi + ' kez ertelendi' : '') + '</title></circle>'; });
+  s += '<text x="' + X(-lim * .98) + '" y="22" font-size="11.5" fill="' + HC.ok + '" font-weight="600">← erken bitti</text><text x="' + X(lim * .98) + '" y="22" font-size="11.5" text-anchor="end" fill="' + HC.risk + '" font-weight="600">geç bitti →</text></svg>';
+  var sh = {}, sl = [];
+  l.forEach(function(b){ var k = b.saha || "—"; if(!sh[k]){ sh[k] = {ad:k, n:0, z:0, sap:0, es:0, eg:0}; sl.push(sh[k]); } var o = sh[k]; o.n++; if(Number(b.sapma) <= 0) o.z++; o.sap += Number(b.sapma); o.es += Number(b.ertele_sayi || 0); o.eg += Number(b.ertele_gun || 0); });
+  var tablo = '<div class="scroll"><table class="kl ha-tab"><thead><tr><th>Şantiye</th><th class="num">Biten hedefli kuyu</th><th class="num">Hedefinde biten</th><th class="num">Ortalama sapma</th><th class="num">Hedef ertelemesi</th></tr></thead><tbody>' +
+    sl.map(function(o){ var ort = o.sap / o.n; return '<tr><td>' + esc(String(o.ad).replace(/ Şantiyesi$/, "")) + '</td><td class="num">' + o.n + '</td><td class="num">%' + Math.round(o.z / o.n * 100) + '</td><td class="num">' + (ort > 0 ? '+' : ort < 0 ? '−' : '') + haT(Math.abs(ort)) + ' gün</td><td class="num">' + (o.es ? o.es + ' kez · ' + o.eg + ' gün' : '—') + '</td></tr>'; }).join("") + '</tbody></table></div>';
+  var z = l.filter(function(b){ return Number(b.sapma) <= 0; }).length, e = l.filter(function(b){ return Number(b.ertele_sayi) > 0; }).length;
+  return kart("Biten kuyular · hedefe göre", 'Bu dönemde biten ' + l.length + ' hedefli kuyunun ' + z + ' tanesi hedef gününde ya da önce bitti' + (e ? ' · ' + e + ' kuyunun hedefi ertelendi' : ''),
+    '<div class="ha-kay">' + s + '</div>' + tablo, {tam:true, bilgi:"Biten kuyular · hedefe göre", ek:'her nokta bir kuyu'});
+}
+
+/* ---- sekmelere yerleştirme ---- */
+function haCiz(sekme, kok){
+  if(["uretim", "zaman", "kuyular"].indexOf(sekme) < 0) return;
+  haYukle().then(function(a){
+    if(SEKME !== sekme || !kok.isConnected) return;
+    var iz = kok.querySelector(".an-iz"); if(!iz) return;
+    $$(".ha-kart", kok).forEach(function(x){ x.remove(); });
+    var ekle = function(h, nere, hedef){ if(!h) return; var t = document.createElement("div"); t.innerHTML = h; var k = t.firstElementChild; k.classList.add("ha-kart");
+      if(nere === "once") iz.insertBefore(k, iz.firstChild); else if(nere === "sonra" && hedef) hedef.after(k); else if(hedef) hedef.before(k); else iz.appendChild(k); };
+    if(sekme === "kuyular"){ ekle(haTakvim(a.kuyular), "once"); ekle(haBiten(a.biten), "onune", $("#kart-kesit")); }
+    if(sekme === "zaman") ekle(haKule(a.kuyular), "once");
+    if(sekme === "uretim"){
+      var acik = haAcik(a.kuyular), ks = kok.querySelector(".an-kutular");
+      if(acik.length && ks && !ks.querySelector(".ha-kutu")){
+        var yet = acik.filter(function(h){ return h.durum === "yetisir"; }).length, ger = acik.filter(function(h){ return h.durum === "geride" || h.durum === "gecti"; }).length;
+        ks.classList.add("kf5");
+        ks.insertAdjacentHTML("beforeend", kutu("Hedefli kuyular", tl0(acik.length), '<span class="iyi">' + yet + ' yetişiyor</span>' + (ger ? ' · <span class="kotu">' + ger + ' geride</span>' : '')).replace('class="an-k', 'class="an-k ha-kutu'));
+      }
+      ekle(haGunluk(a.gunluk || []), "sonra", iz.querySelector(".an-g"));
+    }
+  });
+}
+
 function ciz(){
   if(!D) return;
   var kok = $('.an-sekme[data-sekme="' + SEKME + '"]');
@@ -616,6 +842,7 @@ function ciz(){
     dipYaz(); return;
   }
   ({uretim:uretim, zaman:zaman, ekip:ekip, kuyular:kuyular, maliyet:maliyet, matkap:matkap})[SEKME](kok);
+  haCiz(SEKME, kok);   /* sürüm 95.1 · hedef analizleri */
   tumuBagla(kok);
   dipYaz();
 }
@@ -1020,6 +1247,7 @@ function kuyuCiz(kaydir){
   if(!$("#kart-kesit")) return;
   var id = $("#k-sec").value;
   matkapZinciri(id);
+  haKesitSil();
   $("#k-bos").hidden = !!id; $("#k-dolu").hidden = !id;
   $$("[data-kuyu]").forEach(function(x){ x.classList.toggle("secili", x.dataset.kuyu === id); });
   if(!id) return;
@@ -1036,6 +1264,7 @@ function kuyuCiz(kaydir){
     var p = r.data;
     $("#k-cizim").innerHTML = SP.kuyuKesiti(p);
     setTimeout(hedefKesit, 0);
+    haKesit(id);   /* sürüm 95.1 · Hedefe kalan metre */
     $("#k-dolu").style.minHeight = ""; if(kaydir) setTimeout(git, 30);
     var oran = (p.planlanan && Number(p.planlanan) > 0) ? Math.min(100, Number(p.derinlik) / Number(p.planlanan) * 100) : null;
     $("#k-bilgi").innerHTML = '<div class="an-kutular" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
