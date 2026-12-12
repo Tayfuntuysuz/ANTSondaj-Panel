@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=95.1">
+<link rel="stylesheet" href="app.css?v=95.2">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -162,6 +162,24 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .ha-alt{font-size:12.5px;color:var(--ink-2);margin:10px 0 4px}.ha-alt b{color:var(--ink)}
 .ha-sat{cursor:help}.ha-sat:hover rect:first-child{fill:rgba(128,128,128,.07)}
 .ha-tab{margin-top:6px;font-size:13px}
+/* sürüm 95.2 · durum değerlendirmesi */
+.dg-tek{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px;line-height:1.5;display:flex;gap:10px;align-items:baseline;color:var(--ink)}
+.dg-tek .e{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;font-weight:700}
+.dg-tek .dg-oz{flex:1;min-width:0}
+.dg-git{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer;padding:0}
+.dg-git:hover{text-decoration:underline}
+.dg-pen{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:80px 16px 16px;overflow:auto}
+.dg-pen[hidden]{display:none}
+.dg-pen .ic{width:680px;max-width:100%;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px 24px 18px;font-size:14px;line-height:1.55}
+.dg-pen h3{margin:0 0 2px;font-size:17px}.dg-pen .alt{color:var(--ink-3);font-size:12.5px;margin-bottom:12px}
+.dg-pen h5{margin:14px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.dg-pen ul{margin:0;padding:0;list-style:none}.dg-pen li{padding:3px 0 3px 22px;position:relative}
+.dg-pen li.r:before{content:"⚠";position:absolute;left:2px;color:var(--bad)}.dg-pen li.o:before{content:"✓";position:absolute;left:3px;color:var(--good);font-weight:700}
+.dg-pen li.i:before{content:"•";position:absolute;left:6px;color:var(--ink-3);font-weight:700}.dg-pen li.n:before{content:"→";position:absolute;left:2px;color:var(--accent);font-weight:700}
+.dg-pen .alt2{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:16px}.dg-pen .dg-msg{margin-right:auto;color:var(--ink-3);font-size:12.5px}
+@media (max-width:700px){ .dg-tek{flex-wrap:wrap} .dg-pen{padding-top:20px} }
+@media print{ body.dg-acik > *:not(#dg-pen){display:none !important} body.dg-acik #dg-pen{position:static;background:none;padding:0}
+  body.dg-acik #dg-pen .ic{box-shadow:none;width:auto} body.dg-acik #dg-pen .alt2{display:none} }
 .an-k.kf{cursor:pointer}
 .an-k.kf:hover{border-color:var(--accent)}
 .an-k.kf.sec{outline:2.5px solid var(--vurgu-gun);outline-offset:-2.5px}
@@ -235,8 +253,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=95.1"></script>
-<script src="kart.js?v=95.1"></script>
+<script src="app-shell.js?v=95.2"></script>
+<script src="kart.js?v=95.2"></script>
 <script>
 (function(){
 "use strict";
@@ -732,7 +750,7 @@ function haKesit(id){
   Promise.resolve(sb.rpc("kuyu_hedef_gecmis", {p_well:id})).then(function(r){
     if(!r || r.error || !r.data || ($("#k-sec") || {}).value !== id) return;
     var h = haBurndown(r.data); if(!h) return;
-    haKesitSil(); $("#kart-kesit").insertAdjacentHTML("afterend", h);
+    HAK = r.data; haKesitSil(); $("#kart-kesit").insertAdjacentHTML("afterend", h);
   }, function(){});
 }
 
@@ -828,6 +846,559 @@ function haCiz(sekme, kok){
     }
   });
 }
+
+/* ============================================================
+   Sürüm 95.2 · DURUM DEĞERLENDİRMESİ — Analizler'in bütün kartlarında
+   Tayfun (12 Aralık): "C süper. Yazdığın değerlendirme tarzı da çok iyi…
+   mutlaka koyalım." · "Yok, hepsine ekle."
+   Kartın altında tek satır özet + "Ayrıntılı değerlendirme →" penceresi
+   (özet · öne çıkanlar · öneriler · Kopyala / Yazdır).
+   Yorumlar ekrandaki rakamlardan sabit kurallarla yazılır; yapay zekâ
+   yok, aynı veriye her zaman aynı yorum. Kural kartın başlığına göre
+   seçilir (DG_KURAL); kart çizildikten sonra (geç gelenler dahil)
+   gözlemci ekler. Kuralı olmayan kart (Vardiya dökümü, Kuyu kesiti) dokunulmaz.
+   Dinamik adlara ek getirilmez ("ANT 2500-6'da" yazılmaz) — Türkçe ek
+   uyumu ada göre değiştiği için cümleler adı ayrı tutar.
+   ============================================================ */
+var HAK = null, GA = null;
+function dgM(t, h){ return [t, h]; }                 /* t: r (risk) · o (iyi) · i (bilgi) */
+function dgTop(l, f){ return (l || []).reduce(function(t, x){ return t + (Number(f(x)) || 0); }, 0); }
+function dgOrt(l, f){ return l && l.length ? dgTop(l, f) / l.length : 0; }
+function dgB(v){ return '<b>' + v + '</b>'; }
+function dgAd(s){ return esc(String(s == null ? "—" : s).replace(/ Şantiyesi$/, "")); }
+function dgYuz(a, b){ return b ? Math.round(a / b * 100) : 0; }
+function dgSec(){ var ps = $("#f-proje"); return ps && ps.value ? ps.options[ps.selectedIndex].text : null; }
+/* son iki tam kova (hafta/ay): kova dizisinin sonuncusu henüz dolmamış olabilir */
+function dgKovaKiyas(satir, adF){
+  var kov = D.kovalar || [], ay = D.donem && D.donem.izgara === "ay";
+  var sonVeri = (D.gunluk || []).filter(function(x){ return Number(x.gunduz) + Number(x.gece) > 0; }).map(function(x){ return x.gun; }).pop() || "";
+  var son = kov.length - 1;
+  if(!ay && son >= 0){ var t = new Date(kov[son] + "T12:00:00"); t.setDate(t.getDate() + 6); if(iso(t) > sonVeri) son--; }
+  if(son < 1) return null;
+  var a = kov[son - 1], b = kov[son], dus = [], art = [];
+  (satir || []).forEach(function(r){ var x = Number((r.kovalar || {})[a] || 0), y = Number((r.kovalar || {})[b] || 0);
+    if(x > 0 && y < x * 0.6) dus.push({ad:adF(r), x:x, y:y}); else if(x > 0 && y > x * 1.4) art.push({ad:adF(r), x:x, y:y}); });
+  dus.sort(function(p, q){ return (q.x - q.y) - (p.x - p.y); }); art.sort(function(p, q){ return (q.y - q.x) - (p.y - p.x); });
+  return {ay:ay, a:a, b:b, dus:dus, art:art, adA:ay ? ayAd(a) : gunAd(a) + ' haftası', adB:ay ? ayAd(b) : gunAd(b) + ' haftası'};
+}
+
+var DG_KURAL = {
+  /* ===================== ÜRETİM ===================== */
+  "Metraj trendi": function(){
+    var o = D.ozet || {}, s = gunSerisi(), dolu = s.filter(function(x){ return x.g + x.c > 0; }); if(!dolu.length) return null;
+    var ort = dgOrt(s, function(x){ return x.g + x.c; }), bos_ = s.length - dolu.length, m = [], n = [];
+    var on = o.onceki && Number(o.onceki.metre) ? Math.round((Number(o.metre) / Number(o.onceki.metre) - 1) * 100) : null;
+    var oz = 'Dönemde ' + dgB(tl0(o.metre) + ' m') + ' delindi, ortalama ' + tl0(ort) + ' m' + ((D.gunluk || []).length > 45 ? '/hafta' : '/gün') +
+      (on == null ? '.' : ' · önceki döneme göre ' + (on >= 0 ? '<span class="iyi">%' + on + ' fazla</span>.' : '<span class="kotu">%' + (-on) + ' az</span>.'));
+    if(s.length >= 10){ var y = dgOrt(s.slice(-5), function(x){ return x.g + x.c; }), e = dgOrt(s.slice(-10, -5), function(x){ return x.g + x.c; });
+      if(e > 0){ var f = Math.round((y / e - 1) * 100);
+        if(f <= -15){ m.push(dgM('r', 'Son 5 kayıt ortalaması önceki 5’ten ' + dgB('%' + (-f)) + ' düşük (' + tl0(y) + ' / ' + tl0(e) + ' m).')); n.push('Düşüşün sebebi için Kule Verimliliği › Duruş nedenleri ve arızalara bakılmalı.'); }
+        else if(f >= 15) m.push(dgM('o', 'Son 5 kayıt ortalaması önceki 5’ten ' + dgB('%' + f) + ' yüksek — üretim hızlanıyor.')); } }
+    var en = s.slice().sort(function(a, b){ return (b.g + b.c) - (a.g + a.c); })[0];
+    m.push(dgM('i', 'En yüksek: ' + esc(en.uzun) + ' · ' + tl0(en.g + en.c) + ' m.'));
+    if(bos_ > 0 && (D.gunluk || []).length <= 45){ m.push(dgM('r', dgB(bos_ + ' günde') + ' hiç metre yok.')); n.push('Metresiz günler için Günlük rapordan vardiyanın girilip girilmediği ve kulelerin durumu kontrol edilmeli.'); }
+    var g = Number(o.gunduz || 0), c = Number(o.gece || 0);
+    if(g > 0 && c > 0){ var gf = Math.round((c / g - 1) * 100);
+      if(gf <= -20){ m.push(dgM('r', 'Gece vardiyası gündüzden ' + dgB('%' + (-gf)) + ' az deliyor (gece ' + tl0(c) + ' m, gündüz ' + tl0(g) + ' m).')); n.push('Gece vardiyasının ekip, aydınlatma ve denetim koşulları gözden geçirilebilir.'); }
+      else m.push(dgM('o', 'Gündüz ve gece dengeli (gündüz ' + tl0(g) + ' m, gece ' + tl0(c) + ' m).')); }
+    return {ozet:oz, maddeler:m, oneriler:n};
+  },
+  "Kule bazında metraj": function(){
+    var ku = (D.kuleler || []).filter(function(k){ return Number(k.metre) > 0; }); if(!ku.length) return null;
+    var ort = dgOrt(ku, function(k){ return k.metre; }), dus = ku.filter(function(k){ return Number(k.metre) < ort * 0.7; }), m = [], n = [];
+    var en = ku[0], son = ku[ku.length - 1];
+    m.push(dgM('o', 'En çok delen: ' + dgB(esc(en.kod)) + ' · ' + tl0(en.metre) + ' m (vardiya başına ' + tl(en.m_vardiya) + ' m).'));
+    if(ku.length > 1) m.push(dgM(Number(son.metre) < ort * 0.7 ? 'r' : 'i', 'En az delen: ' + dgB(esc(son.kod)) + ' · ' + tl0(son.metre) + ' m — ortalamanın %' + dgYuz(son.metre, ort) + '’i.'));
+    if(dus.length){ m.push(dgM('r', dgB(dus.length + ' kule') + ' ortalamanın %70’inin altında: ' + dus.map(function(k){ return esc(k.kod); }).join(', ') + '.'));
+      n.push('Bu kulelerin duruş ve arıza kayıtlarına Kule Verimliliği’nden bakılmalı; vardiya sayısı az ise kule boşta mı bekledi, kontrol edilmeli.'); }
+    if(ku.length > 2 && Number(son.m_vardiya) > 0 && Number(en.m_vardiya) / Number(son.m_vardiya) >= 2) n.push('Vardiya başına metre farkı 2 katın üstünde; zemin farkı mı, ekip farkı mı — Personel Performansı ile birlikte değerlendirilmeli.');
+    return {ozet:ku.length + ' kule, kule başına ortalama ' + dgB(tl0(ort) + ' m') + (dus.length ? ' · <span class="kotu">' + dus.length + ' kule ortalamanın belirgin altında</span>.' : ' · kuleler birbirine yakın.'), maddeler:m, oneriler:n};
+  },
+  "Haftalık ilerleme": function(){ return DG_KURAL["Aylık ilerleme"](); },
+  "Aylık ilerleme": function(){
+    var k = dgKovaKiyas(D.izgara, function(r){ return r.kod; }); if(!k) return dgKovaOzet(D.izgara, function(r){ return r.kod; }, 'kule');
+    var m = [], n = [];
+    k.dus.slice(0, 3).forEach(function(x){ m.push(dgM('r', dgB(esc(x.ad)) + ': ' + tl0(x.x) + ' m → ' + tl0(x.y) + ' m.')); });
+    k.art.slice(0, 2).forEach(function(x){ m.push(dgM('o', dgB(esc(x.ad)) + ': ' + tl0(x.x) + ' m → ' + tl0(x.y) + ' m.')); });
+    if(k.dus.length) n.push('Geriliyen kulelerin son ' + (k.ay ? 'ay' : 'hafta') + 'taki arıza, taşınma ve duruş kayıtlarına bakılmalı.');
+    return {ozet:k.adB + ' ' + k.adA + ' ile kıyaslandığında ' + (k.dus.length ? '<span class="kotu">' + k.dus.length + ' kule belirgin geriledi</span>' : 'belirgin gerileyen kule yok') + (k.art.length ? ', ' + k.art.length + ' kule belirgin arttı.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Aylık metraj": function(){
+    var a = (D.aylik || []).filter(function(x){ return Number(x.metre) > 0; }); if(a.length < 2) return null;
+    var son = a[a.length - 1], ort = dgOrt(a.slice(0, -1), function(x){ return x.metre; }), en = a.slice().sort(function(p, q){ return q.metre - p.metre; })[0], m = [], n = [];
+    var bu = son.ay.slice(0, 7) === iso(new Date()).slice(0, 7);
+    m.push(dgM('i', 'En yüksek ay ' + AYLAR[Number(en.ay.slice(5, 7)) - 1] + ' ' + en.ay.slice(0, 4) + ' · ' + tl0(en.metre) + ' m.'));
+    if(a.length >= 6){ var s3 = dgOrt(a.slice(-4, -1), function(x){ return x.metre; }), o3 = dgOrt(a.slice(-7, -4), function(x){ return x.metre; });
+      if(o3 > 0){ var f = Math.round((s3 / o3 - 1) * 100); m.push(dgM(f < -10 ? 'r' : f > 10 ? 'o' : 'i', 'Son 3 tam ayın ortalaması önceki 3 aya göre ' + (f >= 0 ? '%' + f + ' yüksek' : '%' + (-f) + ' düşük') + '.')); } }
+    if(bu){ var gun = new Date().getDate(), gunAy = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(), tah = Number(son.metre) / gun * gunAy;
+      m.push(dgM(tah < ort * 0.9 ? 'r' : 'o', 'Bu ay şu ana kadar ' + tl0(son.metre) + ' m; bu hızla ay sonu ~' + tl0(tah) + ' m (aylık ortalama ' + tl0(ort) + ' m).'));
+      if(tah < ort * 0.9) n.push('Ay sonu tahmini ortalamanın altında; hedefli kuyuların durumu için Kuyular › Hedef takvimine bakılabilir.'); }
+    return {ozet:'Son ' + a.length + ' ayda aylık ortalama ' + dgB(tl0(dgOrt(a, function(x){ return x.metre; })) + ' m') + '.', maddeler:m, oneriler:n};
+  },
+  "Delgi programına göre metraj": function(){
+    var p = D.programlar || []; if(!p.length) return null;
+    var top = dgTop(p, function(x){ return x.metre; }), yok = p.filter(function(x){ return x.program === 'program yazılmamış'; })[0], m = [], n = [];
+    p.forEach(function(x){ m.push(dgM(x === yok ? 'r' : 'i', dgB(esc(x.program)) + ': ' + tl0(x.metre) + ' m · %' + dgYuz(x.metre, top) + '.')); });
+    if(yok){ n.push('Programı yazılmamış kuyulara (maden arama / planlama) Projeler › şantiye › kuyular’dan program girilmeli; aksi halde bu kırılım eksik kalır.'); }
+    return {ozet:yok && p.length === 1 ? '<span class="kotu">Bu dönemin kuyularına program yazılmamış.</span>' : 'Metrenin %' + dgYuz(p[0].metre, top) + '’i ' + esc(p[0].program) + (yok ? ' · <span class="kotu">' + tl0(yok.metre) + ' m programsız</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Hedefe göre günlük metre": function(){
+    var s = (HA && HA.gunluk || []).filter(function(r){ return Number(r.kuyu) > 0; }); if(s.length < 2) return null;
+    var yet = s.filter(function(r){ return Number(r.metre) >= Number(r.gereken); }).length, son = s[s.length - 1];
+    var ort7 = dgOrt(s.slice(-7), function(r){ return r.metre; }), m = [], n = [];
+    m.push(dgM(yet >= s.length / 2 ? 'o' : 'r', s.length + ' günün ' + dgB(yet) + ' tanesinde gereken metre delindi.'));
+    m.push(dgM(ort7 >= Number(son.gereken) ? 'o' : 'r', 'Son 7 gün ortalaması ' + tl0(ort7) + ' m; dün gereken ' + tl0(son.gereken) + ' m (' + son.kuyu + ' hedefli kuyu).'));
+    var ilk = s[0]; if(Number(son.gereken) > Number(ilk.gereken) * 1.3) m.push(dgM('r', 'Gereken metre dönem başından bu yana ' + tl0(ilk.gereken) + ' m’den ' + tl0(son.gereken) + ' m’ye çıktı — geride kalan iş birikiyor.'));
+    if(ort7 < Number(son.gereken)){ var kule = Number((D.ozet || {}).kule) || 0;
+      n.push('Kulelerin toplam hızı hedeflere yetmiyor. Ya hedef tarihleri gözden geçirilmeli ya da hedefli kuyulara kule / vardiya eklenmeli' + (kule && Number(son.kuyu) > kule ? ' (' + son.kuyu + ' hedefli kuyuya karşı ' + kule + ' çalışan kule var).' : '.')); }
+    return {ozet:'Hedefler için dün günde ' + dgB(tl0(son.gereken) + ' m') + ' gerekiyordu; son 7 günde ortalama ' + tl0(ort7) + ' m delindi · ' + (ort7 >= Number(son.gereken) ? '<span class="iyi">yetiyor</span>.' : '<span class="kotu">yetmiyor</span>.'), maddeler:m, oneriler:n};
+  },
+
+  /* ===================== KULE VERİMLİLİĞİ ===================== */
+  "Zaman dağılımı": function(){
+    var o = D.ozet || {}, ku = (D.kuleler || []).filter(function(k){ return Number(k.sure) > 0; }); if(!ku.length) return null;
+    var m = [], n = [], sure = Number(o.sure) || 1;
+    m.push(dgM(Number(o.kullanim) >= 60 ? 'o' : 'r', 'Vardiya süresinin ' + dgB('%' + tl0(o.kullanim)) + '’i delgide geçti (' + tl0(o.delgi) + ' / ' + tl0(o.sure) + ' saat).'));
+    var kotu = ku.slice().sort(function(a, b){ return b.durus / b.sure - a.durus / a.sure; })[0], iyi = ku.slice().sort(function(a, b){ return b.delgi / b.sure - a.delgi / a.sure; })[0];
+    if(kotu && kotu.durus > 0) m.push(dgM('r', 'En çok duruşta: ' + dgB(esc(kotu.kod)) + ' · zamanının %' + dgYuz(kotu.durus, kotu.sure) + '’i (' + tl0(kotu.durus) + ' saat).'));
+    if(iyi) m.push(dgM('o', 'Delgide en verimli: ' + dgB(esc(iyi.kod)) + ' · zamanının %' + dgYuz(iyi.delgi, iyi.sure) + '’i delgi.'));
+    var ks = dgYuz(o.kayitsiz, sure);
+    if(ks >= 10){ m.push(dgM('r', 'Vardiya süresinin ' + dgB('%' + ks) + '’i hiçbir işe yazılmamış (' + tl0(o.kayitsiz) + ' saat).')); n.push('Kayıtsız saatler şeflere hatırlatılmalı: operasyon saatleri eksik girildiğinde duruşlar görünmüyor.'); }
+    if(kotu && kotu.durus / kotu.sure > 0.3) n.push('Kule ' + esc(kotu.kod) + ' için duruş nedenleri ayrıntısına bakılmalı.');
+    return {ozet:'Kule kullanım oranı ' + dgB('%' + tl0(o.kullanim)) + ' · duruş vardiya süresinin %' + dgYuz(o.durus, sure) + '’i' + (ks >= 10 ? ' · <span class="kotu">%' + ks + ' kayıtsız</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Duruş nedenleri": function(){
+    var o = D.ozet || {}, sb_ = D.durus_sebep || []; if(!sb_.length) return null;
+    var top = Number(o.durus) || dgTop(sb_, function(x){ return x.saat; }), ms = Number(o.delgi) > 0 ? Number(o.metre) / Number(o.delgi) : null, m = [], n = [];
+    sb_.slice(0, 3).forEach(function(x, i){ m.push(dgM(i ? 'i' : 'r', dgB(esc(x.sebep)) + ': ' + tl0(x.saat) + ' saat · ' + x.adet + ' kez · duruşun %' + dgYuz(x.saat, top) + '’i.')); });
+    var en = sb_[0];
+    if(ms){ m.push(dgM('i', 'Delgi hızı ' + tl(ms, 1) + ' m/saat: ' + esc(en.sebep) + ' kaynaklı duruşun yarısı önlenseydi yaklaşık ' + dgB(tl0(en.saat / 2 * ms) + ' m') + ' daha delinirdi.')); }
+    n.push(esc(en.sebep) + ' tekrarlayan bir neden mi (' + en.adet + ' kez) — sahada kalıcı önlem (yedek parça, su / malzeme planlaması) konuşulmalı.');
+    if((D.bekleme_notlari || []).length) n.push('Bekleme notlarında en çok geçen: ' + esc(D.bekleme_notlari[0].not) + ' (' + tl0(D.bekleme_notlari[0].saat) + ' saat).');
+    return {ozet:'Toplam ' + dgB(tl0(top) + ' saat') + ' duruş; en büyük neden ' + esc(en.sebep) + ' (%' + dgYuz(en.saat, top) + ').', maddeler:m, oneriler:n};
+  },
+  "Gün ve vardiyaya göre duruş": function(){
+    var hr = (D.kayip_harita || []).filter(function(x){ return Number(x.adet) > 0; }); if(!hr.length) return null;
+    var en = hr.slice().sort(function(a, b){ return b.ort - a.ort; })[0], m = [], n = [];
+    var vo = function(v){ var l = hr.filter(function(x){ return x.vardiya === v; }); return dgTop(l, function(x){ return x.durus; }) / (dgTop(l, function(x){ return x.adet; }) || 1); };
+    var g = vo('gunduz'), c = vo('gece');
+    m.push(dgM('r', 'En çok kaybettiren: ' + dgB(HG[en.hg - 1] + ' ' + (en.vardiya === 'gece' ? 'gecesi' : 'gündüzü')) + ' · vardiya başına ' + tl(en.ort) + ' saat.'));
+    m.push(dgM('i', 'Vardiya başına ortalama duruş: gündüz ' + tl(g) + ' saat, gece ' + tl(c) + ' saat.'));
+    var hs = hr.filter(function(x){ return x.hg >= 6; }), hi = hr.filter(function(x){ return x.hg < 6; });
+    var hsO = dgTop(hs, function(x){ return x.durus; }) / (dgTop(hs, function(x){ return x.adet; }) || 1), hiO = dgTop(hi, function(x){ return x.durus; }) / (dgTop(hi, function(x){ return x.adet; }) || 1);
+    if(hs.length && hsO > hiO * 1.3){ m.push(dgM('r', 'Hafta sonu vardiyaları hafta içinden %' + Math.round((hsO / (hiO || 1) - 1) * 100) + ' fazla duruşlu.')); n.push('Hafta sonu malzeme / servis desteği (su, mazot, parça) önceden planlanmalı.'); }
+    if(c > g * 1.3) n.push('Gece vardiyasında duruş belirgin fazla; gece ekibinin ve destek hizmetlerinin durumu gözden geçirilmeli.');
+    return {ozet:HG[en.hg - 1] + ' ' + (en.vardiya === 'gece' ? 'gecesi' : 'gündüzü') + ' en çok kaybettiren · gündüz ' + tl(g) + ', gece ' + tl(c) + ' saat/vardiya.', maddeler:m, oneriler:n};
+  },
+  "Ortalamanın üzerinde duruş · kule ve sondör": function(){
+    var o = D.ozet || {}, ku = (D.kuleler || []).filter(function(k){ return Number(k.sure) > 0; }), ort = Number(o.sure) > 0 ? Number(o.durus) / Number(o.sure) : 0;
+    var fazla = ku.filter(function(k){ return k.durus / k.sure > ort * 1.5 && k.durus >= 4; });
+    var sd = (D.sondorler || []).filter(function(s){ return s.vardiya >= 5; }), sdO = dgOrt(sd, function(s){ return s.durus_payi || 0; });
+    var sdF = sd.filter(function(s){ return (s.durus_payi || 0) > sdO * 1.5 && (s.durus_payi || 0) >= 10; }), m = [], n = [];
+    fazla.slice(0, 3).forEach(function(k){ m.push(dgM('r', 'Kule ' + dgB(esc(k.kod)) + ': zamanının %' + dgYuz(k.durus, k.sure) + '’i duruş (şirket %' + Math.round(ort * 100) + ').')); });
+    sdF.slice(0, 3).forEach(function(s){ m.push(dgM('r', 'Sondör ' + dgB(esc(s.ad)) + ': vardiyalarının %' + tl0(s.durus_payi) + '’i duruşlu (ortalama %' + tl0(sdO) + ').')); });
+    if(!fazla.length && !sdF.length) m.push(dgM('o', 'Bütün kuleler ve sondörler şirket ortalamasına yakın.'));
+    if(fazla.length) n.push('Aynı kule hem burada hem arıza listesinde varsa bakım / yenileme planı öne alınmalı.');
+    if(sdF.length) n.push('Duruşu fazla sondörlerde neden çoğunlukla aynı mı (bekleme, arıza) — Duruş nedenleri kişi bazında konuşulabilir.');
+    return {ozet:(fazla.length + sdF.length) ? '<span class="kotu">' + fazla.length + ' kule, ' + sdF.length + ' sondör</span> şirket ortalamasının 1,5 katından fazla duruşta.' : 'Ortalamadan belirgin fazla kaybeden yok.', maddeler:m, oneriler:n};
+  },
+  "Kule hızı ve hedef": function(){
+    var l = haAcik(HA && HA.kuyular).filter(function(h){ return h.kule && h.enaz != null; }); if(!l.length) return null;
+    var kule = {}; l.forEach(function(h){ var o = kule[h.kule]; if(!o || String(h.son || "") > String(o.son || "")) kule[h.kule] = h; });
+    var k = Object.keys(kule).map(function(x){ return kule[x]; }), yavas = k.filter(function(h){ return Number(h.hiz || 0) < Number(h.enaz); }), m = [], n = [];
+    yavas.sort(function(a, b){ return Number(b.enaz) / Math.max(Number(b.hiz) || .1, .1) - Number(a.enaz) / Math.max(Number(a.hiz) || .1, .1); });
+    yavas.slice(0, 3).forEach(function(h){ m.push(dgM('r', 'Kule ' + dgB(esc(h.kule)) + ' (' + esc(h.kod) + '): ' + (Number(h.hiz) ? tl(h.hiz, 1) + ' m/gün deliyor, ' + tl(h.enaz, 1) + ' m gerekiyor' : 'son 7 günde delgi yok, günde en az ' + tl(h.enaz, 1) + ' m gerekiyor') + (h.ariza_gun ? ' · ' + h.ariza_gun + ' gündür arızada' : '') + '.')); });
+    var rahat = k.filter(function(h){ return Number(h.hiz || 0) >= 2 * Number(h.enaz); });
+    if(rahat.length) m.push(dgM('o', rahat.length + ' kule gerekenin 2 katından hızlı: ' + rahat.map(function(h){ return esc(h.kule); }).join(', ') + '.'));
+    if(yavas.some(function(h){ return h.ariza_gun; })) n.push('Arızadaki kulelerin kuyuları için arıza giderilmezse başka kule kaydırılması düşünülebilir.');
+    if(rahat.length && yavas.length) n.push('Hızlı kuleler kuyusunu erken bitirecek; sıradaki iş geride kalan kuyulara göre planlanabilir.');
+    return {ozet:k.length + ' kuleden ' + (yavas.length ? '<span class="kotu">' + yavas.length + ' tanesi</span> kuyusunun hedefine göre yavaş.' : '<span class="iyi">hepsi</span> kuyusunun hedefine yetiyor.'), maddeler:m, oneriler:n};
+  },
+
+  /* ===================== PERSONEL ===================== */
+  "Sondör bazında metraj": function(){
+    var sd = (D.sondorler || []).filter(function(s){ return Number(s.vardiya) >= 3; }); if(!sd.length) return null;
+    var ort = dgOrt(sd, function(s){ return s.m_vardiya; }), s2 = sd.slice().sort(function(a, b){ return b.m_vardiya - a.m_vardiya; }), m = [], n = [];
+    var en = s2[0], son = s2[s2.length - 1], dus = s2.filter(function(s){ return Number(s.m_vardiya) < ort * 0.7; });
+    m.push(dgM('o', 'Vardiya başına en çok: ' + dgB(esc(en.ad)) + ' · ' + tl(en.m_vardiya) + ' m (' + en.vardiya + ' vardiya).'));
+    if(s2.length > 1) m.push(dgM(dus.indexOf(son) >= 0 ? 'r' : 'i', 'En az: ' + dgB(esc(son.ad)) + ' · ' + tl(son.m_vardiya) + ' m.'));
+    if(dus.length){ m.push(dgM('r', dgB(dus.length + ' sondör') + ' vardiya başına ortalamanın %70’inin altında.')); n.push('Düşük kalan sondörlerin kuleleri ve zeminleri de farklı olabilir; aynı kulede çalışanlar kıyaslanmalı. Gerekirse deneyimli sondörle eşleştirme düşünülebilir.'); }
+    return {ozet:sd.length + ' sondör (en az 3 vardiya), vardiya başına ortalama ' + dgB(tl(ort) + ' m') + '.', maddeler:m, oneriler:n};
+  },
+  "Rapor giriş gecikmesi": function(){
+    var gg = D.giris_gecikmesi || []; if(!gg.length) return null;
+    var ort = dgTop(gg, function(x){ return x.ort_saat * x.vardiya; }) / (dgTop(gg, function(x){ return x.vardiya; }) || 1), gec = gg.filter(function(x){ return x.ort_saat > 6; }), m = [], n = [];
+    gg.slice(0, 3).forEach(function(x){ m.push(dgM(x.ort_saat > 6 ? 'r' : 'i', dgB(dgAd(x.santiye)) + ': ortalama ' + tl(x.ort_saat) + ' saat' + (x.gec ? ' · ' + x.gec + ' kayıt 6 saatten geç' : '') + '.')); });
+    if(gec.length) n.push('Geç giren şantiyelerde kule tableti kullanılıyor mu, şef vardiya sonunda kaydı bekletiyor mu — kontrol edilmeli. Geç kayıt Günlük rapor ve işveren onayını geciktirir.');
+    return {ozet:'Vardiya bitişinden kayda ortalama ' + dgB(tl(ort) + ' saat') + (gec.length ? ' · <span class="kotu">' + gec.length + ' şantiye 6 saatten geç</span>.' : ' · bütün şantiyeler 6 saatin altında.'), maddeler:m, oneriler:n};
+  },
+  "Haftalık sondör metrajı": function(){ return DG_KURAL["Aylık sondör metrajı"](); },
+  "Aylık sondör metrajı": function(){
+    var k = dgKovaKiyas(D.sondor_izgara, function(r){ return r.ad; }); if(!k) return dgKovaOzet(D.sondor_izgara, function(r){ return r.ad; }, 'sondör');
+    var m = [], n = [];
+    k.dus.slice(0, 3).forEach(function(x){ m.push(dgM('r', dgB(esc(x.ad)) + ': ' + tl0(x.x) + ' m → ' + tl0(x.y) + ' m.')); });
+    k.art.slice(0, 2).forEach(function(x){ m.push(dgM('o', dgB(esc(x.ad)) + ': ' + tl0(x.x) + ' m → ' + tl0(x.y) + ' m.')); });
+    if(k.dus.length) n.push('Düşüş izin / rotasyondan mı kaynaklanıyor — Personel › izin düzeni ile birlikte bakılmalı.');
+    return {ozet:k.adB + ' ' + k.adA + ' ile kıyaslandığında ' + (k.dus.length ? '<span class="kotu">' + k.dus.length + ' sondörün metresi belirgin düştü</span>.' : 'belirgin düşen sondör yok.'), maddeler:m, oneriler:n};
+  },
+  "Sondör performans tablosu": function(){
+    var sd = (D.sondorler || []).filter(function(s){ return Number(s.vardiya) >= 3; }); if(!sd.length) return null;
+    var hs = sd.filter(function(s){ return s.m_saat != null; }).sort(function(a, b){ return b.m_saat - a.m_saat; }), dur = sd.filter(function(s){ return (s.durus_payi || 0) >= 20; }), m = [], n = [];
+    if(hs.length) m.push(dgM('o', 'Delgi hızında önde: ' + dgB(esc(hs[0].ad)) + ' · ' + tl(hs[0].m_saat, 2) + ' m/saat.'));
+    if(hs.length > 1) m.push(dgM('i', 'En yavaş: ' + dgB(esc(hs[hs.length - 1].ad)) + ' · ' + tl(hs[hs.length - 1].m_saat, 2) + ' m/saat.'));
+    if(dur.length){ m.push(dgM('r', dgB(dur.length + ' sondörün') + ' vardiyalarının %20’den fazlası duruşlu: ' + dur.slice(0, 4).map(function(s){ return esc(s.ad); }).join(', ') + '.')); n.push('Duruşlu vardiyası çok olan sondörlerde neden aynı mı (arıza, bekleme) — Kule Verimliliği › Duruş nedenleri ile karşılaştırılmalı.'); }
+    return {ozet:sd.length + ' sondör · ' + (dur.length ? '<span class="kotu">' + dur.length + ' sondörde duruş payı yüksek</span>.' : 'duruş payı yüksek sondör yok.'), maddeler:m, oneriler:n};
+  },
+
+  /* ===================== KUYULAR ===================== */
+  "Kuyu listesi": function(){
+    var kw = D.kuyular || []; if(!kw.length) return null;
+    var acik = kw.filter(function(k){ return k.durum === 'drilling' || k.durum === 'planned'; }), kap = acik.filter(kapatilmamis);
+    var durgun = acik.filter(function(k){ return !kapatilmamis(k) && k.durgun_gun != null && k.durgun_gun >= 3; }), bit = acik.filter(function(k){ return k.plan > 0 && k.derinlik / k.plan >= 0.9 && !kapatilmamis(k); });
+    var tam = kw.filter(function(k){ return k.durum === 'completed' && k.bitis && k.bitis >= D.donem.bas && k.bitis <= D.donem.bit; }), plansiz = acik.filter(function(k){ return !(Number(k.plan) > 0) && Number(k.derinlik) > 0; }), m = [], n = [];
+    if(tam.length) m.push(dgM('o', 'Bu dönemde ' + dgB(tam.length + ' kuyu') + ' tamamlandı (' + tl0(dgTop(tam, function(k){ return k.derinlik; })) + ' m).'));
+    if(bit.length) m.push(dgM('i', dgB(bit.length + ' kuyu') + ' planın %90’ını geçti: ' + bit.slice(0, 4).map(function(k){ return esc(k.kod); }).join(', ') + '.'));
+    if(durgun.length) m.push(dgM('r', dgB(durgun.length + ' açık kuyuda') + ' 3–30 gündür vardiya yok: ' + durgun.slice(0, 4).map(function(k){ return esc(k.kod); }).join(', ') + '.'));
+    if(kap.length){ m.push(dgM('r', dgB(kap.length + ' kuyu') + ' 30 günden uzun süredir vardiyasız ama kapatılmamış.')); n.push('Kapatılmamış kuyular bitti mi, iptal mi — Kuyu sonu girilerek kapatılmalı; açık kalan kuyu raporları ve Ay kapanışını şişirir.'); }
+    if(bit.length) n.push('Bitmek üzere olan kuyuların kuleleri için sıradaki kuyu / taşıma hazırlığı yapılmalı.');
+    if(plansiz.length) n.push(plansiz.length + ' açık kuyunun planlanan derinliği girilmemiş; tahmini bitiş ve hedef hesabı bu kuyularda yapılamaz.');
+    return {ozet:acik.length - kap.length + ' kuyu delgide' + (tam.length ? ', ' + tam.length + ' tamamlandı' : '') + (kap.length ? ' · <span class="kotu">' + kap.length + ' kapatılmamış</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Hedef takvimi": function(){
+    var acik = haAcik(HA && HA.kuyular); if(!acik.length) return null;
+    var geri = acik.filter(function(h){ return h.durum === 'geride' || h.durum === 'gecti'; }).sort(function(a, b){ return haFark(b.tahmin || b.hedef, b.hedef) - haFark(a.tahmin || a.hedef, a.hedef); });
+    var yet = acik.filter(function(h){ return h.durum === 'yetisir'; }), hzs = acik.filter(function(h){ return h.durum === 'hizsiz'; });
+    var en = geri[0], ariz = geri.filter(function(h){ return h.ariza_gun && h !== en; }), rahat = yet.slice().sort(function(a, b){ return haFark(a.tahmin, a.hedef) - haFark(b.tahmin, b.hedef); })[0], m = [], n = [];
+    if(en) m.push(dgM('r', dgB('En kritik: ' + esc(en.kod)) + ' (' + dgAd(en.saha) + ' · ' + esc(en.kule || '—') + ') — ' + (en.durum === 'gecti' ? 'hedef tarihi geçti, kalan ' + haT(en.kalan, 0) + ' m.' : 'bu hızla hedeften ' + dgB(haFark(en.tahmin, en.hedef) + ' gün geç') + ' biter. Günde en az ' + haT(en.enaz) + ' m gerekiyor, son 7 gün ' + haT(en.hiz) + ' m/gün.')));
+    ariz.slice(0, 2).forEach(function(h){ m.push(dgM('r', 'Kule ' + dgB(esc(h.kule)) + ' ' + h.ariza_gun + ' gündür arızada — ' + esc(h.kod) + ' için arızadan önce günde en az ' + haT(h.ariza_oncesi) + ' m yetiyordu, şimdi ' + haT(h.enaz) + ' m gerekiyor.')); });
+    geri.filter(function(h){ return h !== en && !h.ariza_gun; }).slice(0, 1).forEach(function(h){ m.push(dgM('r', dgB(esc(h.kod)) + ' ' + (h.tahmin ? haFark(h.tahmin, h.hedef) + ' gün geç kalıyor' : 'geride') + '; günde en az ' + haT(h.enaz) + ' m gerekiyor, son 7 gün ' + haT(h.hiz) + ' m/gün.')); });
+    if(rahat && rahat.tahmin) m.push(dgM('o', dgB(esc(rahat.kod)) + ' hedefinden ' + (-haFark(rahat.tahmin, rahat.hedef)) + ' gün önce bitecek — kule ' + esc(rahat.kule || '—') + ' erken boşalır.'));
+    if(hzs.length) m.push(dgM('i', hzs.length + ' kuyunun hızı henüz hesaplanamıyor (en az iki gün delgi gerekir).'));
+    if(en) n.push(esc(en.kod) + ': kule ' + esc(en.kule || '—') + ' için vardiya düzeni ve duruş sebepleri gözden geçirilmeli; hız artmazsa hedef tarihi gerçekçi değil.');
+    if(geri.some(function(h){ return h.ariza_gun; })) n.push('Arıza kapanmazsa geride kalan kuyuya başka kule kaydırılması düşünülebilir.');
+    if(rahat && en) n.push('Kule ' + esc(rahat.kule || '—') + ' erken boşalınca ' + (rahat.saha === en.saha ? esc(en.kod) + ' kuyusuna destek verebilir.' : 'sıradaki kuyuya geçebilir.'));
+    return {ozet:acik.length + ' hedefli kuyu: ' + dgB(yet.length + ' yetişiyor') + (geri.length ? ', <span class="kotu">' + geri.length + ' geride</span>' : '') + (hzs.length ? ', ' + hzs.length + ' kuyunun hızı henüz hesaplanamıyor' : '') + '.' + (en ? ' En kritik: ' + dgB(esc(en.kod)) + (en.tahmin && en.durum !== 'gecti' ? ', ' + haFark(en.tahmin, en.hedef) + ' gün geç.' : '.') : ''), maddeler:m, oneriler:n};
+  },
+  "Biten kuyular · hedefe göre": function(){
+    var l = HA && HA.biten || []; if(!l.length) return null;
+    var z = l.filter(function(b){ return Number(b.sapma) <= 0; }), gec = l.filter(function(b){ return Number(b.sapma) > 0; }).sort(function(a, b){ return b.sapma - a.sapma; });
+    var ert = l.filter(function(b){ return Number(b.ertele_sayi) > 0; }), ort = dgOrt(l, function(b){ return b.sapma; }), m = [], n = [];
+    m.push(dgM(ort <= 0 ? 'o' : 'r', 'Ortalama sapma ' + (ort > 0 ? '+' : ort < 0 ? '−' : '') + haT(Math.abs(ort)) + ' gün.'));
+    if(gec.length) m.push(dgM('r', 'En geç biten: ' + dgB(esc(gec[0].kod)) + ' · hedeften ' + gec[0].sapma + ' gün sonra (' + dgAd(gec[0].saha) + ').'));
+    if(ert.length){ m.push(dgM('r', dgB(ert.length + ' kuyunun') + ' hedefi ertelendi; toplam ' + dgTop(ert, function(b){ return b.ertele_gun; }) + ' gün.'));
+      var ilkG = l.filter(function(b){ return b.ilk_hedef && b.bitis > b.ilk_hedef; }).length; m.push(dgM('i', 'İlk girilen hedeflere göre bakılırsa ' + (l.length - ilkG) + ' / ' + l.length + ' kuyu zamanında bitti.')); }
+    if(ert.length > l.length / 3) n.push('Hedefler sık erteleniyor; hedef verilirken kule hızı ve arıza payı dikkate alınmalı (Kule hızı ve hedef).');
+    if(gec.length > z.length) n.push('Geç bitenlerin çoğu aynı şantiyedeyse o şantiyenin duruş nedenlerine bakılmalı.');
+    return {ozet:'Biten ' + l.length + ' hedefli kuyunun ' + dgB(z.length + ' tanesi') + ' hedef gününde ya da önce bitti' + (ert.length ? ' · <span class="kotu">' + ert.length + ' kuyunun hedefi ertelendi</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Hedefe kalan metre": function(){
+    var g = HAK; if(!g || !(g.gunler || []).length) return null;
+    var req = g.gunler.filter(function(x){ return x.gereken != null; }), r0 = req[0], rS = req[req.length - 1], m = [], n = [];
+    if(!r0) return null;
+    var ar = g.arizalar || [], arG = dgTop(ar, function(a){ return haFark(a.bit, a.bas) + 1; });
+    m.push(dgM(Number(rS.gereken) > Number(r0.gereken) ? 'r' : 'o', 'Günde en az ' + haT(r0.gereken) + ' m ile başladı, bugün ' + dgB(haT(rS.gereken) + ' m') + '.'));
+    if(g.hiz != null) m.push(dgM(Number(g.hiz) >= Number(g.enaz) ? 'o' : 'r', 'Son 7 gün hızı ' + haT(g.hiz) + ' m/gün' + (g.tahmin ? ' → bu hızla ' + haGg(g.tahmin) + ' bitiş (hedef ' + haGg(g.hedef) + ').' : '.')));
+    if(arG) m.push(dgM('r', 'Kuyuyu delen kule toplam ' + dgB(arG + ' gün') + ' arızada kaldı.'));
+    var bos_ = req.filter(function(x){ return !(Number(x.metre) > 0); }).length; if(bos_ > arG && req.length > 3) m.push(dgM('i', req.length + ' günün ' + bos_ + ' tanesinde bu kuyuda metre yok.'));
+    if(Number(rS.gereken) > Number(r0.gereken) * 1.3) n.push('Gereken hız belirgin arttı; kalan sürede ek vardiya ya da hedef tarihinin güncellenmesi gerekebilir.');
+    if(arG) n.push('Arıza günleri hedefi doğrudan etkiliyor; kulenin bakım geçmişine bakılmalı.');
+    return {ozet:esc(g.kod) + ': günde en az ' + haT(r0.gereken) + ' m’den ' + haT(rS.gereken) + ' m’ye ' + (Number(rS.gereken) > Number(r0.gereken) ? '<span class="kotu">çıktı</span>' : 'indi') + (g.tahmin && g.tahmin > g.hedef ? ' · <span class="kotu">bu hızla ' + haFark(g.tahmin, g.hedef) + ' gün geç</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+
+  /* ===================== MALİYET ===================== */
+  "Maliyet dağılımı": function(){
+    var m_ = D.maliyet || {}, kl = m_.kalemler || []; if(!kl.length) return null;
+    var top = dgTop(kl, function(k){ return k.tutar; }), m = [], n = [], hy = m_.harcama_yontem || {};
+    kl.slice(0, 3).forEach(function(k, i){ m.push(dgM(i ? 'i' : 'r', dgB(esc(k.kalem)) + ': ' + tlm(k.tutar) + ' · %' + dgYuz(k.tutar, top) + '.')); });
+    if(Number(hy.nakit) + Number(hy.banka) > 0) m.push(dgM('i', 'Harcamaların %' + dgYuz(hy.nakit, Number(hy.nakit) + Number(hy.banka)) + '’i nakit (şef), kalanı banka.'));
+    if(dgYuz(kl[0].tutar, top) >= 40) n.push(esc(kl[0].kalem) + ' maliyetin %40’ından fazlası; bu kalemde %10 tasarruf toplam maliyeti yaklaşık %' + Math.round(dgYuz(kl[0].tutar, top) / 10) + ' düşürür.');
+    return {ozet:'Toplam ' + dgB(tlm(top)) + '; en büyük kalem ' + esc(kl[0].kalem) + ' (%' + dgYuz(kl[0].tutar, top) + ').', maddeler:m, oneriler:n};
+  },
+  "Metre başı maliyet": function(){
+    var st = ((D.maliyet || {}).santiyeler || []).filter(function(s){ return s.m_maliyet != null && Number(s.metre) > 0; }); if(st.length < 2) return null;
+    var top = dgTop(st, function(s){ return s.toplam; }), metre = dgTop(st, function(s){ return s.metre; }), ort = top / (metre || 1), m = [], n = [];
+    var s2 = st.slice().sort(function(a, b){ return b.m_maliyet - a.m_maliyet; }), pah = s2[0], ucuz = s2[s2.length - 1];
+    m.push(dgM(pah.m_maliyet > ort * 1.25 ? 'r' : 'i', 'En pahalı: ' + dgB(dgAd(pah.ad)) + ' · ' + tlm(pah.m_maliyet) + '/m — ortalamanın %' + Math.round((pah.m_maliyet / ort - 1) * 100) + ' üstünde.'));
+    m.push(dgM('o', 'En ucuz: ' + dgB(dgAd(ucuz.ad)) + ' · ' + tlm(ucuz.m_maliyet) + '/m.'));
+    var kal = [["mazot", "mazot"], ["harcama", "harcama"], ["iscilik", "işçilik"], ["merkez", "merkez payı"]].map(function(x){
+      var o = dgTop(st, function(s){ return s[x[0]]; }) / (metre || 1), p = Number(pah[x[0]] || 0) / Number(pah.metre); return {ad:x[1], fark:p - o, p:p, o:o}; }).sort(function(a, b){ return b.fark - a.fark; })[0];
+    if(kal && kal.fark > 0){ m.push(dgM('r', dgAd(pah.ad) + ' farkının en büyük kaynağı ' + dgB(kal.ad) + ': ' + tlm(kal.p) + '/m (ortalama ' + tlm(kal.o) + '/m).')); n.push(dgAd(pah.ad) + ' için ' + kal.ad + ' kalemi ayrıntılı incelenmeli' + (kal.ad === 'mazot' ? ' (Yakıt verimliliği kartı).' : kal.ad === 'işçilik' ? ' — metreye göre kadro fazla mı (Personel).' : '.')); }
+    return {ozet:'Şirket ortalaması ' + dgB(tlm(ort) + '/m') + '; en pahalı ' + dgAd(pah.ad) + ' (' + tlm(pah.m_maliyet) + '/m), en ucuz ' + dgAd(ucuz.ad) + ' (' + tlm(ucuz.m_maliyet) + '/m).', maddeler:m, oneriler:n};
+  },
+  "Metre başı maliyet kırılımı": function(){
+    var s = ((D.maliyet || {}).santiyeler || [])[0]; if(!s || !(Number(s.metre) > 0)) return null;
+    var l = [["Mazot", s.mazot], ["Harcamalar", s.harcama], ["İşçilik", s.iscilik], ["Merkez ofis payı", s.merkez]].filter(function(x){ return Number(x[1]) > 0; }).sort(function(a, b){ return b[1] - a[1]; });
+    var m = l.map(function(x, i){ return dgM(i ? 'i' : 'r', dgB(x[0]) + ': ' + tlm(x[1] / s.metre) + '/m · %' + dgYuz(x[1], s.toplam) + '.'); });
+    return {ozet:dgAd(s.ad) + ': metre başı ' + dgB(tlm(s.m_maliyet)) + '; en büyük pay ' + (l[0] ? l[0][0].toLocaleLowerCase('tr') + ' (%' + dgYuz(l[0][1], s.toplam) + ').' : '—'), maddeler:m, oneriler:[]};
+  },
+  "Yakıt verimliliği (L/m)": function(){
+    var ku = (D.kuleler || []).filter(function(k){ return k.lt_m != null; }); if(!ku.length) return null;
+    var st = (D.maliyet || {}).santiyeler || [], litre = dgTop(st, function(s){ return s.litre; }), metre = dgTop(st, function(s){ return s.metre; }), ort = metre ? litre / metre : dgOrt(ku, function(k){ return k.lt_m; });
+    var fazla = ku.filter(function(k){ return k.lt_m > ort * 1.3; }).sort(function(a, b){ return b.lt_m - a.lt_m; }), m = [], n = [];
+    var fazlaLt = dgTop(fazla, function(k){ return Number(k.litre) - Number(k.litre) / k.lt_m * ort; });
+    var iyi = ku.slice().sort(function(a, b){ return a.lt_m - b.lt_m; })[0];
+    fazla.slice(0, 3).forEach(function(k){ m.push(dgM('r', 'Kule ' + dgB(esc(k.kod)) + ': ' + tl(k.lt_m, 2) + ' lt/m — ortalamanın %' + Math.round((k.lt_m / ort - 1) * 100) + ' üstünde.')); });
+    if(iyi) m.push(dgM('o', 'En az yakan: ' + dgB(esc(iyi.kod)) + ' · ' + tl(iyi.lt_m, 2) + ' lt/m.'));
+    if(fazla.length){ m.push(dgM('i', 'Ortalamaya inseler yaklaşık ' + dgB(tl0(fazlaLt) + ' litre') + ' daha az mazot yakılırdı.')); n.push('Çok yakan kulelerde motor bakımı, rölantide bekleme ve mazot fişleri (kule / araç ayrımı) kontrol edilmeli.'); }
+    return {ozet:'Metre başına ortalama ' + dgB(tl(ort, 2) + ' lt') + (fazla.length ? ' · <span class="kotu">' + fazla.length + ' kule ortalamanın %30 üstünde</span>.' : ' · belirgin fazla yakan kule yok.'), maddeler:m, oneriler:n};
+  },
+  "Mazot dağılımı (kule / araç)": function(){
+    var yk = (D.maliyet || {}).yakit || []; if(!yk.length) return null;
+    var top = dgTop(yk, function(x){ return x.tutar; }), ar = yk.filter(function(x){ return !x.kule; }), arT = dgTop(ar, function(x){ return x.tutar; }), m = [], n = [];
+    var enA = ar.slice().sort(function(a, b){ return b.tutar - a.tutar; })[0], enK = yk.filter(function(x){ return x.kule; }).sort(function(a, b){ return b.tutar - a.tutar; })[0];
+    if(enK) m.push(dgM('i', 'En çok mazot alan kule: ' + dgB(esc(enK.ad)) + ' · ' + tl0(enK.litre) + ' lt.'));
+    if(enA) m.push(dgM(dgYuz(arT, top) > 25 ? 'r' : 'i', 'En çok mazot alan araç: ' + dgB(esc(enA.ad)) + ' · ' + tl0(enA.litre) + ' lt.'));
+    if(dgYuz(arT, top) > 25) n.push('Araç payı %25’in üstünde; araç kilometreleri ve görev dağılımı kontrol edilmeli.');
+    return {ozet:'Mazotun ' + dgB('%' + (100 - dgYuz(arT, top))) + '’i kulelere, %' + dgYuz(arT, top) + '’i araçlara gitti.', maddeler:m, oneriler:n};
+  },
+  "Şantiye bazında maliyet": function(){
+    var st = ((D.maliyet || {}).santiyeler || []).filter(function(s){ return Number(s.toplam) > 0; }); if(!st.length) return null;
+    var top = dgTop(st, function(s){ return s.toplam; }), en = st.slice().sort(function(a, b){ return b.toplam - a.toplam; })[0], m = [], n = [];
+    m.push(dgM('i', 'En büyük maliyet: ' + dgB(dgAd(en.ad)) + ' · ' + tlm(en.toplam) + ' (%' + dgYuz(en.toplam, top) + ').'));
+    var isc = st.filter(function(s){ return Number(s.metre) > 0 && Number(s.iscilik) / Number(s.toplam) > 0.5; });
+    if(isc.length){ m.push(dgM('r', 'İşçilik maliyetin yarısından fazlası: ' + isc.map(function(s){ return dgAd(s.ad); }).join(', ') + '.')); n.push('Bu şantiyelerde metreye göre kadro büyüklüğü gözden geçirilmeli.'); }
+    var mets = st.filter(function(s){ return !(Number(s.metre) > 0); }); if(mets.length) m.push(dgM('r', mets.length + ' şantiyede maliyet var ama metre yok: ' + mets.map(function(s){ return dgAd(s.ad); }).join(', ') + '.'));
+    return {ozet:st.length + ' şantiye, toplam ' + dgB(tlm(top)) + '.', maddeler:m, oneriler:n};
+  },
+  "Gider grupları": function(){
+    var gr = GA && GA.grup || []; if(!gr.length) return null;
+    var top = dgTop(gr, function(x){ return x.tutar; }), s = gr.slice().sort(function(a, b){ return b.tutar - a.tutar; });
+    return {ozet:'Şirket geneli toplam ' + dgB(tlm(top)) + '; en büyük grup ' + esc(s[0].grup) + ' (%' + dgYuz(s[0].tutar, top) + ').',
+      maddeler:s.slice(0, 3).map(function(x, i){ return dgM(i ? 'i' : 'r', dgB(esc(x.grup)) + ': ' + tlm(x.tutar) + ' · %' + dgYuz(x.tutar, top) + '.'); }), oneriler:[]};
+  },
+  "En yüksek kategoriler": function(){
+    var ka = GA && GA.kategori || []; if(!ka.length) return null;
+    var top = dgTop(ka, function(x){ return x.tutar; }), ilk3 = dgTop(ka.slice(0, 3), function(x){ return x.tutar; });
+    return {ozet:'İlk 3 kategori harcamaların ' + dgB('%' + dgYuz(ilk3, top)) + '’i: ' + ka.slice(0, 3).map(function(x){ return esc(x.kategori); }).join(', ') + '.',
+      maddeler:ka.slice(0, 3).map(function(x){ return dgM('i', dgB(esc(x.kategori)) + ': ' + tlm(x.tutar) + '.'); }),
+      oneriler:dgYuz(ilk3, top) > 60 ? ['Harcama birkaç kategoride toplanıyor; bu kategorilerde tedarikçi / fiyat karşılaştırması en çok tasarrufu getirir.'] : []};
+  },
+  "Aylık akış": function(){
+    var ay = (GA && GA.aylik || []).filter(function(x){ return Number(x.gider) || Number(x.fatura) || Number(x.tahsilat); }); if(!ay.length) return null;
+    var g = dgTop(ay, function(x){ return x.gider; }), f = dgTop(ay, function(x){ return x.fatura; }), t = dgTop(ay, function(x){ return x.tahsilat; }), m = [], n = [];
+    var eksi = ay.filter(function(x){ return Number(x.tahsilat) < Number(x.gider); }), acikF = f - t;
+    m.push(dgM(t >= g ? 'o' : 'r', 'Yıl içinde tahsilat ' + tlm(t) + ', gider ' + tlm(g) + ' → fark ' + dgB(tlm(t - g)) + '.'));
+    if(eksi.length) m.push(dgM('r', dgB(eksi.length + ' ayda') + ' tahsilat gideri karşılamadı: ' + eksi.map(function(x){ return AYLAR[x.ay - 1]; }).join(', ') + '.'));
+    if(acikF > 0){ m.push(dgM('r', 'Kesilen faturaların ' + dgB(tlm(acikF)) + ' kadarı henüz tahsil edilmedi.')); n.push('Tahsil edilmemiş faturalar için Hakediş ve tahsilat sayfasından vade takibi yapılmalı.'); }
+    return {ozet:'Gider ' + tlm(g) + ' · fatura ' + tlm(f) + ' · tahsilat ' + tlm(t) + (t < g ? ' · <span class="kotu">tahsilat gideri karşılamıyor</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+
+  /* ===================== KÂRLILIK ===================== */
+  "Proje bazında kârlılık": function(){
+    var k = dgKar(); if(!k || !k.pr.length) return null;
+    var dus = k.pr.filter(function(r){ return r.marj_yuzde != null && r.marj_yuzde < 10; }), tah = k.pr.filter(function(r){ return r.gelir_kaynak && r.gelir_kaynak !== 'kesilmis' && Number(r.gelir) > 0; }), m = [], n = [];
+    var s = k.pr.filter(function(r){ return r.marj_yuzde != null; }).sort(function(a, b){ return b.marj_yuzde - a.marj_yuzde; });
+    if(s.length) m.push(dgM('o', 'En kârlı: ' + dgB(esc(s[0].proje)) + ' · %' + tl(s[0].marj_yuzde, 1) + ' marj.'));
+    if(dus.length) m.push(dgM('r', dgB(dus.length + ' projede') + ' marj %10’un altında: ' + dus.slice(0, 4).map(function(r){ return esc(r.proje); }).join(', ') + '.'));
+    if(tah.length) m.push(dgM('i', tah.length + ' projenin geliri hakediş kesilmediği için tahmin (metre × fiyat listesi).'));
+    if(dus.length) n.push('Düşük marjlı projelerde metre başı maliyet ile birim fiyat karşılaştırılmalı; fiyat farkı / ek iş talebi ya da maliyet düşürme konuşulmalı.');
+    return {ozet:(k.sec ? esc(k.sec) : k.pr.length + ' proje') + ': brüt marj ' + dgB(tlm(k.x.marj || 0)) + (k.x.marj_yuzde != null ? ' (%' + tl(k.x.marj_yuzde, 1) + ')' : '') + (dus.length ? ' · <span class="kotu">' + dus.length + ' projede marj %10’un altında</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Cironun projelere dağılımı": function(){
+    var k = dgKar(); if(!k) return null; var pr = k.pr.filter(function(r){ return Number(r.gelir) > 0; }); if(!pr.length) return null;
+    var top = dgTop(pr, function(r){ return r.gelir; }), s = pr.slice().sort(function(a, b){ return b.gelir - a.gelir; }), ilk = dgYuz(s[0].gelir, top), m = [], n = [];
+    s.slice(0, 3).forEach(function(r){ m.push(dgM('i', dgB(esc(r.proje)) + ': %' + dgYuz(r.gelir, top) + ' · ' + tlm(r.gelir) + '.')); });
+    if(ilk >= 50){ m.push(dgM('r', 'Cironun yarısından fazlası tek projeden.')); n.push('Gelirin tek projeye bağımlılığı yüksek; bu proje durursa ciro yarıya iner — yeni iş / işveren arayışı planlanmalı.'); }
+    return {ozet:'En büyük pay ' + esc(s[0].proje) + ' (' + dgB('%' + ilk) + ')' + (ilk >= 50 ? ' · <span class="kotu">tek projeye bağımlılık yüksek</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Kârın projelere dağılımı": function(){
+    var k = dgKar(); if(!k) return null; var kar = k.pr.filter(function(r){ return Number(r.marj) > 0; }), zar = k.pr.filter(function(r){ return Number(r.marj) < 0; }); if(!kar.length && !zar.length) return null;
+    var top = dgTop(kar, function(r){ return r.marj; }), s = kar.slice().sort(function(a, b){ return b.marj - a.marj; }), m = [], n = [];
+    if(s.length) m.push(dgM('o', 'Kârın %' + dgYuz(s[0].marj, top) + '’i ' + dgB(esc(s[0].proje)) + ' projesinden.'));
+    zar.forEach(function(r){ m.push(dgM('r', dgB(esc(r.proje)) + ' zararda: −' + tlm(Math.abs(r.marj)) + '.')); });
+    if(zar.length) n.push('Zarardaki projelerde gelir tahmin mi (hakediş kesilmedi mi) önce kontrol edilmeli; gerçekse maliyet kırılımına bakılmalı.');
+    return {ozet:kar.length + ' proje kârda' + (zar.length ? ' · <span class="kotu">' + zar.length + ' proje zararda</span>' : '') + '; kârın en büyük kaynağı ' + (s[0] ? esc(s[0].proje) + '.' : '—'), maddeler:m, oneriler:n};
+  },
+  "Gelir ve maliyet": function(){
+    var k = dgKar(); if(!k || !k.pr.length) return null;
+    var zar = k.pr.filter(function(r){ return Number(r.maliyet) > Number(r.gelir); }), m = [], n = [];
+    zar.forEach(function(r){ m.push(dgM('r', dgB(esc(r.proje)) + ': maliyet gelirin %' + dgYuz(r.maliyet, r.gelir || 1) + '’i.')); });
+    var gelirYok = k.pr.filter(function(r){ return !Number(r.gelir) && Number(r.maliyet) > 0; }); if(gelirYok.length){ m.push(dgM('r', gelirYok.length + ' projede gelir hesaplanamadı (fiyat listesi yok).')); n.push('Fiyat listesi olmayan projelere Tanımlar › Projeler › Fiyatlar’dan fiyat girilmeli.'); }
+    if(!zar.length) m.push(dgM('o', 'Bütün projelerde gelir maliyeti karşılıyor.'));
+    return {ozet:zar.length ? '<span class="kotu">' + zar.length + ' projede maliyet geliri aşıyor</span>.' : 'Bütün projelerde gelir maliyetin üstünde.', maddeler:m, oneriler:n};
+  },
+  "Brüt marj oranı": function(){
+    var k = dgKar(); if(!k) return null; var mr = k.pr.filter(function(r){ return r.marj_yuzde != null; }); if(!mr.length) return null;
+    var y = mr.filter(function(r){ return r.marj_yuzde >= 30; }), o = mr.filter(function(r){ return r.marj_yuzde >= 10 && r.marj_yuzde < 30; }), d = mr.filter(function(r){ return r.marj_yuzde < 10; });
+    return {ozet:dgB(y.length) + ' proje %30 üstü, ' + o.length + ' proje %10–30, ' + (d.length ? '<span class="kotu">' + d.length + ' proje %10 altı</span>.' : '%10 altında proje yok.'),
+      maddeler:d.map(function(r){ return dgM('r', dgB(esc(r.proje)) + ': %' + tl(r.marj_yuzde, 1) + '.'); }).concat(y.slice(0, 2).map(function(r){ return dgM('o', dgB(esc(r.proje)) + ': %' + tl(r.marj_yuzde, 1) + '.'); })),
+      oneriler:d.length ? ['%10’un altındaki projelerde birim fiyat sözleşme dönemi sonunda yeniden konuşulmalı.'] : []};
+  },
+  "Maliyet kırılımı": function(){
+    var k = dgKar(); if(!k) return null; var d = KAR.d || {}, mk = d.maliyet_kirilimi || {}, t = k.tek;
+    var l = (t ? [["Mazot", t.yakit_tutar], ["İşçilik", t.iscilik], ["Merkez ofis payı", t.merkez_pay], ["Nakit harcama", t.nakit], ["Banka harcama", t.banka]]
+               : [["Mazot", mk.yakit], ["İşçilik", mk.iscilik], ["Merkez ofis payı", mk.merkez], ["Nakit harcama", mk.nakit], ["Banka harcama", mk.banka]]).filter(function(v){ return Number(v[1]) > 0; }).sort(function(a, b){ return b[1] - a[1]; });
+    if(!l.length) return null; var top = dgTop(l, function(v){ return v[1]; });
+    return {ozet:'En büyük maliyet kalemi ' + esc(l[0][0].toLocaleLowerCase('tr')) + ' (' + dgB('%' + dgYuz(l[0][1], top)) + ').', maddeler:l.slice(0, 4).map(function(v, i){ return dgM(i ? 'i' : 'r', dgB(v[0]) + ': ' + tlm(v[1]) + ' · %' + dgYuz(v[1], top) + '.'); }),
+      oneriler:dgYuz(l[0][1], top) >= 40 ? [esc(l[0][0]) + ' maliyetin %40’ından fazlası; bu kalemdeki %10’luk iyileşme toplam maliyeti yaklaşık %' + Math.round(dgYuz(l[0][1], top) / 10) + ' düşürür.'] : []};
+  },
+  "Aylık gelir ve maliyet": function(){
+    var ay = ((KAR && KAR.d && KAR.d.aylik) || []).filter(function(a){ return Number(a.gelir) || Number(a.maliyet); }); if(!ay.length) return null;
+    var zar = ay.filter(function(a){ return Number(a.maliyet) > Number(a.gelir); }), m = [], n = [], tah = ay.filter(function(a){ return a.kaynak !== 'kesilmis'; });
+    var en = ay.slice().sort(function(a, b){ return (b.gelir - b.maliyet) - (a.gelir - a.maliyet); })[0];
+    m.push(dgM('o', 'En kârlı ay ' + AYLAR[en.ay - 1] + ': marj ' + tlm(en.gelir - en.maliyet) + '.'));
+    if(zar.length) m.push(dgM('r', dgB(zar.length + ' ayda') + ' maliyet geliri aştı: ' + zar.map(function(a){ return AYLAR[a.ay - 1]; }).join(', ') + '.'));
+    if(ay.length >= 2){ var s = ay[ay.length - 1], o = ay[ay.length - 2], ms = Number(s.gelir) ? (s.gelir - s.maliyet) / s.gelir * 100 : null, mo = Number(o.gelir) ? (o.gelir - o.maliyet) / o.gelir * 100 : null;
+      if(ms != null && mo != null) m.push(dgM(ms < mo - 5 ? 'r' : 'i', AYLAR[s.ay - 1] + ' marjı %' + tl(ms, 1) + ' (' + AYLAR[o.ay - 1] + ' %' + tl(mo, 1) + ').')); }
+    if(tah.length) m.push(dgM('i', tah.length + ' ayın geliri hakediş kesilmediği için tahmin.'));
+    if(zar.length) n.push('Zararlı aylarda metraj düşük mü (arıza, taşıma) yoksa maliyet mi yüksek — Üretim ve Maliyet sekmeleriyle aynı aya bakılmalı.');
+    return {ozet:ay.length + ' ayın ' + (zar.length ? '<span class="kotu">' + zar.length + ' tanesinde zarar</span>' : dgB('hepsinde') + ' kâr') + '.', maddeler:m, oneriler:n};
+  },
+  "İşveren bazında kârlılık": function(){
+    var isv = ((KAR && KAR.d && KAR.d.isverenler) || []).filter(function(r){ return r.birim_fiyat != null && r.metre_maliyet != null; }); if(!isv.length) return null;
+    var s = isv.map(function(r){ return {ad:r.isveren, k:Number(r.birim_fiyat) - Number(r.metre_maliyet), r:r}; }).sort(function(a, b){ return b.k - a.k; }), m = [], n = [];
+    m.push(dgM('o', 'Metre başına en kârlı işveren: ' + dgB(esc(s[0].ad)) + ' · ' + tlm(s[0].k) + '/m.'));
+    if(s.length > 1) m.push(dgM(s[s.length - 1].k < 0 ? 'r' : 'i', 'En az kârlı: ' + dgB(esc(s[s.length - 1].ad)) + ' · ' + tlm(s[s.length - 1].k) + '/m.'));
+    if(s.some(function(x){ return x.k < 0; })) n.push('Metre başına zarar eden işverenle birim fiyat yeniden konuşulmalı ya da o işte maliyet düşürülmeli.');
+    return {ozet:isv.length + ' işveren; metre başı kâr ' + tlm(s[s.length - 1].k) + ' ile ' + tlm(s[0].k) + ' arasında.', maddeler:m, oneriler:n};
+  },
+  "Proje bazında aylık metraj": function(){
+    var pa = (KAR && KAR.d && KAR.d.proje_aylik) || []; if(!pa.length) return null;
+    var ayN = new Date().getMonth() + 1, m = [], n = [];
+    var dur = pa.filter(function(r){ var a = r.aylar || {}; return Number(r.toplam) > 0 && !Number(a[ayN]) && !Number(a[ayN - 1]); });
+    var en = pa.slice().sort(function(a, b){ return b.toplam - a.toplam; })[0];
+    m.push(dgM('i', 'Yılın en çok metre yapılan projesi: ' + dgB(esc(en.proje)) + ' · ' + tl0(en.toplam) + ' m.'));
+    if(dur.length){ m.push(dgM('r', dgB(dur.length + ' projede') + ' son iki ayda metre yok: ' + dur.slice(0, 4).map(function(r){ return esc(r.proje); }).join(', ') + '.')); n.push('Metre yapılmayan projeler bitti mi, beklemede mi — Projeler sayfasında durumu güncellenmeli.'); }
+    return {ozet:pa.length + ' proje; yılın toplamı ' + dgB(tl0(dgTop(pa, function(r){ return r.toplam; })) + ' m') + '.', maddeler:m, oneriler:n};
+  },
+
+  /* ===================== MALZEMELER ===================== */
+  "Matkap ömrü (m)": function(){
+    var mk = D.matkaplar || []; if(!mk.length) return null;
+    var cik = mk.filter(function(b){ return !b.takili; }), bit = cik.filter(function(b){ return b.durum === 'bitti' || b.durum === 'matris_doktu'; }), ort = bit.length ? dgOrt(bit, function(b){ return b.metre; }) : null, m = [], n = [];
+    var erken = ort ? cik.filter(function(b){ return b.metre < ort * 0.5; }) : [];
+    if(ort) m.push(dgM('i', 'Biten matkapların ortalama ömrü ' + dgB(tl0(ort) + ' m') + ' (' + bit.length + ' matkap).'));
+    if(erken.length){ m.push(dgM('r', dgB(erken.length + ' matkap') + ' ortalamanın yarısından önce çıktı.')); n.push('Erken çıkan matkapların kule ve zeminleri ortak mı — formasyona uygun matris seçimi ve sondör kullanımı konuşulmalı.'); }
+    var tk = mk.filter(function(b){ return b.takili; }); if(tk.length) m.push(dgM('i', tk.length + ' matkap hâlâ takılı.'));
+    return {ozet:'Bu dönemde ' + mk.length + ' matkap çalıştı' + (ort ? '; ortalama ömür ' + dgB(tl0(ort) + ' m') : '') + (erken.length ? ' · <span class="kotu">' + erken.length + ' erken bitti</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Marka karşılaştırması": function(){
+    var cik = (D.matkaplar || []).filter(function(b){ return !b.takili; }); if(!cik.length) return null;
+    var mr = {}; cik.forEach(function(b){ var k = (b.marka || 'marka yok') + ' · ' + (b.cap || '?'); var x = mr[k] = mr[k] || {ad:k, n:0, m:0, tl:[]}; x.n++; x.m += Number(b.metre); if(b.tl_m != null) x.tl.push(Number(b.tl_m)); });
+    var l = Object.keys(mr).map(function(k){ var x = mr[k]; x.ort = x.m / x.n; x.tlm = x.tl.length ? dgOrt(x.tl, function(v){ return v; }) : null; return x; }).sort(function(a, b){ return b.ort - a.ort; });
+    var guv = l.filter(function(x){ return x.n >= 3; }), m = [], n = [];
+    m.push(dgM('o', 'En uzun ömürlü: ' + dgB(esc(l[0].ad)) + ' · ortalama ' + tl0(l[0].ort) + ' m (' + l[0].n + ' matkap).'));
+    if(l.length > 1) m.push(dgM('r', 'En kısa: ' + dgB(esc(l[l.length - 1].ad)) + ' · ' + tl0(l[l.length - 1].ort) + ' m.'));
+    var ucz = l.filter(function(x){ return x.tlm != null; }).sort(function(a, b){ return a.tlm - b.tlm; })[0]; if(ucz) m.push(dgM('o', 'Metre başı en ucuz: ' + dgB(esc(ucz.ad)) + ' · ' + tlm(ucz.tlm) + '/m.'));
+    if(guv.length < l.length) m.push(dgM('i', (l.length - guv.length) + ' marka-çapta 3’ten az matkap var; kıyas için az.'));
+    if(guv.length > 1) n.push('Alımda yalnız fiyata değil metre başı maliyete bakılmalı; ' + esc(ucz ? ucz.ad : l[0].ad) + ' öne çıkıyor.');
+    return {ozet:l.length + ' marka-çap; en uzun ömürlü ' + esc(l[0].ad) + ' (' + tl0(l[0].ort) + ' m).', maddeler:m, oneriler:n};
+  },
+  "Matkap çıkış nedenleri": function(){
+    var cik = (D.matkaplar || []).filter(function(b){ return !b.takili; }); if(!cik.length) return null;
+    var say = function(d){ return cik.filter(function(b){ return b.durum === d; }).length; }, md = say('matris_doktu'), kk = say('kuyuda_kaldi'), bt = say('bitti'), yz = cik.filter(function(b){ return !b.durum; }).length, m = [], n = [];
+    m.push(dgM('o', dgB(bt + ' matkap') + ' ömrünü tamamlayıp bitti (%' + dgYuz(bt, cik.length) + ').'));
+    if(md) m.push(dgM('r', dgB(md + ' matkap') + ' matris döktü (%' + dgYuz(md, cik.length) + ').'));
+    if(kk){ m.push(dgM('r', dgB(kk + ' matkap') + ' kuyuda kaldı.')); n.push('Kuyuda kalan matkaplar doğrudan kayıp; kaldığı kuyular ve sondörler incelenmeli.'); }
+    if(yz) m.push(dgM('i', yz + ' matkabın çıkış nedeni yazılmamış.'));
+    if(md > bt / 2) n.push('Matris dökme oranı yüksek; zemine göre matris sertliği ve devir / su ayarları gözden geçirilmeli.');
+    return {ozet:cik.length + ' matkap çıktı: ' + bt + ' bitti' + (md ? ', <span class="kotu">' + md + ' matris döktü</span>' : '') + (kk ? ', <span class="kotu">' + kk + ' kuyuda kaldı</span>' : '') + '.', maddeler:m, oneriler:n};
+  },
+  "Kuyudaki matkaplar": function(){
+    var mk = D.matkaplar || [], tk = mk.filter(function(b){ return b.takili; }); if(!tk.length) return null;
+    var bit = mk.filter(function(b){ return !b.takili && (b.durum === 'bitti' || b.durum === 'matris_doktu'); }), ort = bit.length ? dgOrt(bit, function(b){ return b.metre; }) : null, m = [], n = [];
+    var yak = ort ? tk.filter(function(b){ return b.metre >= ort * 0.8; }) : [];
+    if(yak.length){ m.push(dgM('r', dgB(yak.length + ' takılı matkap') + ' ortalama ömrün %80’ini geçti: ' + yak.slice(0, 4).map(function(b){ return esc(b.kule || '—'); }).join(', ') + '.')); n.push('Bu kulelerde yedek matkap sahada hazır tutulmalı.'); }
+    else m.push(dgM('o', 'Takılı matkapların hiçbiri ömrünün sonuna yaklaşmadı.'));
+    return {ozet:tk.length + ' matkap şu an kulelerde' + (yak.length ? ' · <span class="kotu">' + yak.length + ' tanesi ömrünün sonuna yakın</span>.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Malzeme tüketimi": function(){
+    var mz = D.malzeme || {}, kl = mz.kalemler || []; if(!kl.length) return null;
+    var fy = kl.filter(function(k){ return k.tutar != null; }).sort(function(a, b){ return b.tutar - a.tutar; }), top = dgTop(fy, function(k){ return k.tutar; }), m = [], n = [];
+    fy.slice(0, 3).forEach(function(k){ m.push(dgM('i', dgB(esc(k.ad)) + ': ' + tlm(k.tutar) + ' · %' + dgYuz(k.tutar, top) + (k.yuz_m != null ? ' · 100 m’de ' + tl(k.yuz_m) + ' ' + esc(k.birim || '') : '') + '.')); });
+    if(mz.fiyatsiz){ m.push(dgM('r', dgB(mz.fiyatsiz + ' malzemenin') + ' alış fiyatı girilmemiş; değer eksik hesaplanıyor.')); n.push('Alış fiyatları Tanımlar › Personel ve ekipman › Malzeme sekmesinden girilmeli.'); }
+    return {ozet:kl.length + ' malzeme' + (top ? ', toplam değer ' + dgB(tlm(top)) : '') + (fy[0] ? '; en büyük kalem ' + esc(fy[0].ad) + '.' : '.'), maddeler:m, oneriler:n};
+  },
+  "Şantiye bazında tüketim (100 m başına)": function(){
+    var sk = (D.malzeme || {}).santiyeler || []; if(!sk.length) return null;
+    var m = [], n = [], fazla = [];
+    ["Karot kasası", "Bentonit", "Polimer"].forEach(function(a){ var l = sk.filter(function(x){ return x.malzeme === a && x.yuz_m != null; }); if(l.length < 2) return; var o = dgOrt(l, function(x){ return x.yuz_m; });
+      l.filter(function(x){ return x.yuz_m > o * 1.3; }).forEach(function(x){ fazla.push(x); m.push(dgM('r', dgB(dgAd(x.santiye)) + ' · ' + esc(a) + ': 100 m’de ' + tl(x.yuz_m) + ' (ortalama ' + tl(o) + ').')); }); });
+    if(fazla.length) n.push('Fazla tüketen şantiyelerde zemin farkı yoksa stok çıkışları ve fire kontrol edilmeli.');
+    else m.push(dgM('o', 'Şantiyeler ortalamaya yakın tüketiyor.'));
+    return {ozet:fazla.length ? '<span class="kotu">' + fazla.length + ' şantiye-malzeme</span> ortalamanın 1,3 katından fazla tüketiyor.' : 'Belirgin fazla tüketen şantiye yok.', maddeler:m, oneriler:n};
+  }
+};
+/* kıyas için iki tam hafta / ay yoksa: dönem toplamına göre kısa özet */
+function dgKovaOzet(satir, adF, ne){
+  var l = (satir || []).filter(function(r){ return Number(r.toplam) > 0; }).sort(function(a, b){ return b.toplam - a.toplam; }); if(!l.length) return null;
+  var top = dgTop(l, function(r){ return r.toplam; });
+  return {ozet:l.length + ' ' + ne + ', toplam ' + dgB(tl0(top) + ' m') + '; en çok ' + esc(adF(l[0])) + ' (' + tl0(l[0].toplam) + ' m). Kıyas için en az iki tam ' + (D.donem && D.donem.izgara === 'ay' ? 'ay' : 'hafta') + ' gerekir.',
+    maddeler:l.slice(0, 3).map(function(r){ return dgM('i', dgB(esc(adF(r))) + ': ' + tl0(r.toplam) + ' m · %' + dgYuz(r.toplam, top) + '.'); }), oneriler:[]};
+}
+/* Türkçe ek: "%6’sı", "%40’ı", "%3’ü" — sayının okunuşuna göre (uygulamanın eski "’i" yazımları da düzelir) */
+function dgEk(n){
+  var s = String(n).replace(/\D/g, ""), son = s.slice(-1), on = s.slice(-2);
+  if(/000$/.test(s) && s.length > 3) return "i";
+  if(on === "00") return "ü";
+  if(son === "0") return {"1":"u","2":"si","3":"u","4":"ı","5":"si","6":"ı","7":"i","8":"i","9":"ı","0":"ı"}[on.charAt(0)] || "ı";
+  return {"1":"i","2":"si","3":"ü","4":"ü","5":"i","6":"sı","7":"si","8":"i","9":"u"}[son];
+}
+function dgDuzelt(h){ return String(h).replace(/%(\d+(?:[.,]\d+)?)(<\/b>)?’i\b/g, function(m, n, b){ return "%" + n + (b || "") + "’" + dgEk(n); }); }
+function dgKar(){
+  if(!KAR || !KAR.d) return null;
+  var d = KAR.d, pr = d.projeler || [], sec = dgSec(), tek = sec ? pr.filter(function(p){ return p.proje === sec; })[0] : null;
+  if(sec) pr = pr.filter(function(p){ return p.proje === sec; });
+  return {pr:pr, sec:sec, tek:tek, x:sec ? (tek || {}) : (d.toplam || {})};
+}
+/* kart başlığı (h3'ün ilk metni; ⓘ ve sağdaki not hariç) → kural */
+function dgKural(ad){
+  ad = String(ad || "").trim(); if(DG_KURAL[ad]) return DG_KURAL[ad];
+  if(/^Metraj trendi/.test(ad)) return DG_KURAL["Metraj trendi"];
+  return null;
+}
+function dgTara(){
+  $$(".an-sekme .an-g:not(.dg-var)").forEach(function(k){
+    var h = k.querySelector(":scope > h3"); if(!h) return;
+    var ad = h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.textContent : h.textContent, f = dgKural(ad);
+    k.classList.add("dg-var"); if(!f) return;
+    var d = null; try{ d = f(); }catch(e){ d = null; }
+    if(!d || !d.ozet) return;
+    d.ozet = dgDuzelt(d.ozet); d.maddeler = (d.maddeler || []).map(function(x){ return [x[0], dgDuzelt(x[1])]; }); d.oneriler = (d.oneriler || []).map(dgDuzelt);
+    d.baslik = String(ad).trim(); k._dg = d;
+    var html = '<div class="dg-tek"><b class="e">Değerlendirme</b><span class="dg-oz">' + d.ozet + '</span>' +
+      ((d.maddeler || []).length || (d.oneriler || []).length ? '<button type="button" class="dg-git">Ayrıntılı değerlendirme →</button>' : '') + '</div>';
+    var not = k.querySelector(":scope > .not"); if(not) not.insertAdjacentHTML("beforebegin", html); else k.insertAdjacentHTML("beforeend", html);
+  });
+}
+/* kart yeniden çizilince (ör. kuyu kesiti, kartın içi değişince) değerlendirme yenilenir */
+function dgYenile(k){ if(!k) return; var e = k.querySelector(":scope > .dg-tek"); if(e) e.remove(); k.classList.remove("dg-var"); dgTara(); }
+var DG_SAYAC = null;
+new MutationObserver(function(){ clearTimeout(DG_SAYAC); DG_SAYAC = setTimeout(dgTara, 60); }).observe(document.getElementById("govde"), {childList:true, subtree:true});
+function dgMetin(d){
+  var ps = $("#f-proje"), yer = ps && ps.value ? ps.options[ps.selectedIndex].text : "Bütün şantiyeler";
+  return {yer:yer, donem:($("#donem-yazi") || {}).textContent || ""};
+}
+function dgAc(k){
+  var d = k && k._dg; if(!d) return;
+  var b = dgMetin(d), p = document.getElementById("dg-pen");
+  if(!p){ p = document.createElement("div"); p.id = "dg-pen"; p.className = "dg-pen"; p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "true"); document.body.appendChild(p); }
+  var li = function(x){ return '<li class="' + x[0] + '">' + x[1] + '</li>'; };
+  p.innerHTML = '<div class="ic"><h3>' + esc(d.baslik) + ' · değerlendirme</h3>' +
+    '<div class="alt">' + esc(b.yer) + (b.donem ? ' · ' + esc(b.donem) : '') + ' · rakamlar panelden, yorum kurallarla üretilir</div>' +
+    '<div class="oz">' + d.ozet + '</div>' +
+    ((d.maddeler || []).length ? '<h5>Öne çıkanlar</h5><ul>' + d.maddeler.map(li).join("") + '</ul>' : '') +
+    ((d.oneriler || []).length ? '<h5>Öneriler</h5><ul>' + d.oneriler.map(function(x){ return '<li class="n">' + x + '</li>'; }).join("") + '</ul>' : '') +
+    '<div class="alt2"><span class="dg-msg"></span><button type="button" class="btn ghost" data-dg="kopyala">Kopyala</button><button type="button" class="btn ghost" data-dg="yazdir">Yazdır</button><button type="button" class="btn" data-dg="kapat">Kapat</button></div></div>';
+  p.hidden = false; document.body.classList.add("dg-acik");
+  var kap = p.querySelector('[data-dg="kapat"]'); kap.focus();
+}
+function dgKapat(){ var p = document.getElementById("dg-pen"); if(p){ p.hidden = true; } document.body.classList.remove("dg-acik"); }
+document.addEventListener("click", function(e){
+  var g = e.target.closest && e.target.closest(".dg-git"); if(g){ dgAc(g.closest(".an-g")); return; }
+  var p = document.getElementById("dg-pen"); if(!p || p.hidden) return;
+  if(e.target === p) return dgKapat();
+  var b = e.target.closest && e.target.closest("[data-dg]"); if(!b) return;
+  if(b.dataset.dg === "kapat") return dgKapat();
+  if(b.dataset.dg === "yazdir") return window.print();
+  if(b.dataset.dg === "kopyala"){
+    var ic = p.querySelector(".ic"), t = [ic.querySelector("h3").textContent, ic.querySelector(".alt").textContent, "", ic.querySelector(".oz").textContent];
+    $$("h5, li", ic).forEach(function(x){ t.push(x.tagName === "H5" ? "\n" + x.textContent : "• " + x.textContent); });
+    var m = p.querySelector(".dg-msg");
+    Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(t.join("\n"))).then(function(){ m.textContent = "Kopyalandı."; }, function(){ m.textContent = "Kopyalanamadı."; });
+  }
+});
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") dgKapat(); });
 
 function ciz(){
   if(!D) return;
@@ -1370,6 +1941,7 @@ function giderAnalizi(){
   Promise.resolve(sb.rpc("accounting_overview", {p_year:kd.y, p_month:kd.m})).then(function(r){
     if(r.error || !r.data){ el.innerHTML = ""; return; }
     var d = r.data, gr = d.grup || [], ka = d.kategori || [], ay = d.aylik || [];
+    GA = d;   /* sürüm 95.2: değerlendirme için */
     var gTop = gr.reduce(function(t, x){ return t + Number(x.tutar || 0); }, 0);
     var h = '<div class="an-iz">';
     h += kart("Gider grupları", 'Şirket geneli · ' + kd.ad + (gTop ? ' · toplam ' + tlm(gTop) : ''),
