@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=96">
+<link rel="stylesheet" href="app.css?v=97.1">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=96"></script>
+<script src="app-shell.js?v=97.1"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=96"></script>
-<script src="kart.js?v=96"></script>
+<script src="kart-duzenle.js?v=97.1"></script>
+<script src="kart.js?v=97.1"></script>
 <script>
 (function(){
 "use strict";
@@ -968,7 +968,14 @@ function gunlukYukle(){
     var d = r.data || {}, sahalar = d.santiyeler || [];
     if(!sahalar.length){
       yaz("Günlük rapor");
-      el.innerHTML = '<div class="card"><div class="note">Etkin şantiye yok.</div></div>';
+      /* Sürüm 97 · 277: yeni firmada ilk adımlar (yöneticide) */
+      var ilk = window.SP && SP.erisim && /^(tenant_admin|platform_admin|manager|owner)$/.test(SP.erisim.rol || "");
+      el.innerHTML = '<div class="card"><div class="note">Etkin şantiye yok.</div>' + (ilk ? '<div class="ilk-adim" style="margin-top:12px">' +
+        '<b>İlk adımlar</b><ol style="margin:8px 0 0;padding-left:20px;line-height:1.9">' +
+        '<li><a href="yonetim.html?bolum=sirket">Personel ve ekipman</a> › kulelerinizi ekleyin</li>' +
+        '<li><a href="yonetim.html?bolum=sirket">Personel ve ekipman</a> › sondör, yardımcı ve şefleri ekleyin</li>' +
+        '<li><a href="yonetim.html">Projeler</a> › <b>Yeni proje</b>: işveren, şantiye, kuyular, ekip</li>' +
+        '<li>Kuledeki tablette Collarlog’u açıp <b>Kule tableti kur</b> ile kuleye bağlayın; sondörler PIN’leriyle vardiya girer</li></ol></div>' : '') + '</div>';
       return;
     }
     if(!d.gun){

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collarlog Yönetim Paneli</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16212A">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=97.1">
+<style>
+/* ============================================================
+   COLLARLOG YÖNETİM PANELİ (sürüm 97.1 · 280, 281, 283)
+   Firma panelinden ayrı giriş ve kabuk (app-shell platform kipi).
+   Yalnız Collarlog çalışanı (platform_yoneticileri). Firmaların iş verisi açılmaz;
+   yalnız kule ve gün sayıları, abonelik ve ödemeler.
+   ============================================================ */
+.pl-ust{display:flex;align-items:flex-end;gap:12px;margin:0 0 14px}.pl-ust .bos{flex:1}
+.pl-ust h2{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:28px}
+.pl-sk{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}
+.pl-sk button{border:0;border-bottom:3px solid transparent;background:none;padding:10px 14px 8px;font:inherit;font-weight:600;color:var(--ink-2);cursor:pointer}
+.pl-sk button.on{border-bottom-color:var(--accent);color:var(--ink)}
+.pl-sk .rz{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#fde2e2;color:#9b1c1c;font-size:11.5px}
+.pl-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.pl-k4>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pl-k4 span{display:block;font-size:12px;color:var(--ink-2)}
+.pl-k4 b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-variant-numeric:tabular-nums}
+.pl-k4 b small{font-size:14px;color:var(--ink-3);font-family:inherit;margin-left:4px;font-weight:500}
+.pl-k4 .alt{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.pl-k4 .kirmizi{color:#9b1c1c}.pl-k4 .yesil{color:#1f6b3f}
+.pl-iki{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
+.pl-t{width:100%;border-collapse:collapse}
+.pl-t th,.pl-t td{padding:10px 10px;text-align:left;border-top:1px solid var(--line-soft);vertical-align:middle}
+.pl-t thead th{font-size:11.5px;color:var(--ink-3);border-top:0;font-weight:600;white-space:nowrap}
+.pl-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-t td small{display:block;color:var(--ink-3);font-size:12px}
+.pl-t tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.pl-t input{max-width:150px}
+.od{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.od.ok{background:#e3f4ea;color:#1f6b3f}.od.bk{background:#eef0f3;color:#5a6472}.od.gc{background:#fde2e2;color:#9b1c1c}.od.dn{background:#fff3d6;color:#8a5a00}.od.as{background:#2b3440;color:#fff}
+.uy-l{list-style:none;margin:0;padding:0}.uy-l li{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+.uy-l li:first-child{border-top:0}.uy-l .i{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.uy-l .gecikme{background:#d64545}.uy-l .deneme,.uy-l .sessiz{background:#e0a100}.uy-l .giris{background:#5b8def}.uy-l .bos{flex:1}.uy-l .btn{white-space:nowrap}
+.cb{display:flex;align-items:flex-end;gap:10px;height:170px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.cb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11.5px;color:var(--ink-2)}
+.cb i{display:block;width:70%;min-height:2px;border-radius:4px 4px 0 0;background:var(--accent)}.cb i.ac{opacity:.45}
+.cb-e{display:flex;gap:10px;padding:4px 4px 0}.cb-e span{flex:1;text-align:center;font-size:11.5px;color:var(--ink-3)}
+.pl-not{font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.kg{display:inline-flex;gap:2px;flex-wrap:nowrap}.kg i{width:9px;height:16px;border-radius:2px;background:#e6ebf1}.kg i.v{background:var(--accent)}.kg i.y{background:transparent;border:1px dashed var(--line)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fl label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:4px;font-weight:600}
+.fl input,.fl select,.fl textarea{width:100%}.fl small{display:block;color:var(--ink-3);font-size:11.5px;margin-top:3px}
+.bt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin:14px 0 8px}
+.mdl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mdl label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--ink);margin:0;cursor:pointer}
+.mdl label.on{border-color:var(--accent);background:var(--accent-soft)}
+.mdl input[type=checkbox]{width:18px;height:18px;min-width:18px;margin:1px 0 0;flex:0 0 18px}
+.mdl b{display:block;font-size:13.5px}.mdl small{color:var(--ink-3);font-size:11.5px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13.5px}.kv span{color:var(--ink-2)}
+.pk-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.pk.pasif{opacity:.55}
+.pk h4{margin:0 0 2px;font-size:16px}.pk .f{font-family:"Barlow Condensed",sans-serif;font-size:30px;margin:8px 0 2px}.pk .f small{font-size:14px;color:var(--ink-3);font-family:inherit}
+.pk .ad{font-size:12.5px;color:var(--ink-2)}.pk .say{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--ink-2);border-top:1px solid var(--line-soft)}
+.pen-zemin{position:fixed;inset:0;background:rgba(10,20,35,.45);z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:50px 12px;overflow:auto}
+.pen{background:var(--card);border-radius:16px;width:760px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pen-bas{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.pen-bas h3{margin:0;flex:1}
+.pen-ic{padding:16px 20px;display:grid;gap:12px}.pen-alt{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);background:var(--card-2);border-radius:0 0 16px 16px}
+.bant{padding:9px 12px;border-radius:9px;background:var(--accent-soft);border-left:4px solid var(--accent);font-size:12.5px;color:var(--ink)}
+.pl-cb{display:flex !important;gap:8px;align-items:center;text-transform:none !important;letter-spacing:0 !important;font-weight:400 !important;font-size:13px !important;color:var(--ink) !important;margin:0 !important}
+.pl-cb input{width:18px !important;height:18px;min-width:18px;flex:0 0 18px;margin:0}
+.pl-t td.ep small{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tehlike{border:1px solid #f1c7c7;background:#fff7f7;border-radius:12px;padding:12px 14px;font-size:13px}
+@media (max-width:900px){.pl-k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-iki,.f2,.f3,.mdl{grid-template-columns:1fr}.pl-t .gz{display:none}}
+</style>
+</head>
+<body>
+<div id="sp-icerik">
+  <div id="pl-msg"></div>
+  <div id="pl-kok"><div class="hint">Yükleniyor…</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app-shell.js?v=97.1"></script>
+<script>
+(function(){
+var sb = null, $ = function(s, k){ return (k || document).querySelector(s); }, $$ = function(s, k){ return [].slice.call((k || document).querySelectorAll(s)); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function tl(n, d){ return Number(n || 0).toLocaleString("tr-TR", {minimumFractionDigits:d || 0, maximumFractionDigits:d == null ? 2 : d}); }
+var PB = {TRY:"TL", USD:"USD", EUR:"EUR"};
+function para(n, p){ return tl(n) + " " + (PB[p] || p || "TL"); }
+function paralar(o){ var k = Object.keys(o || {}).filter(function(x){ return Number(o[x]); }); return k.length ? k.map(function(x){ return para(o[x], x); }).join(" · ") : "0 TL"; }
+function trd(s){ if(!s) return "—"; s = String(s).slice(0, 10).split("-"); return s[2] + "." + s[1] + "." + s[0]; }
+var AYAD = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function ayAd(s, kisa){ var p = String(s).slice(0, 7).split("-"); var a = AYAD[Number(p[1]) - 1]; return kisa ? a.slice(0, 3) : a + " " + p[0]; }
+function msg(t, k){ $("#pl-msg").innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; if(t) window.scrollTo(0, 0); }
+function hata(r){ if(r && r.error){ msg(esc(r.error.message), "err"); return true; } return false; }
+var BOLUM = [["saha","Saha","Günlük rapor, vardiya, kule tableti, projeler, personel ve ekipman, Analizler, puantaj", true],
+  ["finans","Muhasebe ve finans","Hakediş, fatura ve tahsilat, harcamalar, maaş; maliyet ve kârlılık"],
+  ["isveren","İşveren paneli","İşverenin vardiyaları görmesi, onaylaması, yazışma"],
+  ["rapor","Raporlar","Aylık rapor"], ["stok","Malzeme ve stok","Sahadaki stok, stok hareketi"],
+  ["kurumsal","Kurumsal","Bütçe, holding, kişiye özel yetkiler, şirket hesabıyla giriş"]];
+var TUR = {kule:"Kule başına", sabit:"Sabit aylık", kurumsal:"Kurumsal", deneme:"Deneme", pilot:"Pilot · ücretsiz"};
+function durumPill(f){
+  var d = f.durum, k = f.kalan;
+  if(d === "etkin") return (f.bitis && k < 0) ? '<span class="od dn">Süresi doldu</span>' : '<span class="od ok">Etkin</span>';
+  if(d === "deneme") return k == null ? '<span class="od dn">Deneme</span>' : k < 0 ? '<span class="od dn">Deneme bitti · yalnız okur</span>' : '<span class="od dn">Deneme · ' + k + ' gün</span>';
+  if(d === "pilot") return '<span class="od bk">Pilot</span>';
+  if(d === "ornek") return '<span class="od bk">Örnek</span>';
+  if(d === "askida") return '<span class="od as">Askıda</span>';
+  return '<span class="od bk">Abonelik yok</span>';
+}
+var BASLIK = {ozet:"Özet", firma:"Firmalar", odeme:"Ödemeler", paket:"Paketler", ekip:"Ekip", ayar:"Ayarlar"};
+var SEKME = "ozet", PAKET = [], KART = null, OD_AY = null, ERISIM = {};
+function bas(yol, ad, sag){ return '<div class="pl-ust"><div><div class="hint">' + yol + '</div><h2>' + esc(ad) + '</h2></div><span class="bos"></span>' + (sag || '') + '</div>'; }
+function ciz(){
+  msg("");
+  if(KART){ kartCiz(KART); return; }
+  var k = $("#pl-kok");
+  var sag = (SEKME === "ozet" || SEKME === "firma") ? '<button class="btn" type="button" data-yeni>+ Yeni firma</button>' : SEKME === "paket" ? '<button class="btn" type="button" data-pyeni>+ Paket</button>' : '';
+  k.innerHTML = bas("Collarlog Yönetim Paneli", BASLIK[SEKME] || "", sag) + '<div id="pl-ic"><div class="hint">Yükleniyor…</div></div>';
+  ({ozet:ozetCiz, firma:firmaCiz, odeme:odemeCiz, paket:paketCiz, ekip:ekipCiz, ayar:ayarCiz})[SEKME]();
+}
+/* ---------------- Özet ---------------- */
+function ozetCiz(){
+  sb.rpc("platform_ozet").then(function(r){
+    if(hata(r)) return; var D = r.data || {}, F = D.firma || {};
+    var aylar = (D.aylar || []).concat([{ay:D.ay, tutar:Number((D.tahmini || {}).TRY || 0), devam:true}]);
+    var mx = Math.max.apply(null, aylar.map(function(a){ return Number(a.tutar) || 0; }).concat([1]));
+    var h = '<div class="pl-k4">' +
+      '<div><span>Bu ay faturalanacak (tahmini)</span><b>' + paralar(D.tahmini) + '</b><span class="alt">geçen ay ' + paralar(D.gecen_ay) + '</span></div>' +
+      '<div><span>Veri girilen kule · ' + ayAd(D.ay).split(" ")[0] + '</span><b>' + (D.aktif_kule || 0) + ' <small>/ ' + (D.tanimli_kule || 0) + ' tanımlı</small></b><span class="alt">ücretli firmalarda · ayda en az 3 vardiya</span></div>' +
+      '<div><span>Tahsil edilmemiş</span><b class="' + (D.geciken_firma ? 'kirmizi' : '') + '">' + paralar(D.tahsil_edilmemis) + '</b><span class="alt">' + (D.geciken_firma ? D.geciken_firma + ' firmada gecikme' : 'gecikme yok') + '</span></div>' +
+      '<div><span>Firmalar</span><b>' + (F.ucretli || 0) + ' <small>ücretli · ' + (F.deneme || 0) + ' deneme · ' + (F.pilot || 0) + ' pilot</small></b><span class="alt">' +
+        [F.ornek ? F.ornek + ' örnek' : '', F.askida ? F.askida + ' askıda' : '', F.yok ? F.yok + ' aboneliksiz' : ''].filter(Boolean).join(' · ') + '</span></div></div>';
+    h += '<div class="pl-iki"><div class="card"><h3 style="margin-top:0">Aylık fatura tutarı <span class="hint" style="font-weight:400;font-size:13px">· TL</span></h3>' +
+      '<div class="cb">' + aylar.map(function(a){ var v = Number(a.tutar) || 0; return '<div><span>' + (v ? tl(v / 1000, 1) + ' bin' : '—') + '</span><i class="' + (a.devam ? 'ac' : '') + '" style="height:' + Math.round(v / mx * 130) + 'px"></i></div>'; }).join("") + '</div>' +
+      '<div class="cb-e">' + aylar.map(function(a){ return '<span>' + ayAd(a.ay, true) + (a.devam ? ' (devam)' : '') + '</span>'; }).join("") + '</div>' +
+      '<div class="pl-not">Geçmiş aylar kesinleşmiş tutarlar (Ödemeler); içinde bulunulan ay tahmini. Kule başına pakette o ay en az 3 vardiya girilen kule sayılır.</div></div>' +
+      '<div class="card"><h3 style="margin-top:0">Dikkat</h3>' + ((D.dikkat || []).length ? '<ul class="uy-l">' + D.dikkat.map(function(x){
+        return '<li><span class="i ' + esc(x.tur) + '"></span><span><b>' + esc(x.firma) + '</b> — ' + esc(x.metin) + (x.tutar ? ' (' + para(x.tutar, x.para) + ')' : '') + '</span><span class="bos"></span>' +
+          '<button class="btn ghost sm" type="button" data-ac="' + esc(x.id) + '">Aç ›</button></li>'; }).join("") + '</ul>' : '<div class="hint">Dikkat isteyen bir şey yok.</div>') + '</div></div>';
+    $("#pl-ic").innerHTML = h;
+  });
+}
+/* ---------------- Firmalar ---------------- */
+function odemeHucre(f){
+  var s = f.son_fatura; if(!s) return '<span class="hint">—</span>';
+  if(s.gecikme != null) return '<span class="od gc">' + ayAd(s.ay).split(" ")[0] + ' · ' + s.gecikme + ' gün gecikti</span>';
+  if(s.durum === "odendi") return '<span class="od ok">' + ayAd(s.ay).split(" ")[0] + ' ödendi</span>';
+  return '<span class="od bk">' + ayAd(s.ay).split(" ")[0] + ' bekliyor</span>';
+}
+function firmaCiz(){
+  sb.rpc("platform_firmalar", {}).then(function(r){
+    if(hata(r)) return; var L = r.data || [];
+    $("#pl-ic").innerHTML = '<div class="card"><div class="scroll"><table class="pl-t"><thead><tr><th>Firma</th><th>Paket</th><th class="n">Veri girilen kule · bu ay</th><th class="n">Bu ay tutar</th><th>Ödeme</th><th>Durum</th><th class="gz">İlk yönetici</th><th></th></tr></thead><tbody>' +
+      (L.length ? L.map(function(f){ var h = f.hesap || {}, y = f.yonetici;
+        return '<tr><td><b>' + esc(f.ad) + '</b><small>' + esc(f.kisa || "") + ' · açıldı ' + trd(f.acildi) + '</small></td><td>' + esc(h.paket || "—") + '</td>' +
+          '<td class="n">' + (h.kule || 0) + ' <span class="hint">/ ' + (f.kule_tanimli || 0) + '</span></td>' +
+          '<td class="n">' + (h.ucretli ? para(h.tutar, h.para) : '<span class="hint">—</span>') + '</td><td>' + odemeHucre(f) + '</td><td>' + durumPill(f) + '</td>' +
+          '<td class="gz ep">' + (y ? esc(y.ad) + '<small>' + esc(y.eposta || "") + (y.giris ? '' : ' · <span style="color:#8a5a00">giriş yapmadı</span>') + '</small>' : '<span class="hint">—</span>') + '</td>' +
+          '<td style="text-align:end"><button class="btn ghost sm" type="button" data-ac="' + esc(f.id) + '">Aç ›</button></td></tr>'; }).join("")
+        : '<tr><td colspan="8" class="hint">Firma yok.</td></tr>') +
+      '</tbody></table></div><div class="pl-not">"Veri girilen kule": o ay en az 3 vardiyası girilen kule; faturaya bu sayı girer. Firmanın iş verisi (metre, tutar, vardiya içeriği) bu sayfada açılmaz.</div></div>';
+  });
+}
+/* ---------------- Firma kartı ---------------- */
+function paketSecenek(sec){ return PAKET.filter(function(k){ return k.aktif || k.id === sec; }).map(function(k){ return '<option value="' + k.id + '"' + (k.id === sec ? ' selected' : '') + '>' + esc(k.ad) + '</option>'; }).join(""); }
+function bolumKutu(sec, id){
+  return '<div class="mdl" id="' + id + '">' + BOLUM.map(function(m){ var on = m[3] || (sec || []).indexOf(m[0]) > -1;
+    return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + m[0] + '"' + (on ? ' checked' : '') + (m[3] ? ' disabled' : '') + '><span><b>' + m[1] + (m[3] ? ' · her zaman' : '') + '</b><small>' + m[2] + '</small></span></label>'; }).join("") + '</div>';
+}
+function bolumOku(id){ return $$("#" + id + " input:checked").map(function(c){ return c.value; }); }
+function gunDizisi(gunler, ay, bugun){
+  var p = String(ay).split("-"), n = new Date(+p[0], +p[1], 0).getDate(), ayni = String(bugun).slice(0, 7) === String(ay).slice(0, 7), bg = Number(String(bugun).slice(8, 10));
+  return '<span class="kg">' + Array.from({length:n}, function(_, i){ var d = i + 1; return '<i class="' + (ayni && d > bg ? 'y' : gunler.indexOf(d) > -1 ? 'v' : '') + '" title="' + d + '"></i>'; }).join("") + '</span>';
+}
+function kartCiz(id){
+  var k = $("#pl-kok");
+  sb.rpc("platform_firma", {p_tenant:id}).then(function(r){
+    if(hata(r)) return; var F = r.data || {}, A = F.abonelik || {}, H = F.hesap || {}, pk = PAKET.filter(function(x){ return x.id === A.paket_id; })[0] || {};
+    var durum = durumPill({durum:A.durum || "yok", kalan:A.bitis ? Math.round((new Date(A.bitis) - new Date(F.bugun)) / 864e5) : null, bitis:A.bitis});
+    var h = bas('<a href="collarlog-yonetim.html?sekme=firma">Firmalar</a> ›', F.ad, durum);
+    h += '<div class="pl-iki"><div class="card"><h3 style="margin-top:0">Paket ve ücret</h3>' +
+      '<div class="f2"><div class="fl"><label for="k-paket">Paket</label><select id="k-paket">' + paketSecenek(A.paket_id) + '</select></div>' +
+        '<div class="fl"><label for="k-para">Para birimi</label><select id="k-para"><option value="">Paketteki (' + esc(PB[pk.para] || "TL") + ')</option>' + ["TRY","USD","EUR"].map(function(p){ return '<option value="' + p + '"' + (A.para === p ? ' selected' : '') + '>' + PB[p] + '</option>'; }).join("") + '</select></div></div>' +
+      '<div class="f3" style="margin-top:10px"><div class="fl"><label for="k-fiyat">Firmaya özel fiyat</label><input id="k-fiyat" inputmode="decimal" value="' + (A.fiyat != null ? A.fiyat : '') + '" placeholder="Paketteki: ' + (pk.fiyat != null ? tl(pk.fiyat) : '—') + '"><small>Boşsa paket fiyatı</small></div>' +
+        '<div class="fl"><label for="k-enaz">En az kule</label><input id="k-enaz" inputmode="numeric" value="' + (A.en_az_kule != null ? A.en_az_kule : 1) + '"><small>Kule başına pakette</small></div>' +
+        '<div class="fl"><label for="k-gun">Ödeme günü</label><input id="k-gun" inputmode="numeric" value="' + (A.odeme_gunu || 10) + '"><small>Ay kapanınca, sonraki ayın …’u</small></div></div>' +
+      '<div class="f3" style="margin-top:10px"><div class="fl"><label for="k-sinir">Kule sınırı</label><input id="k-sinir" inputmode="numeric" value="' + (A.kule_siniri != null ? A.kule_siniri : '') + '" placeholder="Paketteki: ' + (pk.kule_siniri || '—') + '"><small>Sabit / kurumsal pakette</small></div>' +
+        '<div class="fl"><label for="k-asim">Sınır üstü kule</label><input id="k-asim" inputmode="decimal" value="' + (A.asim_fiyat != null ? A.asim_fiyat : '') + '" placeholder="Paketteki: ' + (pk.asim_fiyat != null ? tl(pk.asim_fiyat) : '—') + '"></div>' +
+        '<div class="fl"><label for="k-bitis">Abonelik bitişi</label><input id="k-bitis" type="date" value="' + (A.bitis || '') + '"><small>Bitince firma yalnız okur</small></div></div>' +
+      '<div class="bt">Bölümler</div>' + bolumKutu(A.bolumler, "k-bolum") +
+      '<div class="fl" style="margin-top:10px"><label for="k-not">Not</label><input id="k-not" value="' + esc(A.notlar || '') + '"></div>' +
+      '<div style="display:flex;gap:10px;align-items:center;margin-top:12px"><label class="pl-cb"><input type="checkbox" id="k-ornek"' + (A.durum === "ornek" ? ' checked' : '') + '> Örnek firma (faturaya girmez)</label><span style="flex:1"></span><button class="btn sm" type="button" data-kaydet>Kaydet</button></div><div id="k-msg"></div></div>';
+    h += '<div style="display:grid;gap:16px;align-content:start"><div class="card"><h3 style="margin-top:0">Bu ay · ' + ayAd(F.ay) + '</h3>' +
+      '<div class="pl-k4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0"><div><span>Veri girilen kule</span><b>' + (H.kule || 0) + ' <small>/ ' + (F.kuleler || []).filter(function(x){ return x.aktif; }).length + '</small></b></div>' +
+      '<div><span>Tahmini tutar</span><b>' + (H.ucretli ? para(H.tutar, H.para) : '—') + '</b>' + (H.ucretli && H.tur === "kule" && H.fatura_kule > H.kule ? '<span class="alt">en az ' + H.fatura_kule + ' kule</span>' : '') + '</div></div>' +
+      '<div class="kv" style="margin-top:12px"><span>Açıldı</span><b>' + trd(F.acildi) + '</b><span>Kullanıcı</span><b>' + (F.kullanici || 0) + '</b></div>' +
+      '<div class="pl-not">Ay kapanınca tutar kesinleşir ve Ödemeler’e "bekliyor" olarak düşer. Faturayı muhasebe programından kesip numarasını Ödemeler’e yazarsınız.</div></div>' +
+      '<div class="card"><h3 style="margin-top:0">Yöneticiler</h3><table class="pl-t">' + ((F.yoneticiler || []).map(function(y){
+        return '<tr><td><b>' + esc(y.ad) + '</b><small>' + esc(y.eposta || "") + ' · ' + (y.rol === "owner" ? 'patron' : 'firma yöneticisi') + (y.giris ? '' : ' · giriş yapmadı') + '</small></td><td style="text-align:end">' + (y.aktif ? '<span class="pill">aktif</span>' : '<span class="hint">kapalı</span>') + '</td></tr>'; }).join("") || '<tr><td class="hint">Yönetici yok.</td></tr>') + '</table>' +
+      '<div class="f2" style="margin-top:10px"><input id="k-yep" type="email" placeholder="E-posta"><input id="k-yad" placeholder="Ad soyad"></div><div style="text-align:end;margin-top:8px"><button class="btn sm" type="button" data-yekle>+ Yönetici ekle</button></div>' +
+      '<div class="pl-not">Buradan yalnız firma yöneticisi eklenir; öbür kullanıcıları firma kendisi tanımlar. Hesap önce Supabase › Authentication’da açılmış olmalı.</div><div id="k-ymsg"></div></div>' +
+      '<div class="tehlike">' + (A.durum === "askida" ? '<b>Firma askıda</b><div class="hint" style="margin:4px 0 8px">Kullanıcıları veri göremez ve giremez. Veri silinmedi.</div><button class="btn sm" type="button" data-askida="0">Askıdan çıkar</button>'
+        : '<b>Firmayı askıya al</b><div class="hint" style="margin:4px 0 8px">Kullanıcılar veri göremez ve giremez; veri silinmez. Yeniden açılabilir.</div><button class="btn ghost sm" type="button" data-askida="1">Askıya al…</button>') + '</div></div></div>';
+    var aktifK = (F.kuleler || []).filter(function(x){ return x.aktif || x.vardiya; });
+    h += '<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Kule kullanımı · ' + ayAd(F.ay) + ' <span class="hint" style="font-weight:400;font-size:13px">— her kare bir gün; dolu = o gün vardiya girildi</span></h3><div class="scroll"><table class="pl-t"><thead><tr><th>Kule</th><th class="gz">Günler</th><th class="n">Vardiya</th><th class="n">Veri günü</th><th>Son veri</th><th>Faturaya</th></tr></thead><tbody>' +
+      (aktifK.length ? aktifK.map(function(x){ var g = x.gunler || [], gir = Number(x.vardiya) >= 3;
+        return '<tr><td><b>' + esc(x.kod) + '</b>' + (x.aktif ? '' : '<small>kapalı</small>') + '</td><td class="gz">' + gunDizisi(g, F.ay, F.bugun) + '</td><td class="n">' + (x.vardiya || 0) + '</td><td class="n">' + g.length + '</td><td>' + trd(x.son) + '</td>' +
+          '<td>' + (gir ? '<span class="od ok">girer</span>' : '<span class="od bk">girmez · ' + (x.vardiya || 0) + '/3</span>') + '</td></tr>'; }).join("") : '<tr><td colspan="6" class="hint">Tanımlı kule yok.</td></tr>') +
+      '</tbody></table></div><div class="pl-not">Kural: bir kuleye o ay en az 3 vardiya girildiyse o kulenin aylık tutarı faturaya girer.</div></div>';
+    h += '<div class="card"><h3 style="margin-top:0">Ödemeler</h3><table class="pl-t"><thead><tr><th>Ay</th><th class="n">Kule</th><th class="n">Tutar</th><th>Fatura no</th><th>Durum</th><th>Ödeme günü</th></tr></thead><tbody>' +
+      ((F.faturalar || []).map(function(f){ return '<tr><td>' + ayAd(f.ay) + '</td><td class="n">' + f.kule + '</td><td class="n">' + para(f.tutar, f.para) + '</td><td>' + esc(f.fatura_no || '—') + '</td><td>' + odemeDurum(f) + '</td><td>' + trd(f.odeme_tarihi) + '</td></tr>'; }).join("")
+        || '<tr><td colspan="6" class="hint">Kesinleşmiş ay yok.</td></tr>') + '</tbody></table></div>';
+    k.innerHTML = h;
+    $$("#k-bolum input").forEach(function(c){ c.addEventListener("change", function(){ c.closest("label").classList.toggle("on", c.checked); }); });
+  });
+}
+function odemeDurum(f){ return f.durum === "odendi" ? '<span class="od ok">Ödendi</span>' : f.gecikme != null ? '<span class="od gc">' + f.gecikme + ' gün gecikti</span>' : '<span class="od bk">Bekliyor · son ' + trd(f.son_odeme) + '</span>'; }
+function kartKaydet(){
+  var p = {paket_id:$("#k-paket").value, para:$("#k-para").value, fiyat:$("#k-fiyat").value.replace(/\./g, "").replace(",", "."), en_az_kule:$("#k-enaz").value,
+    odeme_gunu:$("#k-gun").value, kule_siniri:$("#k-sinir").value, asim_fiyat:$("#k-asim").value.replace(/\./g, "").replace(",", "."), bitis:$("#k-bitis").value,
+    bolumler:bolumOku("k-bolum"), notlar:$("#k-not").value, ornek:$("#k-ornek").checked};
+  sb.rpc("platform_firma_kaydet", {p_tenant:KART, p:p}).then(function(r){ if(hata(r)) return; kartCiz(KART); setTimeout(function(){ var m = $("#k-msg"); if(m) m.innerHTML = '<div class="msg ok">Kaydedildi.</div>'; }, 300); });
+}
+/* ---------------- Ödemeler ---------------- */
+function oncekiAy(){ var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
+function odemeCiz(){
+  if(!OD_AY) OD_AY = oncekiAy();
+  sb.rpc("platform_odemeler", {p_ay:OD_AY}).then(function(r){
+    if(hata(r)) return; var D = r.data || {}, L = D.faturalar || [];
+    var aylar = (D.aylar || []).slice(); [oncekiAy(), OD_AY].forEach(function(a){ if(aylar.indexOf(a) < 0) aylar.push(a); }); aylar.sort().reverse();
+    var top = {}, od = {}, bek = {}, gec = {};
+    L.forEach(function(f){ var p = f.para; top[p] = (top[p] || 0) + Number(f.tutar); if(f.durum === "odendi") od[p] = (od[p] || 0) + Number(f.tutar); else if(f.gecikme != null) gec[p] = (gec[p] || 0) + Number(f.tutar); else bek[p] = (bek[p] || 0) + Number(f.tutar); });
+    var h = '<div class="pl-ust" style="margin-top:-4px"><div class="fl" style="width:240px"><label for="od-ay">Ay</label><select id="od-ay">' + aylar.map(function(a){ return '<option value="' + a + '"' + (a === OD_AY ? ' selected' : '') + '>' + ayAd(a) + '</option>'; }).join("") + '</select></div><span class="bos"></span>' +
+      (D.kapali && !D.kesinlesti ? '<button class="btn" type="button" data-kesin>' + ayAd(OD_AY) + '’ı kesinleştir</button>' : '') +
+      (L.length ? '<button class="btn ghost" type="button" data-csv>Excel’e aktar</button>' : '') + '</div>';
+    if(!D.kapali){ $("#pl-ic").innerHTML = h + '<div class="card hint">Bu ay bitmedi; tutar ay kapanınca kesinleşir. Tahmini tutarlar Firmalar ve Özet’te.</div>'; return; }
+    if(!L.length){ $("#pl-ic").innerHTML = h + '<div class="card hint">' + (D.kesinlesti ? 'Bu ayda ücretli firma yok.' : ayAd(OD_AY) + ' henüz kesinleşmedi. "Kesinleştir" o ayın tutarlarını her firmanın paketine ve veri girilen kule sayısına göre yazar.') + '</div>'; return; }
+    h += '<div class="pl-k4"><div><span>' + ayAd(OD_AY).split(" ")[0] + ' toplamı</span><b>' + paralar(top) + '</b></div><div><span>Ödendi</span><b class="yesil">' + paralar(od) + '</b></div><div><span>Bekliyor</span><b>' + paralar(bek) + '</b></div><div><span>Gecikti</span><b class="kirmizi">' + paralar(gec) + '</b></div></div>';
+    h += '<div class="card"><div class="scroll"><table class="pl-t"><thead><tr><th>Firma</th><th class="gz">Paket</th><th class="n">Kule</th><th class="n">Tutar</th><th>Fatura no</th><th>Durum</th><th>Ödeme günü</th><th></th></tr></thead><tbody>' +
+      L.map(function(f){ return '<tr><td><b>' + esc(f.firma) + '</b></td><td class="gz">' + esc(f.paket || "") + (f.birim != null ? '<small>' + para(f.birim, f.para) + (f.tur === "kule" ? ' / kule' : '') + '</small>' : '') + '</td><td class="n">' + f.kule + '</td><td class="n">' + para(f.tutar, f.para) + '</td>' +
+        '<td><input data-fno="' + f.id + '" value="' + esc(f.fatura_no || "") + '" placeholder="Fatura no"></td><td>' + odemeDurum(f) + '</td>' +
+        '<td>' + (f.durum === "odendi" ? trd(f.odeme_tarihi) : '<input type="date" data-otar="' + f.id + '" value="' + new Date().toISOString().slice(0, 10) + '">') + '</td>' +
+        '<td style="text-align:end">' + (f.durum === "odendi" ? '<button class="btn ghost sm" type="button" data-ogeri="' + f.id + '">Geri al</button>' : '<button class="btn sm" type="button" data-oode="' + f.id + '">Ödeme kaydet</button>') + '</td></tr>'; }).join("") +
+      '</tbody></table></div><div class="pl-not">Pilot, deneme ve örnek firmalar listeye girmez. Ödeme kaydı elle (havale / EFT). Fatura no yazıp kutudan çıkınca kaydedilir.</div></div>';
+    $("#pl-ic").innerHTML = h; ODL = L;
+  });
+}
+var ODL = [];
+function csv(){
+  var q = function(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+  var L = [["Firma","Paket","Kule","Tutar","Para","Fatura no","Durum","Son ödeme","Ödeme günü"].map(q).join(";")].concat(ODL.map(function(f){
+    return [q(f.firma), q(f.paket), f.kule, tl(f.tutar), f.para, q(f.fatura_no), q(f.durum === "odendi" ? "Ödendi" : f.gecikme != null ? f.gecikme + " gün gecikti" : "Bekliyor"), trd(f.son_odeme), trd(f.odeme_tarihi)].join(";"); }));
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + L.join("\r\n")], {type:"text/csv;charset=utf-8"}));
+  a.download = "Collarlog odemeler " + OD_AY.slice(0, 7) + ".csv"; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+/* ---------------- Paketler ---------------- */
+function paketCiz(){
+  sb.rpc("platform_paketler").then(function(r){
+    if(hata(r)) return; PAKET = r.data || [];
+    $("#pl-ic").innerHTML = '<div class="pk-gr">' + PAKET.map(function(k){
+      var f = k.tur === "deneme" || k.tur === "pilot" ? '0 ' + (PB[k.para] || "TL") : k.fiyat == null ? 'Teklif <small>firmaya özel</small>' : tl(k.fiyat) + ' ' + PB[k.para] + ' <small>' + (k.tur === "kule" ? '/ kule / ay' : '/ ay') + '</small>';
+      return '<div class="pk' + (k.aktif ? '' : ' pasif') + '"><h4>' + esc(k.ad) + '</h4><div class="ad">' + TUR[k.tur] + (k.aktif ? '' : ' · kullanımda değil') + '</div><div class="f">' + f + '</div>' +
+        (k.tur === "sabit" || k.tur === "kurumsal" ? (k.kule_siniri ? '<div class="ad">' + k.kule_siniri + ' kuleye kadar' + (k.asim_fiyat != null ? '; üstü kule başına ' + para(k.asim_fiyat, k.para) : '') + '</div>' : '') : '') +
+        (k.aciklama ? '<div class="ad" style="margin-top:6px">' + esc(k.aciklama) + '</div>' : '') +
+        '<div class="say">' + k.firma + ' firma · <a href="#" data-pduz="' + k.id + '">Düzenle</a></div></div>'; }).join("") + '</div>' +
+      '<div class="pl-not">Paket fiyatı değişince firmaya özel fiyatı olmayan firmalar yeni fiyattan hesaplanır; eski fiyatta kalması gereken firmaya kartından özel fiyat yazın. Kesinleşmiş aylar değişmez.</div>';
+  });
+}
+function paketPen(k){
+  k = k || {tur:"kule", para:"TRY", aktif:true};
+  pencere(k.id ? "Paketi düzenle" : "Yeni paket",
+    '<div class="f2"><div class="fl"><label for="p-ad">Ad *</label><input id="p-ad" value="' + esc(k.ad || "") + '"></div><div class="fl"><label for="p-tur">Tür</label><select id="p-tur">' + Object.keys(TUR).map(function(t){ return '<option value="' + t + '"' + (t === k.tur ? ' selected' : '') + '>' + TUR[t] + '</option>'; }).join("") + '</select></div></div>' +
+    '<div class="f3"><div class="fl"><label for="p-fiyat">Fiyat</label><input id="p-fiyat" inputmode="decimal" value="' + (k.fiyat != null ? k.fiyat : "") + '"><small>Kule başında kule başına aylık; boş = teklif</small></div><div class="fl"><label for="p-para">Para birimi</label><select id="p-para">' + ["TRY","USD","EUR"].map(function(p){ return '<option value="' + p + '"' + (p === k.para ? ' selected' : '') + '>' + PB[p] + '</option>'; }).join("") + '</select></div>' +
+    '<div class="fl"><label for="p-sinir">Kule sınırı</label><input id="p-sinir" inputmode="numeric" value="' + (k.kule_siniri || "") + '"><small>Sabit / kurumsal</small></div></div>' +
+    '<div class="f2"><div class="fl"><label for="p-asim">Sınır üstü kule fiyatı</label><input id="p-asim" inputmode="decimal" value="' + (k.asim_fiyat != null ? k.asim_fiyat : "") + '"></div><div class="fl"><label for="p-acik">Açıklama</label><input id="p-acik" value="' + esc(k.aciklama || "") + '"></div></div>' +
+    (k.id ? '<label class="pl-cb"><input type="checkbox" id="p-aktif"' + (k.aktif ? ' checked' : '') + '> Yeni firmalarda seçilebilir</label>' : ''),
+    "Kaydet", function(){
+      var n = function(id){ return $(id).value.replace(/\./g, "").replace(",", "."); };
+      return sb.rpc("platform_paket_kaydet", {p:{id:k.id || "", ad:$("#p-ad").value, tur:$("#p-tur").value, fiyat:n("#p-fiyat"), para:$("#p-para").value,
+        kule_siniri:$("#p-sinir").value, asim_fiyat:n("#p-asim"), aciklama:$("#p-acik").value, aktif:$("#p-aktif") ? $("#p-aktif").checked : true}}).then(function(r){ if(!r.error){ PAKET = r.data || PAKET; } return r; });
+    }, function(){ if(SEKME === "paket" && !KART) paketCiz(); });
+}
+/* ---------------- Ekip (Collarlog çalışanları) ---------------- */
+function ekipCiz(){
+  sb.rpc("platform_ekip").then(function(r){
+    if(hata(r)) return; var L = r.data || [];
+    $("#pl-ic").innerHTML = '<div class="pl-iki"><div class="card"><h3 style="margin-top:0">Collarlog çalışanları</h3><table class="pl-t"><thead><tr><th>Ad</th><th>E-posta</th><th>Eklendi</th><th>Son giriş</th><th></th></tr></thead><tbody>' +
+      L.map(function(u){ return '<tr><td><b>' + esc(u.ad || "—") + '</b>' + (u.ben ? ' <span class="pill">siz</span>' : '') + '</td><td>' + esc(u.eposta || "") + '</td><td>' + trd(u.eklendi) + '</td><td>' + (u.giris ? trd(u.giris) : '<span class="hint">—</span>') + '</td>' +
+        '<td style="text-align:end">' + (u.ben ? '' : '<button class="btn ghost sm" type="button" data-ecikar="' + esc(u.user_id) + '">Çıkar</button>') + '</td></tr>'; }).join("") + '</tbody></table></div>' +
+      '<div class="card"><h3 style="margin-top:0">Çalışan ekle</h3><div class="fl"><label for="e-ep">E-posta</label><input id="e-ep" type="email"></div>' +
+      '<div style="text-align:end;margin-top:10px"><button class="btn sm" type="button" data-eekle>+ Ekle</button></div><div id="e-msg"></div>' +
+      '<div class="pl-not">Hesap önce Supabase › Authentication › Users’ta açılmış olmalı. Eklenen kişi bu panele girer: bütün firmaları, paketleri ve ödemeleri görür ve değiştirir. Firmaların iş verisini göremez.</div></div></div>';
+  });
+}
+/* ---------------- Ayarlar ---------------- */
+function ayarCiz(){
+  $("#pl-ic").innerHTML = '<div class="pl-iki"><div class="card"><h3 style="margin-top:0">Hesap</h3><div class="kv"><span>Ad</span><b>' + esc(ERISIM.kullanici || "—") + '</b><span>E-posta</span><b>' + esc(ERISIM.eposta || "—") + '</b><span>Yetki</span><b>Platform yöneticisi</b></div>' +
+    '<div style="margin-top:14px"><button class="btn ghost" type="button" data-cikis>Çıkış yap</button></div></div>' +
+    '<div class="card"><h3 style="margin-top:0">Collarlog</h3><div class="kv"><span>Sürüm</span><b>' + esc((window.SP && SP.surum) || "") + '</b><span>Panel adresi</span><b>collarlog-yonetim.html</b><span>Ödeme kuralı</span><b>Ayda en az 3 vardiya girilen kule faturaya girer</b><span>Para birimleri</span><b>TL · USD · EUR</b></div>' +
+    '<div class="pl-not">Alan adı (yonetim.collarlog…) alınınca panel oraya taşınır.</div></div></div>';
+}
+
+/* ---------------- Yeni firma ---------------- */
+function yeniPen(){
+  var acik = PAKET.filter(function(k){ return k.aktif; }), dn = acik.filter(function(k){ return k.tur === "deneme"; })[0] || acik[0] || {};
+  pencere("Yeni firma",
+    '<div class="f2"><div class="fl"><label for="y-ad">Firma adı *</label><input id="y-ad"></div><div class="fl"><label for="y-kisa">Kısa ad</label><input id="y-kisa" placeholder="kendiliğinden"><small>Tablet hesaplarında kullanılır</small></div></div>' +
+    '<div class="bt" style="margin:2px 0 0">İlk yönetici</div><div class="f2"><div class="fl"><label for="y-yad">Ad soyad *</label><input id="y-yad"></div><div class="fl"><label for="y-ep">E-posta *</label><input id="y-ep" type="email"></div></div>' +
+    '<div class="bt" style="margin:2px 0 0">Bölümler</div>' + bolumKutu(["saha", "isveren", "rapor"], "y-bolum") +
+    '<div class="f3"><div class="fl"><label for="y-paket">Paket</label><select id="y-paket">' + acik.map(function(k){ return '<option value="' + k.id + '"' + (k.id === dn.id ? ' selected' : '') + '>' + esc(k.ad) + '</option>'; }).join("") + '</select></div>' +
+    '<div class="fl"><label for="y-para">Para birimi</label><select id="y-para"><option value="">Paketteki</option><option value="TRY">TL</option><option value="USD">USD</option><option value="EUR">EUR</option></select></div>' +
+    '<div class="fl"><label for="y-bitis">Bitiş</label><input id="y-bitis" type="date"><small>Denemede boşsa 30 gün</small></div></div>' +
+    '<div class="bant">Önce yöneticinin giriş hesabını Supabase › Authentication › Users’ta açın (e-posta + parola). Firma oluşunca yönetici girer; kulelerini, personelini ve projelerini kendisi tanımlar.</div>',
+    "Firmayı oluştur", function(){
+      return sb.rpc("platform_firma_ac", {p:{ad:$("#y-ad").value, kisa:$("#y-kisa").value, yonetici:$("#y-yad").value, eposta:$("#y-ep").value,
+        bolumler:bolumOku("y-bolum"), paket_id:$("#y-paket").value, para:$("#y-para").value, bitis:$("#y-bitis").value}});
+    }, function(r){ if(r && r.data && r.data.id) location.href = "collarlog-yonetim.html?firma=" + encodeURIComponent(r.data.id); });
+  $$("#y-bolum input").forEach(function(c){ c.addEventListener("change", function(){ c.closest("label").classList.toggle("on", c.checked); }); });
+}
+function pencere(baslik, ic, dugme, islem, sonra){
+  var z = document.createElement("div"); z.className = "pen-zemin"; z.id = "pl-pen";
+  z.innerHTML = '<div class="pen" role="dialog" aria-modal="true" aria-label="' + esc(baslik) + '"><div class="pen-bas"><h3>' + esc(baslik) + '</h3><button class="btn ghost sm" type="button" data-kapat aria-label="Kapat">✕</button></div><div class="pen-ic">' + ic + '<div id="pen-msg"></div></div>' +
+    '<div class="pen-alt"><button class="btn ghost" type="button" data-kapat>Vazgeç</button><button class="btn" type="button" data-tamam>' + esc(dugme) + '</button></div></div>';
+  document.body.appendChild(z);
+  var kapat = function(){ z.remove(); document.removeEventListener("keydown", esk); }, esk = function(e){ if(e.key === "Escape") kapat(); };
+  document.addEventListener("keydown", esk);
+  z.addEventListener("click", function(e){
+    if(e.target === z || e.target.closest("[data-kapat]")){ kapat(); return; }
+    var t = e.target.closest("[data-tamam]"); if(!t) return;
+    t.disabled = true;
+    Promise.resolve(islem()).then(function(r){
+      t.disabled = false;
+      if(r && r.error){ $("#pen-msg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
+      kapat(); if(sonra) sonra(r);
+    });
+  });
+  var ilk = z.querySelector("input, select"); if(ilk) ilk.focus();
+}
+/* ---------------- olaylar ---------------- */
+document.addEventListener("click", function(e){
+  var t;
+  if((t = e.target.closest("[data-ac]"))){ location.href = "collarlog-yonetim.html?firma=" + encodeURIComponent(t.dataset.ac); return; }
+  if(e.target.closest("[data-yeni]")){ yeniPen(); return; }
+  if(e.target.closest("[data-pyeni]")){ paketPen(null); return; }
+  if((t = e.target.closest("[data-pduz]"))){ e.preventDefault(); paketPen(PAKET.filter(function(k){ return k.id === t.dataset.pduz; })[0]); return; }
+  if(e.target.closest("[data-kaydet]")){ kartKaydet(); return; }
+  if(e.target.closest("[data-yekle]")){
+    sb.rpc("platform_yonetici_ekle", {p_tenant:KART, p_eposta:$("#k-yep").value, p_ad:$("#k-yad").value}).then(function(r){
+      if(r.error){ $("#k-ymsg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; } kartCiz(KART); }); return; }
+  if((t = e.target.closest("[data-askida]"))){
+    var as = t.dataset.askida === "1";
+    if(as && t.dataset.onay !== "1"){ t.dataset.onay = "1"; t.textContent = "Eminim, askıya al"; t.classList.remove("ghost"); return; }
+    sb.rpc("platform_firma_kaydet", {p_tenant:KART, p:{askida:as}}).then(function(r){ if(!hata(r)) kartCiz(KART); }); return; }
+  if(e.target.closest("[data-kesin]")){
+    sb.rpc("platform_ay_kapat", {p_ay:OD_AY}).then(function(r){ if(hata(r)) return; odemeCiz(); msg(ayAd(OD_AY) + " kesinleşti: " + r.data.yeni + " firma.", "ok"); }); return; }
+  if(e.target.closest("[data-csv]")){ csv(); return; }
+  if(e.target.closest("[data-eekle]")){
+    sb.rpc("platform_ekip_ekle", {p_eposta:$("#e-ep").value}).then(function(r){ if(r.error){ $("#e-msg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; } ekipCiz(); }); return; }
+  if((t = e.target.closest("[data-ecikar]"))){
+    if(t.dataset.onay !== "1"){ t.dataset.onay = "1"; t.textContent = "Eminim, çıkar"; return; }
+    sb.rpc("platform_ekip_cikar", {p_user:t.dataset.ecikar}).then(function(r){ if(!hata(r)) ekipCiz(); }); return; }
+  if(e.target.closest("[data-cikis]")){ Promise.resolve(sb.auth.signOut()).then(function(){ location.href = "collarlog-yonetim.html"; }); return; }
+  if((t = e.target.closest("[data-oode]"))){
+    var tar = $('[data-otar="' + t.dataset.oode + '"]');
+    sb.rpc("platform_fatura_kaydet", {p_id:t.dataset.oode, p:{odendi:true, tarih:tar ? tar.value : ""}}).then(function(r){ if(!hata(r)) odemeCiz(); }); return; }
+  if((t = e.target.closest("[data-ogeri]"))){
+    sb.rpc("platform_fatura_kaydet", {p_id:t.dataset.ogeri, p:{odendi:false}}).then(function(r){ if(!hata(r)) odemeCiz(); }); return; }
+});
+document.addEventListener("change", function(e){
+  var t = e.target;
+  if(t.id === "od-ay"){ OD_AY = t.value; odemeCiz(); return; }
+  if(t.dataset && t.dataset.fno){ sb.rpc("platform_fatura_kaydet", {p_id:t.dataset.fno, p:{fatura_no:t.value}}).then(function(r){ hata(r); }); }
+});
+
+var Q = new URLSearchParams(location.search);
+if(Q.get("firma")){ KART = Q.get("firma"); SEKME = "firma"; }
+else if(BASLIK[Q.get("sekme")]) SEKME = Q.get("sekme");
+SP.boot({sayfa:"collarlog", platform:true, platformSekme:SEKME, baslik:KART ? "Firma kartı" : BASLIK[SEKME], hazir:function(e){
+  sb = SP.sb; ERISIM = e || {};
+  sb.rpc("platform_paketler").then(function(r){ PAKET = (r && r.data) || []; ciz(); });
+}});
+})();
+</script>
+</body>
+</html>

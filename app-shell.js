@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "96";
+var SURUM = "97.1";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -353,6 +353,11 @@ function girisEkrani(hata){
         '<input id="gr-pass" type="password" placeholder="Parola · Password" autocomplete="current-password">' +
         '<button class="btn" id="gr-btn" type="button">Giriş yap · Sign in</button>' +
         '<button class="btn gh" id="gr-sso" type="button">Şirket hesabıyla giriş · Company sign-in</button>'
+      : AYAR.platform
+      ? '<h2 style="margin-bottom:2px">Collarlog Yönetim Paneli</h2><div class="hint" style="margin-bottom:14px">Collarlog çalışanı girişi · müşteri firmaların kullanıcıları buradan giremez</div>' +
+        '<input id="gr-mail" type="email" placeholder="E-posta" autocomplete="username">' +
+        '<input id="gr-pass" type="password" placeholder="Parola" autocomplete="current-password">' +
+        '<button class="btn" id="gr-btn" type="button">Giriş yap</button>'
       : '<h2>Giriş</h2>' +
         '<input id="gr-mail" type="email" placeholder="E-posta" autocomplete="username">' +
         '<input id="gr-pass" type="password" placeholder="Parola" autocomplete="current-password">' +
@@ -377,7 +382,7 @@ function girisEkrani(hata){
     });
   };
   $("#gr-btn").addEventListener("click", dene);
-  $("#gr-sso").addEventListener("click", function(){ ssoGiris($("#gr-mail").value.trim(), false); });
+  if($("#gr-sso")) $("#gr-sso").addEventListener("click", function(){ ssoGiris($("#gr-mail").value.trim(), false); });
   $("#gr-pass").addEventListener("keydown", function(e){ if(e.key === "Enter") dene(); });
 }
 
@@ -621,6 +626,43 @@ function esSeridiKur(){
   if(ic && ic.parentNode) ic.parentNode.insertBefore(d, ic);
 }
 
+/* ---- Sürüm 97 · 281: abonelik bandı ve zil ----
+   Süresi dolan deneme / abonelik: firma yalnız okur (bant). Geciken ödeme: firma
+   yöneticisine bant + zil. (Collarlog'un kendi uyarıları Collarlog Yönetim Panelinde.) */
+function abonelikKur(){
+  if(!erisim || !UST_ROL[erisim.rol]) return;
+  var a = erisim.abonelik || {}, ynt = /^(tenant_admin|owner|platform_admin)$/.test(erisim.rol || ""), m = [], zil = [];
+  var tarih = function(g){ return g ? String(g).slice(8, 10) + "." + String(g).slice(5, 7) + "." + String(g).slice(0, 4) : ""; };
+  var ayAd = function(g){ return ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"][Number(String(g).slice(5, 7)) - 1] + " " + String(g).slice(0, 4); };
+  var para = function(n, p){ return Number(n || 0).toLocaleString("tr-TR") + " " + ({TRY:"TL", USD:"USD", EUR:"EUR"}[p] || p || "TL"); };
+  if(a.suresi_doldu) m.push(["uy", (a.durum === "deneme" ? "Deneme süreniz" : "Aboneliğiniz") + " " + tarih(a.bitis) + " tarihinde doldu. Verileriniz duruyor; yeni kayıt girmeye devam etmek için Collarlog ile görüşün."]);
+  else if(a.durum === "deneme" && a.kalan != null && a.kalan <= 7) m.push(["bilgi", "Deneme süreniz " + a.kalan + " gün sonra (" + tarih(a.bitis) + ") bitiyor."]);
+  if(ynt) (a.geciken || []).forEach(function(g){
+    m.push(["kirmizi", "Collarlog ödemesi gecikti: " + ayAd(g.ay) + " · " + para(g.tutar, g.para) + " · " + g.gun + " gün" + (g.fatura_no ? " (fatura " + g.fatura_no + ")" : "") + "."]);
+    zil.push({baslik:"Collarlog ödemesi gecikti", ayrinti:ayAd(g.ay) + " · " + para(g.tutar, g.para) + " · " + g.gun + " gün", hedef:"ayarlar.html"}); });
+  if(m.length && !document.getElementById("sp-abon")){
+    var d = document.createElement("div"); d.id = "sp-abon";
+    d.innerHTML = m.map(function(x){
+      var r = x[0] === "kirmizi" ? "#fde2e2;color:#7a1414;border-color:#d64545" : x[0] === "uy" ? "#fff3d6;color:#5c3d00;border-color:#e0a100" : "var(--accent-soft);color:var(--ink);border-color:var(--accent)";
+      return '<div class="sp-abon" style="margin:0 0 10px;padding:9px 14px;border-radius:10px;border-left:4px solid;background:' + r + ';font-size:13.5px">' + esc(x[1]) + '</div>'; }).join("");
+    var ic = document.getElementById("sp-icerik"); if(ic) ic.insertBefore(d, ic.firstChild);
+  }
+  var zilYaz = function(L){
+    if(!L.length) return;
+    var dene = 0, t = setInterval(function(){
+      var u = document.getElementById("ust-uyari"), zb = document.getElementById("ust-zil");
+      if(!u || !zb){ if(++dene > 40) clearInterval(t); return; }
+      clearInterval(t);
+      var bos = u.querySelector(".us.bos"); if(bos) bos.remove();
+      u.insertAdjacentHTML("afterbegin", '<div class="ug">Collarlog</div>' + L.map(function(x){
+        return '<a class="us yeni" href="' + esc(x.hedef) + '"><span class="ut onay">Collarlog</span><span class="ub">' + esc(x.baslik) + '<small>' + esc(x.ayrinti) + '</small></span></a>'; }).join(""));
+      var n = document.getElementById("ust-zil-n");
+      if(n) n.textContent = Number(n.textContent || 0) + L.length; else zb.insertAdjacentHTML("beforeend", '<b id="ust-zil-n">' + L.length + '</b>');
+    }, 150);
+  };
+  zilYaz(zil);
+}
+
 /* ---- Üst şerit: arama kutusu ve uyarı zili (sürüm 69 · 73. adım) ----
    Yalnız ofis rollerinde. Merkezde 73. adım kurulu değilse ikisi de
    sessizce gizli kalır (fonksiyon bulunamaz → hiçbir şey çizilmez). */
@@ -841,8 +883,60 @@ function sirketSecKur(){
 }
 
 /* ---------- açılış zinciri ---------- */
+/* ============================================================
+   COLLARLOG YÖNETİM PANELİ (sürüm 97.1 · 283)
+   Tayfun: "Collarlog yönetimi başlı başına ayrı bir panel olması gerekiyor."
+   Firma panelinden ayrı giriş ve kabuk; firma profili gerekmez, yalnız
+   platform_yoneticileri. Firma menüsü, arama, firma zili yok.
+   ============================================================ */
+var PLATFORM_MENU = [["Yönetim", [["ozet","Özet"],["firma","Firmalar"],["odeme","Ödemeler"],["paket","Paketler"]]],
+                     ["Collarlog", [["ekip","Ekip"],["ayar","Ayarlar"]]]];
+function platformYetkiAl(){
+  Promise.all([Promise.resolve(sb.rpc("platform_mi")), Promise.resolve(sb.rpc("my_access")).then(null, function(){ return {}; })]).then(function(c){
+    if(c[0].error){ girisEkrani("Yetki okunamadı: " + c[0].error.message); return; }
+    if(!c[0].data){
+      uyariEkrani("Bu panel yalnız Collarlog çalışanları içindir",
+        "Firma kullanıcıları kendi panellerinden girer. Collarlog çalışanıysanız Ekip'e eklenmeyi isteyin.", true);
+      return;
+    }
+    var m = (c[1] && c[1].data) || {};
+    erisim = {kullanici:m.kullanici || OTURUM.email || "", eposta:OTURUM.email || "", rol:"platform", rol_adi:"Platform yöneticisi", platform:true, sayfalar:{}};
+    AYAR.yetki = "gir";
+    $("#sp-shell").hidden = false;
+    platformKabuk(); oturumIzle();
+    if(typeof AYAR.hazir === "function") AYAR.hazir(erisim, "gir");
+  }).catch(function(e){ kurulumEkrani("Sunucuya ulaşılamadı: " + (e && e.message ? e.message : e)); });
+}
+function platformKabuk(){
+  var ak = AYAR.platformSekme || "ozet";
+  $("#sp-menu").innerHTML = '<div class="sp-cek-bas"><b>Menü</b><button type="button" class="sp-cek-kapat" id="sp-cek-kapat" aria-label="Menüyü kapat">✕</button></div>' +
+    PLATFORM_MENU.map(function(g){
+      return '<div class="sp-grp"><div class="lbl">' + esc(g[0]) + '</div><nav class="sp-nav">' + g[1].map(function(x){
+        return '<a href="collarlog-yonetim.html?sekme=' + x[0] + '" class="' + (x[0] === ak ? 'on' : '') + '"' + (x[0] === ak ? ' aria-current="page"' : '') + '><span>' + esc(x[1]) + '</span></a>'; }).join("") + '</nav></div>'; }).join("");
+  cekmeceKur();
+  $("#sp-ad").textContent = erisim.kullanici || "";
+  $("#sp-rol2").textContent = "Collarlog · Platform yöneticisi";
+  $("#sp-av").textContent = bashrf(erisim.kullanici || "");
+  $("#sp-baslik").textContent = AYAR.baslik || "";
+  $("#sp-yol").textContent = "Collarlog Yönetim Paneli";
+  document.title = "Collarlog Yönetim · " + (AYAR.baslik || "");
+  /* zil: gecikmiş ödeme ve biten deneme sayısı */
+  var k = $("#sp-ust"); if(!k) return;
+  Promise.resolve(sb.rpc("abonelik_durumu")).then(function(r){
+    var p = r && r.data && r.data.platform, n = p ? Number(p.geciken || 0) + Number(p.deneme_biten || 0) : 0;
+    var z = document.createElement("span"); z.className = "ust-zil";
+    z.innerHTML = '<button type="button" id="ust-zil" aria-label="Uyarılar' + (n ? ": " + n : "") + '" title="' +
+      (p ? esc("Gecikmiş ödeme: " + (p.geciken || 0) + " · deneme bitiyor / bitti: " + (p.deneme_biten || 0)) : "") + '">' +
+      '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>' + (n ? '<b id="ust-zil-n">' + n + '</b>' : '') + '</button>';
+    z.querySelector("button").addEventListener("click", function(){ location.href = "collarlog-yonetim.html?sekme=ozet"; });
+    k.appendChild(z);
+  }, function(){});
+}
+
 function yetkiAl(){
   temizle();
+  if(AYAR.platform){ platformYetkiAl(); return; }
   sb.rpc("my_access").then(function(r){
     if(r.error){ girisEkrani("Yetki okunamadı: " + r.error.message); return; }
     erisim = r.data || {};
@@ -919,7 +1013,14 @@ function yetkiAl(){
     AYAR.yetki = izin;
     bicimKur();
     $("#sp-shell").hidden = false;
-    menuKur(); ustKur(); esSeridiKur(); oturumIzle(); aciklamaKur();
+    /* Sürüm 97 · 281: askıdaki firma */
+    if(erisim.abonelik && erisim.abonelik.durum === "askida"){
+      $("#sp-shell").hidden = true;
+      uyariEkrani("Firma hesabı askıda",
+        "Bu firmanın Collarlog hesabı şu an askıda; veriler silinmedi. Yeniden açmak için Collarlog ile görüşün.", true);
+      return;
+    }
+    menuKur(); ustKur(); esSeridiKur(); oturumIzle(); aciklamaKur(); abonelikKur();
     if(erisim && !erisim.eposta && OTURUM.email) erisim.eposta = OTURUM.email;
     if(typeof AYAR.hazir === "function") AYAR.hazir(erisim, izin);
   }).catch(function(e){
