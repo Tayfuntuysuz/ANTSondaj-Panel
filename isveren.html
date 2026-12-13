@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=95.2">
+<link rel="stylesheet" href="app.css?v=96">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -468,6 +468,46 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .on-t2 tr.on-gn,.on-t2 tr.on-kart{display:block}.on-t2 tr.on-gn td,.on-t2 tr.on-kart td{display:block}
   .ivk-ler{grid-template-columns:minmax(0,1fr)}
 }
+/* Sürüm 96 · İşveren Paneli 2 (257, 256 A) */
+.ps-kap{position:relative;min-width:0}
+.ps-bas{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start;border-radius:8px}
+.ps-bas[disabled]{cursor:default}
+.ps-bas:not([disabled]):hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ps-bas:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ps-bas .ok{font-size:20px;color:var(--ink-3);line-height:1}
+.ps-liste{position:absolute;z-index:40;top:100%;left:0;margin-top:6px;min-width:320px;max-width:min(460px,92vw);max-height:62vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.18);padding:6px}
+.ps-liste[hidden]{display:none}
+.ps-g{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:10px 10px 4px}
+.ps-s{display:flex;justify-content:space-between;align-items:baseline;gap:14px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:start}
+.ps-s:hover{background:var(--card-2)}
+.ps-s.on{background:var(--accent-soft);font-weight:600}
+.ps-s small{color:var(--ink-3);white-space:nowrap}
+.ps-s.tum{font-weight:600;margin-bottom:4px}
+.ps-s.tum + .ps-g{border-top:1px solid var(--line-soft);margin-top:2px}
+.bp-not{color:var(--ink-2);font-size:calc(var(--yazi, 14px) * 0.9);margin:0 0 14px}
+.bp-k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.bp-k4>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bp-k4 span{display:block;font-size:12px;color:var(--ink-2)}
+.bp-k4 b{display:block;font-size:26px;font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
+.bp-k4 b.uy{color:var(--warn, #b26b00)}
+.bp-t{width:100%;border-collapse:collapse}
+.bp-t th,.bp-t td{padding:9px 10px;text-align:left;border-top:1px solid var(--line-soft);vertical-align:middle}
+.bp-t thead th{font-size:11.5px;color:var(--ink-3);font-weight:600;border-top:0;white-space:nowrap}
+.bp-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bp-t tr.bp-g td{background:var(--card-2);font-weight:700;font-size:13px;letter-spacing:.01em}
+.bp-t tr.bp-g td small{display:inline;font-weight:500;color:var(--ink-3);margin-left:8px}
+.bp-t td small{display:block;color:var(--ink-3);font-size:12px}
+.bp-t .uy{color:var(--warn, #b26b00);font-weight:700}
+.yk-et{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--card-2);border:1px solid var(--line);font-size:11.5px;color:var(--ink-2);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.bo-suz{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.bo-suz select{width:auto;min-width:190px;flex:0 1 300px}
+.rp-veri{margin:-4px 0 12px;padding:6px 10px;border-radius:8px;background:var(--card-2);color:var(--ink-2);font-size:12.5px}
+@media (max-width:760px){
+  .bp-k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp-t .gz{display:none}
+  .ps-liste{min-width:0;width:92vw}
+}
+@media print{ .rp-veri{background:none;padding:0 0 6px} }
 </style>
 </head>
 <body>
@@ -479,12 +519,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
     <div class="antet" id="antet"></div>
 
     <div class="ip-proje">
-      <div>
+      <!-- Sürüm 96 · 256 A: proje adı basılır, altında yükleniciye göre gruplu liste -->
+      <div class="ps-kap">
         <div class="etk" data-t="proje">Proje</div>
-        <h2 id="p-ad">—</h2>
+        <button type="button" class="ps-bas" id="ps-bas" aria-haspopup="listbox" aria-expanded="false" disabled><h2 id="p-ad">—</h2><span class="ok no-print" id="ps-ok" hidden>▾</span></button>
         <div class="alt" id="p-alt"></div>
+        <div class="ps-liste no-print" id="ps-liste" role="listbox" hidden></div>
       </div>
-      <div class="field sec no-print"><label for="f-proj" data-t="sahaProje">Saha / proje</label><select id="f-proj"></select></div>
+      <select id="f-proj" hidden aria-hidden="true"></select>
     </div>
     <div id="msg"></div>
 
@@ -507,6 +549,13 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
         <button type="button" data-s="ilerleme" data-a="analiz" hidden data-t="aIlerleme">Kuyu ilerlemesi</button>
       </div>
     </nav>
+
+    <!-- Sürüm 96 · 257: Bütün projeler (bütün yükleniciler) -->
+    <nav class="ip-tabs iki no-print" id="bp-tabs" hidden>
+      <div class="ip-ana"><button type="button" data-bp="butun" class="on"><span data-t="bpSekme">Bütün projeler</span></button><button type="button" data-bp="bonay"><span data-t="tOnay">Onay bekleyenler</span><span class="onay-rz" id="bo-say"></span></button></div>
+    </nav>
+    <section data-bp-s="butun" hidden><div id="bp-out"></div></section>
+    <section data-bp-s="bonay" hidden><div class="card"><h3 data-t="boBaslik">Onay bekleyenler · bütün yükleniciler</h3><div class="ip-not" id="bo-not" style="margin:0 0 12px"></div><div class="scroll" id="bo-out"></div></div></section>
 
     <!-- GENEL DURUM -->
     <section data-p="genel">
@@ -601,8 +650,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=95.2"></script>
-<script src="kart-duzenle.js?v=95.2"></script>
+<script src="app-shell.js?v=96"></script>
+<script src="kart-duzenle.js?v=96"></script>
 <script>
 (function(){
 "use strict";
@@ -821,7 +870,7 @@ function trd(s){ if(!s) return "—"; var p=String(s).slice(0,10).split("-"); re
 function kisa(s){ if(!s) return ""; var p=String(s).slice(0,10).split("-"); return p[2]+(DIL==="en"?"/":".")+p[1]; }
 function gunEkle(s,n){ var d=new Date(s+"T00:00:00"); d.setDate(d.getDate()+n); return iso(d); }
 
-var sb=null, BOOT=null, DONEM=null, GENEL=null, KUYULAR=null, SECILI="a", MAKSEC="", KSEC="", SEKME="gun";
+var sb=null, BOOT=null, DONEM=null, GENEL=null, KUYULAR=null, SECILI="", MAKSEC="", KSEC="", SEKME="gun";
 /* sürüm 92 · 243: alt sekme → ana sekme */
 var ANA={gun:"vard", onay:"vard", yazisma:"vard", genel:"genel", kuyu:"kuyu", uretim:"analiz", zaman:"analiz", ilerleme:"analiz", rapor:"rapor", ekipman:"ekipman"};
 var ALT_SIRA={vard:["gun","onay","yazisma"], analiz:["uretim","zaman","ilerleme"]}, ALT_SON={}, GIZLI={};
@@ -946,6 +995,7 @@ function onayYukle(){
     ONAY=d; ONAY_GEREKLI=!!d.gerekli; OV={};
     (d.vardiyalar||[]).forEach(function(v){ OV[v.id]=v; });
     sekmeleriUygula();
+    if(ISTENEN_SEKME){ var ist0=ISTENEN_SEKME; ISTENEN_SEKME=null; if(!GIZLI[ist0]) sekmeAc(ist0); }
     var n=(d.vardiyalar||[]).filter(function(v){ return v.durum==="bekliyor" || v.durum==="yanit"; }).length;
     $("#onay-say").textContent=n||""; $("#onay-say-ana").textContent=n||"";
     var yz=(d.vardiyalar||[]).filter(function(v){ return v.konu && !v.konu.cozuldu && (v.konu.son_taraf==="yonetici" || v.konu.son_taraf==="sef"); }).length;
@@ -1225,10 +1275,247 @@ function boot(){
     /* sürüm 89 · 231: işveren kartındaki "İşveren gözüyle gör" o işverenin projesiyle açar */
     var ist=new URLSearchParams(location.search).get("proje");
     if(ist && (BOOT.projeler||[]).some(function(p){ return p.id===ist; })) s.value=ist;
+    /* Sürüm 96 · 256 / 257: üst çubuk V2, proje seçici, bütün projeler */
+    ustCubuk(); psKur();
+    var q=new URLSearchParams(location.search);
+    if(PS_TUM && (q.get("mod")==="butun" || q.get("mod")==="bonay" || (!ist && PS_COK_YUK))){ butunAc(q.get("mod")==="bonay" ? "bonay" : "butun"); return; }
     projeDegisti();
+    if(q.get("sekme")){ SEKME=q.get("sekme"); ISTENEN_SEKME=SEKME; if(q.get("suz")) ON_SUZ=q.get("suz"); ON_ACIK=q.get("kart")||null; }
     sekmeAc(SEKME);          /* sürüm 92: açılış Vardiyalar › Günlük */
   });
 }
+/* ============================================================
+   Sürüm 96 · İŞVEREN PANELİ 2 (257 · 256 A · 256 V2)
+   ------------------------------------------------------------
+   - Üst çubuk V2: başlık işveren firması; küçük satır "Sondaj takibi ·
+     yüklenici: …" ya da "N yüklenici: …". "İşveren Paneli" yalnız
+     yönetici önizlemesinde.
+   - Proje seçici A: proje adına basılır; liste yükleniciye göre gruplu,
+     en üstte "Bütün projeler".
+   - Bütün projeler: proje × yüklenici özet (yüklenici kıyası yok).
+   - Birleşik onay listesi: bütün yüklenicilerin vardiyaları, yüklenici
+     etiketiyle; "Kartı aç" o projenin onay ekranına geçer.
+   - Başka yüklenicinin projesine geçmek: isveren_gec → sayfa yeniden açılır.
+   ============================================================ */
+Object.assign(T.tr, {bpSekme:"Bütün projeler", bpAltYuk:"{y} yüklenici: {l} · {n} proje", bpAltTek:"{n} proje",
+  ustYuk:"Sondaj takibi · yüklenici: {f}", ustNYuk:"{n} yüklenici: {l}", sondajVerileri:"Sondaj verileri",
+  bpMetreAy:"Bu ay metre", bpKule:"Çalışan kule (son 7 gün)", bpBekleyen:"Onay bekleyen vardiya", bpItiraz:"İtirazlı vardiya",
+  bpProje:"Proje", bpDurum:"Durum", bpKuleK:"Kule", bpMvar:"m / vardiya", bpSon:"Son veri günü", bpBek:"Onay bekleyen", bpItz:"İtiraz", bpAc:"Aç ›",
+  bpNot:"Her yüklenici yalnız kendi açtığı başlıkları paylaşır; yükleniciler birbirinin verisini görmez. Rakamlar yöneticinin onayladığı vardiyalardan.",
+  pDevam:"Devam ediyor", pBitti:"Tamamlandı", pDurdu:"Durdu", bpOnayKapali:"onay yok",
+  boBaslik:"Onay bekleyenler · bütün yükleniciler", boNot:"Bütün yüklenicilerin vardiyaları tek listede. Kartı açınca o projenin onay ekranına geçersiniz; onay ve itiraz oradan verilir.",
+  boYuk:"Yüklenici", boHepsiYuk:"Bütün yükleniciler", boHepsiPrj:"Bütün projeler", boBos:"Bu süzgeçte vardiya yok.", boOnayYok:"Vardiya onayı açık proje yok.",
+  rpVeri:"Veri: {a} – {b} · yalnız onaylı vardiyalar", rpVeriEk:" · dönem sonuna kadar tamamlanır", rpVeriYok:"Bu dönemde onaylı vardiya yok.",
+  gnVardiya:"Vardiya başına", gnHafta:"Haftalık ortalama", gnAy:"Aylık ortalama", gnGun:"Günlük ortalama"});
+Object.assign(T.en, {bpSekme:"All projects", bpAltYuk:"{y} contractors: {l} · {n} projects", bpAltTek:"{n} projects",
+  ustYuk:"Drilling tracking · contractor: {f}", ustNYuk:"{n} contractors: {l}", sondajVerileri:"Drilling data",
+  bpMetreAy:"Metres this month", bpKule:"Active rigs (last 7 days)", bpBekleyen:"Shifts awaiting approval", bpItiraz:"Objected shifts",
+  bpProje:"Project", bpDurum:"Status", bpKuleK:"Rigs", bpMvar:"m / shift", bpSon:"Last data day", bpBek:"Awaiting", bpItz:"Objections", bpAc:"Open ›",
+  bpNot:"Each contractor shares only the sections it has opened; contractors never see each other's data. Figures come from shifts approved by the contractor's manager.",
+  pDevam:"In progress", pBitti:"Completed", pDurdu:"On hold", bpOnayKapali:"no approval",
+  boBaslik:"Awaiting approval · all contractors", boNot:"Shifts from all contractors in one list. Opening a card takes you to that project's approval screen, where you approve or object.",
+  boYuk:"Contractor", boHepsiYuk:"All contractors", boHepsiPrj:"All projects", boBos:"No shifts under this filter.", boOnayYok:"No project has shift approval turned on.",
+  rpVeri:"Data: {a} – {b} · approved shifts only", rpVeriEk:" · completed by the end of the period", rpVeriYok:"No approved shifts in this period.",
+  gnVardiya:"Per shift", gnHafta:"Weekly average", gnAy:"Monthly average", gnGun:"Daily average"});
+
+var ISTENEN_SEKME=null, BUTUN=false, PS_TUM=false, PS_COK_YUK=false, BP_SEKME="butun", BO=null, BO_YUK="", BO_PRJ="", BO_DUR="bekleyen";
+function psGruplar(){
+  var bg=(BOOT && BOOT.baglar)||[];
+  if(!bg.length) return [{employer_id:null, firma:null, etkin:true, projeler:(BOOT && BOOT.projeler)||[]}];
+  return bg;
+}
+function psSay(){ var n=0; psGruplar().forEach(function(g){ n+=(g.projeler||[]).length; }); return n; }
+function ustCubuk(){
+  if(ONIZLEME){ document.title="Collarlog · İşveren Paneli"; return; }
+  var ad=BOOT.kurulus||BOOT.isveren||"", bg=BOOT.baglar||[];
+  if(window.SP && SP.baslik && ad) SP.baslik(ad);
+  var y=document.getElementById("sp-yol");
+  if(y) y.textContent = bg.length>1 ? t("ustNYuk",{n:bg.length, l:bg.map(function(g){ return g.firma; }).join(" · ")}) : t("ustYuk",{f:BOOT.firma||""});
+  document.title=(ad ? ad+" · " : "")+t("sondajVerileri");
+}
+function psKur(){
+  var n=psSay();
+  PS_TUM = !ONIZLEME && n>1;
+  PS_COK_YUK = !ONIZLEME && psGruplar().length>1;
+  $("#ps-bas").disabled = n<2;
+  $("#ps-ok").hidden = n<2;
+}
+function psCiz(){
+  var G=psGruplar(), cur=$("#f-proj").value, h='';
+  if(PS_TUM) h+='<button type="button" role="option" class="ps-s tum'+(BUTUN?' on':'')+'" data-ps-tum><span>'+t("bpSekme")+'</span><small>'+
+    (G.length>1 ? t("ustNYuk",{n:G.length, l:""}).replace(/[:\s]+$/,"") : t("bpAltTek",{n:psSay()}))+'</small></button>';
+  G.forEach(function(g){
+    if(G.length>1) h+='<div class="ps-g">'+esc(g.firma||"")+'</div>';
+    (g.projeler||[]).forEach(function(p){
+      h+='<button type="button" role="option" class="ps-s'+(!BUTUN && g.etkin && p.id===cur?' on':'')+'" data-ps-p="'+esc(p.id)+'" data-ps-e="'+(g.etkin?'':esc(g.employer_id||""))+'">'+
+        '<span>'+esc(p.ad)+'</span><small>'+esc(p.il||"")+'</small></button>'; });
+  });
+  $("#ps-liste").innerHTML=h;
+}
+function psKapat(){ $("#ps-liste").hidden=true; $("#ps-bas").setAttribute("aria-expanded","false"); }
+$("#ps-bas").addEventListener("click", function(){
+  if(this.disabled) return;
+  if($("#ps-liste").hidden){ psCiz(); $("#ps-liste").hidden=false; this.setAttribute("aria-expanded","true"); } else psKapat();
+});
+document.addEventListener("click", function(e){ if(!e.target.closest(".ps-kap")) psKapat(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") psKapat(); });
+$("#ps-liste").addEventListener("click", function(e){
+  var b=e.target.closest("button"); if(!b) return; psKapat();
+  if(b.hasAttribute("data-ps-tum")){ butunAc("butun"); return; }
+  projeyeGit(b.dataset.psP, b.dataset.psE, null);
+});
+/* ek: {sekme, kart, suz} — onay ekranında bir kartı açarak gelmek için */
+function projeyeGit(pid, emp, ek){
+  if(emp){
+    Promise.resolve(sb.rpc("isveren_gec",{p_employer:emp})).then(function(r){
+      if(r.error){ msg($("#msg"), esc(r.error.message), "err"); return; }
+      var q="?proje="+encodeURIComponent(pid);
+      if(ek) Object.keys(ek).forEach(function(k){ if(ek[k]) q+="&"+k+"="+encodeURIComponent(ek[k]); });
+      location.href="isveren.html"+q;
+    });
+    return;
+  }
+  butunKapat();
+  $("#f-proj").value=pid;
+  projeDegisti();
+  if(ek && ek.sekme){ if(ek.suz) ON_SUZ=ek.suz; ISTENEN_SEKME=ek.sekme; sekmeAc(ek.sekme); ON_ACIK=ek.kart||null; }
+  else sekmeAc(SEKME);
+}
+function butunAc(s){
+  BUTUN=true; psKapat(); msg($("#msg"), "");
+  var G=psGruplar();
+  $("#p-ad").textContent=t("bpSekme");
+  $("#p-alt").textContent = G.length>1 ? t("bpAltYuk",{y:G.length, l:G.map(function(g){ return g.firma; }).join(" · "), n:psSay()}) : t("bpAltTek",{n:psSay()});
+  $("#tabs").hidden=true; $("#bp-tabs").hidden=false;
+  $$("section[data-p]").forEach(function(x){ x.hidden=true; });
+  document.documentElement.classList.remove("rapor-sekmesi");
+  bpSekme(s||BP_SEKME);
+  if(s!=="bonay") boYukle(true);
+}
+function butunKapat(){
+  if(!BUTUN) return;
+  BUTUN=false; $("#tabs").hidden=false; $("#bp-tabs").hidden=true;
+  $$("[data-bp-s]").forEach(function(x){ x.hidden=true; });
+}
+function bpSekme(s){
+  BP_SEKME=s;
+  $$("#bp-tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.bp===s); });
+  $$("[data-bp-s]").forEach(function(x){ x.hidden = x.dataset.bpS!==s; });
+  if(s==="butun") bpYukle(); else boYukle();
+}
+$$("#bp-tabs button").forEach(function(b){ b.addEventListener("click", function(){ bpSekme(b.dataset.bp); }); });
+
+function pDurum(d){ return d==="active" ? t("pDevam") : d==="completed" ? t("pBitti") : d==="paused" || d==="on_hold" ? t("pDurdu") : esc(d||""); }
+function bpYukle(){
+  $("#bp-out").innerHTML='<div class="hint">'+t("yukleniyor")+'</div>';
+  Promise.resolve(sb.rpc("isveren_butun_projeler",{})).then(function(r){
+    if(!BUTUN) return;
+    if(r.error){ $("#bp-out").innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+    var D=r.data||{}, Y=D.yukleniciler||[], top={m:0, k:0, b:0, i:0}, cok=Y.length>1;
+    Y.forEach(function(y){ (y.projeler||[]).forEach(function(p){ top.m+=Number(p.metre_ay)||0; top.k+=Number(p.kule)||0; top.b+=Number(p.bekleyen)||0; top.i+=Number(p.itiraz)||0; }); });
+    var h='<div class="bp-k4">'+
+      '<div><span>'+t("bpMetreAy")+'</span><b>'+tl(top.m,0)+' m</b></div>'+
+      '<div><span>'+t("bpKule")+'</span><b>'+top.k+'</b></div>'+
+      '<div><span>'+t("bpBekleyen")+'</span><b'+(top.b?' class="uy"':'')+'>'+top.b+'</b></div>'+
+      '<div><span>'+t("bpItiraz")+'</span><b'+(top.i?' class="uy"':'')+'>'+top.i+'</b></div></div>';
+    h+='<div class="card"><div class="bp-not">'+t("bpNot")+'</div><div class="scroll"><table class="bp-t"><thead><tr><th>'+t("bpProje")+'</th><th class="gz">'+t("bpDurum")+'</th>'+
+      '<th class="n">'+t("bpKuleK")+'</th><th class="n">'+t("bpMetreAy")+'</th><th class="n gz">'+t("bpMvar")+'</th><th class="gz">'+t("bpSon")+'</th>'+
+      '<th class="n">'+t("bpBek")+'</th><th class="n">'+t("bpItz")+'</th><th></th></tr></thead><tbody>';
+    Y.forEach(function(y){
+      var L=y.projeler||[];
+      if(cok) h+='<tr class="bp-g"><td colspan="9">'+esc(y.firma||"")+'<small>'+t("bpAltTek",{n:L.length})+'</small></td></tr>';
+      L.forEach(function(p){
+        h+='<tr><td><b>'+esc(p.ad||"")+'</b><small>'+esc(p.il||"")+'</small></td><td class="gz">'+pDurum(p.durum)+'</td>'+
+          '<td class="n">'+(p.kule||0)+'</td><td class="n">'+tl(p.metre_ay,0)+' m</td>'+
+          '<td class="n gz">'+(p.m_vardiya!=null?tl(p.m_vardiya,1):'—')+'</td><td class="gz">'+(p.son_gun?trd(p.son_gun):'—')+'</td>'+
+          '<td class="n">'+(p.onay?'<span'+(p.bekleyen?' class="uy"':'')+'>'+p.bekleyen+'</span>':'<span class="hint">'+t("bpOnayKapali")+'</span>')+'</td>'+
+          '<td class="n">'+(p.onay?'<span'+(p.itiraz?' class="uy"':'')+'>'+p.itiraz+'</span>':'—')+'</td>'+
+          '<td style="text-align:end"><button class="btn ghost sm" type="button" data-bp-ac="'+esc(p.id)+'" data-bp-e="'+(y.etkin?'':esc(y.employer_id))+'">'+t("bpAc")+'</button></td></tr>';
+      });
+    });
+    h+='</tbody></table></div></div>';
+    $("#bp-out").innerHTML=h;
+  });
+}
+$("#bp-out").addEventListener("click", function(e){
+  var b=e.target.closest("[data-bp-ac]"); if(!b) return;
+  projeyeGit(b.dataset.bpAc, b.dataset.bpE, null);
+});
+
+var BO_SUZ_AD={bekliyor:"bekleyen", yanit:"yanit", itiraz:"itiraz", onay:"onay"};
+function boSatirlar(){
+  var L=[], etkin=(psGruplar().filter(function(g){ return g.etkin; })[0]||{}).employer_id;
+  ((BO&&BO.projeler)||[]).forEach(function(p){
+    (p.vardiyalar||[]).forEach(function(v){ L.push(Object.assign({}, v, {firma:p.firma, emp:p.employer_id, etkin:p.employer_id===etkin, proje:p.proje, proje_id:p.proje_id})); }); });
+  return L;
+}
+function boDur(v){
+  if(BO_DUR==="yanit") return v.durum==="yanit";
+  if(BO_DUR==="itiraz") return v.durum==="itiraz";
+  if(BO_DUR==="onay") return v.durum==="onay";
+  return v.durum==="bekliyor" || v.durum==="yanit";
+}
+function boYukle(sadeceSay){
+  if(!sadeceSay) $("#bo-out").innerHTML='<div class="hint">'+t("yukleniyor")+'</div>';
+  Promise.resolve(sb.rpc("isveren_birlesik_onay",{})).then(function(r){
+    if(r.error){ if(!sadeceSay) $("#bo-out").innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
+    BO=r.data||{projeler:[]};
+    var n=boSatirlar().filter(function(v){ return v.durum==="bekliyor" || v.durum==="yanit"; }).length;
+    $("#bo-say").textContent=n||"";
+    if(!sadeceSay || BP_SEKME==="bonay") boCiz();
+  });
+}
+function boCiz(){
+  if(!BUTUN || BP_SEKME!=="bonay") return;
+  $("#bo-not").textContent=t("boNot");
+  var T0=boSatirlar();
+  if(!((BO&&BO.projeler)||[]).length){ $("#bo-out").innerHTML='<div class="hint" style="padding:14px 4px">'+t("boOnayYok")+'</div>'; return; }
+  var yuk=[], prj=[];
+  ((BO&&BO.projeler)||[]).forEach(function(p){
+    if(yuk.indexOf(p.firma)<0) yuk.push(p.firma);
+    if(!BO_YUK || p.firma===BO_YUK) prj.push([p.proje_id, p.proje]); });
+  if(BO_YUK && yuk.indexOf(BO_YUK)<0) BO_YUK="";
+  if(BO_PRJ && !prj.some(function(x){ return x[0]===BO_PRJ; })) BO_PRJ="";
+  var Ls=T0.filter(function(v){ return (!BO_YUK || v.firma===BO_YUK) && (!BO_PRJ || v.proje_id===BO_PRJ); });
+  var say={bekleyen:0, yanit:0, itiraz:0, onay:0};
+  Ls.forEach(function(v){ if(v.durum==="bekliyor"||v.durum==="yanit") say.bekleyen++; if(v.durum==="yanit") say.yanit++; if(v.durum==="itiraz") say.itiraz++; if(v.durum==="onay") say.onay++; });
+  var cok=psGruplar().length>1;
+  var h='<div class="bo-suz">'+
+    (yuk.length>1?'<select id="bo-yuk" aria-label="'+t("boYuk")+'"><option value="">'+t("boHepsiYuk")+'</option>'+yuk.map(function(y){ return '<option'+(y===BO_YUK?' selected':'')+'>'+esc(y)+'</option>'; }).join("")+'</select>':'')+
+    (prj.length>1?'<select id="bo-prj" aria-label="'+t("bpProje")+'"><option value="">'+t("boHepsiPrj")+'</option>'+prj.map(function(p){ return '<option value="'+esc(p[0])+'"'+(p[0]===BO_PRJ?' selected':'')+'>'+esc(p[1])+'</option>'; }).join("")+'</select>':'')+
+    '</div><div class="on-cipler">'+[["bekleyen","ivBekleyen"],["yanit","ivYanitGelen"],["itiraz","ivItirazli"],["onay","ivOnaylanan"]].map(function(c){
+      return '<button type="button" class="on-cip'+(BO_DUR===c[0]?' on':'')+'" data-bo-dur="'+c[0]+'">'+t(c[1])+' <b>'+say[c[0]]+'</b></button>'; }).join("")+'</div>';
+  var l=Ls.filter(boDur);
+  if(!l.length){ $("#bo-out").innerHTML=h+'<div class="hint" style="padding:14px 4px">'+t("boBos")+'</div>'; return; }
+  l.sort(function(a,b){ return String(b.gun).localeCompare(String(a.gun)) || String(a.firma).localeCompare(String(b.firma)) || String(a.proje).localeCompare(String(b.proje)) || String(a.kuyu).localeCompare(String(b.kuyu)); });
+  var gunler=[], gg={};
+  l.forEach(function(v){ var k=String(v.gun).slice(0,10); if(!gg[k]){ gg[k]=[]; gunler.push(k); } gg[k].push(v); });
+  var kol=cok?9:8;
+  h+='<table class="on-t2"><thead><tr>'+(cok?'<th>'+t("boYuk")+'</th>':'')+'<th>'+t("bpProje")+'</th><th>'+t("hKuyu")+'</th><th>'+t("onVardiya1")+'</th><th>'+t("hKule")+'</th><th class="n">'+t("onMetre")+'</th><th>'+t("onDurum")+'</th><th></th><th></th></tr></thead><tbody>'+
+    gunler.map(function(k){
+      var x=gg[k], kal=x.map(function(v){ return v.kalan; }).filter(function(n){ return n!=null; });
+      return '<tr class="on-gn"><td colspan="'+kol+'">'+esc(uzunTarih(k))+' <span>'+t("nVardiya",{n:x.length})+(kal.length?' · '+t("onKalan",{n:Math.min.apply(null,kal)}):'')+'</span></td></tr>'+
+        x.map(function(v){
+          return '<tr class="on-v">'+(cok?'<td><span class="yk-et" title="'+esc(v.firma)+'">'+esc(v.firma)+'</span></td>':'')+
+            '<td>'+esc(v.proje||"")+'</td><td><b>'+esc(v.kuyu||"")+'</b></td>'+
+            '<td><span class="ivk-gg'+(v.vardiya==="gece"?' gece':'')+'"></span> '+esc(vardAdi(v.vardiya))+'</td>'+
+            '<td>'+esc(v.kule||"")+'</td><td class="n">'+tl(v.metre)+' m</td><td>'+ovRozet(v)+'</td><td></td>'+
+            '<td style="text-align:end"><button class="btn ghost sm" type="button" data-bo-ac="'+esc(v.id)+'">'+t("ivKartAc")+'</button></td></tr>';
+        }).join("");
+    }).join("")+'</tbody></table>';
+  $("#bo-out").innerHTML=h;
+}
+$("#bo-out").addEventListener("change", function(e){
+  if(e.target.id==="bo-yuk"){ BO_YUK=e.target.value; BO_PRJ=""; boCiz(); }
+  if(e.target.id==="bo-prj"){ BO_PRJ=e.target.value; boCiz(); }
+});
+$("#bo-out").addEventListener("click", function(e){
+  var c=e.target.closest("[data-bo-dur]"); if(c){ BO_DUR=c.dataset.boDur; boCiz(); return; }
+  var b=e.target.closest("[data-bo-ac]"); if(!b) return;
+  var v=boSatirlar().filter(function(x){ return x.id===b.dataset.boAc; })[0]; if(!v) return;
+  projeyeGit(v.proje_id, v.etkin ? "" : v.emp, {sekme:"onay", kart:v.id, suz:BO_SUZ_AD[v.durum]||"bekleyen"});
+});
+
 function projeDegisti(){
   GUN_ON={}; GUN_D=null; KUYU_ACIK={}; ON_ACIK=null; IVK_ITZ=null;
   GENEL=null; KUYULAR=null; SECILI=""; MAKSEC=""; KSEC=""; DONEM=null; ACILIS=null; GUN_ELLE=false; KDETAY="";
@@ -1237,10 +1524,11 @@ function projeDegisti(){
   var p=(BOOT.projeler||[]).filter(function(x){ return x.id===$("#f-proj").value; })[0]||{};
   $("#p-ad").textContent=p.ad||"—";
   $("#p-alt").innerHTML="";
+  if(ONIZLEME && window.SP && SP.baslik) SP.baslik("İşveren Paneli" + (p.isveren ? " · " + p.isveren : ""));
   genel();
   onayYukle();
   ekipmanYukle();
-  $("#an-ust").innerHTML=""; $("#liste").innerHTML=""; $("#genel-not").textContent=""; SECILI="a";
+  $("#an-ust").innerHTML=""; $("#liste").innerHTML=""; $("#genel-not").textContent=""; SECILI="";
   if(SEKME==="gun") gun();
   if(SEKME==="kuyu") kuyular();
   if(SEKME==="rapor") $("#rapor-out").innerHTML='<div class="hint">'+t("rpBos")+'</div>';
@@ -1952,9 +2240,10 @@ $$("#rp-donem button").forEach(function(b){ b.addEventListener("click", function
   RDON=b.dataset.d; $$("#rp-donem button").forEach(function(x){ x.classList.toggle("on", x===b); });
   var ar=(RDON==="aralik"); $("#rp-tek").hidden=ar; $("#rp-bas-k").hidden=!ar; $("#rp-bit-k").hidden=!ar;
   $("#rp-tek label").textContent=t(RDON==="ay"?"dAy":RDON==="hafta"?"dHafta":"rpGun");
-  rpDonemYaz();
+  rpDonemYaz(); if($("#rapor")) rapor();
 }); });
-["#rp-gun","#rp-bas","#rp-bit"].forEach(function(s){ $(s).addEventListener("change", rpDonemYaz); });
+/* Sürüm 96 · 255 A: dönem değişince rapor kendiliğinden yenilenir */
+["#rp-gun","#rp-bas","#rp-bit"].forEach(function(s){ $(s).addEventListener("change", function(){ rpDonemYaz(); if($("#rapor")) rapor(); }); });
 
 function rapor(sonra){
   var pj=$("#f-proj").value; if(!pj) return;
@@ -1979,17 +2268,20 @@ function raporCiz(a, R, U, K, G){
   h+='<div class="rp-antet"><img src="'+esc((BOOT&&BOOT.logo)||"logo-mark.png")+'" alt="" onerror="this.onerror=null;this.src=\'icon.svg\'">'+
      '<div><h2>'+t("rpAd_"+RDON)+'</h2><div class="hint">'+esc(p.ad||"")+(BOOT&&BOOT.isveren?' · '+esc(BOOT.isveren):'')+'</div></div>'+
      '<div class="sg">'+t("rpDonem",{a:trd(a[0]), b:trd(a[1])})+'<br>'+esc((BOOT&&BOOT.firma)||"")+'</div></div>';
+  /* Sürüm 96 · 255 A: verinin gerçek aralığı (onaylı vardiyalar) */
+  var vg=(R.gunler||[]).filter(function(x){ return Number(x.metraj)>0; }).map(function(x){ return String(x.tarih).slice(0,10); }).sort();
+  h+='<div class="rp-veri">'+(vg.length ? t("rpVeri",{a:trd(vg[0]), b:trd(vg[vg.length-1])})+(vg[vg.length-1]<a[1] && a[1]>=bugunTarih() ? t("rpVeriEk") : "") : t("rpVeriYok"))+'</div>';
   var ort=acik("ortalama");
   h+='<h4>'+t("rpBuDonem")+'</h4><div class="rp-k4 num">'+
      '<div><span>'+t("rpMetre")+'</span><b>'+tl(tt.metraj,1)+' m</b></div>'+
-     (ort?'<div><span>'+t("rpVardiyaOrt")+'</span><b>'+(vo!=null?tl(vo,1):'—')+'</b></div>'+
-     '<div><span>'+t("rpGunlukOrt")+'</span><b>'+(Number(tt.gun)?tl(Number(tt.metraj)/Number(tt.gun),1):'—')+'</b></div>':'')+
+     (ort?'<div><span>'+t("rpVardiyaOrt")+'</span><b>'+(vo!=null?tl(vo,1)+' m':'—')+'</b></div>'+
+     '<div><span>'+t("rpGunlukOrt")+'</span><b>'+(Number(tt.gun)?tl(Number(tt.metraj)/Number(tt.gun),1)+' m':'—')+'</b></div>':'')+
      '<div><span>'+t("rpCalisilan")+'</span><b>'+(tt.gun||0)+'</b></div></div>';
   if(ort) h+='<h4 id="rp-genel-bas">'+t("rpProjeGenel")+'</h4><div class="rp-k4 num">'+
-     '<div><span>A · '+t("mVardiya")+'</span><b>'+tl((G.a||{}).ortalama,1)+'</b></div>'+
-     '<div><span>B · '+t("mHafta")+'</span><b>'+((G.b||{}).ortalama!=null?tl(G.b.ortalama,0):'—')+'</b></div>'+
-     '<div><span>C · '+t("mAy")+'</span><b>'+((G.c||{}).ortalama!=null?tl(G.c.ortalama,0):'—')+'</b></div>'+
-     '<div><span>D · '+t("mGun")+'</span><b>'+tl((G.d||{}).gunluk,1)+'</b></div></div>';
+     '<div><span>'+t("gnVardiya")+'</span><b>'+((G.a||{}).ortalama!=null?tl(G.a.ortalama,1)+' m':'—')+'</b></div>'+
+     '<div><span>'+t("gnHafta")+'</span><b>'+((G.b||{}).ortalama!=null?tl(G.b.ortalama,0)+' m':'—')+'</b></div>'+
+     '<div><span>'+t("gnAy")+'</span><b>'+((G.c||{}).ortalama!=null?tl(G.c.ortalama,0)+' m':'—')+'</b></div>'+
+     '<div><span>'+t("gnGun")+'</span><b>'+((G.d||{}).gunluk!=null?tl(G.d.gunluk,1)+' m':'—')+'</b></div></div>';
   var gn=R.gunler||[];
   if(gn.length>1) h+='<h4>'+t("rpGunluk")+'</h4>'+cubukSvg(gn.map(function(x){ return {e:kisa(x.tarih), v:x.metraj}; }), null, {h:220, etiket:16});
   /* kuyular: devam edenler + bu dönemde teslim edilenler */

@@ -77,14 +77,17 @@ window.IVAYAR = (function(){
             '<select data-iva-dil' + (yazar ? '' : ' disabled') + '><option value="tr"' + (dil === "tr" ? ' selected' : '') + '>Türkçe</option><option value="en"' + (dil === "en" ? ' selected' : '') + '>English</option></select>' +
             '<div class="not">Şefin sahadan yazdığı notlar çevrilmez.</div>' +
             '<div class="iva-bt" style="margin-top:14px">İşveren kullanıcıları</div>' +
+            /* Sürüm 96 · 257: gizlilik bandı */
+            '<div class="iva-gizli">Yalnız bu işverene ait projelerinizi paylaşırsınız. İşveren başka yüklenicilerle de çalışıyorsa onların verisi size, sizinki onlara hiçbir yerde görünmez. Bağı kapatınca veriniz o kullanıcıdan hemen kalkar.</div>' +
             (ku.length ? '<table class="iva-t"><tbody>' + ku.map(function(u){
-              return '<tr><td><b>' + esc(u.ad) + '</b><div class="hint">' + esc(String(u.user_id).slice(0, 8)) + '…</div></td><td>' +
+              return '<tr><td><b>' + esc(u.ad) + '</b><div class="hint">' + esc(u.eposta || (String(u.user_id).slice(0, 8) + '…')) + '</div></td><td>' +
                 (u.aktif ? '<span class="pill">aktif</span>' : '<span class="hint">kapalı</span>') + '</td><td>' +
-                (u.aktif && fy ? '<button class="btn gh sm" type="button" data-iva-off="' + esc(u.user_id) + '">kapat</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table>'
+                (fy ? (u.aktif ? '<button class="btn gh sm" type="button" data-iva-off="' + esc(u.user_id) + '">kapat</button>'
+                              : '<button class="btn gh sm" type="button" data-iva-ac="' + esc(u.eposta || "") + '" data-iva-acad="' + esc(u.ad || "") + '">yeniden aç</button>') : '') + '</td></tr>'; }).join("") + '</tbody></table>'
               : '<div class="hint">Tanımlı kullanıcı yok.</div>') +
-            (fy ? '<div class="iva-ekle"><input data-iva-uid placeholder="Kullanıcı UUID"><input data-iva-ad placeholder="Ad soyad / görev">' +
-              '<button class="btn sm" type="button" data-iva-ekle>Tanımla</button></div>' +
-              '<div class="not">Kullanıcıyı önce Supabase › Authentication › Users içinde e-posta ve parolayla açın, sonra UUID’sini buraya yapıştırın. Giriş adresi: isveren.html</div>'
+            (fy ? '<div class="iva-ekle"><input data-iva-ep type="email" placeholder="E-posta"><input data-iva-ad placeholder="Ad soyad / görev">' +
+              '<button class="btn sm" type="button" data-iva-ekle>+ İşveren kullanıcısı ekle</button></div>' +
+              '<div class="not">Hesap açılmış bir e-posta yazın. Aynı kişi başka bir Collarlog yüklenicisinin de işvereniyse tek girişle iki yükleniciyi ayrı ayrı görür. Giriş adresi: isveren.html</div>'
               : (yazar ? '<div class="not">İşveren kullanıcısını firma yöneticisi tanımlar.</div>' : '')) +
             '<div data-iva-umsg></div></div>' +
         '</div>';
@@ -114,15 +117,15 @@ window.IVAYAR = (function(){
     });
     el.addEventListener("click", function(ev){
       var off = ev.target.closest("[data-iva-off]");
-      if(off) sb.rpc("unlink_employer_user", {p_user:off.dataset.ivaOff}).then(function(r){
+      if(off) sb.rpc("isveren_kullanici_kaldir", {p_user:off.dataset.ivaOff, p_employer:e.id}).then(function(r){
         if(r.error){ msg(el.querySelector("[data-iva-umsg]"), esc(r.error.message), "err"); return; }
         el._iva = true; ciz(sb, el, e, yazar, projeler); });
+      var ac = ev.target.closest("[data-iva-ac]");
       var ek = ev.target.closest("[data-iva-ekle]");
-      if(ek){
-        var u = el.querySelector("[data-iva-uid]").value.trim(), n = el.querySelector("[data-iva-ad]").value.trim();
-        if(!/^[0-9a-f-]{36}$/i.test(u)){ msg(el.querySelector("[data-iva-umsg]"), "Geçerli bir kullanıcı UUID'si girin.", "err"); return; }
-        if(!n){ msg(el.querySelector("[data-iva-umsg]"), "Ad zorunlu.", "err"); return; }
-        sb.rpc("link_employer_user", {p_user:u, p_employer:e.id, p_name:n}).then(function(r){
+      if(ac || ek){
+        var u = ac ? ac.dataset.ivaAc : el.querySelector("[data-iva-ep]").value.trim(), n = ac ? ac.dataset.ivaAcad : el.querySelector("[data-iva-ad]").value.trim();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)){ msg(el.querySelector("[data-iva-umsg]"), "Geçerli bir e-posta yazın.", "err"); return; }
+        sb.rpc("isveren_kullanici_ekle", {p_employer:e.id, p_eposta:u, p_ad:n || null}).then(function(r){
           if(r.error){ msg(el.querySelector("[data-iva-umsg]"), esc(r.error.message), "err"); return; }
           ciz(sb, el, e, yazar, projeler); });
       }

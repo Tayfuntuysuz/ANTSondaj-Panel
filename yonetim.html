@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=95.2">
+<link rel="stylesheet" href="app.css?v=96">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -387,6 +387,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 .ek-bilgi{display:none}   /* ⓘ yeri: açıklama düğmesi bunun yanına, araç çubuğunun sonuna gelir */
 @media (max-width:1100px){.ek-izgara.acik{grid-template-columns:minmax(0,1fr)}.ek-kart{position:static;max-height:none}}
 @media (max-width:640px){.ek-alanlar,.iz-gorev{grid-template-columns:minmax(0,1fr)}.pk-ik{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.iva-gizli{margin:4px 0 10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);border-left:4px solid var(--accent);font-size:calc(var(--yazi, 14px) * 0.9);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -674,8 +675,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=95.2"></script>
-<script src="isveren-ayar.js?v=95.2"></script>
+<script src="app-shell.js?v=96"></script>
+<script src="isveren-ayar.js?v=96"></script>
 <script>
 (function(){
 "use strict";
@@ -1543,7 +1544,7 @@ function makinePencere(id){
   var r = id ? (EK.mk.filter(function(x){ return x.id === id; })[0] || {}) : {};
   pencere(id ? "Kuleyi düzelt" : "Kule ekle",
     '<div class="hint" style="margin:-4px 0 10px">Her fiziksel kule <b>bir kere</b> tanımlanır; şantiye değişince yeni kayıt açılmaz, “Taşı” kullanılır.</div><div class="ek-alanlar">' +
-    penAlan("m-kod", "Kod *", '<input id="m-kod" placeholder="ANT 2500-13" value="' + esc(r.kod || "") + '">') +
+    penAlan("m-kod", "Kod *", '<input id="m-kod" placeholder="örn. Kule-01" value="' + esc(r.kod || "") + '">') +
     penAlan("m-model", "Model", '<input id="m-model" value="' + esc(r.model || "") + '">') +
     penAlan("m-seri", "Seri no", '<input id="m-seri" value="' + esc(r.seri || "") + '">') +
     penAlan("m-plaka", "Plaka", '<input id="m-plaka" value="' + esc(r.plaka || "") + '">') +

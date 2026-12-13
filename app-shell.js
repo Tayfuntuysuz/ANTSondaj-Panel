@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "95.2";
+var SURUM = "96";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -127,8 +127,8 @@ var SAYFALAR = [
                  cift:"genel", bas:1, sekme:"Günlük"},
   /* Sürüm 83: yönetici işverenin gördüğünü önizler; sürüm 92'de Genel bakış'ın sekmesi.
      İşveren kullanıcısında yan menü zaten yok. */
-  {k:"isveren",  d:"isveren.html",   ad:"İşveren görünümü",   i:"kalkan", g:"Operasyon",
-                 cift:"genel", sekme:"İşveren görünümü"},
+  {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"Operasyon",
+                 cift:"genel", sekme:"İşveren Paneli"},
   {k:"saha",     d:"index.html",     ad:"Vardiya girişi",     i:"kule",   g:"Operasyon"},
   /* Şef puantajı kendi PWA'sında girer (39. dosya); ofis Puantaj ve maaş'tan bakar. */
   {k:"puantaj",  d:"index.html#puantaj", yalniz:{site_chief:1},
@@ -895,6 +895,19 @@ function yetkiAl(){
         if(y){ izin = y; AYAR.sayfa = k; return true; }
         return false;
       });
+    }
+    /* Sürüm 96 · 277: sayfa firmanın aboneliğinde kapalı bir modüldeyse bunu söyle */
+    if(!izin){
+      var mk = SAYFALAR.filter(function(x){ return x.k === AYAR.sayfa; })[0];
+      var ma = mk && (mk.modul || ({rapor:"rapor", puantaj:"prim", maaslar:"finans", muhasebe:"finans", ofis:"finans", hakedis:"finans",
+                 sirket:"yonetim", santiyeler:"yonetim", isveren:"isveren"})[yetkiAnahtari(mk)]);
+      var mad = {finans:"Muhasebe ve finans", prim:"Puantaj ve prim", yonetim:"Yönetim ve analizler", isveren:"İşveren paneli", rapor:"Raporlar", stok:"Malzeme ve stok", kurumsal:"Kurumsal"}[ma];
+      if(ma && mad && Array.isArray(erisim.moduller) && erisim.moduller.indexOf(ma) < 0){
+        uyariEkrani("Bu bölüm aboneliğinizde yok",
+          "<b>" + esc(mk.ad || "") + "</b> sayfası <b>" + esc(mad) + "</b> modülünde; bu modül firmanızın aboneliğinde açık değil. " +
+          "Açık modülleri Ayarlar › Modüller’de görebilirsiniz. Açtırmak için Collarlog ile görüşün.");
+        return;
+      }
     }
     if(!izin){
       uyariEkrani("Bu sayfaya erişiminiz yok",
