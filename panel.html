@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=97.1">
+<link rel="stylesheet" href="app.css?v=98">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=97.1"></script>
+<script src="app-shell.js?v=98"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=97.1"></script>
-<script src="kart.js?v=97.1"></script>
+<script src="kart-duzenle.js?v=98"></script>
+<script src="kart.js?v=98"></script>
 <script>
 (function(){
 "use strict";
@@ -1254,6 +1254,16 @@ document.addEventListener("click", function(e){
      okuyup onaylıyor, her onayda açık kuyuların kapanması okuduğu
      yeri kaybettirirdi. Kart başı, satırdaki rozet ve şantiye
      başlığındaki sayı yerinde güncellenir. */
+  var kk98 = e.target.closest("[data-kuyu-kapat]");
+  if(kk98){
+    var km = kk98.closest(".onay-msg"); kk98.disabled = true;
+    sb.rpc("kuyu_kapat", {p_well:kk98.getAttribute("data-kuyu-kapat"), p_gun:kk98.getAttribute("data-gun") || null}).then(function(r){
+      if(r.error){ kk98.disabled = false; km.className = "onay-msg bad"; km.textContent = r.error.message; return; }
+      km.className = "onay-msg ok"; km.textContent = (r.data && r.data.kod ? r.data.kod + " " : "Kuyu ") + "kapatıldı" + (r.data && r.data.bitis ? " · bitiş " + String(r.data.bitis).split("-").reverse().join(".") : "") + ".";
+    });
+    return;
+  }
+  if(e.target.closest("[data-kuyu-acik]")){ var ka = e.target.closest(".onay-msg"); ka.className = "onay-msg"; ka.textContent = "Kuyu açık bırakıldı."; return; }
   var ot = e.target.closest(".onay-tek");
   if(ot){
     var vk = ot.closest(".ky-vk"), kyKart = ot.closest(".ky-kart"), ky0 = kyKart.previousElementSibling;
@@ -1265,7 +1275,15 @@ document.addEventListener("click", function(e){
       k0.onayli = ac0;
       kartBasi(vk, k0);
       ky0.querySelector(".vd").innerHTML = y0.v.map(vardiyaRozeti).join('');
-      onayOzeti(ot.closest(".sk") || ky0.closest(".sk"));
+      onayOzeti(vk.closest(".sk") || ky0.closest(".sk"));
+      /* Sürüm 98 · 284 C2: kuyu sonu onaylandıysa kuyuyu kapatmak sorulur */
+      var ks = r.data && r.data.kuyu_sor, m2 = vk.querySelector(".onay-msg");
+      if(ks && m2){
+        m2.className = "onay-msg kuyu-sor";
+        m2.innerHTML = '<b>' + esc(ks.kod) + '</b> için kuyu sonu yazılmış (' + tl(ks.derinlik) + ' m). Kuyu kapatılsın mı? ' +
+          '<button class="btn sm" type="button" data-kuyu-kapat="' + esc(ks.kuyu) + '" data-gun="' + esc(ks.gun) + '">Kuyuyu kapat</button> ' +
+          '<button class="lnk" type="button" data-kuyu-acik>Açık kalsın</button>';
+      }
     });
     return;
   }

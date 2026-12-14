@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=97.1">
+<link rel="stylesheet" href="app.css?v=98">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -142,6 +142,7 @@
 #saha table.tb th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 #saha .pin-g{display:flex;gap:6px;align-items:center}#saha .pin-g input{width:90px;min-height:0;padding:6px 8px}
 .sh-bilgi{margin:10px 0;padding:12px 14px;border-radius:10px;background:#fff6e8;border:1px solid #f0c98c}.sh-bilgi code{font-size:15px;font-weight:700;user-select:all}
+.sh-sn{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,#5b6b7c);white-space:nowrap}.sh-sn input{width:84px;padding:6px 8px;border:1px solid var(--line,#cfd8e3);border-radius:8px;font:inherit;text-align:right}
 </style>
 </head>
 <body>
@@ -252,6 +253,14 @@
           Şef, işveren karar vermediyse kendi onayını geri alabilir. Kapalıyken işverene açmayı yönetici yapar.</small></div>
           <label class="anahtar2"><input type="checkbox" id="sh-yeter"><span></span></label></div>
         <div id="sh-msg"></div>
+        <h4 class="kr-h">Vardiya sınırları</h4>
+        <div class="alt" style="margin-top:0">Yanlış yazılan rakam kayda girmesin diye. <b>Sor</b> sınırını geçen değer kaydetmeden önce “Emin misiniz?” diye sorulur; <b>engel</b> sınırını geçen değer kaydedilmez. Gelecek tarihli vardiya hiç girilmez; tablette yalnız bugün ve dün girilir, daha eski günü şantiye şefi girer.</div>
+        <div class="ay-sat sh-sinir"><div class="k">Bir vardiyada metraj (m)<small>Karotlu sondajda bir vardiya çoğunlukla 30–60 m. Başka yöntemle çalışıyorsanız yükseltin.</small></div>
+          <span class="sh-sn">sor <input type="number" id="sh-ms" min="1" step="1" inputmode="numeric"> engel <input type="number" id="sh-me" min="1" step="1" inputmode="numeric"></span></div>
+        <div class="ay-sat sh-sinir"><div class="k">Bir vardiyada mazot (lt)<small>Eksi mazot hiç kaydedilmez.</small></div>
+          <span class="sh-sn">sor <input type="number" id="sh-zs" min="1" step="1" inputmode="numeric"> engel <input type="number" id="sh-ze" min="1" step="1" inputmode="numeric"></span></div>
+        <div class="ay-sat"><div class="k"></div><button class="btn sm" type="button" id="sh-sn-kaydet">Sınırları kaydet</button></div>
+        <div id="sh-sn-msg"></div>
         <h4 class="kr-h">Kule tabletleri</h4>
         <div class="alt" style="margin-top:0">Her kuleye bir tablet. <b>Kurmak için</b> tablette uygulamayı açın, giriş ekranında <b>Kule tableti kur</b>'a dokunun; siz ya da şantiye şefi kendi hesabınızla onaylayıp kuleyi seçersiniz. Parola yazılmaz, kimseye gösterilmez. Tablet kulenin bulunduğu şantiyede çalışır; kule başka şantiyeye taşınınca (Personel ve ekipman › Makineler › kule kartı › Taşı) tablet de geçer. Sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
         <div class="scroll"><table class="tb" id="sh-tablet"></table></div>
@@ -372,8 +381,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=97.1"></script>
-<script src="hakedis-sablon.js?v=97.1"></script>
+<script src="app-shell.js?v=98"></script>
+<script src="hakedis-sablon.js?v=98"></script>
 <script>
 (function(){
 "use strict";
@@ -510,9 +519,28 @@ function sahaYukle(){
     SH = r.data; $("#saha").hidden = false; document.querySelector('#ay-nav a[data-b="saha"]').hidden = false;
     $("#sh-sef").checked = !!SH.sef_kontrolu; $("#sh-yeter").checked = !!SH.sef_onayi_yeter;
     $("#sh-sef").disabled = $("#sh-yeter").disabled = !SH.yazabilir;
+    sinirCiz();
     if(SH.yazabilir) tabletYukle();
   });
 }
+/* Sürüm 98 · 284: vardiya sınırları */
+var SH_SN = {"sh-ms":"metre_sor", "sh-me":"metre_engel", "sh-zs":"mazot_sor", "sh-ze":"mazot_engel"};
+function sinirCiz(){
+  Object.keys(SH_SN).forEach(function(id){ var el = $("#" + id); el.value = SH[SH_SN[id]] != null ? SH[SH_SN[id]] : ""; el.disabled = !SH.yazabilir; });
+  $("#sh-sn-kaydet").hidden = !SH.yazabilir;
+}
+document.addEventListener("click", function(ev){
+  if(!ev.target.closest || !ev.target.closest("#sh-sn-kaydet")) return;
+  var p = {}, bos = false;
+  Object.keys(SH_SN).forEach(function(id){ var v = $("#" + id).value; if(v === "" || !(Number(v) > 0)) bos = true; p[SH_SN[id]] = Number(v); });
+  if(bos){ msg($("#sh-sn-msg"), "Dört sınır da sıfırdan büyük bir sayı olmalı.", "err"); return; }
+  var b = $("#sh-sn-kaydet"); b.disabled = true;
+  sb.rpc("saha_ayar_kaydet", {p_ayar:p}).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($("#sh-sn-msg"), esc(r.error.message), "err"); return; }
+    SH = r.data; sinirCiz(); msg($("#sh-sn-msg"), "Kaydedildi.", "ok");
+  });
+});
 function tabletYukle(){
   Promise.resolve(sb.rpc("kule_tabletleri")).then(function(r){
     if(r.error){ msg($("#sh-t-msg"), esc(r.error.message), "err"); return; }
