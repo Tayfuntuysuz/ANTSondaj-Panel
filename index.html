@@ -1568,6 +1568,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           </div>
         </div>
 
+        <div class="msg warn" id="mlz-duzelt-not" hidden>Düzeltmede malzeme değişmez; kayıttaki malzeme olduğu gibi kalır. Malzemede yanlış varsa yönetici düzeltir.</div>
         <div class="eyebrow" style="margin-top:14px">Kuyuda kullanılan diğer malzeme</div>
         <div id="kullanilan-liste"></div>
         <button class="btn ghost sm" id="btn-kullanilan-add" type="button"
@@ -1796,7 +1797,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="gider-4">
           <button class="adim-bas" type="button" data-kart-bas="gider-4"
                   aria-expanded="false" aria-controls="kart-ic-gider-4">
-            <span class="nk">03</span>
+            <span class="nk">04</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-avans"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Avans</span>
               <span class="adim-ozet">Puantajdan girilen avanslar</span></span>
@@ -1857,6 +1858,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <div class="adim-ic" id="kart-ic-malzeme-1" hidden>
             <div class="card">
               <div id="bit-list"><div class="hint">Yükleniyor…</div></div>
+              <div class="hint" id="matkap-sef-not" hidden style="margin-top:8px">Matkabı <b>sondör</b> kule tabletinden takar ve çıkarır; siz yalnız görürsünüz.</div>
+              <div id="son-cikan" hidden style="margin-top:12px"></div>
               <div class="saga">
                 <button class="btn ghost sm" id="btn-bits-refresh" type="button">Listeyi yenile</button>
               </div>
@@ -1926,6 +1929,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <label for="b-formasyon-diger">Formasyon adı</label>
           <input id="b-formasyon-diger" placeholder="örn. kloritli şist"></div>
         <div class="hint">Formasyon, hangi taşta hangi matkabın kaç metre verdiğini görmek için.</div>
+        <div class="field"><label for="b-date">Çıkış tarihi</label><input type="date" id="b-date">
+          <div class="hint">Çıkarmayı yazmayı unuttuysanız matkabın çıktığı günü seçin.</div></div>
         <button class="btn" id="btn-bit-remove" type="button">Matkabı çıkar</button>
         <div id="bit-msg2"></div>
             </div>
@@ -2015,7 +2020,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="malzeme-4">
           <button class="adim-bas" type="button" data-kart-bas="malzeme-4"
                   aria-expanded="false" aria-controls="kart-ic-malzeme-4">
-            <span class="nk">03</span>
+            <span class="nk">04</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-stok"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Sahadaki stok</span>
               <span class="adim-ozet">Sahadaki malzeme bakiyesi</span></span>
@@ -2036,7 +2041,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="malzeme-5">
           <button class="adim-bas" type="button" data-kart-bas="malzeme-5"
                   aria-expanded="false" aria-controls="kart-ic-malzeme-5">
-            <span class="nk">04</span>
+            <span class="nk">05</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-hareket"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Stok hareketi</span>
               <span class="adim-ozet">Giriş, kullanım ve iade</span></span>
@@ -2083,7 +2088,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <button class="btn ghost sm" id="btn-bakim-yenile" type="button">Yenile</button>
         </div>
         <div class="hint">Bakım 10 günde bir ya da 250 motor saatinde bir yapılır — hangisi önce
-          dolarsa. Motor saati vardiya formundaki motor başlangıç/bitiş saatlerinden toplanır.</div>
+          dolarsa. Motor saati vardiya formuna yazılan makine saat sayacından hesaplanır.</div>
         <div id="bakim-liste"><div class="hint">Yenile'ye basın.</div></div>
         <div id="bakim-msg"></div>
             </div>
@@ -2142,7 +2147,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         </div>
         <div class="hint">Şantiyenizdeki ve size zimmetli araçların muayene, sigorta ve kasko
           tarihleri. Süresi dolana yakın burada uyarı çıkar; tarihleri muhasebe girer.</div>
-        <div id="arac-belge"><div class="hint">Yenile'ye basın.</div></div>
+        <div id="arac-belge"><div class="hint">Yükleniyor…</div></div>
             </div>
           </div>
         </section>
@@ -2244,7 +2249,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="puantaj-4">
           <button class="adim-bas" type="button" data-kart-bas="puantaj-4"
                   aria-expanded="false" aria-controls="kart-ic-puantaj-4">
-            <span class="nk">03</span>
+            <span class="nk">04</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-ekip"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Saha ekibi</span>
               <span class="adim-ozet">Bu şantiyede görevli kişiler</span></span>
@@ -2421,7 +2426,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="ozet-4">
           <button class="adim-bas" type="button" data-kart-bas="ozet-4"
                   aria-expanded="false" aria-controls="kart-ic-ozet-4">
-            <span class="nk">03</span>
+            <span class="nk">04</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-tuketim"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Yakıt dökümü</span>
               <span class="adim-ozet">Beyan ile defter karşılaştırması</span></span>
@@ -2445,7 +2450,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
         <section class="adim-bant" data-kart="ozet-5">
           <button class="adim-bas" type="button" data-kart-bas="ozet-5"
                   aria-expanded="false" aria-controls="kart-ic-ozet-5">
-            <span class="nk">04</span>
+            <span class="nk">05</span>
             <span class="kik"><svg aria-hidden="true"><use href="#ik-tanim"></use></svg></span>
             <span class="adim-yazi"><span class="adim-ad">Tanımlamalar</span>
               <span class="adim-ozet">Yöneticinin tanımladıkları</span></span>
@@ -2500,8 +2505,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=98"></script>
-<script src="kart-duzenle.js?v=98"></script>
+<script src="kart.js?v=99"></script>
+<script src="kart-duzenle.js?v=99"></script>
 <script>
 (function(){
 "use strict";
@@ -4098,6 +4103,10 @@ $("#btn-new-well").addEventListener("click", function(){
     var planned = wrap.querySelector("#nw-planned").value ? Number(wrap.querySelector("#nw-planned").value) : null;
     var hedefT = (wrap.querySelector("#nw-hedef") || {}).value || "";
     if(hedefT && hedefT < todayStr()){ msg($("#step-msg"), "Hedef bitiş tarihi bugünden önce olamaz.", "err"); ok.disabled = false; return; }
+    /* 99 · 286 B5: eğim 0–90, azimut 0–360, planlanan derinlik sıfırdan büyük */
+    if(dip != null && (Number(dip) < 0 || Number(dip) > 90)){ msg($("#step-msg"), "Eğim 0 ile 90 derece arasında olmalı.", "err"); ok.disabled = false; return; }
+    if(az != null && az !== "" && (Number(az) < 0 || Number(az) > 360)){ msg($("#step-msg"), "Azimut 0 ile 360 derece arasında olmalı.", "err"); ok.disabled = false; return; }
+    if(planned != null && planned <= 0){ msg($("#step-msg"), "Planlanan derinlik sıfırdan büyük olmalı.", "err"); ok.disabled = false; return; }
     var localId = "local:" + uuid();
     (MASTER.wells = MASTER.wells || []).push({id:localId, project_id:pid, code:c.toUpperCase(),
       current_depth:0, status:"drilling", dip:dip, dip_yon:yon, azimuth:az, planned_depth:planned});
@@ -6154,7 +6163,7 @@ function kartKapat(k){ kartKapatEl(kartEl(k)); }
 function kartYuklendi(k){
   if(k === "ozet-1"    && !$("#recent-list").querySelector(".kuyu-kart")) loadRecent();
   if(k === "malzeme-4" && !$("#stok-liste").querySelector(".li, .kayit, table")) loadStok();
-  if(k === "malzeme-1") renderBits();
+  if(k === "malzeme-1"){ renderBits(); matkapYetkiCiz(); sonCikanYukle(); }
   /* Gider'in dört bölümü eskiden yatay şeritle açılıyordu ve şerit
      her geçişte veri çekiyordu (`giderCiz`). Artık kartı açan çekiyor. */
   if(k === "gider-1") loadYakit();
@@ -6165,6 +6174,26 @@ function kartYuklendi(k){
   if(k === "makine-2") acikArizaYukle();
   if(k === "makine-3") aracBelgeYukle();
 }
+/* 99 · 286 B2: şefin Araç belgeleri kartı (yalnız okur). Sürüm 94'te yönetici sekmesi kalkarken
+   bu kartın yükleyicisi de silinmiş, kart açılınca hata veriyordu. */
+function aracBelgeYukle(){
+  var el = $("#arac-belge"); if(!el) return;
+  if(!navigator.onLine || !sb){ el.innerHTML = '<div class="hint">Araç belgeleri için bağlantı gerekiyor.</div>'; return; }
+  var proje = $("#f-project").value || ((MASTER && MASTER.projects || [])[0] || {}).id || null;
+  el.innerHTML = '<div class="hint">Yükleniyor…</div>';
+  Promise.resolve(sb.rpc("arac_belge_durumu", {p_project:proje, p_kisi:null})).then(function(r){
+    if(r.error){ el.innerHTML = '<div class="msg err">' + esc(hataTr(r.error.message)) + '</div>'; return; }
+    var l = r.data || [], TUR = {muayene:"Muayene", sigorta:"Trafik sigortası", kasko:"Kasko", egzoz:"Egzoz", ruhsat:"Ruhsat"};
+    if(!l.length){ el.innerHTML = '<div class="hint">Önümüzdeki 90 günde süresi dolacak ya da dolmuş belge yok.</div>'; return; }
+    el.innerHTML = l.map(function(x){
+      var k = Number(x.kalan), yazi = k < 0 ? Math.abs(k) + " gün geçti" : k === 0 ? "bugün bitiyor" : k + " gün kaldı";
+      return '<div class="li" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)"><span><b>' + esc(x.plaka || "") + '</b>' +
+        (x.arac ? ' <span class="hint">· ' + esc(x.arac) + '</span>' : '') + '<br><span class="hint">' + esc(TUR[x.tur] || x.tur || "") + ' · bitiş ' + esc(trd2(x.bitis)) +
+        (x.zimmetli ? ' · ' + esc(x.zimmetli) : '') + '</span></span>' +
+        '<span class="stok-rozet ' + (x.durum === "gecti" ? 'bitti' : '') + '" style="align-self:center;white-space:nowrap' + (x.durum === "yaklasti" ? ';color:var(--warn)' : '') + '">' + esc(yazi) + '</span></div>'; }).join("");
+  }, function(e){ el.innerHTML = '<div class="msg err">' + esc(hataTr((e && e.message) || String(e))) + '</div>'; });
+}
+if($("#btn-arac-yenile")) $("#btn-arac-yenile").addEventListener("click", aracBelgeYukle);
 $$("[data-kart-bas]").forEach(function(bas){
   bas.addEventListener("click", function(){
     var k = bas.getAttribute("data-kart-bas");
@@ -6592,6 +6621,13 @@ function duzeltYanTemizle(){
   el.hidden = true; el.innerHTML = "";
 }
 
+/* 99 · 286 B4: şef ve sondör düzeltmesinde malzeme alanları kilitlenir; yazılan sessizce düşüyordu */
+function malzemeKilit(){
+  var kilit = !!(DUZELT && !malzemeDuzeltMi());
+  ["#f-kimyasal", "#f-kimyasal-qty", "#f-yag", "#f-kasa", "#btn-kullanilan-add"].forEach(function(s){ var e = $(s); if(e){ e.disabled = kilit; if(kilit && e.tagName !== "BUTTON") e.value = ""; } });
+  if(kilit){ KULLANILAN = []; try{ kullanilanCiz(); }catch(e){} }
+  if($("#mlz-duzelt-not")) $("#mlz-duzelt-not").hidden = !kilit;
+}
 function duzeltSeridi(){
   var el = $("#duzelt-serit");
   if(!DUZELT){ el.hidden = true; el.innerHTML = ""; duzeltYanTemizle(); DUZELT_KAYIT = null;
@@ -6603,7 +6639,7 @@ function duzeltSeridi(){
   v.type = "button"; v.className = "btn ghost sm"; v.textContent = "Vazgeç";
   v.addEventListener("click", function(){
     if(ydzMi()){ ydzDon(""); return; }
-    DUZELT = null; duzeltSeridi(); resetForm();
+    DUZELT = null; duzeltSeridi(); resetForm(); malzemeKilit();
     msg($("#shift-msg"), "Düzeltmeden vazgeçildi.", "ok"); });
   el.appendChild(v);
 }
@@ -6816,7 +6852,7 @@ function vardiyaDuzelt(sat, satirEl){
       seritGoster(true);
       window.scrollTo(0, 0);
       refreshState(); syncDepth();
-      kuleSondorDoldur(); tarihSinir(); yerBak();
+      kuleSondorDoldur(); tarihSinir(); yerBak(); malzemeKilit();
       dur("");
       if(ydzMi()) document.body.classList.add("ydz-acik");
       /* Şefe NE geri geldiğini söylüyoruz. "Kayıt açıldı" yetmiyordu:
@@ -7454,6 +7490,7 @@ function showDone(wellCode, metraj, fuel, date, slot){
 }
 function resetForm(){
   runs = []; IKINCI_BAS_DK = 0; YER = null; YER_ANAHTAR = "";
+  setTimeout(function(){ try{ malzemeKilit(); }catch(e){} }, 0);
   if($("#f-yer")){ $("#f-yer").hidden = true; $("#f-yer").innerHTML = ""; }
   $("#f-to").value = ""; $("#f-fuel").value = ""; $("#f-note").value = "";
   $("#f-paper").value = ""; $("#f-end").value = "";
@@ -7503,10 +7540,17 @@ function resetForm(){
   loadMaster(true).then(function(){ renderRuns(); });
 }
 
+var YAKIT_KALAN = null;   /* sahadaki mazot bakiyesi; gelen yakıt hiç yazılmadıysa null (denetlenmez) */
 $("#btn-save-fuel").addEventListener("click", function(){
   var l = Number($("#y-liters").value), hedef = $("#y-hedef").value;
   if(!$("#y-project").value || !$("#y-date").value || !l || !hedef){
     msg($("#fuel-msg"), "Proje, tarih, litre ve kime verildiği zorunlu.", "err"); return; }
+  /* 99 · 286 B5: eksi litre, gelecek tarih ve bakiyeden fazla veriş yok (Tayfun: "mevcutta yoksa nasıl çıkış yapacak") */
+  if(l < 0){ msg($("#fuel-msg"), "Litre eksi olamaz.", "err"); return; }
+  if($("#y-date").value > todayStr()){ msg($("#fuel-msg"), "Gelecek tarihli yakıt kaydı girilmez.", "err"); return; }
+  if(YAKIT_KALAN != null && $("#y-type").value === "mazot" && l > YAKIT_KALAN + 0.005){
+    msg($("#fuel-msg"), "Sahada o kadar mazot yok: bakiye " + tl(Math.max(YAKIT_KALAN, 0)) + " lt, yazılan " + tl(l) + " lt. Önce gelen yakıtı girin.", "err"); return; }
+  if(YAKIT_KALAN != null && $("#y-type").value === "mazot") YAKIT_KALAN -= l;
   /* hedef "m:<id>" ise kule, "v:<id>" ise traktör/pompa/araç */
   var kule = hedef.indexOf("m:") === 0 ? hedef.slice(2) : null;
   var arac = hedef.indexOf("v:") === 0 ? hedef.slice(2) : null;
@@ -7540,6 +7584,10 @@ $("#btn-save-fuel-in").addEventListener("click", function(){
   var l = Number($("#yg-liters").value);
   if(!$("#y-project").value || !$("#yg-date").value || !l){
     msg($("#fuelin-msg"), "Proje, tarih ve litre zorunlu.", "err"); return; }
+  if(l < 0){ msg($("#fuelin-msg"), "Litre eksi olamaz.", "err"); return; }
+  if($("#yg-date").value > todayStr()){ msg($("#fuelin-msg"), "Gelecek tarihli yakıt kaydı girilmez.", "err"); return; }
+  if(Number($("#yg-amount").value) < 0){ msg($("#fuelin-msg"), "Tutar eksi olamaz.", "err"); return; }
+  if(YAKIT_KALAN != null && $("#yg-type").value === "mazot") YAKIT_KALAN += l;
   enqueue({ id:uuid(), kind:"fuel_in", created:Date.now(),
     title:"Sahaya gelen yakıt", sub: tl(l) + " lt",
     payload:{ client_uuid:uuid(), project_id:$("#y-project").value,
@@ -7567,10 +7615,11 @@ function loadYakit(){
     if(r.error){ $("#yakit-bakiye").innerHTML =
       '<div class="hint">' + r.error.message + '</div>'; return; }
     var d = r.data || {};
-    if(!d.kayit_var){ $("#yakit-bakiye").innerHTML =
+    if(!d.kayit_var){ YAKIT_KALAN = null; $("#yakit-bakiye").innerHTML =
       '<div class="hint">Henüz "sahaya gelen yakıt" kaydı girilmemiş. ' +
       'Bakiye ancak gelen yakıt yazıldıktan sonra hesaplanır.</div>'; return; }
     var kalan = Number(d.kalan_litre||0), varil = Number(d.kalan_varil||0);
+    YAKIT_KALAN = kalan;
     var renk = kalan <= 0 ? "stok-bitti" : (varil < 2 ? "stok-az" : "");
     var rozet = kalan <= 0 ? '<span class="stok-rozet bitti">BİTTİ</span>'
               : (varil < 2 ? '<span class="stok-rozet az">AZ KALDI</span>' : "");
@@ -7622,6 +7671,8 @@ $("#btn-save-exp").addEventListener("click", function(){
   var a = Number($("#e-amount").value);
   if(!$("#e-project").value || !$("#e-date").value || !a || !$("#e-desc").value.trim()){
     msg($("#exp-msg"), "Proje, tarih, tutar ve açıklama zorunlu.", "err"); return; }
+  if(a < 0){ msg($("#exp-msg"), "Tutar eksi olamaz.", "err"); return; }
+  if($("#e-date").value > todayStr()){ msg($("#exp-msg"), "Gelecek tarihli harcama girilmez.", "err"); return; }
   var duzeltmeMi = !!HDUZELT;
   enqueue({ id:uuid(), kind:"expense", created:Date.now(),
     title:(duzeltmeMi ? "Nakit düzeltme · " : "Nakit · ") + $("#e-cat").value, sub: money(a),
@@ -8656,7 +8707,7 @@ $("#btn-summary").addEventListener("click", function(){
        AÇILIŞ derinlikleri de bu rakamlara girmiyor — onlar panele devir
        edilen eski metraj, bu ayın işi değil. İkisini de açıkça yazıyoruz. */
     var ayMetni = ayYaz($("#s-month").value || m);
-    if(!d || Number(d.shifts || 0) === 0){
+    if(!d || (Number(d.shifts || 0) === 0 && Number(d.meters || 0) === 0)){
       msg($("#sum-msg"), "");
       $("#sum-out").innerHTML =
         '<div class="card"><span class="eyebrow">Kayıt yok</span>' +
@@ -8679,10 +8730,10 @@ $("#btn-summary").addEventListener("click", function(){
         '<div><div class="k">Delinen metraj</div><div class="v num">'+tl(d.meters)+'</div></div>' +
         (Number(d.cancelled) > 0 ? '<div><div class="k">İptal kuyu</div><div class="v num">'+tl(d.cancelled)+'</div></div>' : '') +
         '<div><div class="k">Teslim edilen</div><div class="v num">'+tl(d.delivered)+'</div></div>' +
-        '<div><div class="k">Vardiya sayısı</div><div class="v num">'+d.shifts+'</div></div>' +
+        '<div><div class="k">Vardiya sayısı</div><div class="v num">'+d.shifts+'</div>' + (d.shifts_metreli != null && Number(d.shifts_metreli) !== Number(d.shifts) ? '<div class="hint">' + d.shifts_metreli + ' vardiyada metraj var</div>' : '') + '</div>' +
         '<div><div class="k">Mazot</div><div class="v num">'+tl(d.fuel_liters)+'</div></div>' +
         '<div><div class="k">Nakit harcama</div><div class="v num">'+money(d.cash)+'</div></div>' +
-        '<div><div class="k">Banka harcama</div><div class="v num">'+money(d.bank)+'</div></div>' +
+        (d.bank != null ? '<div><div class="k">Banka harcama</div><div class="v num">'+money(d.bank)+'</div></div>' : '') +
       '</div>' + bars("Makine metrajı", d.by_machine, "machine") + bars("Sondör metrajı", d.by_driller, "driller");
   });
 });
@@ -8712,7 +8763,7 @@ function renderBits(){
       var o = bitOmru(b);
       /* İptal yalnız hiç metraj işlememiş matkapta. Sunucu da aynı kuralı
          uyguluyor; burada düğmeyi hiç göstermemek şefi boşa uğraştırmamak için. */
-      var iptal = (b.pending || b.iptal_olur)
+      var iptal = (matkapYazar() && (b.pending || b.iptal_olur))
         ? '<button class="btn ghost mini bit-iptal" type="button" data-bit="' + b.bit_id + '">İptal</button>'
         : '';
       return '<div class="kayit">' +
@@ -8789,7 +8840,45 @@ function loadBits(){
     cacheBits((r.data||[]).concat(pending));
   });
 }
-$("#btn-bits-refresh").addEventListener("click", loadBits);
+$("#btn-bits-refresh").addEventListener("click", function(){ loadBits(); sonCikanYukle(); });
+/* 99 · 286 B1: matkabı sondör yazar; şef yalnız listeyi görür. Son çıkarılanlar: yanlış yazılan çıkış geri alınır. */
+function matkapYazar(){ return kuleMi() || !!YON_ROLLERI[rolu()]; }
+function matkapYetkiCiz(){
+  var olur = matkapYazar();
+  ["malzeme-2", "malzeme-3"].forEach(function(k){ var s = kartEl(k); if(s) s.hidden = !olur; });
+  if($("#matkap-sef-not")) $("#matkap-sef-not").hidden = olur;
+}
+var SON_CIKAN = [];
+function sonCikanYukle(){
+  var el = $("#son-cikan"); if(!el) return;
+  if(!navigator.onLine || !sb){ el.hidden = true; return; }
+  Promise.resolve(sb.rpc("son_cikan_matkaplar", {p_machine:null})).then(function(r){
+    if(!r || r.error){ el.hidden = true; return; }
+    SON_CIKAN = r.data || []; sonCikanCiz();
+  }, function(){});
+}
+function sonCikanCiz(){
+  var el = $("#son-cikan"), DURUM = {bitti:"bitti", matris_doktu:"matris döktü", kullanilir:"kullanılır", cap_dusuldu:"çap düşüldü", kuyuda_kaldi:"kuyuda kaldı"};
+  if(!SON_CIKAN.length){ el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = '<div class="eyebrow">Son çıkarılan matkaplar · 14 gün</div>' + SON_CIKAN.map(function(x){
+    return '<div class="li" style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)"><span><b>' +
+      esc(x.brand || "Matkap") + '</b> · ' + esc(x.diameter || "") + (x.serial ? ' · ' + esc(x.serial) : '') + '<br><span class="hint">' + esc(x.machine || "") + ' · ' + esc(x.well || "") + ' · ' +
+      tl(x.from_m) + ' → ' + tl(x.to_m) + ' m (' + tl(x.meters) + ' m) · ' + esc(trd2(x.removed_at)) + ' · ' + esc(DURUM[x.durum] || x.durum || "") + '</span></span>' +
+      (matkapYazar() && x.geri_alinir ? '<button type="button" class="btn ghost sm" data-cikis-geri="' + esc(x.bit_id) + '">Çıkışı geri al</button>' : '') + '</div>'; }).join("") +
+    '<div id="son-cikan-msg"></div>';
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-cikis-geri]"); if(!b) return;
+  if(b.dataset.onay !== "1"){ b.dataset.onay = "1"; b.textContent = "Emin misiniz?";
+    msg($("#son-cikan-msg"), "Çıkış kaydı silinir, matkap yeniden takılı görünür; sonra doğru metreyle yeniden çıkarırsınız. Onaylamak için bir daha basın.", "warn"); return; }
+  b.disabled = true;
+  Promise.resolve(sb.rpc("matkap_cikis_geri_al", {p_bit:b.getAttribute("data-cikis-geri")})).then(function(r){
+    if(r.error){ b.disabled = false; msg($("#son-cikan-msg"), hataTr(r.error.message), "err"); return; }
+    msg($("#bit-msg"), "Çıkış geri alındı; matkap yeniden takılı. Doğru metreyle yeniden çıkarın.", "ok");
+    loadBits(); sonCikanYukle();
+  }, function(er){ b.disabled = false; msg($("#son-cikan-msg"), hataTr((er && er.message) || String(er)), "err"); });
+});
 
 /* ============================================================
    MATKAP İPTALİ — "yanlış taktım"
@@ -8860,6 +8949,9 @@ function loadStok(){
   sb.rpc("stock_status", {p_project:proje}).then(function(r){
     if(r.error){ $("#stok-liste").innerHTML = '<div class="hint">' + r.error.message + '</div>'; return; }
     var rows = (r.data||[]).filter(function(x){ return Number(x.giris) || Number(x.cikis); });
+    STOK_KALAN = {};   /* 99: bakiyeden fazla çıkış denetimi için */
+    ((MASTER && MASTER.materials) || []).forEach(function(m){ STOK_KALAN[m.id] = 0; });
+    (r.data||[]).forEach(function(x){ var m = ((MASTER && MASTER.materials) || []).filter(function(y){ return y.name === x.material; })[0]; if(m) STOK_KALAN[m.id] = Number(x.kalan || 0); });
     /* "Sahada hiç kalmadı" ile "bu sahaya hiç girilmemiş" ayrı şeyler; stok
        listesi yalnız hareket görmüş malzemeyi gösterdiği için ikisi aynı
        görünüyordu. Hareket görmemişler altta ayrı satırda yazılır. */
@@ -8956,6 +9048,13 @@ $("#btn-bit-install").addEventListener("click", function(){
   if(!mach || !dia || !brand || from === null){ msg($("#bit-msg"), "Makine, çap, marka ve takıldığı metre zorunlu.", "err"); return; }
   var kuyu = bitSeciliKuyu();
   if(!kuyu){ msg($("#bit-msg"), "Kuyu seçin — makine listesi ve takıldığı metre kuyuya göre kuruluyor.", "err"); return; }
+  /* 99 · 286 B5: kuyunun çok ilerisine (bir vardiyalık sınırdan fazla) ve takılı matkabı olan kuleye matkap takılmaz.
+     Küçük sapma eskisi gibi iki basışla sorulur (88. dosya 9b). */
+  var payT99 = sahaSinir().me;
+  if(from < 0 || from > Number(kuyu.current_depth || 0) + payT99 + 0.005){
+    msg($("#bit-msg"), "Takıldığı metre kuyunun çok ilerisinde: " + esc(kuyu.code) + " " + tl(kuyu.current_depth) + " m'de, en çok " + tl(Number(kuyu.current_depth || 0) + payT99) + " m yazılabilir.", "err"); return; }
+  var tk99 = (OPENBITS || []).filter(function(b){ return b.machine_id === mach; })[0];
+  if(tk99){ msg($("#bit-msg"), "Bu kulede takılı matkap var (" + esc(tk99.brand || "matkap") + " · " + esc(tk99.diameter || "") + "). Önce onu çıkarın.", "err"); return; }
   /* ⚠ İKİ YÖNDE UYARI, İKİNCİ BASIŞTA KAYIT (9b · 88. dosya).
      Düğme pasif olmuyor, kayıt engellenmiyor — yalnız bir kez
      soruluyor. "Kaydet düğmesi kilitlenmez" kuralı bozulmuyor. */
@@ -9000,21 +9099,37 @@ $("#btn-bit-remove").addEventListener("click", function(){
   if(!bit || to === null){ msg($("#bit-msg2"), "Matkap ve çıktığı metre zorunlu.", "err"); return; }
   var rec = OPENBITS.filter(function(b){ return b.bit_id === bit; })[0];
   if(rec && to < Number(rec.from_m)){ msg($("#bit-msg2"), "Çıkış metresi takıldığı metreden küçük olamaz.", "err"); return; }
+  /* 99 · 286 B1/B5: kuyudan derin metre ve gelecek tarih yok; çıkış günü seçilebilir */
+  var kw99 = rec ? (MASTER.wells || []).filter(function(w){ return w.id === rec.well_id; })[0] : null;
+  /* kayıtlı derinliğin bir vardiyalık metraj sınırı kadar ilerisi olur (vardiya henüz kaydedilmemiş olabilir); ötesi yazım hatası */
+  var pay99 = sahaSinir().me;
+  if(kw99 && to > Number(kw99.current_depth || 0) + pay99 + 0.005){
+    msg($("#bit-msg2"), "Çıkış metresi kuyunun çok ilerisinde: " + esc(kw99.code) + " " + tl(kw99.current_depth) + " m'de, en çok " + tl(Number(kw99.current_depth || 0) + pay99) + " m yazılabilir.", "err"); return; }
+  var bd99 = $("#b-date").value || todayStr();
+  if(bd99 > todayStr()){ msg($("#bit-msg2"), "Gelecek tarihli matkap kaydı girilmez.", "err"); return; }
+  if(rec && rec.installed_at && bd99 < String(rec.installed_at).slice(0, 10)){ msg($("#bit-msg2"), "Çıkış tarihi takıldığı günden önce olamaz.", "err"); return; }
   OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== bit; });
   cacheBits(OPENBITS);
   enqueue({ id:uuid(), kind:"bit_remove", created:Date.now(),
     title:"Matkap çıkarıldı", sub: (rec ? rec.brand + " · " : "") + tl(to) + " m",
-    payload:{ bit_id:bit, to_m:to, status:$("#b-status").value, date:todayStr(),
+    payload:{ bit_id:bit, to_m:to, status:$("#b-status").value, date:bd99,
               formasyon:formasyonDegeri() } })
-  .then(function(){ $("#b-to").value = "";
+  .then(function(){ $("#b-to").value = ""; $("#b-date").value = ""; setTimeout(sonCikanYukle, 2500);
     $("#b-formasyon").value = ""; $("#b-formasyon-diger").value = "";
     $("#b-formasyon-diger-wrap").hidden = true;
     msg($("#bit-msg2"), "Kaydedildi." + (rec ? " Yaptığı metre: " + tl(to - Number(rec.from_m)) : ""), "ok"); });
 });
 
+var STOK_KALAN = {};   /* malzeme → sahadaki bakiye (stok listesi yüklendiyse) */
 $("#btn-stock").addEventListener("click", function(){
   var mat = $("#st-material").value, qty = Number($("#st-qty").value);
   if(!mat || !qty){ msg($("#stock-msg"), "Malzeme ve miktar zorunlu.", "err"); return; }
+  if(qty < 0){ msg($("#stock-msg"), "Miktar eksi olamaz.", "err"); return; }
+  var sm99 = (malzemeler() || []).filter(function(x){ return x.id === mat; })[0];
+  if(sm99 && birimTamMi(sm99.unit) && Math.abs(qty - Math.round(qty)) > 1e-9){ msg($("#stock-msg"), esc(sm99.name) + " " + esc(sm99.unit) + " ile sayılır; tam sayı yazın.", "err"); return; }
+  if($("#st-dir").value !== "giris" && STOK_KALAN[mat] != null && qty > STOK_KALAN[mat] + 0.005){
+    msg($("#stock-msg"), "Sahada o kadar " + esc(sm99 ? sm99.name : "malzeme") + " yok: bakiye " + tl(Math.max(STOK_KALAN[mat], 0)) + ", yazılan " + tl(qty) + ".", "err"); return; }
+  if(STOK_KALAN[mat] != null) STOK_KALAN[mat] += ($("#st-dir").value === "giris" ? qty : -qty);
   enqueue({ id:uuid(), kind:"stock", created:Date.now(),
     title:"Stok · " + ($("#st-material").selectedOptions[0]||{textContent:""}).textContent,
     sub: $("#st-dir").value + " · " + tl(qty),
@@ -9034,6 +9149,7 @@ var ATT_STATUS = [["calisti","Çalıştı"],["izin","İzin"],["rapor","Rapor"],[
    yalnız İSTİSNALARI tutuyor: yazılmayan herkes çalıştı sayılır.
    ============================================================ */
 var ATT_IST   = {};    /* personel_id -> {status, advance_amount, single_shift} */
+var ATT_VARDIYADA = {}, ATT_SORULDU = "";   /* 99: o gün vardiya ekibinde olanlar */
 var ATT_YUKLU = null;  /* ekrandaki listenin ait olduğu proje|gün */
 
 function attAnahtar(){ return $("#p-project").value + "|" + $("#p-date").value; }
@@ -9411,6 +9527,8 @@ function attLoad(sessiz){
     .then(function(res){
       var r = res[0], pg = res[1], be = res[2];
       PUANTAJ_GUN = (pg && !pg.error) ? pg.data : null;
+      ATT_VARDIYADA = {}; ATT_SORULDU = "";
+      ((PUANTAJ_GUN && PUANTAJ_GUN.vardiyalar) || []).forEach(function(v){ (v.kisiler || []).forEach(function(x){ ATT_VARDIYADA[x.id] = 1; }); });
       BEKLENEN_EKIP = (be && !be.error) ? (be.data || []) : null;
       if(r.error){ ATT_YUKLU = null; msg($("#att-msg"), r.error.message, "err"); return; }
       ATT_IST = {};
@@ -9444,6 +9562,20 @@ $("#btn-att-save").addEventListener("click", function(){
   var kisiler = ekip();
   if(!kisiler.length){
     msg($("#att-msg2"), "Bu sahada ekip yok. Önce Saha ekibi bölümünden kişi ekleyin.", "err"); return; }
+  /* 99 · 286 B5/C3/C6: eksi avans yok; gelecek güne yalnız izin; vardiyada çalışana izin / rapor yazılıyorsa sorulur */
+  var ad99 = function(id){ return (kisiler.filter(function(p){ return p.id === id; })[0] || {}).full_name || "kişi"; }, sorun99 = "", soru99 = [];
+  Object.keys(ATT_IST).forEach(function(id){
+    var x = ATT_IST[id] || {}, av = x.advance_amount;
+    if(av != null && av !== "" && Number(av) < 0) sorun99 = ad99(id) + ": avans eksi olamaz.";
+    if($("#p-date").value > todayStr() && (x.status === "calisti" || Number(av) > 0)) sorun99 = ad99(id) + ": gelecek güne “çalıştı” ya da avans yazılmaz; yalnız izin ve rapor yazılır.";
+    if(x.status !== "calisti" && ATT_VARDIYADA[id]) soru99.push(ad99(id));
+  });
+  if(sorun99){ msg($("#att-msg2"), esc(sorun99), "err"); msg($("#att-msg"), esc(sorun99), "err"); return; }
+  var anah99 = attAnahtar() + "|" + soru99.join(",");
+  if(soru99.length && ATT_SORULDU !== anah99){
+    ATT_SORULDU = anah99;
+    var y99 = soru99.join(", ") + " o gün vardiyada çalışmış görünüyor; izin / rapor yazıyorsunuz. Doğruysa Kaydet'e bir daha basın; değilse önce vardiyadan çıkarın.";
+    msg($("#att-msg2"), esc(y99), "warn"); msg($("#att-msg"), esc(y99), "warn"); return; }
   /* Çevrimdışıyken engellemez: sahada internet yokken puantaj girilebilmeli. */
   if(navigator.onLine && ATT_YUKLU !== attAnahtar()){
     msg($("#att-msg2"), "Gün henüz getirilmedi. Tarihi bir değiştirip geri alın — " +
@@ -9520,7 +9652,12 @@ function ekipCiz(){
                                    "'den beri</span>" : "") + "</span>";
       var cik = document.createElement("button");
       cik.type = "button"; cik.className = "btn ghost sm"; cik.textContent = "Çıkar";
-      cik.addEventListener("click", function(){ ekipCikar(p); });
+      cik.addEventListener("click", function(){
+        /* 99 · 286 B6: tek dokunuşla çıkarmasın */
+        if(cik.dataset.onay !== "1"){ cik.dataset.onay = "1"; cik.textContent = "Emin misiniz?";
+          msg($("#ekip-msg"), esc(p.full_name) + " " + esc(trd2($("#p-date").value || todayStr())) + " itibarıyla bu şantiyeden çıkarılacak. Onaylamak için bir daha basın. Yanlışsa “+ Kişi ekle” ile geri eklenir.", "warn");
+          setTimeout(function(){ if(cik.isConnected){ cik.dataset.onay = ""; cik.textContent = "Çıkar"; } }, 6000); return; }
+        ekipCikar(p); });
       d.appendChild(cik); box.appendChild(d);
     });
   });
@@ -9892,7 +10029,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "98";
+var SURUM = "99";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -9900,7 +10037,7 @@ function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role ||
    sondor_yardimcisi) hicbir ekranda gorunmemeli. Yeni gorev eklenirse
    buraya da eklenecek; eslesmeyen kod alt tireleri bosluga cevrilip
    bas harfi buyutulerek gosteriliyor. */
-var GOREV_AD = {santiye_sefi:"Şantiye şefi", sondor:"Sondör",
+var GOREV_AD = {santiye_sefi:"Şantiye şefi", sondor:"Sondör", yardimci:"Yardımcı personel", formen:"Formen", asci:"Aşçı",
   sondor_yardimcisi:"Sondör yardımcısı", alt_eleman:"Alt eleman",
   sofor:"Şoför", ofis:"Merkez ofis", destek:"Destek", diger:"Diğer"};
 function gorevAdi(k){
@@ -10068,6 +10205,7 @@ function kuleVeri(){
 }
 function kuleHazirla(){
   document.body.classList.toggle("kule", kuleMi());
+  try{ matkapYetkiCiz(); }catch(e){}
   if(!kuleMi()){ $("#kule-kim").hidden = true; return; }
   KS = ksOku(); kuleKimCiz();
   if(!KS && $("#scr-kule").hidden) kuleGirisAc();
@@ -10650,6 +10788,15 @@ function tarihSorunu(){
   var d = $("#f-date").value; if(!d) return "";
   if(d > todayStr()) return "Gelecek tarihli vardiya girilmez.";
   if(kuleMi() && !DUZELT && d < dunStr()) return "Tablette yalnız bugünün ve dünün vardiyası girilir. Daha eski vardiyayı şantiye şefi girer.";
+  /* 99 · 286 C4: henüz başlamamış vardiya girilmez (Tayfun, 14 Aralık) */
+  if(d === todayStr() && !DUZELT){
+    var vd99 = slotBilgi($("#f-project").value, secilenSlot());
+    if(vd99 && vd99.starts){
+      var p99 = String(vd99.starts).split(":"), n99 = new Date();
+      if(Number(p99[0]) * 60 + Number(p99[1] || 0) > n99.getHours() * 60 + n99.getMinutes())
+        return "Bu vardiya henüz başlamadı (başlangıç " + String(vd99.starts).slice(0, 5) + "). Başlamamış vardiya girilmez.";
+    }
+  }
   return "";
 }
 function tarihSinir(){
@@ -10713,6 +10860,13 @@ function sahaEngel(){
   if(totalM() > s.me) e.push("Bir vardiyada " + tl(s.me) + " m'den fazla metraj kaydedilmez (yazılan " + tl(totalM()) + " m). Manevraları kontrol edin.");
   if(f !== "" && isFinite(Number(f)) && Number(f) < 0) e.push("Mazot eksi olamaz.");
   if(f !== "" && isFinite(Number(f)) && Number(f) > s.ze) e.push("Bir vardiyada " + tl(s.ze) + " lt'den fazla mazot kaydedilmez (yazılan " + f + " lt).");
+  /* 99 · 286 B5: adetle sayılan malzemede kesir kayıttan önce durdurulur */
+  (KULLANILAN || []).forEach(function(r){
+    if(!r.material_id || r.qty === "" || r.qty == null) return;
+    var n = Number(String(r.qty).replace(",", ".")), m = (malzemeler() || []).filter(function(x){ return x.id === r.material_id; })[0];
+    if(m && isFinite(n) && n < 0) e.push(m.name + " miktarı eksi olamaz.");
+    if(m && isFinite(n) && birimTamMi(m.unit) && Math.abs(n - Math.round(n)) > 1e-9) e.push(m.name + " " + m.unit + " ile sayılır; " + r.qty + " yazılmış, tam sayı yazın.");
+  });
   return e;
 }
 /* Kaydetmeden önce SORULANLAR ("emin misiniz") */
