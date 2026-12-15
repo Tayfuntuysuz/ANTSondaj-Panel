@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "99";
+var SURUM = "100.1";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -24,11 +24,31 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){
 /* ---------- biçim: sayı, para, tarih ----------
    Dil ve para birimi tek yerden gelir. Dil kullanıcının seçimi (cihazda),
    para birimi firmanın ayarı. Koda "tr-TR" ya da "₺" yazılmaz. */
-var BICIM = { dil:"tr-TR", para:"TRY" };
+var BICIM = { dil:"tr-TR", para:"TRY", saat:"Europe/Istanbul" };
 function bicimKur(){
   var d = oku("sp_dil"); if(d) BICIM.dil = d;
   if(erisim && erisim.para_birimi) BICIM.para = erisim.para_birimi;
+  if(erisim && erisim.saat_dilimi) BICIM.saat = erisim.saat_dilimi;
 }
+/* Sürüm 100 · saatler firmanın saat diliminde (Ayarlar › Şirket bilgileri). İki tür zaman var:
+     zamanYaz · GERÇEK AN (kayıt, onay, mesaj zamanı) → firmanın yerel saatine çevrilir.
+     zamanSaf · SAHA SAATİ (arıza başlangıcı / bitişi) → sahada yazıldığı gibi, çevrilmez.
+   Seçenek: {yilsiz:1} yılı yazmaz · {bos:"…"} değer yoksa yazılacak. */
+function zamanParca(t, dilim){
+  if(!t) return null;
+  var d = new Date(t); if(isNaN(d)) return null;
+  var p = {}, sec = {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", hourCycle:"h23"};
+  try{ sec.timeZone = dilim; new Intl.DateTimeFormat("en-GB", sec).formatToParts(d).forEach(function(x){ p[x.type] = x.value; }); }
+  catch(e){ sec.timeZone = "Europe/Istanbul"; new Intl.DateTimeFormat("en-GB", sec).formatToParts(d).forEach(function(x){ p[x.type] = x.value; }); }
+  if(p.hour === "24") p.hour = "00";
+  return p;
+}
+function zamanBirlestir(p, o){
+  if(!p) return (o && o.bos != null) ? o.bos : "—";
+  return p.day + "." + p.month + (o && o.yilsiz ? "" : "." + p.year) + " " + p.hour + ":" + p.minute;
+}
+function zamanYaz(t, o){ return zamanBirlestir(zamanParca(t, BICIM.saat || "Europe/Istanbul"), o); }
+function zamanSaf(t, o){ return zamanBirlestir(zamanParca(t, "UTC"), o); }
 function tl(n,d){ d=(d===undefined?2:d);
   return Number(n||0).toLocaleString(BICIM.dil,{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function money(n){
@@ -1470,6 +1490,7 @@ var API = {
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
   $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, bashrf:bashrf,
+  zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, aktiviteSeridi:aktiviteSeridi,
   AKT_AD:AKT_AD, AKT_RENK:AKT_RENK, CAP_RENK:CAP_RENK, antet:antet, onayDili:onayDili

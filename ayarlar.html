@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=99">
+<link rel="stylesheet" href="app.css?v=100.1">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -179,6 +179,7 @@
           <div class="sk-grup" id="sk-grup"></div>
           <div id="sk-msg"></div>
           <div class="sk-kat" id="sk-kat"></div>
+          <div class="sk-kat" id="sk-saat"></div>
           <div class="sk-not">Belgelerde böyle görünür</div>
           <div class="antet" id="sk-antet"></div>
         </div>
@@ -219,6 +220,11 @@
             <div class="field"><label for="sb-katsayi">İşveren katsayısı</label><input id="sb-katsayi" inputmode="decimal" placeholder="1,000"></div>
             <div class="field genis hint" style="align-self:end;padding-bottom:8px">Net ücret × katsayı = şirkete maliyet (SGK işveren payı, vergiler). Oranı muhasebe verir; boşsa 1.
               Kişide ayrı katsayı girilmediyse bütün ücretlere uygulanır.</div>
+          </div>
+          <div class="fsatir">
+            <div class="field"><label for="sb-saat">Saat dilimi</label><select id="sb-saat"></select></div>
+            <div class="field genis hint" style="align-self:end;padding-bottom:8px">Şirketin çalıştığı ülkenin saati. “Bugün”, vardiyanın başlama saati ve ekrandaki bütün saatler buna göre hesaplanır.
+              Sahada yazılan saatler (vardiya, arıza) yazıldığı gibi kalır.</div>
           </div>
           <div class="dug"><button class="btn" id="btn-sb-kaydet" type="button">Değişiklikleri kaydet</button>
             <button class="btn gh" id="btn-sb-vazgec" type="button">Vazgeç</button></div>
@@ -381,8 +387,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=99"></script>
-<script src="hakedis-sablon.js?v=99"></script>
+<script src="app-shell.js?v=100.1"></script>
+<script src="hakedis-sablon.js?v=100.1"></script>
 <script>
 (function(){
 "use strict";
@@ -413,6 +419,9 @@ function ciz(){
   $("#sk-kat").innerHTML = '<span class="k">İşveren katsayısı</span><b>' + kat.toLocaleString("tr-TR", {minimumFractionDigits:3, maximumFractionDigits:3}) + '</b>' +
     '<span class="hint">' + (SIRKET.katsayi_girildi ? 'Net ücret × ' + kat.toLocaleString("tr-TR", {maximumFractionDigits:3}) + ' = şirkete maliyet. İşçilik maliyeti, Kârlılık ve Maaş tablosu bununla hesaplanır.'
       : '<span class="pill warn">girilmemiş</span> Maliyet ekranlarında işçilik net ücretle görünüyor (gerçeğin altında). Oranı muhasebeden öğrenip Düzenle ile girin.') + '</span>';
+  $("#sk-saat").innerHTML = '<span class="k">Saat dilimi</span><b>' + esc(SIRKET.saat_dilimi || "Europe/Istanbul") + '</b>' +
+    '<span class="hint">Şu an ' + esc(SIRKET.yerel_saat || "—") + '. “Bugün”, vardiya başlangıcı ve ekrandaki saatler buna göre. ' +
+    (SIRKET.saat_dilimi_secildi ? '' : '<span class="pill warn">seçilmemiş</span> Türkiye saati kullanılıyor; başka ülkede çalışıyorsanız Düzenle ile seçin.') + '</span>';
   var vergi = [k.vergi_dairesi, k.vergi_no].filter(Boolean).join(" V.D. · ");
   $("#sk-antet").innerHTML = '<div class="lg">' + lg + '</div><div><b>' + esc(SIRKET.unvan || "—") + '</b><span>' +
     esc(adres || "adres girilmemiş") + '</span></div><div class="sag">' + esc(vergi || "vergi bilgisi girilmemiş") +
@@ -423,7 +432,23 @@ function formDoldur(){
   $("#sb-unvan").value = SIRKET.unvan || "";
   ALAN.forEach(function(a){ $("#sb-" + a).value = k[a] || ""; });
   $("#sb-katsayi").value = SIRKET.katsayi_girildi ? String(SIRKET.katsayi).replace(".", ",") : "";
+  saatDoldur(SIRKET.saat_dilimi || "Europe/Istanbul");
   LOGO_YENI = undefined; logoKutu(SIRKET.logo);
+}
+/* Sürüm 100: saat dilimi listesi tarayıcıdan (bütün ülkeler); en çok kullanılanlar üstte */
+var SAAT_ONDE = ["Europe/Istanbul", "Asia/Riyadh", "Asia/Dubai", "Africa/Casablanca", "Asia/Baku", "Asia/Tashkent", "Asia/Almaty", "Europe/London", "Europe/Berlin"];
+function saatFarki(dilim){
+  try{ var p = new Intl.DateTimeFormat("en-GB", {timeZone:dilim, timeZoneName:"shortOffset"}).formatToParts(new Date());
+    var x = p.filter(function(a){ return a.type === "timeZoneName"; })[0]; return x ? x.value.replace("GMT", "UTC") : ""; }catch(e){ return ""; }
+}
+function saatDoldur(secili){
+  var s = $("#sb-saat"), hepsi = [];
+  try{ hepsi = Intl.supportedValuesOf("timeZone"); }catch(e){}
+  var onde = SAAT_ONDE.slice(); if(secili && onde.indexOf(secili) < 0) onde.unshift(secili);
+  var sec = function(d){ return '<option value="' + esc(d) + '"' + (d === secili ? ' selected' : '') + '>' + esc(d.replace(/_/g, " ")) + ' · ' + esc(saatFarki(d)) + '</option>'; };
+  s.innerHTML = '<optgroup label="Sık kullanılan">' + onde.map(sec).join("") + '</optgroup>' +
+    (hepsi.length ? '<optgroup label="Bütün saat dilimleri">' + hepsi.filter(function(d){ return onde.indexOf(d) < 0; }).map(sec).join("") + '</optgroup>' : '');
+  s.value = secili;
 }
 function logoKutu(src){ $("#sb-logo-kutu").innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span style="font-size:12px;font-weight:400;font-family:inherit">Logo yok</span>'; }
 
@@ -512,7 +537,7 @@ document.addEventListener("click", function(ev){
 
 /* ---------- Sürüm 91 · Saha: akış ayarları, kule tabletleri, PIN'ler ---------- */
 var SH = null, SHT = null;
-function tarihSaat(t){ if(!t) return "—"; var d = new Date(t); return d.toLocaleDateString("tr-TR") + " " + d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"}); }
+function tarihSaat(t){ return SP.zamanYaz(t); }
 function sahaYukle(){
   Promise.resolve(sb.rpc("saha_ayar")).then(function(r){
     if(r.error || !r.data) return;
@@ -717,12 +742,14 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
       var kat = $("#sb-katsayi").value.trim().replace(",", ".");
       if(kat !== "" && !(Number(kat) >= 1 && Number(kat) <= 5)){ msg($("#sb-msg"), "İşveren katsayısı 1 ile 5 arasında olmalı (ör. 1,45).", "err"); $("#sb-katsayi").focus(); return; }
       p.katsayi = kat;
+      if($("#sb-saat").value) p.saat_dilimi = $("#sb-saat").value;
       if(LOGO_YENI !== undefined) p.logo = LOGO_YENI;
       b.disabled = true; msg($("#sb-msg"), "Kaydediliyor…");
       sb.rpc("tanim_sirket_kaydet", {p:p}).then(function(r){
         b.disabled = false;
         if(r.error){ msg($("#sb-msg"), esc(r.error.message), "err"); return; }
         SIRKET = r.data || {}; LOGO_YENI = undefined; ciz();
+        if(SIRKET.saat_dilimi) SP.bicim.saat = SIRKET.saat_dilimi;
         $("#sirket").classList.remove("duzende"); msg($("#sb-msg"), "");
         msg($("#sk-msg"), "Kaydedildi.", "ok");
       }, function(x){ b.disabled = false; msg($("#sb-msg"), esc(String(x && x.message || x)), "err"); });

@@ -999,6 +999,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
   <main id="scr-login" hidden>
     <div class="center">
       <h2 style="font-size:24px">Giriş</h2>
+      <p class="hint" id="ayri-not" hidden>Bu sekme <b>ayrı oturum</b>: burada girdiğiniz hesap yalnız bu sekmede geçerli; öbür sekmeler etkilenmez.</p>
       <div class="field"><label for="in-mail">E-posta</label><input id="in-mail" type="email" autocomplete="username"></div>
       <div class="field"><label for="in-pass">Parola</label><input id="in-pass" type="password" autocomplete="current-password"></div>
       <button class="btn" id="btn-login">Giriş yap</button>
@@ -2505,11 +2506,42 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=99"></script>
-<script src="kart-duzenle.js?v=99"></script>
+<script src="kart.js?v=100.1"></script>
+<script src="kart-duzenle.js?v=100.1"></script>
 <script>
 (function(){
 "use strict";
+/* ============================================================
+   Sürüm 100.1 · AYRI OTURUMLU SEKME (saha ekranı)
+   Ofis sayfaları sürüm 89'dan beri "?ayri=1" ile açılan sekmede oturumu
+   yalnız o sekmede tutuyor; saha ekranı bunu bilmiyor, ortak oturuma
+   bakıyordu. Ayrı sekmede: oturum sekmede (aynı anahtar), ön bellek /
+   taslak / PIN izi sekmede (DEPO), bekleyen kayıt kuyruğu hesaba özel
+   veritabanında. Ortak sekmede hiçbir şey değişmez.
+   ============================================================ */
+var AYRI = (function(){
+  try{
+    var qa = new URLSearchParams(location.search);
+    if(qa.get("ayri") === "1"){
+      /* yeni ayrı sekme: kendi kutusu boş başlar → giriş ekranı */
+      Object.keys(window.sessionStorage).forEach(function(k){
+        if(k.indexOf("sp_") === 0 || k === "sb-collarlog-ayri-oturum") window.sessionStorage.removeItem(k); });
+      window.sessionStorage.setItem("sp_ayri", "1");
+      qa.delete("ayri");
+      history.replaceState(null, "", location.pathname + (qa.toString() ? "?" + qa.toString() : ""));
+    }
+    return window.sessionStorage.getItem("sp_ayri") === "1";
+  }catch(e){ return false; }
+})();
+var DEPO = AYRI ? window.sessionStorage : window.localStorage;
+function ayriKimlik(){
+  try{
+    var o = JSON.parse(window.sessionStorage.getItem("sb-collarlog-ayri-oturum") || "null");
+    var id = o && ((o.user && o.user.id) || (o.currentSession && o.currentSession.user && o.currentSession.user.id));
+    if(id) return String(id);
+  }catch(e){}
+  return String((MASTER && MASTER.profile && MASTER.profile.user_id) || "");
+}
 if(location.protocol === "file:"){
   document.body.insertAdjacentHTML("beforeend",
     '<div class="wrap"><div class="card"><div class="msg err">' +
@@ -2552,14 +2584,17 @@ var uuid = function(){ return (crypto.randomUUID ? crypto.randomUUID()
 function msg(el, text, kind){ if(!el) return; el.innerHTML = text ? '<div class="msg ' + (kind||"") + '">' + text + '</div>' : ""; }
 
 /* ---------------- IndexedDB ---------------- */
-var DB;
+var DB, DB_AD;
+/* 100.1: ayrı sekmenin kuyruğu hesaba özel; ortak sekmenin kuyruğuna karışmaz */
+function dbAdi(){ return AYRI ? "sondaj-panel-ayri-" + (ayriKimlik() || "giris") : "sondaj-panel"; }
 function db(){
   return new Promise(function(res, rej){
-    if(DB) return res(DB);
-    var r = indexedDB.open("sondaj-panel", 1);
+    var ad = dbAdi();
+    if(DB && DB_AD === ad) return res(DB);
+    var r = indexedDB.open(ad, 1);
     r.onupgradeneeded = function(){ var d = r.result;
       if(!d.objectStoreNames.contains("outbox")) d.createObjectStore("outbox", {keyPath:"id"}); };
-    r.onsuccess = function(){ DB = r.result; res(DB); };
+    r.onsuccess = function(){ DB = r.result; DB_AD = ad; res(DB); };
     r.onerror = function(){ rej(r.error); };
   });
 }
@@ -2773,7 +2808,11 @@ function kapiKontrol(){
   show("scr-kapi");
   return false;
 }
-function makeClient(){ sb = window.supabase.createClient(cfg.url, cfg.key, {auth:{persistSession:true, autoRefreshToken:true}}); }
+function makeClient(){
+  var ao = {persistSession:true, autoRefreshToken:true};
+  if(AYRI){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
+  sb = window.supabase.createClient(cfg.url, cfg.key, {auth:ao});
+}
 
 $("#btn-save-cfg").addEventListener("click", function(){
   var u = $("#in-url").value.trim().replace(/\/+$/,""), k = $("#in-key").value.trim();
@@ -2848,7 +2887,7 @@ $("#kur-bagla").addEventListener("click", function(){
   }).then(function(r){
     if(r.error) throw new Error("Tablet hesabıyla giriş yapılamadı: " + r.error.message);
     /* önceki hesabın bu cihazdaki izleri temizlenir */
-    ["sp_master","sp_kule","sp_kule_sondor","sp_kule_pin"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    ["sp_master","sp_kule","sp_kule_sondor","sp_kule_pin"].forEach(function(k){ try{ DEPO.removeItem(k); }catch(e){} });
     MASTER = null; KULE = null; KS = null; KUR = null; bilgi = null;
     msg($("#kur-msg"), ""); b.disabled = false; kurSifirla(); start();
   }).catch(function(e){
@@ -2861,14 +2900,14 @@ $("#kur-bagla").addEventListener("click", function(){
 $("#kapi-cikis").addEventListener("click", function(){
   /* Yanlis hesapla girildiyse onbellekteki ana veri de temizlenmeli,
      yoksa sonraki girisde eski rolle karar verilir. */
-  try{ localStorage.removeItem("sp_master"); }catch(e){}
+  try{ DEPO.removeItem("sp_master"); }catch(e){}
   sb.auth.signOut().then(function(){ location.reload(); });
 });
 
 /* ---------------- ana veri ---------------- */
 function loadMaster(force){
   var cached = null;
-  try { cached = JSON.parse(localStorage.getItem("sp_master") || "null"); } catch(e){}
+  try { cached = JSON.parse(DEPO.getItem("sp_master") || "null"); } catch(e){}
   if(cached && !force){ MASTER = cached; fillSelects(); }
   if(!navigator.onLine) return Promise.resolve();
   /* Sürüm 75 · 132: stok takibi kapalı firmada şefe stok bantları çıkmaz
@@ -2879,7 +2918,7 @@ function loadMaster(force){
   return sb.rpc("bootstrap_data").then(function(r){
     if(r.error){ console.warn(r.error); return; }
     MASTER = r.data;
-    try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+    try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
     fillSelects();
     mesajBak(); uyariBak();
   });
@@ -3151,8 +3190,8 @@ function basligiCiz(){
    neden durduğu yazılıyor — 86. dosyanın dersi tersten: silmeden
    önce kullanıcıları saymak gerektiği gibi, bırakırken de neden
    bırakıldığını yazmak gerekiyor. */
-function sonSaha(){ try{ return localStorage.getItem("sp_saha") || ""; }catch(e){ return ""; } }
-function sonSahaYaz(id){ try{ if(id) localStorage.setItem("sp_saha", id); }catch(e){} }
+function sonSaha(){ try{ return DEPO.getItem("sp_saha") || ""; }catch(e){ return ""; } }
+function sonSahaYaz(id){ try{ if(id) DEPO.setItem("sp_saha", id); }catch(e){} }
 
 /* ============================================================
    LİSTELER SEÇİLEN PROJEYE GÖRE KURULUR
@@ -3188,7 +3227,7 @@ function projeMakineleri(pid){
   var benim = kuleMi() ? ((MASTER.profile || {}).machine_id || null) : null;
   /* kule ataması (machine_assignments) yoksa tabletin kendi kulesi yine listede olsun */
   if(benim && !ma.some(function(m){ return m.id === benim; })){
-    var kk = KULE || (function(){ try{ return JSON.parse(localStorage.getItem("sp_kule") || "null"); }catch(e){ return null; } })();
+    var kk = KULE || (function(){ try{ return JSON.parse(DEPO.getItem("sp_kule") || "null"); }catch(e){ return null; } })();
     if(kk && kk.kule) return [{id:benim, code:kk.kule, project_id:pid}];
   }
   return ma.filter(function(m){
@@ -4110,7 +4149,7 @@ $("#btn-new-well").addEventListener("click", function(){
     var localId = "local:" + uuid();
     (MASTER.wells = MASTER.wells || []).push({id:localId, project_id:pid, code:c.toUpperCase(),
       current_depth:0, status:"drilling", dip:dip, dip_yon:yon, azimuth:az, planned_depth:planned});
-    try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+    try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
     wrap.remove();
     fillWells();
     $("#f-well").value = localId;
@@ -4502,12 +4541,12 @@ function beklemeSebepAdi(k){
   return ({su:"Su temini", musteri:"İşveren kaynaklı", malzeme:"İşverenin malzemesi",
            hava:"Hava koşulları", yol:"Yol / erişim", diger:"Diğer"})[k] || k;
 }
-function bekSebepleri(){ try{ return JSON.parse(localStorage.getItem("sp_bek_sebep") || "[]"); }catch(e){ return []; } }
+function bekSebepleri(){ try{ return JSON.parse(DEPO.getItem("sp_bek_sebep") || "[]"); }catch(e){ return []; } }
 /* Şefin formundaki sebep düğmeleri listeden çizilir; liste gelmezse eski altı düğme kalır. */
 function bekSebepYukle(){
   if(!sb || !navigator.onLine) { bekSebepCiz(); return; }
   Promise.resolve(sb.rpc("bekleme_sebep_listesi", {p_etkin:true})).then(function(r){
-    if(r && !r.error && Array.isArray(r.data) && r.data.length){ try{ localStorage.setItem("sp_bek_sebep", JSON.stringify(r.data)); }catch(e){} }
+    if(r && !r.error && Array.isArray(r.data) && r.data.length){ try{ DEPO.setItem("sp_bek_sebep", JSON.stringify(r.data)); }catch(e){} }
     bekSebepCiz();
   }, function(){ bekSebepCiz(); });
 }
@@ -4828,7 +4867,7 @@ function capGeriAl(){
     .then(function(r){
       if(r && r.error) throw new Error(r.error.message);
       w.drop_depth = null; w.drop_diameter = null; w.drop_at = null; w.drop_by = null;
-      try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+      try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
       capGeriGoster(false);
       msg($("#cap-msg"), "Çap düşümü geri alındı. Yeniden girebilirsiniz.", "ok");
     })
@@ -4864,7 +4903,7 @@ $("#btn-cap-onay").addEventListener("click", function(){
     return;
   }
   w.drop_depth = m; w.drop_diameter = yeni;
-  try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+  try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
   enqueue({ id:uuid(), kind:"cap_dus", created:Date.now(),
     title:"Çap düştü · " + w.code, sub: tl(m) + " m · " + simdi + " → " + yeni,
     payload:{ well_id:w.id, depth:m, from_dia:simdi } }).then(function(){
@@ -6045,9 +6084,9 @@ function nakliyeBantlari(nak){
   if(kn) kn.hidden = !nak;
   refreshState();
 }
-function esitlendi(){ try{ localStorage.setItem("sp_sync", String(Date.now())); }catch(e){} }
+function esitlendi(){ try{ DEPO.setItem("sp_sync", String(Date.now())); }catch(e){} }
 function sonEsitleme(){
-  var t = 0; try{ t = Number(localStorage.getItem("sp_sync") || 0); }catch(e){}
+  var t = 0; try{ t = Number(DEPO.getItem("sp_sync") || 0); }catch(e){}
   if(!t) return "henüz gönderilmedi";
   var d = new Date(t), bugun = new Date();
   var saat = ("0"+d.getHours()).slice(-2) + ":" + ("0"+d.getMinutes()).slice(-2);
@@ -7434,7 +7473,7 @@ $("#btn-save-shift").addEventListener("click", function(){
     }, Promise.resolve());
   }).then(function(){
     var w = currentWell();
-    if(w){ w.current_depth = araya98 ? Math.max(Number(w.current_depth || 0), savedDepth) : savedDepth; try{ localStorage.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
+    if(w){ w.current_depth = araya98 ? Math.max(Number(w.current_depth || 0), savedDepth) : savedDepth; try{ DEPO.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
     YER = null; YER_ANAHTAR = "";
     showDone(wellCode, metraj, fuel, item.payload.work_date, item.payload.shift_slot);
     if(sayiUyari.length)
@@ -8188,13 +8227,13 @@ function bildirimleriKapat(liste){
 }
 
 /* yerel kuyu kimliklerini gerçek kimliklerle eşleştirme */
-function wellMap(){ try { return JSON.parse(localStorage.getItem("sp_wellmap") || "{}"); } catch(e){ return {}; } }
+function wellMap(){ try { return JSON.parse(DEPO.getItem("sp_wellmap") || "{}"); } catch(e){ return {}; } }
 function wellMapSet(localId, realId){
   var m = wellMap(); m[localId] = realId;
-  try { localStorage.setItem("sp_wellmap", JSON.stringify(m)); } catch(e){}
+  try { DEPO.setItem("sp_wellmap", JSON.stringify(m)); } catch(e){}
   if(MASTER && MASTER.wells){
     MASTER.wells.forEach(function(w){ if(w.id === localId) w.id = realId; });
-    try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+    try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
   }
   var sel = $("#f-well");
   if(sel && sel.value === localId){ fillWells(); sel.value = realId; }
@@ -8442,9 +8481,9 @@ function sendItem(it, tenant){
       p_second_hand: !!it.payload.second_hand,
       p_prev_meters: Number(it.payload.prev_meters || 0)})
       .then(function(r){ if(r.error) throw r.error;
-        var m = {}; try { m = JSON.parse(localStorage.getItem("sp_bitmap") || "{}"); } catch(e){}
+        var m = {}; try { m = JSON.parse(DEPO.getItem("sp_bitmap") || "{}"); } catch(e){}
         m[it.payload.local_id] = r.data;
-        try { localStorage.setItem("sp_bitmap", JSON.stringify(m)); } catch(e){}
+        try { DEPO.setItem("sp_bitmap", JSON.stringify(m)); } catch(e){}
         /* gönderildi: geçici satırı listeden düşür, yoksa çift görünür */
         OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== it.payload.local_id; });
         cacheBits(OPENBITS);
@@ -8453,7 +8492,7 @@ function sendItem(it, tenant){
   if(it.kind === "bit_remove"){
     var bid = it.payload.bit_id;
     if(String(bid).indexOf("localbit:") === 0){
-      var mm = {}; try { mm = JSON.parse(localStorage.getItem("sp_bitmap") || "{}"); } catch(e){}
+      var mm = {}; try { mm = JSON.parse(DEPO.getItem("sp_bitmap") || "{}"); } catch(e){}
       bid = mm[bid];
       if(!bid) throw new Error("Matkap henüz merkeze gitmedi, sonraki denemede gönderilecek.");
     }
@@ -8740,8 +8779,8 @@ $("#btn-summary").addEventListener("click", function(){
 
 /* ---------------- matkap & stok ---------------- */
 var OPENBITS = [];
-function cacheBits(list){ OPENBITS = list || []; try{ localStorage.setItem("sp_openbits", JSON.stringify(OPENBITS)); }catch(e){} renderBits(); }
-try { OPENBITS = JSON.parse(localStorage.getItem("sp_openbits") || "[]"); } catch(e){ OPENBITS = []; }
+function cacheBits(list){ OPENBITS = list || []; try{ DEPO.setItem("sp_openbits", JSON.stringify(OPENBITS)); }catch(e){} renderBits(); }
+try { OPENBITS = JSON.parse(DEPO.getItem("sp_openbits") || "[]"); } catch(e){ OPENBITS = []; }
 
 /* Matkabın şu ana kadar yaptığı metre:
    bu kuyudaki ilerleme + daha önce başka kuyularda yaptığı. */
@@ -8835,7 +8874,7 @@ function loadBits(){
     /* Merkeze gitmiş geçici satırlar burada ayıklanır. sp_bitmap'te karşılığı
        varsa matkap sunucuya ulaşmış demektir; yerel kopyası atılır, yoksa
        liste her yenilemede aynı matkabı iki kere gösterir. */
-    var m = {}; try { m = JSON.parse(localStorage.getItem("sp_bitmap") || "{}"); } catch(e){}
+    var m = {}; try { m = JSON.parse(DEPO.getItem("sp_bitmap") || "{}"); } catch(e){}
     var pending = OPENBITS.filter(function(b){ return b.pending && !m[b.bit_id]; });
     cacheBits((r.data||[]).concat(pending));
   });
@@ -9028,7 +9067,7 @@ $("#btn-marka-ekle").addEventListener("click", function(){
     if(r.error){ msg($("#b-yeni-msg"), hataTr(r.error.message), "err"); return; }
     if(!MASTER.bit_brands) MASTER.bit_brands = [];
     if(MASTER.bit_brands.indexOf(ad) < 0) MASTER.bit_brands.push(ad);
-    try { localStorage.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
+    try { DEPO.setItem("sp_master", JSON.stringify(MASTER)); } catch(e){}
     markaListesiCiz();
     $("#b-brand").value = ad;      /* eklenen marka hemen seçili */
     markaDigerCiz();
@@ -10029,7 +10068,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "99";
+var SURUM = "100.1";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10177,12 +10216,12 @@ $("#who").addEventListener("click", ayarlarAc);
 var KULE = null, KS = null, SK = null, KV = null, KC = null;
 function kuleMi(){ return rolu() === "rig_device"; }
 function ksOku(){
-  try{ var v = JSON.parse(localStorage.getItem("sp_kule_sondor") || "null");
+  try{ var v = JSON.parse(DEPO.getItem("sp_kule_sondor") || "null");
        if(v && v.id && Date.now() - Number(v.at || 0) < 14 * 3600e3) return v; }catch(e){}
   return null;
 }
 function ksYaz(v){
-  try{ if(v) localStorage.setItem("sp_kule_sondor", JSON.stringify(v)); else localStorage.removeItem("sp_kule_sondor"); }catch(e){}
+  try{ if(v) DEPO.setItem("sp_kule_sondor", JSON.stringify(v)); else DEPO.removeItem("sp_kule_sondor"); }catch(e){}
   KS = v; kuleKimCiz();
 }
 function kuleUid(){ return ((MASTER && MASTER.profile) || {}).user_id || ""; }
@@ -10193,13 +10232,13 @@ function pinIzi(kisi, pin){
       return Array.prototype.map.call(new Uint8Array(b), function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); });
   }catch(e){ return Promise.resolve(null); }
 }
-function pinIzleri(){ try{ return JSON.parse(localStorage.getItem("sp_kule_pin") || "{}"); }catch(e){ return {}; } }
+function pinIzleri(){ try{ return JSON.parse(DEPO.getItem("sp_kule_pin") || "{}"); }catch(e){ return {}; } }
 function kuleVeri(){
-  var c = null; try{ c = JSON.parse(localStorage.getItem("sp_kule") || "null"); }catch(e){}
+  var c = null; try{ c = JSON.parse(DEPO.getItem("sp_kule") || "null"); }catch(e){}
   if(c) KULE = c;
   if(!navigator.onLine || !sb) return Promise.resolve(KULE);
   return Promise.resolve(sb.rpc("kule_sondorleri")).then(function(r){
-    if(r && !r.error && r.data){ KULE = r.data; try{ localStorage.setItem("sp_kule", JSON.stringify(KULE)); }catch(e){} }
+    if(r && !r.error && r.data){ KULE = r.data; try{ DEPO.setItem("sp_kule", JSON.stringify(KULE)); }catch(e){} }
     return KULE;
   }, function(){ return KULE; });
 }
@@ -10305,7 +10344,7 @@ function kgDene(){
       KG.pin = ""; kgNokta();
       msg($("#kg-msg"), "PIN yanlış." + (r.data && r.data.kalan != null ? (Number(r.data.kalan) > 0 ? " " + r.data.kalan + " deneme hakkı kaldı." : " Giriş 5 dakika kilitlendi.") : ""), "err"); return; }
     pinIzi(kisi, pin).then(function(iz){
-      if(iz){ var m = pinIzleri(); m[kisi] = iz; try{ localStorage.setItem("sp_kule_pin", JSON.stringify(m)); }catch(e){} }
+      if(iz){ var m = pinIzleri(); m[kisi] = iz; try{ DEPO.setItem("sp_kule_pin", JSON.stringify(m)); }catch(e){} }
       msg($("#kg-msg"), ""); girdi();
     });
   }, function(e){ if(agHatasi(e && e.message)){ izleGir(); return; }
@@ -10610,8 +10649,8 @@ var TASLAK_ALAN = ["#f-project","#f-date","#f-shift","#f-machine","#f-well","#f-
   "#f-sayac","#f-sayac-bas","#f-end","#f-driller1","#f-formen","#f-kimyasal","#f-kimyasal-qty","#f-yag","#f-kasa"];
 var TASLAK_ZAMAN = null, TASLAK_YUKLENIYOR = false;
 function taslakAnahtar(){ return "sp_taslak_" + (((MASTER && MASTER.profile) || {}).user_id || "") + (kuleMi() && KS ? "_" + KS.id : ""); }
-function taslakOku(){ try{ return JSON.parse(localStorage.getItem(taslakAnahtar()) || "null"); }catch(e){ return null; } }
-function taslakSil(){ try{ localStorage.removeItem(taslakAnahtar()); }catch(e){} taslakKartCiz(); }
+function taslakOku(){ try{ return JSON.parse(DEPO.getItem(taslakAnahtar()) || "null"); }catch(e){ return null; } }
+function taslakSil(){ try{ DEPO.removeItem(taslakAnahtar()); }catch(e){} taslakKartCiz(); }
 function taslakDolu(){ return runs.length || OPERASYONLAR.length || BEKLEMELER.length || KULLANILAN.length || ($("#f-fuel").value !== "") || $("#f-sayac").value !== ""; }
 function taslakYaz(){
   if(TASLAK_YUKLENIYOR || DUZELT || ydzMi() || !$("#done-wrap").hidden) return;
@@ -10619,7 +10658,7 @@ function taslakYaz(){
   var v = {zaman:Date.now(), alan:{}, runs:runs, ops:OPERASYONLAR, bek:BEKLEMELER, kul:KULLANILAN, kal:KALAN, olc:OLCUM,
     isci:ISCI, sek:SONDOR_EK, sof:SOFOR, iy:[ILERLEME_YOK, IY_SEBEP, IY_NOT], hc:[HIC_CALISMADI, CALISMADI_TIP], chk:checksPayload()};
   TASLAK_ALAN.forEach(function(s){ var el = $(s); if(el) v.alan[s] = el.value; });
-  try{ localStorage.setItem(taslakAnahtar(), JSON.stringify(v)); }catch(e){}
+  try{ DEPO.setItem(taslakAnahtar(), JSON.stringify(v)); }catch(e){}
 }
 function taslakZamanla(){ clearTimeout(TASLAK_ZAMAN); TASLAK_ZAMAN = setTimeout(taslakYaz, 600); }
 /* 98 · sayfa kapanırken son yazılan da saklanır */
@@ -10926,6 +10965,7 @@ $$("select[data-yakit-cins]").forEach(function(sel){
     return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join("");
 });
 
+if(AYRI){ var an = document.getElementById("ayri-not"); if(an) an.hidden = false; }
 if(!cfg.url || !cfg.key){ show("scr-setup"); }
 else {
   makeClient();

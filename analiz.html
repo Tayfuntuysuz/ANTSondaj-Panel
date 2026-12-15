@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=99">
+<link rel="stylesheet" href="app.css?v=100.1">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -253,8 +253,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=99"></script>
-<script src="kart.js?v=99"></script>
+<script src="app-shell.js?v=100.1"></script>
+<script src="kart.js?v=100.1"></script>
 <script>
 (function(){
 "use strict";
@@ -558,10 +558,10 @@ var BILGI = {
   "Hedefe göre günlük metre": ["Son 21 gün: hedefi girilmiş kuyularda delinen metre ve o gün gereken metre.", "Gereken = o gün geçerli hedeflere göre bütün hedefli kuyuların \"günde en az\" toplamı. Yeşil gün gerekeni karşıladı, kırmızı eksik kaldı.", "\"Günde en az\" her kuyunun her gün delineceğini varsayar; şantiyede kule sayısından çok hedefli kuyu varsa gereken, kulelerin toplam hızının üstüne çıkar — hedefler kule kapasitesine göre gerçekçi değil demektir."],
   "Hedefli kuyular": ["Hedef bitiş tarihi girilmiş açık kuyuların sayısı.", "Yetişiyor: son 7 günün hızı günde en az'a yetiyor. Geride: yetmiyor ya da hedef tarihi geçti.", "Ayrıntı Kuyular sekmesinde Hedef takvimi'nde."],
   "Kule hızı ve hedef": ["Her kulenin son 7 günlük hızı, delmekte olduğu kuyunun hedefi için gereken günde en az ile yan yana.", "Kule en son hangi kuyuda vardiya girdiyse o kuyunun hedefiyle karşılaştırılır. Yüzde: hızın ne kadar artması gerektiği ya da ne kadar fazlası olduğu.", "Sıra: en çok hızlanması gereken üstte. Arızadaki kule kırmızı notla."],
-  "Kuyu listesi": ["Seçilen dönemin kuyuları tek listede: delgide, tamamlanan, iptal ve kapatılmamış.", "Başlangıç = ilk vardiya; m/vardiya = derinlik ÷ vardiya sayısı; tahmini bitiş son 7 günün hızıyla.", "Üstteki kutulara basınca liste süzülür. Satıra basınca kuyunun kesiti açılır."],
+  "Kuyu listesi": ["Seçilen dönemin kuyuları tek listede: delgide, tamamlanan, iptal ve kapatılmamış.", "Başlangıç = ilk vardiya; m/vardiya = kayıtlı vardiyaların deldiği metre ÷ o vardiyaların sayısı (kuyunun açılış derinliği sayılmaz); tahmini bitiş son 7 günün hızıyla.", "Üstteki kutulara basınca liste süzülür. Satıra basınca kuyunun kesiti açılır."],
   "Kuyu durumları": ["Delgisi süren kuyuların derinliği, planı, durumu ve tahmini bitişi.", "Derinlik / planlanan; turuncu kısım son çalışılan günün metresi. Tahmini bitiş son 7 günün hızıyla (yetmezse kuyunun ortalamasıyla).", "Aktif: son 3 günde vardiya var · Aktif · N gündür vardiya yok: 3–30 gün · Bitmek üzere: planın %90'ı. Satıra basınca kesit açılır."],
   "Kapatılmamış kuyular": ["Açık görünen ama 30 günden uzun süredir vardiyası olmayan kuyular.", "Kuyunun son vardiya günü.", "Büyük ihtimalle bitti ama kapatılmadı. Bittiyse kuyunun durumunu “Bitti” yapın; Ay kapanışında da listelenir."],
-  "Tamamlanan kuyular": ["Dönemde biten kuyuların özeti.", "Başlangıç = ilk vardiya, Süre = başlangıçtan bitişe takvim günü, m/vardiya = derinlik ÷ vardiya sayısı.", "Plana göre: planlanandan fazla (+) ya da eksik (−) delinen metre. Satıra basınca kesit açılır."],
+  "Tamamlanan kuyular": ["Dönemde biten kuyuların özeti.", "Başlangıç = ilk vardiya, Süre = başlangıçtan bitişe takvim günü, m/vardiya = kayıtlı vardiyaların deldiği metre ÷ o vardiyaların sayısı (kuyunun açılış derinliği sayılmaz).", "Plana göre: planlanandan fazla (+) ya da eksik (−) delinen metre. Satıra basınca kesit açılır."],
   "Kuyu kesiti": ["Seçilen kuyunun çap geçişleri, derinliği ve matkap zinciri.", "Manevra kayıtları ve matkap girişleri.", "Zincirde kırmızı satır: matkabın giriş metresi bir öncekinin çıkışıyla tutmuyor — kayıt hatası olabilir."],
   /* Maliyet */
   "Toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı.", "Gelirle kıyas Kârlılık sekmesinde."],
@@ -1707,7 +1707,7 @@ function kuyular(kok){
           '<td><div style="display:flex;align-items:center;gap:8px"><div class="ib" style="flex:1"><i style="width:' + (de / enb * 100) + '%"></i></div><span class="num" style="white-space:nowrap">' + tl0(de) + ' <span class="hint">/ ' + (pl ? tl0(pl) : '?') + ' m</span></span></div></td>' +
           '<td style="white-space:nowrap">' + (k.ilk_gun ? gunAd(k.ilk_gun) + ' → ' + gunAd(son) + ' <span class="hint">' + sure + ' gün</span>' : '—') + '</td>' +
           '<td class="num">' + (k.vardiya_say || '—') + '</td>' +
-          '<td class="num">' + (k.vardiya_say ? tl(de / k.vardiya_say) : '—') + '</td>' +
+          '<td class="num">' + (k.vardiya_say ? tl((k.kayitli_metre != null ? Number(k.kayitli_metre) : de) / k.vardiya_say) : '—') + '</td>' +
           '<td>' + (x === "bitti" || x === "iptal" ? '<span class="hint">—</span>' : x === "kapat" ? '<span class="kotu">kapatılmalı</span>' : '<span data-tahmin="' + k.id + '">' + (pl ? '…' : 'plan yok') + '</span>') +
           /* Sürüm 95 · 271: altında kuyunun hedefi (varsa) */
           (x === "bitti" || x === "iptal" ? '' : '<span data-hedef="' + k.id + '"></span>') + '</td></tr>'; }).join("") +

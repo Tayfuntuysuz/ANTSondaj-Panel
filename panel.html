@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=99">
+<link rel="stylesheet" href="app.css?v=100.1">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=99"></script>
+<script src="app-shell.js?v=100.1"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=99"></script>
-<script src="kart.js?v=99"></script>
+<script src="kart-duzenle.js?v=100.1"></script>
+<script src="kart.js?v=100.1"></script>
 <script>
 (function(){
 "use strict";
@@ -669,12 +669,7 @@ function bildirimleriYukle(){
     });
   }, function(){ kart.hidden = true; });
 }
-function zamanKisa(t){
-  if(!t) return "—";
-  var d = new Date(t);
-  return d.toLocaleDateString("tr-TR") + " " +
-         d.toLocaleTimeString("tr-TR", {hour:"2-digit", minute:"2-digit"});
-}
+function zamanKisa(t){ return SP.zamanYaz(t); }
 
 /* ============================================================
    GÜNLÜK RAPOR (119. dosya · sürüm 67 · 69. adım)
@@ -1363,8 +1358,9 @@ function kontrolVurgula(kart){
 var ARIZA_TUR = {hidrolik:"Hidrolik", rotasyon:"Rotasyon", mekanik:"Mekanik", elektrik:"Elektrik", diger:"Diğer"};
 var ARIZA_DURUM = {acik:"Sahada, açık", fabrikada:"Fabrikada / serviste", giderildi:"Giderildi"};
 var KUYU_DUR = {planned:"planlandı", drilling:"deliniyor", completed:"bitti", cancelled:"iptal", suspended:"askıda"};
-function zmn(t){ if(!t) return "—"; var d = new Date(t); return isNaN(d) ? "—" :
-  d.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"}); }
+/* Sürüm 100: zmn gerçek an (firmanın saati), zmnSaf saha saati (arıza; çevrilmez) */
+function zmn(t){ return SP.zamanYaz(t); }
+function zmnSaf(t){ return SP.zamanSaf(t); }
 function kuleKartiYukle(kutu, proje, kule){
   kutu.innerHTML = '<div class="note">Yükleniyor…</div>';
   sb.rpc("kule_durumu", {p_proje:proje, p_kod:kule, p_gun:GUN_VERI.gun}).then(function(r){
@@ -1377,9 +1373,9 @@ function kuleKartiYukle(kutu, proje, kule){
       h += '<div class="kk-bol"><h5>Arıza</h5>' +
         '<div class="kk-sat"><span>Tür</span><b>' + esc(ARIZA_TUR[a.tur] || a.tur || "—") + '</b></div>' +
         '<div class="kk-sat"><span>Durum</span><b>' + esc(ARIZA_DURUM[a.durum] || a.durum || "—") + '</b></div>' +
-        '<div class="kk-sat"><span>Başladı</span><b>' + esc(zmn(a.basladi)) + (a.bitti ? '' : ' · ' + (a.gun ? a.gun + ' gündür' : 'bugün')) + '</b></div>' +
-        (a.bitti ? '<div class="kk-sat"><span>Giderildi</span><b>' + esc(zmn(a.bitti)) + ' · ' + a.gun + ' gün sürdü</b></div>' : '') +
-        (a.fabrika ? '<div class="kk-sat"><span>Fabrikaya gitti</span><b>' + esc(zmn(a.fabrika)) + '</b></div>' : '') +
+        '<div class="kk-sat"><span>Başladı</span><b>' + esc(zmnSaf(a.basladi)) + (a.bitti ? '' : ' · ' + (a.gun ? a.gun + ' gündür' : 'bugün')) + '</b></div>' +
+        (a.bitti ? '<div class="kk-sat"><span>Giderildi</span><b>' + esc(zmnSaf(a.bitti)) + ' · ' + esc(a.sure || (a.gun + ' gün')) + ' sürdü</b></div>' : '') +
+        (a.fabrika ? '<div class="kk-sat"><span>Fabrikaya gitti</span><b>' + esc(zmnSaf(a.fabrika)) + '</b></div>' : '') +
         '<div class="kk-sat"><span>Giren</span><b>' + esc(a.giren || "—") + '</b></div>' +
         '<div class="kk-not">' + (a.not ? '<span>Şefin notu</span>' + esc(a.not) : '<span>Şefin notu</span><i>Not yazılmamış.</i>') + '</div>' +
         (a.vardiya_gun ? '<button class="lnk" type="button" data-gun-git="' + esc(a.vardiya_gun) + '" data-kule-git="' + esc(kule) + '">Arızanın açıldığı vardiyayı aç (' + esc(trdG(a.vardiya_gun)) + ')</button>' : '') +
@@ -1408,8 +1404,8 @@ function kuleKartiYukle(kutu, proje, kule){
     h += '</div>';
     if((d.gecmis || []).length){
       h += '<div class="kk-bol kk-gec"><h5>Arıza geçmişi</h5>' + d.gecmis.map(function(g){
-        return '<div class="kk-sat"><span>' + esc(zmn(g.basladi)) + '</span><b>' + esc(ARIZA_TUR[g.tur] || g.tur) +
-          (g.gun ? ' · ' + g.gun + ' gün sürdü' : ' · sürüyor') + (g.not ? ' · <i>' + esc(g.not) + '</i>' : '') + '</b></div>'; }).join("") + '</div>';
+        return '<div class="kk-sat"><span>' + esc(zmnSaf(g.basladi)) + '</span><b>' + esc(ARIZA_TUR[g.tur] || g.tur) +
+          (g.sure ? ' · ' + esc(g.sure) + ' sürdü' : g.gun ? ' · ' + g.gun + ' gün sürdü' : ' · sürüyor') + (g.not ? ' · <i>' + esc(g.not) + '</i>' : '') + '</b></div>'; }).join("") + '</div>';
     }
     kutu.innerHTML = h + '</div>';
   });

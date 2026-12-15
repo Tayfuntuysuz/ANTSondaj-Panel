@@ -29,8 +29,7 @@ function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c
 function tl(n, d){ d = d === undefined ? 2 : d;
   return Number(n || 0).toLocaleString("tr-TR", {minimumFractionDigits:d, maximumFractionDigits:d}); }
 function trd(s){ return s ? String(s).slice(8, 10) + "." + String(s).slice(5, 7) + "." + String(s).slice(0, 4) : "—"; }
-function zmn(t){ if(!t) return ""; var d = new Date(t); return isNaN(d) ? "" :
-  d.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"}).replace(/\//g, ".").replace(",", ""); }
+function zmn(t){ return (window.SP && SP.zamanYaz) ? SP.zamanYaz(t, {yilsiz:1, bos:""}) : ""; }
 function sayi(x){ var t = String(x == null ? "" : x).trim().replace(",", "."); return t === "" || isNaN(Number(t)) ? null : Number(t); }
 
 var CAPLAR = ["PQ","HQ","NQ","BQ","PQ3","HQ3","NQ3"];

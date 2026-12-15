@@ -30,6 +30,12 @@ function anTarih(s){
   var t = String(s);
   return trd(t.slice(0,10)) + (t.length > 11 ? " " + t.slice(11,16) : "");
 }
+/* Sürüm 100: kaydın yazıldığı an firmanın yerel saatiyle (eskiden sunucu saati yazıyordu: 3 saat geri).
+   anTarih saha saatleri içindir (arıza); onlar yazıldığı gibi kalır. */
+function anYerel(s){
+  if(!s) return "—";
+  return (window.SP && SP.zamanYaz && String(s).length > 11) ? SP.zamanYaz(s) : anTarih(s);
+}
 
 var GOREV = {formen:"Formen", yardimci:"Yardımcı personel", sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı",
   alt_eleman:"İşçi", sofor:"Şoför", santiye_sefi:"Şantiye şefi", ofis:"Merkez ofis",
@@ -198,7 +204,7 @@ function izIc(d){
       return (DEGISEN_AD[k] || k) + ": " + esc(String(v.eski == null ? "—" : v.eski)) +
              " → " + esc(String(v.yeni == null ? "—" : v.yeni)); }).filter(Boolean).join(" · ");
     if(deg.sebep) liste += (liste ? '<br>' : '') + 'Sebep: ' + esc(deg.sebep);
-    return '<div class="vk-sat"><span>' + anTarih(x.ne_zaman) +
+    return '<div class="vk-sat"><span>' + anYerel(x.ne_zaman) +
            (x.kim ? ' · ' + esc(x.kim) : '') + '</span></div>' +
            (liste ? '<div class="vk-kucuk">' + liste + '</div>' : ''); }).join("");
 }
@@ -359,7 +365,7 @@ function ciz(d){
   var govde = kontrolSerit + ozet + '<div class="vk-iki"><div class="vk-sol">' + sol.join("") +
               '</div><div class="vk-sag">' + sag.join("") + '</div></div>';
 
-  var alt = '<div class="vk-alt">Girildi ' + anTarih(d.girildi) +
+  var alt = '<div class="vk-alt">Girildi ' + anYerel(d.girildi) +
     ((d.duzeltmeler || []).length
       ? ' · ' + d.duzeltmeler.length + ' düzeltme' : ' · düzeltilmedi') + '</div>';
 
@@ -534,7 +540,7 @@ function kdStil(){
     ".vk-kontrol.giderildi{border-left-color:#1f7a4d}";
   document.head.appendChild(st);
 }
-function zm(t){ var d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul"}); }
+function zm(t){ return (window.SP && SP.zamanYaz) ? SP.zamanYaz(t, {yilsiz:1, bos:""}) : ""; }
 /* Sürüm 91 · 236: vardiyayı kim girdi, şef kontrolü nerede, kim onayladı. */
 var SAHA_D = {yaziliyor:"Tablette yazılıyor (gönderilmedi)", bekliyor:"Şef kontrolü bekliyor", geri:"Sondöre geri gönderildi", onaylandi:"Şef onayladı"};
 function sahaDurumu(sb, id, hedef){
