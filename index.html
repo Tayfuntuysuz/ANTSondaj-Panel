@@ -754,6 +754,9 @@ details.acilir[open] > summary::after{content:"\2212"}
 .kserit[data-durum="bilgi"]{background:#EAF1F7;color:#1F3B57}
 /* Yönetici düzeltmesi: öbür sekmeler yok, üstte dönüş bağlantısı */
 body.ydz #tabs{display:none}
+body.sefp #tabs{display:none}
+/* şef panelinden gelindiğinde kontrol, çalışmadı ve uyarı bantları panelin kendisinde; burada dikkat dağıtmasın */
+body.sefp #sk-serit,body.sefp #kc-serit,body.sefp #uy-serit{display:none !important}
 body.ydz-malzeme #sabit-liste{display:none}
 /* Vardiya açılana kadar (ya da açılamazsa) boş form görünmez: yönetici
    yanlışlıkla YENİ vardiya girmesin. */
@@ -1091,6 +1094,11 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
            sıra değil konum gösteriyor. -->
       <!-- Yönetici düzeltmesi (131. dosya): yalnız ?duzenle=… ile ve
            yönetici rolüyle görünür. -->
+      <!-- Sürüm 101: şef panelinden gelindi (düzeltme / eksik vardiya) ya da eski ekran yedek olarak açık -->
+      <div class="ydz-serit" id="sefp-serit" hidden>
+        <a class="ydz-don" id="sefp-don" href="sef.html#kontrol">‹ Şef paneli</a>
+        <div class="ydz-bas"><b id="sefp-bas"></b><span id="sefp-ne"></span></div>
+      </div>
       <div class="ydz-serit" id="ydz-serit" hidden>
         <a class="ydz-don" id="ydz-don" href="panel.html">‹ Günlük rapor</a>
         <div class="ydz-bas"><b>Yönetici düzeltmesi</b><span id="ydz-ne"></span></div>
@@ -2506,8 +2514,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=100.1"></script>
-<script src="kart-duzenle.js?v=100.1"></script>
+<script src="kart.js?v=101"></script>
+<script src="kart-duzenle.js?v=101"></script>
 <script>
 (function(){
 "use strict";
@@ -2731,6 +2739,67 @@ var YDUZ = (function(){
   }catch(e){ return null; }
 })();
 var YON_ROLLERI = {manager:1, tenant_admin:1, platform_admin:1};
+/* ============================================================
+   Sürüm 101 · ŞEF PANELİNDEN GELEN İŞ (292, 293)
+   Şefin açılışı artık şef paneli (sef.html): girilmiş vardiyaları
+   kontrol eder. Bu form şefe yalnız iki işte açılır:
+     ?sduz=<vardiya>                 sondörün girdiği vardiyayı düzeltme
+     ?eksik=1&p=&m=&gun=&slot=       girilmemiş vardiyayı şefin girmesi
+   İkisinde de öbür sekmeler görünmez; iş bitince şef paneline dönülür.
+   ?eski=1 eski saha ekranını o sekmede açık tutar (internet yokken yedek).
+   ============================================================ */
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var SEFP = (function(){
+  try{
+    var q = new URLSearchParams(location.search);
+    if(q.get("eski") === "1") window.sessionStorage.setItem("sp_eski", "1");
+    var d = q.get("sduz");
+    if(d && UUID_RE.test(d)) return {duz:d};
+    if(q.get("eksik") === "1" && UUID_RE.test(q.get("m") || "") && UUID_RE.test(q.get("p") || "") && /^\d{4}-\d\d-\d\d$/.test(q.get("gun") || "") && /^\d$/.test(q.get("slot") || ""))
+      return {eksik:{p:q.get("p"), m:q.get("m"), gun:q.get("gun"), slot:q.get("slot"), k:String(q.get("k") || "").slice(0, 40)}};
+  }catch(e){}
+  return null;
+})();
+function sefEskiMi(){ try{ return window.sessionStorage.getItem("sp_eski") === "1"; }catch(e){ return false; } }
+function sefpMi(){ return !!(SEFP && rolu() === "site_chief"); }
+function sefpDon(){ try{ location.replace("sef.html#kontrol"); }catch(e){ location.href = "sef.html#kontrol"; } }
+/* şef paneli açık mı: my_access söyler; sonraki açılışlarda beklemeden yönlenmek için hatırlanır */
+function sefPaneliVar(){ try{ return DEPO.getItem("sp_sefp") === "1"; }catch(e){ return false; } }
+function sefpYonlen(){
+  if(SEFP || sefEskiMi() || kuleMi() || rolu() !== "site_chief" || !navigator.onLine) return false;
+  try{ location.replace("sef.html"); }catch(e){ location.href = "sef.html"; }
+  return true;
+}
+function sefpDonusBekle(){
+  var n = 0;
+  (function bak(){
+    obAll().then(function(items){
+      if(!items.length){ sefpDon(); return; }
+      if(items.some(function(x){ return !!x.hata; })) return;
+      if(++n < 40) setTimeout(bak, 500);
+    }).catch(function(){});
+  })();
+}
+function sefpBaslat(){
+  var s = $("#sefp-serit"); if(!s || kuleMi() || rolu() !== "site_chief") return;
+  if(!SEFP){
+    if(sefEskiMi() && sefPaneliVar()){ s.hidden = false; $("#sefp-bas").textContent = "Eski saha ekranı"; $("#sefp-ne").textContent = "bağlantı yokken kayıt girmek için"; }
+    return;
+  }
+  document.body.classList.add("sefp"); s.hidden = false;
+  if(SEFP.duz){ $("#sefp-bas").textContent = "Vardiya düzeltme"; $("#sefp-ne").textContent = "sondörün girdiği vardiya açılıyor"; vardiyaAcDuzelt(SEFP.duz); return; }
+  var e = SEFP.eksik, mk = (MASTER.machines || []).filter(function(x){ return x.id === e.m; })[0] || (e.k ? {id:e.m, code:e.k} : null);
+  $("#sefp-bas").textContent = "Eksik vardiya girişi";
+  $("#sefp-ne").textContent = [trd2(e.gun), (slotBilgi(e.p, Number(e.slot)) || {}).label || "", mk ? mk.code : ""].filter(Boolean).join(" · ");
+  function ata(sel, v){ var el = $(sel); if(!el || v == null) return; el.value = v; el.dispatchEvent(new Event("change", {bubbles:true})); }
+  /* sıra önemli: proje vardiya ve makine listesini, tarih vardiya saatlerini yeniden kurar */
+  /* tarih elle seçilmiş sayılır: vardiya seçilince "bugüne çek" önerisi çalışmasın */
+  TARIH_ELLE = true;
+  ata("#f-project", e.p); ata("#f-date", e.gun); ata("#f-shift", "s" + e.slot);
+  if($("#f-date").value !== e.gun) ata("#f-date", e.gun);
+  /* kule o gün bu şantiyedeydi ama bugün başka yerde olabilir: liste kaynağı (projeMakineleri) onu da verir */
+  fillMachines(); ata("#f-machine", e.m);
+}
 function ydzMi(){ return !!(YDUZ && YON_ROLLERI[rolu()]); }
 function ydzYaz(metin, tur){
   var m = $("#ydz-msg"); if(!m) return;
@@ -2914,6 +2983,12 @@ function loadMaster(force){
      (body.stoksuz). 79. adım kurulu değilse bilgi gelmez → açık. */
   sb.rpc("my_access").then(function(a){
     if(a && !a.error && a.data) document.body.classList.toggle("stoksuz", a.data.stok === false);
+    /* 101: şefin açılışı şef paneli. SQL 136 kurulmadıysa "sef" anahtarı gelmez, eski ekran çalışmaya devam eder. */
+    if(a && !a.error && a.data && a.data.rol === "site_chief"){
+      var sp = !!(a.data.sayfalar && a.data.sayfalar.sef);
+      try{ if(sp) DEPO.setItem("sp_sefp", "1"); else DEPO.removeItem("sp_sefp"); }catch(e){}
+      if(sp) sefpYonlen();
+    }
   }, function(){});
   return sb.rpc("bootstrap_data").then(function(r){
     if(r.error){ console.warn(r.error); return; }
@@ -3230,9 +3305,22 @@ function projeMakineleri(pid){
     var kk = KULE || (function(){ try{ return JSON.parse(DEPO.getItem("sp_kule") || "null"); }catch(e){ return null; } })();
     if(kk && kk.kule) return [{id:benim, code:kk.kule, project_id:pid}];
   }
-  return ma.filter(function(m){
+  var liste = ma.filter(function(m){
     if(benim) return m.id === benim;
     return m.project_id === pid || (DUZELT_KAYIT && m.id === DUZELT_KAYIT.makine); });
+  /* Sürüm 101 · şef panelinden "eksik vardiyayı gir": kule o gün bu şantiyedeydi, bugün başka
+     yerde olabilir. Liste her yenilendiğinde yerinde kalsın diye buraya eklenir. */
+  var ek = (typeof SEFP !== "undefined" && SEFP && SEFP.eksik) ? SEFP.eksik : null;
+  if(ek && ek.p === pid && ek.m && !liste.some(function(m){ return m.id === ek.m; })){
+    var bil = ma.filter(function(m){ return m.id === ek.m; })[0];
+    liste.push({id:ek.m, code:(bil && bil.code) || ek.k || "Kule", project_id:pid});
+  }
+  /* Düzeltmeye açılan kaydın kulesi listede yoksa (kule ataması hiç yazılmamış ya da kule
+     sonradan taşınmış) yine de seçili gelsin; yoksa form "makine eksik" diye açılıyordu. */
+  var dk = (!benim && DUZELT_KAYIT && DUZELT_KAYIT.makine) ? DUZELT_KAYIT : null;
+  if(dk && !liste.some(function(m){ return m.id === dk.makine; }))
+    liste.push({id:dk.makine, code:dk.kod || "Kule", project_id:pid});
+  return liste;
 }
 /* Proje seçilmemişken aynı kod birkaç şantiyede geçiyor (ANT-2500 üçe kadar).
    Etikete şantiye adı eklenmezse ayırt edilemiyor. */
@@ -6678,6 +6766,7 @@ function duzeltSeridi(){
   v.type = "button"; v.className = "btn ghost sm"; v.textContent = "Vazgeç";
   v.addEventListener("click", function(){
     if(ydzMi()){ ydzDon(""); return; }
+    if(sefpMi()){ sefpDon(); return; }
     DUZELT = null; duzeltSeridi(); resetForm(); malzemeKilit();
     msg($("#shift-msg"), "Düzeltmeden vazgeçildi.", "ok"); });
   el.appendChild(v);
@@ -6741,7 +6830,7 @@ function vardiyaDuzelt(sat, satirEl){
       var kartHata = (res[2] && res[2].error) ? res[2].error.message : null;
       DUZELT_YUKLENIYOR = true;
       /* Kaydın kendi makinesi ve ekibi listelerde kalsın (yukarıda). */
-      DUZELT_KAYIT = {makine: sat.machine_id || null, kisiler: {}};
+      DUZELT_KAYIT = {makine: sat.machine_id || null, kod: (kart && kart.makine) || null, kisiler: {}};
       (res[1].data || []).forEach(function(c){
         var g = c.crew_role;
         if(g === "alt_eleman" || g === "sondor_yardimcisi") g = "yardimci";
@@ -7485,6 +7574,7 @@ $("#btn-save-shift").addEventListener("click", function(){
       if(!sayiUyari.length) ydzDonusBekle();
       return;
     }
+    if(sefpMi()){ if(!sayiUyari.length) sefpDonusBekle(); return; }
     if(navigator.onLine) setTimeout(loadRecent, 1200);
   });
 });
@@ -7512,6 +7602,13 @@ function showDone(wellCode, metraj, fuel, date, slot){
   b.className = "btn"; b.type = "button"; b.textContent = "Yeni vardiya gir";
   c.appendChild(b);
   wrap.appendChild(c);
+  if(sefpMi()){
+    /* şef panelinden gelindi: iş bitti, oraya dönülür */
+    b.textContent = "Şef paneline dön"; b.id = "sefp-bitti";
+    b.addEventListener("click", sefpDon);
+    obAll().then(takilanUyar).catch(function(){});
+    return;
+  }
   if(ydzMi()){
     /* Yönetici yeni vardiya girmez; düğme Günlük rapor'a götürür. */
     c.querySelector("b").textContent = "Düzeltme kaydedildi";
@@ -10068,7 +10165,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "100.1";
+var SURUM = "101";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10935,6 +11032,8 @@ function start(){
   /* Onbellekte rol varsa ekrani hic acmadan karar ver; yoksa bootstrap
      dondukten sonra tekrar bakilir (asagida). */
   if(!kapiKontrol()) return;
+  /* 101: şef paneli bu cihazda daha önce görüldüyse ekran hiç açılmadan yönlen */
+  if(sefPaneliVar() && sefpYonlen()) return;
   if(ydzMi()) document.body.classList.add("ydz");
   show("scr-app");
   kuleHazirla();
@@ -10952,6 +11051,7 @@ function start(){
     .then(function(){ kuleHazirla(); sahaBak(); bekSebepYukle(); taslakKartCiz(); })
     .then(function(){ if(navigator.onLine){ syncAll(); loadRecent(); } })
     .then(function(){ if(ydzMi()) return ydzBaslat(); })
+    .then(function(){ sefpBaslat(); })
     .catch(function(e){ if(e !== "kapi") console.warn(e); });
 }
 /* Yakıt cinsi listesi TEK KAYNAKTAN. Daha önce iki ayrı yerde elle

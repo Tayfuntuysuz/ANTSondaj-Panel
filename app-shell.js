@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "100.1";
+var SURUM = "101";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -149,11 +149,20 @@ var SAYFALAR = [
      İşveren kullanıcısında yan menü zaten yok. */
   {k:"isveren",  d:"isveren.html",   ad:"İşveren Paneli",     i:"kalkan", g:"Operasyon",
                  cift:"genel", sekme:"İşveren Paneli"},
-  {k:"saha",     d:"index.html",     ad:"Vardiya girişi",     i:"kule",   g:"Operasyon"},
+  /* Sürüm 101 · ŞEF PANELİ (292, 293): şefin işi vardiya girmek değil, kontrol etmek.
+     Altı satır tek sayfanın (sef.html) sekmeleri; yetki anahtarı "sef".
+     Şef paneli açıksa eski üç satır (sefEski) şefin menüsünden çekilir. */
+  {k:"sefk", yetki:"sef", d:"sef.html#kontrol", ad:"Kontrol", i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefp", yetki:"sef", d:"sef.html#puantaj", ad:"Puantaj", i:"takvim", g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefg", yetki:"sef", d:"sef.html#gider",   ad:"Gider",   i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefm", yetki:"sef", d:"sef.html#makine",  ad:"Makine",  i:"kule",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefz", yetki:"sef", d:"sef.html#malzeme", ad:"Malzeme", i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefo", yetki:"sef", d:"sef.html#ozet",    ad:"Özet",    i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"saha",     d:"index.html",     ad:"Vardiya girişi",     i:"kule",   g:"Operasyon", sefEski:1},
   /* Şef puantajı kendi PWA'sında girer (39. dosya); ofis Puantaj ve maaş'tan bakar. */
-  {k:"puantaj",  d:"index.html#puantaj", yalniz:{site_chief:1},
+  {k:"puantaj",  d:"index.html#puantaj", yalniz:{site_chief:1}, sefEski:1,
                  ad:"Puantaj",          i:"takvim", g:"Operasyon"},
-  {k:"sefozet",  d:"panel.html",     ad:"Saha özetim",        i:"pano",   g:"Operasyon"},
+  {k:"sefozet",  d:"panel.html",     ad:"Saha özetim",        i:"pano",   g:"Operasyon", sefEski:1},
   /* 27 Kasım: "Ay kilidi" → "Ay kapanışı"; sürüm 92: "Ay sonu kapanışı". */
   {k:"aykilidi", d:"aykilidi.html",  ad:"Ay sonu kapanışı",   i:"kilit",  g:"Operasyon"},
 
@@ -508,6 +517,8 @@ function menuSatirlari(){
     /* "haric": satır bu rollerde menüde YOK (Personel şefte yok — onun
        puantajı kendi saha panelinde). */
     if(s.haric && s.haric[erisim.rol]) return;
+    /* 101: şef paneli açıksa şefin eski satırları menüde yok (sayfalar duruyor) */
+    if(s.sefEski && erisim.rol === "site_chief" && izin.sef) return;
     /* "herkes" satirinin yetki anahtari yok: Ayarlar oturumu olan
        herkesin kendi ayarlari, page_access'te karsiligi aranmaz. */
     var y = s.herkes ? "gor" : izin[yetkiAnahtari(s)];
