@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=104.1">
+<link rel="stylesheet" href="app.css?v=105">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -289,6 +289,13 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
 /* ---------- Kuyular sekmesi (2. paket) ---------- */
 .ky-duzen{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+.ky-duzen[hidden]{display:none}
+/* Sürüm 105 · 297: Kuyular › 3D */
+.ky3-duzen{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.ky3-duzen .k3{height:min(70vh,620px);min-height:380px}
+#ky3-yan table{width:100%;font-size:13px}#ky3-yan td,#ky3-yan th{padding:6px}
+#ky3-yan .kay{max-height:420px;overflow:auto}#ky3-yan tr[data-k]{cursor:pointer}#ky3-yan tr.sec td{background:var(--yumusak, #eef4f8)}
+@media (max-width:1000px){ .ky3-duzen{grid-template-columns:minmax(0,1fr)} }
 .ky-liste table td{padding:9px 8px;vertical-align:middle;white-space:normal}
 .ky-liste table th{white-space:normal;padding:8px}
 /* Liste kendi içinde kayar; ayrıntı yerinde kalır */
@@ -578,7 +585,12 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 
     <!-- KUYULAR -->
     <section data-p="kuyu" hidden>
-      <div class="ky-duzen">
+      <!-- Sürüm 105 · 297: Kesit | 3D -->
+      <div class="k3-ust" id="ky-gor"><div class="k3-sec"><button type="button" data-kg="kesit" class="on" data-t="k3Kesit">Kesit</button><button type="button" data-kg="3d">3D</button></div>
+        <span class="k3-bilgi" id="ky3-bilgi"></span></div>
+      <div id="ky-3d" hidden><div class="ky3-duzen"><div><div id="ky3-sahne" class="k3"></div><div class="hint" id="ky3-not" style="margin-top:6px"></div></div>
+        <div class="card" id="ky3-yan"></div></div></div>
+      <div class="ky-duzen" id="ky-duzen">
         <div class="card ky-liste">
           <h3 data-t="tKuyu">Kuyular</h3>
           <input class="ky-ara" id="ky-ara" type="search" autocomplete="off" aria-label="Kuyu ara">
@@ -650,8 +662,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=104.1"></script>
-<script src="kart-duzenle.js?v=104.1"></script>
+<script src="app-shell.js?v=105"></script>
+<script src="kuyu3d.js?v=105"></script>
+<script src="kart-duzenle.js?v=105"></script>
 <script>
 (function(){
 "use strict";
@@ -851,6 +864,15 @@ Object.assign(T.en, {tVard:"Shifts", tGenel:"Overview", tAnaliz:"Analysis", tRap
   durus30:"Downtime and breakdowns · last 30 days", ilDevam:"Holes in progress"});
 Object.assign(T.tr, {"ovOnay": "Onaylı", "ovBekliyor": "Onay bekliyor", "ovYanit": "Yanıt geldi", "ovItiraz": "İtiraz edildi", "ovOnaylandi": "Onaylandı", "ivMetre": "Vardiya metresi", "ivDerinlik": "Derinlik", "ivCalisma": "Çalışma", "ivDurus": "Duruş", "ivOnizleme": "Onayı işveren verir (önizleme)", "ivHakediste": "hakediş no {n}'e girdi", "ivYz": "Yazışma · bu vardiya", "ivNot": "Yüklenicinin size açtığı vardiyaları tek tek onaylayın; gündüz ve gece ayrı. Hakediş yalnız onaylı vardiyalardan hazırlanır. Sorunuz ya da düzeltme isteğiniz varsa o vardiyanın kartına yazın; yazışma kayıtlı kalır, düzeltmeyi görünce aynı karttan onaylarsınız. {t} tarihinden beri onayınız isteniyor.", "ivSureNot": "Bir vardiya {n} gün içinde onaylanmaz ya da itiraz edilmezse onaylanmış sayılır.", "ivBekleyen": "Bekleyen", "ivYanitGelen": "Yanıt gelen", "ivItirazli": "İtirazlı", "ivOnaylanan": "Onaylanan", "ivIstek": "{f}, {z} tarihinde {n} vardiyanın onayını istedi.", "ivBosBek": "Onayınızı bekleyen vardiya yok.", "ivBos": "Bu süzgeçte vardiya yok.", "onVardiya1": "Vardiya", "ivSon": "Son yazışma", "ivIstendi": "onay istendi", "ivKartAc": "Kartı aç", "ivKartKapat": "Kapat", "ivKartYok": "Vardiya bulunamadı.", "ivGunBek": "Bu günde {n} vardiya onayınızı bekliyor", "ivGunYan": "{n} vardiyada yanıt geldi", "ivListe": "Vardiya onayı listesi", "nKuyu": "{n} kuyu", "ivOnayK": "Onay", "ivVardiya": "vardiya", "ivBekliyorN": "{n} bekliyor", "ivHepsiOnayli": "hepsi onaylı", "ivTamam": "tamamlandı", "ivKacOnayli": "{k} / {n} onaylı", "ivLejDer": "kuyunun derinliği", "ivLejBugun": "bu gün delinen", "ivLejPlan": "planlanan derinliğe göre", "ivGunNot": "Kuyuya basınca o günün vardiya kartları yan yana açılır; her vardiya ayrı onaylanır, yorum o vardiyaya yazılır ve kayıtlı kalır."});
 Object.assign(T.en, {"ovOnay": "Approved", "ovBekliyor": "Awaiting approval", "ovYanit": "Reply received", "ovItiraz": "Objected", "ovOnaylandi": "Approved", "ivMetre": "Shift metres", "ivDerinlik": "Depth", "ivCalisma": "Working", "ivDurus": "Downtime", "ivOnizleme": "The client approves (preview)", "ivHakediste": "included in invoice no {n}", "ivYz": "Messages · this shift", "ivNot": "Approve the shifts the contractor has released to you one by one; day and night separately. Invoices are prepared only from approved shifts. If you have a question or want a correction, write it on that shift's card; the conversation is kept, and you approve from the same card once you see the correction. Your approval has been requested since {t}.", "ivSureNot": "A shift that is neither approved nor objected to within {n} days counts as approved.", "ivBekleyen": "Waiting", "ivYanitGelen": "Replied", "ivItirazli": "Objected", "ivOnaylanan": "Approved", "ivIstek": "{f} asked for approval of {n} shifts on {z}.", "ivBosBek": "No shifts are waiting for your approval.", "ivBos": "No shifts under this filter.", "onVardiya1": "Shift", "ivSon": "Last message", "ivIstendi": "approval requested", "ivKartAc": "Open card", "ivKartKapat": "Close", "ivKartYok": "Shift not found.", "ivGunBek": "{n} shifts on this day await your approval", "ivGunYan": "reply received on {n} shifts", "ivListe": "Shift approval list", "nKuyu": "{n} holes", "ivOnayK": "Approval", "ivVardiya": "shifts", "ivBekliyorN": "{n} waiting", "ivHepsiOnayli": "all approved", "ivTamam": "completed", "ivKacOnayli": "{k} / {n} approved", "ivLejDer": "hole depth", "ivLejBugun": "drilled this day", "ivLejPlan": "relative to planned depth", "ivGunNot": "Click a hole to see that day's shift cards side by side; each shift is approved separately and comments are kept on that shift."});
+/* Sürüm 105 · 297: Kuyular › 3D */
+Object.assign(T.tr, {k3Kesit:"Kesit", k3Koordinat:"Koordinat", k3SistemYok:"Koordinat sistemi seçilmedi", k3Cizildi:"{t} kuyudan {c} tanesi çizildi", k3Agiz:"Kuyu ağzı",
+  k3Dogu:"Doğu", k3Kuzey:"Kuzey", k3DkNot:"Doğu = sağa değer, Kuzey = yukarı değer (metre).", k3Boylam:"Boylam", k3Enlem:"Enlem", k3Kot:"Kot", k3Yok:"koordinat yok", k3Kuyu:"Kuyu",
+  k3Not:"Fareyle ya da parmakla sürükleyince döner; tekerlekle ya da iki parmakla yakınlaşır. Yüzey ızgarası kuyu ağzı kotlarından yaklaşık çizilir.",
+  k3Bos:"Bu projede koordinatı yazılmış kuyu yok. Koordinatları yüklenici yazar.", k3Bas:"Basınca kuyu ayrıntısı açılır.", k3Eksik:"{n} kuyunun koordinatı yok; 3D'de çizilmez."});
+Object.assign(T.en, {k3Kesit:"Section", k3Koordinat:"Coordinates", k3SistemYok:"No coordinate system selected", k3Cizildi:"{c} of {t} holes drawn", k3Agiz:"Collars",
+  k3Dogu:"Easting", k3Kuzey:"Northing", k3DkNot:"", k3Boylam:"Longitude", k3Enlem:"Latitude", k3Kot:"Elev.", k3Yok:"no coordinates", k3Kuyu:"Hole",
+  k3Not:"Drag to rotate; scroll or pinch to zoom. The surface grid is approximated from collar elevations.",
+  k3Bos:"No holes with coordinates in this project. Coordinates are entered by the contractor.", k3Bas:"Click to open the hole.", k3Eksik:"{n} holes have no coordinates and are not drawn."});
 function t(k, v){ var s=(T[DIL]&&T[DIL][k]!=null)?T[DIL][k]:(T.tr[k]!=null?T.tr[k]:k);
   if(v) Object.keys(v).forEach(function(x){ s=s.split("{"+x+"}").join(v[x]); }); return s; }
 function S(k){ return SOZ[DIL][k]; }
@@ -1914,6 +1936,41 @@ function kuyular(){
   sb.rpc("employer_kuyular", {p_project:pj}).then(function(r){
     if(r.error){ $("#ky-tablo").innerHTML='<div class="msg err">'+esc(r.error.message)+'</div>'; return; }
     KUYULAR=r.data; payOku(KUYULAR); kuyuListe();
+  });
+  if(KGOR==="3d") ky3Ciz();
+}
+/* ---- Sürüm 105 · 297: Kuyular › 3D (işverenin görebildiği veriyle; hedef yok) ---- */
+var KGOR="kesit", K3V=null, K3P="", K3S=null;
+function kyGorUygula(){
+  $$("#ky-gor [data-kg]").forEach(function(b){ b.classList.toggle("on", b.dataset.kg===KGOR); });
+  $("#ky-duzen").hidden = KGOR!=="kesit"; $("#ky-3d").hidden = KGOR!=="3d";
+  if(KGOR!=="3d") $("#ky3-bilgi").textContent="";
+}
+$$("#ky-gor [data-kg]").forEach(function(b){ b.addEventListener("click", function(){ if(KGOR===b.dataset.kg) return; KGOR=b.dataset.kg; kyGorUygula(); if(KGOR==="3d") ky3Ciz(); }); });
+function ky3Ciz(){
+  var pj=$("#f-proj").value; if(!pj || KGOR!=="3d") return;
+  $("#ky3-not").textContent=t("k3Not");
+  var ciz=function(){
+    var v=K3V, kl=v.kuyular||[], cog=v.sistem && v.sistem.tur==="cografi";
+    K3S=Kuyu3D.sahne($("#ky3-sahne"), v, {dil:DIL, bosYazi:t("k3Bos"), basYazi:t("k3Bas"), sec:KSEC,
+      tikla:function(id){ KSEC=id; KGOR="kesit"; kyGorUygula(); kuyuListe(); kuyuDetay(); }});
+    var d=K3S.durum();
+    $("#ky3-bilgi").textContent=(v.sistem_adi ? t("k3Koordinat")+": "+v.sistem_adi : t("k3SistemYok"))+" · "+t("k3Cizildi",{t:d.toplam, c:d.cizilen});
+    var eksik=kl.filter(function(k){ return k.dogu==null; }).length, sy=function(n, k){ return n==null?"—":Number(n).toLocaleString(DIL==="en"?"en-GB":"tr-TR", {maximumFractionDigits:k}); };
+    $("#ky3-yan").innerHTML='<h3>'+t("k3Agiz")+'</h3>'+(kl.length ? '<div class="kay"><table><thead><tr><th>'+t("k3Kuyu")+'</th><th class="num">'+t(cog?"k3Boylam":"k3Dogu")+'</th><th class="num">'+t(cog?"k3Enlem":"k3Kuzey")+'</th><th class="num">'+t("k3Kot")+'</th></tr></thead><tbody>'+
+      kl.slice().sort(function(a,b){ return (a.dogu==null)-(b.dogu==null) || String(a.kod).localeCompare(String(b.kod), "tr", {numeric:true}); }).map(function(k){
+        return '<tr data-k="'+k.id+'"><td><b>'+esc(k.kod)+'</b></td>'+(k.dogu==null ? '<td colspan="3"><span class="hint">'+t("k3Yok")+'</span></td>' :
+          '<td class="num">'+sy(k.dogu, cog?6:2)+'</td><td class="num">'+sy(k.kuzey, cog?6:2)+'</td><td class="num">'+sy(k.kot, 1)+'</td>')+'</tr>'; }).join("")+'</tbody></table></div>' : '<div class="hint">'+t("kuyuYok")+'</div>')+
+      (!cog && kl.length && t("k3DkNot") ? '<div class="hint" style="margin-top:6px">'+t("k3DkNot")+'</div>' : '')+
+      (eksik ? '<div class="hint" style="margin-top:6px">'+t("k3Eksik",{n:eksik})+'</div>' : '');
+    $$("#ky3-yan tr[data-k]").forEach(function(tr){ tr.addEventListener("click", function(){ K3S.sec(tr.dataset.k); $$("#ky3-yan tr[data-k]").forEach(function(x){ x.classList.toggle("sec", x===tr); }); }); });
+  };
+  if(K3V && K3P===pj){ ciz(); return; }
+  $("#ky3-yan").innerHTML='<div class="hint">'+t("yukleniyor")+'</div>';
+  Promise.resolve(sb.rpc("employer_kuyu_3d", {p_project:pj})).then(function(r){
+    if($("#f-proj").value!==pj) return;
+    if(r.error || !r.data){ $("#ky3-yan").innerHTML='<div class="msg err">'+esc((r.error&&r.error.message)||"—")+'</div>'; return; }
+    K3V=r.data; K3P=pj; ciz();
   });
 }
 function bitisHucre(k){

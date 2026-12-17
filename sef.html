@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=104.1">
+<link rel="stylesheet" href="app.css?v=105">
 <style>
 /* ============================================================
    Sürüm 101 · ŞEF PANELİ (292, 293)
@@ -134,7 +134,8 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=104.1"></script>
+<script src="app-shell.js?v=105"></script>
+<script src="kuyu3d.js?v=105"></script>
 <script>
 (function(){
 "use strict";
@@ -851,11 +852,14 @@ CIZ.ozet = function(){
       sessiz(herSantiye("sef_ozet", {p_ay:OZ.ay}), null), hedefYukle(),
       sessiz(herSantiye("bakim_durumu", {}, []), []), sessiz(herSantiye("open_faults", {}, []), []), stok ? sessiz(herSantiye("sef_malzeme", {}, null), []) : Promise.resolve([]),
       /* Sürüm 104 · 302: sondörün kapattığı kuyular (son 30 gün); şef yanlış kapananı yeniden açar */
-      sessiz(rpc("kapanan_kuyular", {p_project:null}), [])]).then(function(x){
+      sessiz(rpc("kapanan_kuyular", {p_project:null}), []),
+      /* Sürüm 105 · 297: şantiyelerin koordinat sistemi (Yeni kuyu formunda koordinat alanları) */
+      sessiz(Promise.resolve(sb.from("projects").select("id,koordinat_sistemi")).then(function(k){ if(k.error) throw new Error(k.error.message); return k.data || []; }), [])]).then(function(x){
     M = null; return master().then(function(){
       OZ.ozet = x[1]; OZ.yakit = x[2]; OZ.so = x[3];
       MK.bakim = duz(x[5].map(function(y){ return y.v || []; })); OZ.ariza = duz(x[6].map(function(y){ return y.v || []; })); OZ.malz = x[7] || [];
       var sk = {}; santiyeKimlikleri().forEach(function(i){ sk[i] = 1; }); OZ.kapanan = (x[8] || []).filter(function(k){ return sk[k.project_id]; });
+      OZ.ksis = {}; (x[9] || []).forEach(function(k){ OZ.ksis[k.id] = k.koordinat_sistemi || null; });
       ozetCiz(); }); });
 };
 function ozetGrafik(){
@@ -955,7 +959,14 @@ function ozetCiz(){
     kutu('Kuyular ' + ET.g + '<span style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">' + ET.s + '<button type="button" class="sf-b k" data-is="oz-kuyu-ac">+ Yeni kuyu</button></span>',
       '<div id="sf-oz-kuyu" hidden style="margin-bottom:10px"><div class="sf-frm" style="grid-template-columns:repeat(3,1fr)">' + santiyeAlani("sf-ky-s").replace('class="tam"', 'style="grid-column:1/-1"') + '<div><label for="sf-ky-k">Kuyu adı</label><input type="text" id="sf-ky-k"></div><div><label for="sf-ky-p">Planlanan derinlik (m)</label><input type="text" inputmode="decimal" id="sf-ky-p"></div>' +
         '<div><label for="sf-ky-h">Hedef bitiş tarihi (isteğe bağlı)</label><input type="date" id="sf-ky-h" min="' + bugun() + '"></div>' +
-        '<div><label for="sf-ky-e">Eğim (°)</label><input type="text" inputmode="decimal" id="sf-ky-e" value="90"></div><div><label for="sf-ky-a">Azimut (°)</label><input type="text" inputmode="decimal" id="sf-ky-a"></div></div>' +
+        '<div><label for="sf-ky-e">Eğim (°)</label><input type="text" inputmode="decimal" id="sf-ky-e" value="90"></div><div><label for="sf-ky-a">Azimut (°)</label><input type="text" inputmode="decimal" id="sf-ky-a"></div>' +
+        /* Sürüm 105 · 297: kuyu ağzı koordinatı (isteğe bağlı; şantiyenin koordinat sistemi seçiliyse) */
+        (function(){ var ps = tekSantiye(), ks = ps ? (OZ.ksis || {})[ps] : null, ad = Kuyu3D.alanAd(ks), kap = (ks || !ps) ? '' : ' disabled';
+          return '<div><label for="sf-ky-x">' + ad.dogu + '</label><input type="text" inputmode="decimal" id="sf-ky-x"' + kap + '></div><div><label for="sf-ky-y">' + ad.kuzey + '</label><input type="text" inputmode="decimal" id="sf-ky-y"' + kap + '></div>' +
+            '<div><label for="sf-ky-z">Kot (m)</label><input type="text" inputmode="decimal" id="sf-ky-z"' + kap + '></div></div>' +
+            '<div class="sf-alt-not" id="sf-ky-ks" style="margin-top:6px">' + (ps ? (ks ? 'Koordinat sistemi: <b>' + esc(Kuyu3D.sistemAd(ks)) + '</b>. Koordinat isteğe bağlı; yazılırsa kuyu 3D görünümde çizilir. Sonradan yönetici düzeltir.'
+                : 'Bu şantiyenin koordinat sistemi seçilmemiş; koordinatı yönetici, sistemi seçtikten sonra yazar.')
+              : 'Koordinat isteğe bağlı; seçtiğiniz şantiyenin koordinat sisteminde yazılır.') + '</div>'; })() +
         '<div class="sf-alt-not" style="margin-top:6px">Hedefi kuyu açılırken siz yazarsınız; sonradan yönetici değiştirir. Hedef yazılınca "günde en az kaç metre" hesaplanır.</div>' +
         '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b ana" data-is="oz-kuyu">Kuyuyu aç</button></div><div id="sf-ky-msg"></div></div>' +
       tablo(["Kuyu"].concat(cok ? ["Şantiye"] : []).concat(["Kule", "İlerleme", ">Bu ay", "Hedef bitiş", ">Günde en az", ">Son 7 gün", "Hedefe göre"]), kuyuSatir, "Süren kuyu yok.") +
@@ -987,7 +998,16 @@ IS["oz-kuyu"] = function(b){ var p = formSantiye("sf-ky-s"), k = v("sf-ky-k"), e
   if(a != null && (isNaN(a) || a < 0 || a > 360)){ msg($("#sf-ky-msg"), "Azimut 0 ile 360 arasında olmalı.", "err"); return; }
   if(hd && hd < bugun()){ msg($("#sf-ky-msg"), "Hedef bitiş tarihi bugünden önce olamaz.", "err"); return; }
   if(hd && (pl == null || !(pl > 0))){ msg($("#sf-ky-msg"), "Hedef yazıyorsanız planlanan derinliği de yazın; günde en az metre ondan hesaplanır.", "err"); return; }
+  /* Sürüm 105 · 297: koordinat (isteğe bağlı) */
+  var ks = (OZ.ksis || {})[p], cog = ks && ks.tur === "cografi", kOku = function(id, dr){ var t = v(id); if(t === "") return ""; var n = Kuyu3D.sayi(t, dr); return isNaN(n) ? t : String(n); };
+  var konum = {dogu:kOku("sf-ky-x", cog), kuzey:kOku("sf-ky-y", cog), kot:kOku("sf-ky-z", false)}, konumVar = konum.dogu !== "" || konum.kuzey !== "" || konum.kot !== "";
+  if(konumVar && !ks){ msg($("#sf-ky-msg"), "Bu şantiyenin koordinat sistemi seçilmemiş; koordinatı boş bırakın, yönetici sonra yazar.", "err"); return; }
+  if((konum.dogu === "") !== (konum.kuzey === "")){ msg($("#sf-ky-msg"), "Doğu ve kuzey birlikte yazılır.", "err"); return; }
+  if(e < 90 && a == null && !b.dataset.azSoruldu){ b.dataset.azSoruldu = "1"; msg($("#sf-ky-msg"), "Eğik kuyuda azimut yazılmadı. Biliyorsanız yazın; bilmiyorsanız yeniden “Kuyuyu aç”a basın (yönetici sonra yazar).", "warn"); return; }
   calis(b, rpc("create_well4", {p_project:p, p_code:k, p_dip:e, p_azimuth:a, p_dip_yon:"asagi", p_planned:pl}).then(function(wid){
+    if(!wid || !konumVar) return wid;
+    return rpc("kuyu_konum_yaz", {p_well:wid, p:konum}).then(function(){ return wid; }, function(er){ OZ.hedefHata = "Kuyu açıldı ama koordinat yazılamadı: " + ((er && er.message) || er); return wid; });
+  }).then(function(wid){
     if(!hd || !wid) return null;
     /* kuyu açıldı; hedef yazılamazsa kuyu durur, sebebi söylenir */
     return rpc("kuyu_hedef_ayarla", {p_well:wid, p_hedef:hd, p_sebep:null}).then(null, function(er){ OZ.hedefHata = "Kuyu açıldı ama hedef yazılamadı: " + ((er && er.message) || er); }); }), "sf-ky-msg").then(function(){

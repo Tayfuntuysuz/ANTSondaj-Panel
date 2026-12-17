@@ -13,7 +13,7 @@
    imkânsız, çevrimdışı da aynen çalışıyor.
    Sürüm numarası TEK YERDE: aşağıdaki CACHE. Değiştirmek için
    `araclar/surum-yukselt.sh` — elle değil. */
-var CACHE = "collarlog-v104.1";
+var CACHE = "collarlog-v105";
 var V = CACHE.replace(/^.*-v/, "");
 /* 57. dosya: yonetim.html ("Ana veri ve projeler") listede HİÇ yoktu —
    bağlantı zayıfken o sayfa doğrudan şefin ekranına düşüyordu.
@@ -27,7 +27,7 @@ var SHELL = [
   "./hakedis.html", "./hakedisler.html", "./butce.html", "./holding.html", "./collarlog-yonetim.html", "./isveren-ayar.js", "./aciklamalar.js",
   /* Kod sürümlü adresle — sayfaların çağırdığı adresin AYNISI olmalı,
      yoksa çevrimdışı önbellekte bulunmaz. */
-  "./app.css?v=" + V, "./app-shell.js?v=" + V, "./kart.js?v=" + V,
+  "./app.css?v=" + V, "./app-shell.js?v=" + V, "./kart.js?v=" + V, "./kuyu3d.js?v=" + V,
   /* Sürüm 82 · 153: vardiya kartında yönetici düzeltmesi ve yazışma */
   "./kart-duzenle.js?v=" + V,
   /* Sürüm 91 · 154: hakediş Excel şablonu */
