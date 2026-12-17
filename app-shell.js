@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "103";
+var SURUM = "104";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -168,20 +168,20 @@ var SAYFALAR = [
 
   /* FİNANS — "Muhasebe ve finans" modülü (245). Hakediş, fatura ve
      tahsilat tek satırda art arda: hakedişin kesilmesinden paranın
-     gelmesine kadar. Muhasebe sayfası bölündü (muhasebe.html?bolum=…). */
+     gelmesine kadar. Muhasebe sayfası bölündü (harcamalar.html?bolum=…). */
   {k:"hakedis",  d:"hakedis.html",   ad:"Hakediş ve tahsilat", i:"matkap", g:"Finans", modul:"finans",
                  cift:"hakedis", bas:1, sekme:"Hazırla"},
   {k:"hakedisler", yetki:"hakedis", d:"hakedisler.html", ad:"Hakedişler", i:"fatura", g:"Finans", modul:"finans",
                  cift:"hakedis", sekme:"Hakedişler"},
-  {k:"fatura",   yetki:"muhasebe", d:"muhasebe.html?bolum=fatura",   ad:"Faturalar",   i:"fatura", g:"Finans", modul:"finans",
+  {k:"fatura",   yetki:"muhasebe", d:"harcamalar.html?bolum=fatura",   ad:"Faturalar",   i:"fatura", g:"Finans", modul:"finans",
                  cift:"hakedis", sekme:"Faturalar"},
-  {k:"tahsilat", yetki:"muhasebe", d:"muhasebe.html?bolum=tahsilat", ad:"Tahsilatlar", i:"para",   g:"Finans", modul:"finans",
+  {k:"tahsilat", yetki:"muhasebe", d:"harcamalar.html?bolum=tahsilat", ad:"Tahsilatlar", i:"para",   g:"Finans", modul:"finans",
                  cift:"hakedis", sekme:"Tahsilatlar"},
-  {k:"cek",      yetki:"muhasebe", d:"muhasebe.html?bolum=cek",      ad:"Çek / senet",  i:"para",   g:"Finans", modul:"finans",
+  {k:"cek",      yetki:"muhasebe", d:"harcamalar.html?bolum=cek",      ad:"Çek / senet",  i:"para",   g:"Finans", modul:"finans", yok:1,
                  cift:"hakedis", sekme:"Çek / senet"},
-  {k:"banka",    yetki:"muhasebe", d:"muhasebe.html?bolum=banka",    ad:"Banka ekstresi", i:"para", g:"Finans", modul:"finans",
+  {k:"banka",    yetki:"muhasebe", d:"harcamalar.html?bolum=banka",    ad:"Banka ekstresi", i:"para", g:"Finans", modul:"finans", yok:1,
                  cift:"hakedis", sekme:"Banka ekstresi"},
-  {k:"muhasebe", d:"muhasebe.html",  ad:"Harcamalar",         i:"para",   g:"Finans", modul:"finans",
+  {k:"muhasebe", d:"harcamalar.html",  ad:"Harcamalar",         i:"para",   g:"Finans", modul:"finans",
                  cift:"harcama", bas:1, sekme:"Harcamalar"},
   {k:"ofis",     d:"ofis.html",      ad:"Merkez ofis",        i:"ofis",   g:"Finans", modul:"finans",
                  cift:"harcama", sekme:"Merkez ofis"},
@@ -202,15 +202,15 @@ var SAYFALAR = [
                  cift:"analiz", sekme:"Bütçe"},
   {k:"rapor",    d:"rapor.html",     ad:"Raporlar",           i:"rapor",  g:"Analiz ve raporlar",
                  cift:"rapor", bas:1, sekme:"Aylık rapor"},
-  {k:"aktarim",  yetki:"muhasebe", d:"muhasebe.html?bolum=aktar", ad:"Muhasebe aktarımı", i:"rapor",
-                 g:"Analiz ve raporlar", modul:["finans","kurumsal"], cift:"rapor", sekme:"Muhasebe aktarımı"},
+  {k:"aktarim",  yetki:"muhasebe", d:"harcamalar.html?bolum=aktar", ad:"Dışa aktarım", i:"rapor",
+                 g:"Analiz ve raporlar", modul:["finans","kurumsal"], cift:"rapor", sekme:"Dışa aktarım"},
 
   /* TANIMLAR — sürüm 79 (170) "Kayıtlar": Projeler · Personel ve ekipman (sürüm 94'e kadar "Kadro ve ekipman").
      Sözleşmeler Projeler'e geldi (241). Sürüm 94 (252): araç belgeleri araç kartında; şeritteki ayrı sekme kalktı
-     (muhasebe.html?bolum=arac eski adresi araç sekmesine gider). */
+     (harcamalar.html?bolum=arac eski adresi araç sekmesine gider). */
   {k:"anaveri",  d:"yonetim.html",   ad:"Projeler",           i:"ofis", g:"Tanımlar",
                  cift:"proje", bas:1, sekme:"Projeler"},
-  {k:"sozlesme", yetki:"muhasebe", d:"muhasebe.html?bolum=sozlesme", ad:"Projeler", i:"ofis", g:"Tanımlar",
+  {k:"sozlesme", yetki:"muhasebe", d:"harcamalar.html?bolum=sozlesme", ad:"Projeler", i:"ofis", g:"Tanımlar",
                  modul:"finans", cift:"proje", sekme:"Sözleşmeler"},
   {k:"tanimlar", d:"yonetim.html?bolum=sirket", ad:"Personel ve ekipman", i:"ofis", g:"Tanımlar",
                  cift:"kadro", bas:1, sekme:"Personel ve ekipman"},
@@ -1026,7 +1026,7 @@ function yetkiAl(){
       var mk = SAYFALAR.filter(function(x){ return x.k === AYAR.sayfa; })[0];
       var ma = mk && (mk.modul || ({rapor:"rapor", puantaj:"prim", maaslar:"finans", muhasebe:"finans", ofis:"finans", hakedis:"finans",
                  sirket:"yonetim", santiyeler:"yonetim", isveren:"isveren"})[yetkiAnahtari(mk)]);
-      var mad = {finans:"Muhasebe ve finans", prim:"Puantaj ve prim", yonetim:"Yönetim ve analizler", isveren:"İşveren paneli", rapor:"Raporlar", stok:"Malzeme ve stok", kurumsal:"Kurumsal"}[ma];
+      var mad = {finans:"Finans", prim:"Puantaj ve prim", yonetim:"Yönetim ve analizler", isveren:"İşveren paneli", rapor:"Raporlar", stok:"Malzeme ve stok", kurumsal:"Kurumsal"}[ma];
       if(ma && mad && Array.isArray(erisim.moduller) && erisim.moduller.indexOf(ma) < 0){
         uyariEkrani("Bu bölüm aboneliğinizde yok",
           "<b>" + esc(mk.ad || "") + "</b> sayfası <b>" + esc(mad) + "</b> modülünde; bu modül firmanızın aboneliğinde açık değil. " +

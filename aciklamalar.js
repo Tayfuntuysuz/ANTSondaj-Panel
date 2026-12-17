@@ -82,7 +82,7 @@ window.ACIKLAMA = {
       ["Tahsil edilen", "Bu hakedişler için alınan ödemelerin toplamı; aradaki fark açık alacaktır."],
       ["Fatura", "Hakedişe kesilen faturanın numarası ve tarihi."],
       ["Tahsilat", "Bu hakediş için alınan ödemeler / hakediş net tutarı."],
-      ["Hakedişe bağlanmamış tahsilatlar", "Muhasebe'de ya da banka eşleştirmesinde girilip hangi hakedişe ait olduğu yazılmamış tahsilatlar. Bağlanınca hakedişin tahsil edileni ve kalan alacak düzelir; tahsilat kalandan büyükse artanı ayrı satır olarak bağsız kalır."]
+      ["Hakedişe bağlanmamış tahsilatlar", "Tahsilatlar sekmesinde girilip hangi hakedişe ait olduğu yazılmamış tahsilatlar. Bağlanınca hakedişin tahsil edileni ve kalan alacak düzelir; tahsilat kalandan büyükse artanı ayrı satır olarak bağsız kalır."]
     ]
   },
   maaslar: {
@@ -97,23 +97,24 @@ window.ACIKLAMA = {
     sayfa: "Puantaj: personelin gün gün çalıştığı, izinli ya da raporlu olduğu günler. Vardiya girilen günler kendiliğinden işlenir; izin, rapor ve devamsızlık elle girilir. Maaş bu tablodan hesaplanır. Ödenecek = hak edilen + prim (maaşla ödeniyorsa) − avans. Ofisten verilen avans \"Avanslar\"dan girilir."
   },
   muhasebe: {
-    sayfa: "Şantiyelerin ve merkezin harcamaları: fiş ve faturalar girilir, dönem dönem listelenir. Maliyet ve kârlılık hesapları (Analizler › Maliyet) buradaki harcamaları kullanır.",
+    sayfa: "Şantiyelerin ve merkezin giderleri. Malzeme, matkap, mazot ve kiralama sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır; yemek, konaklama, nakliye, tamir gibi öbür giderler buraya yazılır. Maliyet hesapları (Analizler › Maliyet) buradaki giderleri kullanır.",
     kart: [
-      ["Toplam gider", "Seçilen dönemde girilen bütün harcamaların toplamı (KDV dahil)."],
-      ["Nakit", "Nakit ödenen harcamalar."],
-      ["Banka", "Bankadan ödenen harcamalar."],
-      ["İndirilecek KDV", "Faturalı harcamalardaki KDV toplamı; vergi beyanında indirilir."],
+      ["Toplam gider", "Seçilen dönemdeki bütün giderlerin toplamı: kullanımdan hesaplanan, aylık sabit ve elle yazılan."],
+      ["Kullanımdan", "Sondörün vardiyada yazdığı malzeme, takılan matkap ve kiralık ekipmanın çalıştığı günler; tanımlı fiyatla çarpılıp panelin kendisinin yazdığı gider. Mazot ayrı hesaplanır (Sahaya gelen yakıt)."],
+      ["Aylık sabit", "Bir kez tanımlanıp her ay kendiliğinden yazılan giderler (ev kirası, sigorta gibi)."],
+      ["Elle yazılan", "Şefin sahada, yöneticinin bu sayfada yazdığı öbür giderler."],
       ["Kesilen fatura", "Dönemde işverenlere kesilen faturaların toplamı."],
       ["Tahsilat", "Dönemde işverenlerden alınan ödemeler."],
       ["Açık alacak", "Kesilmiş ama henüz tahsil edilmemiş tutar."],
-      ["Harcama girişi", "Fiş ve faturaların girildiği yer. Şantiye ve kategori seçilir; maliyet hesapları bu kategoriye göre ayrılır."],
-      ["Bu dönemin harcamaları", "Seçilen dönemde girilen harcamaların listesi; düzeltme ve silme buradan."],
+      ["Gider girişi", "Kullanımdan hesaplanmayan giderler buraya yazılır: tarih, şantiye, gider türü, tutar. Maliyet hesapları gider türüne göre ayrılır."],
+      ["Aylık sabit giderler", "Her ay aynı tutarda çıkan gider bir kez tanımlanır; panel her ayın gideri olarak kendisi yazar."],
+      ["Bu dönemin giderleri", "Seçilen dönemin giderleri. \"kullanım\" ve \"sabit\" yazan satırları panel yazar; düzeltmek için kaynağı (vardiyadaki malzeme, fiyat, sabit gider tanımı) düzeltilir."],
       ["Fatura / hakediş kesimi", "Kesilen hakedişlere fatura bilgisi (numara, tarih) işlenir."],
       ["Tahsilat girişi", "İşverenden gelen ödemeler girilir ve ilgili faturaya bağlanır."],
       ["Sözleşme yükleme", "İmzalı sözleşmelerin dosyası saklanır."],
       ["Banka ekstresi aktarımı", "Bankanın Excel ekstresi yüklenir; satırlar harcama ya da tahsilat olarak eşleştirilir."],
       ["Süresi dolan ve dolmak üzere olan belgeler", "Araç muayenesi, sigorta, kasko gibi belgelerin bitiş tarihleri."],
-      ["Muhasebe programına aktarım", "Seçilen dönemin hakediş, tahsilat, harcama ve yakıt kayıtları muhasebecinin programına Excel ya da CSV olarak verilir."],
+      ["Dışa aktarım", "Seçilen dönemin hakediş, tahsilat, gider ve yakıt kayıtları kullandığınız mali programa Excel ya da CSV olarak verilir."],
       ["Gider grupları", "Harcama kategorilerinin listesi ve hangi maliyet kalemine düştükleri."]
     ]
   },
@@ -121,7 +122,7 @@ window.ACIKLAMA = {
     sayfa: "Merkez ofisin (şantiyelere ait olmayan) giderleri: ofis personeli, kira, elektrik, danışmanlık. Bu giderler her ay şantiyelere kulenin çalıştığı gün oranında dağıtılır; böylece Kârlılık'ta her şantiyenin gerçek maliyeti görülür.",
     kart: [
       ["Merkez ofis işçiliği", "Ofis personelinin seçilen dönemdeki maliyeti."],
-      ["Genel giderler", "Kira, elektrik, muhasebe gibi ofis giderlerinin toplamı."],
+      ["Genel giderler", "Kira, elektrik, mali müşavir gibi ofis giderlerinin toplamı."],
       ["Toplam dağıtılan", "Şantiyelere dağıtılan toplam merkez ofis gideri."],
       ["Ofis personeli", "Merkez ofiste çalışan kişi sayısı."],
       ["Merkez ofis personeli", "Şantiyeye bağlı olmayan çalışanlar; maaşları merkez ofis gideri sayılır."],
@@ -192,7 +193,7 @@ window.ACIKLAMA = {
     kart: [["Banka ekstresi aktarımı", "Bankanın Excel ekstresi yüklenir; satırlar harcama ya da tahsilat olarak eşleştirilir."]]
   },
   aktarim: {
-    sayfa: "Seçilen dönemin hakediş, tahsilat, harcama ve yakıt kayıtları muhasebecinin programına Excel ya da CSV olarak verilir (Kurumsal modül)."
+    sayfa: "Seçilen dönemin hakediş, tahsilat, harcama ve yakıt kayıtları kullandığınız mali programa Excel ya da CSV olarak verilir (Kurumsal modül)."
   },
   sozlesme: {
     sayfa: "Projelerin imzalı sözleşmeleri saklanır; proje tanımının yanında durur.",

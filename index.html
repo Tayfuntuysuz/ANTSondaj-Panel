@@ -880,6 +880,13 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 .kule-durum .kd b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
 .kule-durum .kd.uy{background:#fde7c7;color:#5a3207;border-color:transparent}.kule-durum .kd.kt{background:#f8d7d4;color:#7a1c14;border-color:transparent}
 @media (max-width:700px){.kule-durum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Sürüm 104 · 302: tablette iki iş düğmesi: Yakıt ver · Kule çalışmadı */
+.kule-isler{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.kule-isler[hidden]{display:none !important}
+.kule-isler button{appearance:none;text-align:start;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:var(--kutu, #243142);color:var(--kutu-ink, #eef3f7);font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-height:56px}
+.kule-isler button small{display:block;font-size:12.5px;font-weight:500;opacity:.7;margin-top:1px}
+.kule-isler button.uy{background:#fde7c7;color:#5a3207;border-color:transparent}
+#sp-govde .kule-frm .field{margin-top:12px}#sp-govde .kule-frm .s{margin-top:14px}
 .bk-per{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 0}.bk-per input{width:22px;height:22px;flex:none}
 .kule-kim{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 10px;border-radius:12px;background:#10263f;color:#fff;font-size:15px}
 .kule-kim span{flex:1;min-width:0}.kule-kim b{font-weight:700}
@@ -908,7 +915,9 @@ body.stoksuz .adim-bant[data-kart="malzeme-5"]{display:none !important}
 .sk-d.bekliyor{background:#dbe9f5;color:#0f3557}.sk-d.geri{background:#fde7c7;color:#5a3207}.sk-d.onaylandi{background:#dcefe4;color:#1d5e3c}.sk-d.yaziliyor{background:#eceff3}
 /* Sürüm 103 · 292: tablette iki sekme (Vardiya, Matkap). Makine sekmesi ve stok kartları sondörün işi değil;
    bakım vardiyanın Operasyon adımında, kulenin durumu Vardiya'nın üstündeki kutuda. */
-body.kule #tabs button[data-tab="makine"],body.kule [data-kart="malzeme-4"],body.kule [data-kart="malzeme-5"],
+/* Sürüm 104 · 302: eski stok kartları herkeste kapalı (gelen malzeme ve sayım şef panelinde) */
+[data-kart="malzeme-4"],[data-kart="malzeme-5"]{display:none !important}
+body.kule #tabs button[data-tab="makine"],
 body.kule #tabs button[data-tab="gider"],body.kule #tabs button[data-tab="puantaj"],body.kule #tabs button[data-tab="ozet"],
 body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit{display:none !important}
 .b-oto{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;border-radius:10px;background:var(--card-2, #eef2f6);font-size:15px}
@@ -1088,6 +1097,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
     <div id="kule-kim" class="kule-kim" hidden></div>
     <!-- Sürüm 103 · 292 (4): "Kulemin durumu" — yalnız okunur: kuyu, takılı matkap, bakım, açık arıza -->
     <div id="kule-durum" class="kule-durum" hidden></div>
+    <!-- Sürüm 104 · 302: sondör yakıtı dağıtır (araç, iş makinesi) ve çalışmayan günü sebebiyle yazar -->
+    <div id="kule-isler" class="kule-isler" hidden></div>
     <button type="button" id="kule-serit" class="msj-serit sk" hidden></button>
     <button type="button" id="sk-serit" class="msj-serit sk" hidden></button>
     <button type="button" id="kc-serit" class="msj-serit kc" hidden></button>
@@ -1731,8 +1742,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
       <!-- ÇIKIŞ: ekipmana verilen -->
       <div class="boluk">
         <span class="eyebrow">Ekipmana verilen yakıt</span>
-        <div class="hint">Kuleye, traktöre, su pompasına ya da araca verilen yakıt.
-          Her verişi ayrı yazın — sahadaki bakiye bundan düşer.</div>
+        <div class="hint">Traktöre, su pompasına, araca ya da iş makinesine verilen yakıt.
+          Kuleye verilen mazot vardiya formunda yazılır ve bakiyeden kendiliğinden düşer.</div>
         <div class="grid2 kir-alt">
           <div class="field"><label for="y-date">Tarih <span class="req">*</span></label><input id="y-date" type="date"></div>
           <div class="field"><label for="y-type">Cins <span class="req">*</span></label><select id="y-type" data-yakit-cins></select></div>
@@ -2178,7 +2189,7 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           <button class="btn ghost sm" id="btn-arac-yenile" type="button">Yenile</button>
         </div>
         <div class="hint">Şantiyenizdeki ve size zimmetli araçların muayene, sigorta ve kasko
-          tarihleri. Süresi dolana yakın burada uyarı çıkar; tarihleri muhasebe girer.</div>
+          tarihleri. Süresi dolana yakın burada uyarı çıkar; tarihleri yönetici girer.</div>
         <div id="arac-belge"><div class="hint">Yükleniyor…</div></div>
             </div>
           </div>
@@ -2537,8 +2548,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=103"></script>
-<script src="kart-duzenle.js?v=103"></script>
+<script src="kart.js?v=104"></script>
+<script src="kart-duzenle.js?v=104"></script>
 <script>
 (function(){
 "use strict";
@@ -2733,7 +2744,7 @@ var SAHA_ROLLERI = {site_chief:1, rig_device:1};   /* sürüm 91: kule tableti *
    (yönetici/patron panel, muhasebe muhasebe, işveren isveren). */
 var ROL_EV = {manager:"panel.html", tenant_admin:"panel.html",
               platform_admin:"panel.html", owner:"panel.html",
-              accountant:"muhasebe.html", employer:"isveren.html"};
+              accountant:"harcamalar.html", employer:"isveren.html"};
 function rolu(){
   var p = (MASTER && MASTER.profile) || {};
   return p.role || "";
@@ -3396,9 +3407,8 @@ function fillYakitHedef(){
     ? araclar.filter(function(v){ return !pid || !v.project_id || v.project_id === pid; })
     : sahada;
 
-  var hedefler = projeMakineleri(pid).map(function(m){
-      return {id:"m:"+m.id, ad:makineEtiketi(m, pid)}; })
-    .concat(secilen.map(function(v){
+  /* Sürüm 104 · 302: kule seçeneği yok; kulenin mazotu vardiyadan depo çıkışı olur */
+  var hedefler = [].concat(secilen.map(function(v){
       var etiket = v.plate + (v.fuel_class === "kule_destek" ? " · saha ekipmanı" : "");
       return {id:"v:"+v.id, ad:etiket};
     }))
@@ -7752,8 +7762,7 @@ $("#btn-save-fuel").addEventListener("click", function(){
   /* 99 · 286 B5: eksi litre, gelecek tarih ve bakiyeden fazla veriş yok (Tayfun: "mevcutta yoksa nasıl çıkış yapacak") */
   if(l < 0){ msg($("#fuel-msg"), "Litre eksi olamaz.", "err"); return; }
   if($("#y-date").value > todayStr()){ msg($("#fuel-msg"), "Gelecek tarihli yakıt kaydı girilmez.", "err"); return; }
-  if(YAKIT_KALAN != null && $("#y-type").value === "mazot" && l > YAKIT_KALAN + 0.005){
-    msg($("#fuel-msg"), "Sahada o kadar mazot yok: bakiye " + tl(Math.max(YAKIT_KALAN, 0)) + " lt, yazılan " + tl(l) + " lt. Önce gelen yakıtı girin.", "err"); return; }
+  /* Sürüm 104 · 302: bakiye eksiye düşse de kayıt alınır (gelen yakıt geç yazılabilir); şef panelinde uyarı çıkar */
   if(YAKIT_KALAN != null && $("#y-type").value === "mazot") YAKIT_KALAN -= l;
   /* hedef "m:<id>" ise kule, "v:<id>" ise traktör/pompa/araç */
   var kule = hedef.indexOf("m:") === 0 ? hedef.slice(2) : null;
@@ -8611,6 +8620,18 @@ function sendItem(it, tenant){
   }
   if(it.kind === "gonder"){
     return sb.rpc("vardiya_gonder_cu", {p_client:it.payload.client_uuid})
+      .then(function(r){ if(r.error) throw r.error;
+        /* Sürüm 104 · 302: "kuyu bitimi" yazılan vardiya gönderilince kuyu kapanır */
+        if(r.data && r.data.kuyu_kapandi) setTimeout(function(){ try{ kuyuKapandiBildir(); }catch(e){} }, 500);
+        return obDel(it.id); });
+  }
+  if(it.kind === "yakitver"){
+    return sb.rpc("yakit_ver_cu", {p_client:it.payload.client_uuid, p_vehicle:it.payload.vehicle_id, p_litre:it.payload.litre,
+      p_gun:it.payload.gun, p_not:it.payload.note || null, p_veren:it.payload.veren || null})
+      .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
+  }
+  if(it.kind === "kulecm"){
+    return sb.rpc("kule_calismadi_yaz", {p_makine:null, p_gun:it.payload.gun, p_sebep:it.payload.sebep, p_not:it.payload.note || null})
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "bekleme"){
@@ -10232,9 +10253,9 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "103";
+var SURUM = "104";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
-  owner:"Patron", accountant:"Muhasebe", employer:"İşveren", platform_admin:"Platform yöneticisi"};
+  owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
 /* personnel_kind enum'unun Turkce karsiliklari. Ham kod (alt_eleman,
    sondor_yardimcisi) hicbir ekranda gorunmemeli. Yeni gorev eklenirse
@@ -10435,6 +10456,7 @@ function kuleBakimYazi(x){
 }
 function kuleDurumCiz(){
   var el = $("#kule-durum"); if(!el) return;
+  try{ kuleIslerCiz(); }catch(e){}
   if(!kuleMi() || !KS || (KULE && KULE.bosta)){ el.hidden = true; return; }
   var kod = (KULE && KULE.kule) || "";
   var w = currentWell();
@@ -10460,6 +10482,106 @@ function kuleDurumYukle(){
     kuleDurumCiz();
   }, function(){});
   try{ acikArizaYukle(); }catch(e){}
+  try{ kuleIslerYukle(); }catch(e){}
+}
+/* ---------- Sürüm 104 · 302: tablette "Yakıt ver" ve "Kule çalışmadı" ---------- */
+var KULE_YAKIT = null, KULE_CM = null;
+try{ KULE_YAKIT = JSON.parse(DEPO.getItem("sp_kule_yakit") || "null"); }catch(e){ KULE_YAKIT = null; }
+try{ KULE_CM = JSON.parse(DEPO.getItem("sp_kule_cm") || "null"); }catch(e){ KULE_CM = null; }
+function kuleCmGun(g){ return (KULE_CM && KULE_CM.gunler && KULE_CM.gunler[g]) || null; }
+/* dün vardiya girilmediyse, arıza açık değilse ve sebep yazılmadıysa o günün tarihi */
+function kuleCmEksik(){ var d = dunStr(), x = kuleCmGun(d); return (x && !Number(x.vardiya) && !x.ariza && !x.kayit) ? d : ""; }
+function kuleIslerCiz(){
+  var el = $("#kule-isler"); if(!el) return;
+  if(!kuleMi() || !KS || (KULE && KULE.bosta)){ el.hidden = true; return; }
+  var ek = kuleCmEksik();
+  el.innerHTML = '<button type="button" id="kule-yakit-ac">Yakıt ver<small>Araca ya da iş makinesine verilen</small></button>' +
+    '<button type="button" id="kule-cm-ac"' + (ek ? ' class="uy"' : '') + '>Kule çalışmadı<small>' + (ek ? trd2(ek).slice(0, 5) + ' günü vardiya yok: sebebini yazın' : 'Vardiya girilmeyen gün ve sebebi') + '</small></button>';
+  el.hidden = false;
+}
+function kuleIslerYukle(){
+  kuleIslerCiz();
+  if(!kuleMi() || !navigator.onLine || !sb) return;
+  var ilkYakit = !KULE_YAKIT;
+  Promise.resolve(sb.rpc("yakit_ekipmanlari", {p_project:null})).then(function(r){
+    if(!r || r.error || !r.data) return;
+    KULE_YAKIT = r.data; try{ DEPO.setItem("sp_kule_yakit", JSON.stringify(KULE_YAKIT)); }catch(e){}
+    /* panel araç listesi gelmeden açıldıysa liste gelince yeniden çizilir (yazılmış bir şey yoksa) */
+    if(ilkYakit && $("#sp-panel").dataset.ne === "kyakit" && !($("#ky-litre") || {}).value) kuleYakitAc();
+  }, function(){});
+  var b = todayStr(), d = dunStr();
+  Promise.all([b, d].map(function(g){ return Promise.resolve(sb.rpc("kule_calismadi_liste", {p_gun:g})); })).then(function(x){
+    if(x.some(function(r){ return !r || r.error; })) return;
+    var cm = {gunler:{}, sebepler:(x[0].data && x[0].data.sebepler) || []};
+    [b, d].forEach(function(g, i){ cm.gunler[g] = ((x[i].data && x[i].data.kuleler) || [])[0] || null; });
+    KULE_CM = cm; try{ DEPO.setItem("sp_kule_cm", JSON.stringify(KULE_CM)); }catch(e){}
+    kuleIslerCiz();
+    if($("#sp-panel").dataset.ne === "kcm") kuleCmCiz();
+  }, function(){});
+}
+function kuleYakitAc(){
+  var e = (KULE_YAKIT && KULE_YAKIT.ekipman) || [], son = (KULE_YAKIT && KULE_YAKIT.son) || [];
+  spAc("Yakıt ver", '<p class="hint" style="margin-top:0">Depodan araca ya da iş makinesine verdiğiniz yakıtı yazın. Kuleye koyduğunuz mazot vardiya formunda yazılır; buraya yazılmaz.</p>' +
+    '<div class="kule-frm"><div class="field"><label for="ky-arac">Neye verildi</label><select id="ky-arac"><option value="">— seçin —</option>' +
+      e.map(function(x){ return '<option value="' + esc(x.id) + '">' + esc(x.ad) + (x.kiralik ? ' · kiralık' : '') + '</option>'; }).join("") + '<option value="diger">Listede yok (açıklamaya yazın)</option></select>' +
+      (KULE_YAKIT ? '' : '<div class="hint">Araç listesi için bir kez bağlantı gerekiyor; o zamana kadar "Listede yok" seçip açıklamaya yazın.</div>') + '</div>' +
+    '<div class="grid2"><div class="field"><label for="ky-litre">Litre</label><input id="ky-litre" type="number" min="0" inputmode="decimal"></div>' +
+    '<div class="field"><label for="ky-gun">Gün</label><select id="ky-gun"><option value="' + todayStr() + '">Bugün</option><option value="' + dunStr() + '">Dün</option></select></div></div>' +
+    '<div class="field"><label for="ky-not">Açıklama</label><input id="ky-not" placeholder="örn. kiralık kepçe, jeneratör"></div>' +
+    '<div class="s"><button type="button" class="btn" id="ky-kaydet">Kaydet</button></div><div id="ky-msg"></div></div>' +
+    (son.length ? '<p class="hint" style="margin-bottom:0">Son verilenler: ' + son.map(function(x){ return esc(trd2(x.gun).slice(0, 5) + " " + x.ad + " " + tl(x.litre) + " lt"); }).join(" · ") + '</p>' : ''));
+  $("#sp-panel").dataset.ne = "kyakit";
+}
+function kuleYakitKaydet(b){
+  var a = $("#ky-arac").value, l = Number($("#ky-litre").value), n = $("#ky-not").value.trim(), m = $("#ky-msg");
+  if(!a){ msg(m, "Neye verildiğini seçin.", "err"); return; }
+  if(!(l > 0)){ msg(m, "Litreyi sıfırdan büyük yazın.", "err"); return; }
+  if(a === "diger" && !n){ msg(m, "Listede yoksa neye verildiğini açıklamaya yazın.", "err"); return; }
+  var ad = a === "diger" ? n : ($("#ky-arac").selectedOptions[0] || {textContent:""}).textContent;
+  b.disabled = true;
+  enqueue({ id:uuid(), kind:"yakitver", created:Date.now(), title:"Yakıt verildi · " + ad, sub:tl(l) + " lt",
+    payload:{ client_uuid:uuid(), vehicle_id:a === "diger" ? null : a, litre:l, gun:$("#ky-gun").value, note:n || null, veren:(KS && KS.id) || null } }).then(function(){
+    b.disabled = false; $("#ky-litre").value = ""; $("#ky-not").value = ""; $("#ky-arac").value = "";
+    msg(m, "Kaydedildi: " + esc(ad) + " · " + tl(l) + " lt." + (navigator.onLine ? "" : " Bağlantı gelince gönderilecek."), "ok");
+    if(navigator.onLine) setTimeout(kuleIslerYukle, 1200);
+  }, function(e){ b.disabled = false; msg(m, hataTr((e && e.message) || String(e)), "err"); });
+}
+function kuleCmAc(){ spAc("Kule çalışmadı", ""); $("#sp-panel").dataset.ne = "kcm"; kuleCmCiz(kuleCmEksik() || todayStr()); }
+function kuleCmCiz(gun){
+  var g = gun || ($("#kcm-gun") || {}).value || todayStr(), x = kuleCmGun(g), ky = (x && x.kayit) || null, seb = (KULE_CM && KULE_CM.sebepler) || [];
+  var h = '<p class="hint" style="margin-top:0">Kule bir gün hiç çalışmadıysa ve vardiya girilmediyse sebebini buraya yazın; şantiye şefi ve yönetici günlük raporda görür. Kule çalıştıysa vardiyasını girin.</p>' +
+    '<div class="kule-frm"><div class="field"><label for="kcm-gun">Gün</label><select id="kcm-gun"><option value="' + todayStr() + '"' + (g === todayStr() ? ' selected' : '') + '>Bugün · ' + trd2(todayStr()).slice(0, 5) + '</option><option value="' + dunStr() + '"' + (g === dunStr() ? ' selected' : '') + '>Dün · ' + trd2(dunStr()).slice(0, 5) + '</option></select></div>';
+  if(!seb.length) h += '<div class="msg err">Sebep listesi için bir kez bağlantı gerekiyor.</div>';
+  else if(x && Number(x.vardiya)) h += '<div class="msg">Bu güne vardiya girilmiş; çalışmadı yazılmaz.</div>';
+  else if(x && x.ariza) h += '<div class="msg">Bu gün arıza kaydı açık; sebep olarak arıza görünür.</div>';
+  else h += (ky ? '<div class="msg ok">Yazılı sebep: <b>' + esc(ky.sebep) + '</b>' + (ky.not ? ' · ' + esc(ky.not) : '') + '</div>' : '') +
+    '<div class="field"><label for="kcm-sebep">Sebep</label><select id="kcm-sebep"><option value="">Sebep seçin…</option>' + seb.map(function(s){ return '<option' + (ky && s.ad === ky.sebep ? ' selected' : '') + '>' + esc(s.ad) + '</option>'; }).join("") + '</select></div>' +
+    '<div class="field"><label for="kcm-not">Not (isteğe bağlı)</label><input id="kcm-not" value="' + esc((ky && ky.not) || "") + '"></div>' +
+    '<div class="s"><button type="button" class="btn" id="kcm-kaydet">Kaydet</button></div>';
+  $("#sp-govde").innerHTML = h + '<div id="kcm-msg"></div></div>';
+}
+function kuleCmKaydet(b){
+  var g = $("#kcm-gun").value, sebep = $("#kcm-sebep").value, n = $("#kcm-not").value.trim(), m = $("#kcm-msg");
+  if(!sebep){ msg(m, "Sebep seçin.", "err"); return; }
+  b.disabled = true;
+  enqueue({ id:uuid(), kind:"kulecm", created:Date.now(), title:"Kule çalışmadı · " + trd2(g).slice(0, 5), sub:sebep,
+    payload:{ gun:g, sebep:sebep, note:n || null } }).then(function(){
+    b.disabled = false;
+    /* bağlantı yokken de düğmedeki uyarı kalksın: yerel kopyaya işlenir, sunucudan gelince yenilenir */
+    if(KULE_CM && KULE_CM.gunler){ KULE_CM.gunler[g] = Object.assign({}, KULE_CM.gunler[g] || {vardiya:0, ariza:false}, {kayit:{sebep:sebep, not:n || null}});
+      try{ DEPO.setItem("sp_kule_cm", JSON.stringify(KULE_CM)); }catch(e){} }
+    kuleIslerCiz(); kuleCmCiz(g);
+    msg($("#kcm-msg"), "Kaydedildi." + (navigator.onLine ? "" : " Bağlantı gelince gönderilecek."), "ok");
+    if(navigator.onLine) setTimeout(kuleIslerYukle, 1200);
+  }, function(e){ b.disabled = false; msg(m, hataTr((e && e.message) || String(e)), "err"); });
+}
+document.addEventListener("change", function(e){ if(e.target && e.target.id === "kcm-gun") kuleCmCiz(e.target.value); });
+function kuyuKapandiBildir(){
+  spAc("Kuyu kapandı", '<div style="padding:8px 0"><p style="font-size:17px">Vardiyada <b>kuyu bitimi</b> yazdığınız için kuyu kapandı. Yeni vardiyada bu kuyu seçilemez.</p>' +
+    '<p class="hint">Yanlışlıkla yazdıysanız şantiye şefinize haber verin; kuyuyu o yeniden açar.</p></div>' +
+    '<div class="s"><button type="button" class="btn" id="kuyu-kapandi-tamam">Tamam</button></div>');
+  $("#sp-panel").dataset.ne = "kuyukapandi";
+  if(navigator.onLine) Promise.resolve(loadMaster(true)).then(function(){}, function(){});
 }
 function kuleEkranAdlari(){
   var k = kuleMi();
@@ -10603,6 +10725,11 @@ document.addEventListener("click", function(e){
       msg($("#kg-msg"), KULE && KULE.bosta ? "" : "Liste yenilendi" + (n > once ? " · " + (n - once) + " kişi eklendi." : "."), "ok");
     }); return;
   }
+  if(e.target.closest("#kule-yakit-ac")){ kuleYakitAc(); return; }
+  if(e.target.closest("#kule-cm-ac")){ kuleCmAc(); return; }
+  if((b = e.target.closest("#ky-kaydet"))){ kuleYakitKaydet(b); return; }
+  if((b = e.target.closest("#kcm-kaydet"))){ kuleCmKaydet(b); return; }
+  if(e.target.closest("#kuyu-kapandi-tamam")){ spKapat(); return; }
   if(e.target.closest("#kule-serit")){ kuleListeAc(); return; }
   if(e.target.closest("#sk-serit")){ skListeAc(); return; }
   if(e.target.closest("#kc-serit")){ kcAc(); return; }

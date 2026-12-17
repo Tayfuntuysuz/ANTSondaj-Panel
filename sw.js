@@ -13,7 +13,7 @@
    imkânsız, çevrimdışı da aynen çalışıyor.
    Sürüm numarası TEK YERDE: aşağıdaki CACHE. Değiştirmek için
    `araclar/surum-yukselt.sh` — elle değil. */
-var CACHE = "collarlog-v103";
+var CACHE = "collarlog-v104";
 var V = CACHE.replace(/^.*-v/, "");
 /* 57. dosya: yonetim.html ("Ana veri ve projeler") listede HİÇ yoktu —
    bağlantı zayıfken o sayfa doğrudan şefin ekranına düşüyordu.
@@ -21,7 +21,7 @@ var V = CACHE.replace(/^.*-v/, "");
    eklenecek. */
 var SHELL = [
   "./", "./index.html", "./panel.html", "./rapor.html", "./santiyeler.html",
-  "./sirket.html", "./maaslar.html", "./ofis.html", "./muhasebe.html", "./isveren.html",
+  "./sirket.html", "./maaslar.html", "./ofis.html", "./harcamalar.html", "./muhasebe.html", "./isveren.html",
   "./yonetim.html", "./sef.html", "./aykilidi.html", "./puantaj.html", "./analiz.html", "./ayarlar.html",
   /* Sürüm 84: hakediş hazırlama ve defter */
   "./hakedis.html", "./hakedisler.html", "./butce.html", "./holding.html", "./collarlog-yonetim.html", "./isveren-ayar.js", "./aciklamalar.js",

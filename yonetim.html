@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=103">
+<link rel="stylesheet" href="app.css?v=104">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -679,8 +679,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=103"></script>
-<script src="isveren-ayar.js?v=103"></script>
+<script src="app-shell.js?v=104"></script>
+<script src="isveren-ayar.js?v=104"></script>
 <script>
 (function(){
 "use strict";
@@ -1309,7 +1309,7 @@ function kisiKarti(k){
   h += kkBl("İzin", iz_h);
   /* maaş */
   var g = m.guncel;
-  h += kkBl('Maaş <span class="pk-not">· yalnız yönetici, patron ve muhasebe</span>',
+  h += kkBl('Maaş <span class="pk-not">· yalnız yönetici ve patron</span>',
     (g ? kkSat("Güncel ücret (net)", '<b>₺' + tl(g.tutar, 0) + '</b>' + esc(UCRET_AD[g.tur] || "") + ' · ' + trd(g.gecerli) + "'den") : '<div class="hint">Ücret girilmemiş.</div>') +
     (m.gecmis || []).slice(1, 4).map(function(x){ return kkSat("Önce", '₺' + tl(x.tutar, 0) + esc(UCRET_AD[x.tur] || "") + ' · ' + trd(x.gecerli) + "'den"); }).join("") +
     '<div style="text-align:end"><a class="lnk" href="maaslar.html">Maaş tablosu →</a></div>');
@@ -3312,7 +3312,7 @@ var SL_TANIM = {
     kayit:[["kule_destek","Saha ekipmanı (traktör, pompa)"],["pickup","Pikap"],["kamyon","Kamyon"],["servis","Servis"],["bilinmiyor","Bilinmiyor"]]},
   gider: {ad:"Gider kategorileri", g:"Finans", birim:"gider", ornek:"Yemek", grup:1,
     not:"Grup, raporlarda kategorilerin toplandığı başlıktır.",
-    nerede:["Muhasebe · gider girişi","Şefin formu · saha gideri","Analizler › Maliyet"]},
+    nerede:["Harcamalar · gider girişi","Şefin formu · saha gideri","Analizler › Maliyet"]},
   etkinlik: {ad:"Vardiya etkinlik türleri", g:"Sabit", sabit:1, nerede:["Şefin formu · zaman çizelgesi","Hakediş","Analizler"],
     kayit:["Delgi","Muhafaza","Bekleme","Arıza","Nakliye","Takım","Temizlik","Kuyu bitimi","Manevra","Kuyu hazırlık","Bakım","Diğer"]},
   gorev: {ad:"Personel görevleri", g:"Sabit", sabit:1, nerede:["Personel ve ekipman › Personel","Vardiya ekibi","Kadro sınırı"],

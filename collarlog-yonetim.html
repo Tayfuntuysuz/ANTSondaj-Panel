@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=103">
+<link rel="stylesheet" href="app.css?v=104">
 <style>
 /* ============================================================
    COLLARLOG YÖNETİM PANELİ (sürüm 97.1 · 280, 281, 283)
@@ -82,7 +82,7 @@
   <div id="pl-kok"><div class="hint">Yükleniyor…</div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=103"></script>
+<script src="app-shell.js?v=104"></script>
 <script>
 (function(){
 var sb = null, $ = function(s, k){ return (k || document).querySelector(s); }, $$ = function(s, k){ return [].slice.call((k || document).querySelectorAll(s)); };
@@ -97,7 +97,7 @@ function ayAd(s, kisa){ var p = String(s).slice(0, 7).split("-"); var a = AYAD[N
 function msg(t, k){ $("#pl-msg").innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; if(t) window.scrollTo(0, 0); }
 function hata(r){ if(r && r.error){ msg(esc(r.error.message), "err"); return true; } return false; }
 var BOLUM = [["saha","Saha","Günlük rapor, vardiya, kule tableti, projeler, personel ve ekipman, Analizler, puantaj", true],
-  ["finans","Muhasebe ve finans","Hakediş, fatura ve tahsilat, harcamalar, maaş; maliyet ve kârlılık"],
+  ["finans","Finans","Hakediş, fatura ve tahsilat, harcamalar, maaş; maliyet ve kârlılık"],
   ["isveren","İşveren paneli","İşverenin vardiyaları görmesi, onaylaması, yazışma"],
   ["rapor","Raporlar","Aylık rapor"], ["stok","Malzeme ve stok","Sahadaki stok, stok hareketi"],
   ["kurumsal","Kurumsal","Bütçe, holding, kişiye özel yetkiler, şirket hesabıyla giriş"]];
@@ -198,7 +198,7 @@ function kartCiz(id){
       '<div class="pl-k4" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0"><div><span>Veri girilen kule</span><b>' + (H.kule || 0) + ' <small>/ ' + (F.kuleler || []).filter(function(x){ return x.aktif; }).length + '</small></b></div>' +
       '<div><span>Tahmini tutar</span><b>' + (H.ucretli ? para(H.tutar, H.para) : '—') + '</b>' + (H.ucretli && H.tur === "kule" && H.fatura_kule > H.kule ? '<span class="alt">en az ' + H.fatura_kule + ' kule</span>' : '') + '</div></div>' +
       '<div class="kv" style="margin-top:12px"><span>Açıldı</span><b>' + trd(F.acildi) + '</b><span>Kullanıcı</span><b>' + (F.kullanici || 0) + '</b></div>' +
-      '<div class="pl-not">Ay kapanınca tutar kesinleşir ve Ödemeler’e "bekliyor" olarak düşer. Faturayı muhasebe programından kesip numarasını Ödemeler’e yazarsınız.</div></div>' +
+      '<div class="pl-not">Ay kapanınca tutar kesinleşir ve Ödemeler’e "bekliyor" olarak düşer. Faturayı kendi fatura programınızdan kesip numarasını Ödemeler’e yazarsınız.</div></div>' +
       '<div class="card"><h3 style="margin-top:0">Yöneticiler</h3><table class="pl-t">' + ((F.yoneticiler || []).map(function(y){
         return '<tr><td><b>' + esc(y.ad) + '</b><small>' + esc(y.eposta || "") + ' · ' + (y.rol === "owner" ? 'patron' : 'firma yöneticisi') + (y.giris ? '' : ' · giriş yapmadı') + '</small></td><td style="text-align:end">' + (y.aktif ? '<span class="pill">aktif</span>' : '<span class="hint">kapalı</span>') + '</td></tr>'; }).join("") || '<tr><td class="hint">Yönetici yok.</td></tr>') + '</table>' +
       '<div class="f2" style="margin-top:10px"><input id="k-yep" type="email" placeholder="E-posta"><input id="k-yad" placeholder="Ad soyad"></div><div style="text-align:end;margin-top:8px"><button class="btn sm" type="button" data-yekle>+ Yönetici ekle</button></div>' +

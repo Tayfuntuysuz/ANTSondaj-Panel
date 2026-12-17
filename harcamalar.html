@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>/* yazı boyutu sayfa boyanmadan önce (sürüm 80 · 173: tema seçimi kalktı, renkler cihazı izler) */
+try{localStorage.removeItem("sp_tema");var _y=localStorage.getItem("sp_yazi");
+if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collarlog · Harcamalar</title>
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="logo/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="logo/png/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16212A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=104">
+<style>
+/* sayfaya özel: app.css'te olmayan kurallar */
+.antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
+@media print{
+  .tabs{display:none!important}
+  .card{border:0;box-shadow:none;padding:0 0 10px;page-break-inside:avoid}
+  section[data-p]{page-break-before:auto}
+}
+.gd-alt{font-size:12px;margin-top:1px}
+#gider-tablo td:nth-child(2),#gider-tablo td:nth-child(3),#gider-tablo th:nth-child(2),#gider-tablo th:nth-child(3){text-align:start}
+#gider-tablo .kat-sec{max-width:230px}
+/* tablo karta sığsın: açıklama ve kategori satır kırar, tarih ve tutar kırmaz */
+#gider-tablo td{white-space:normal}
+#gider-tablo td:nth-child(1),#gider-tablo td:nth-child(6),#gider-tablo td:nth-child(7){white-space:nowrap}
+#gider-tablo td:nth-child(3){max-width:270px}
+#gider-tablo td:nth-child(2){max-width:210px}
+#gider-tablo [data-kat-ac]{padding:1px 7px;min-height:0;font-size:12px}
+</style>
+</head>
+<body>
+
+<div id="sp-icerik">
+  <div id="scr-main">
+    <div class="antet" id="antet"></div>
+    <div class="card" id="donem-kart">
+      <div class="row">
+        <div class="field"><label>Yıl</label><select id="f-year"></select></div>
+        <div class="field"><label>Ay</label><select id="f-month"></select></div>
+        <button class="btn" id="btn-load" type="button">Getir</button>
+      </div>
+      <div id="msg"></div>
+      <div class="tiles" id="tiles" style="margin-top:14px"></div>
+    </div>
+
+    <!-- Sürüm 92 · 241: sayfa bölündü; bölümler menüde ve üst şeritte (?bolum=…). Eski sekme çubuğu gizli. -->
+    <div class="tabs" id="tabs" hidden>
+      <button data-t="gider" class="on">Gider girişi</button>
+      <button data-t="fatura">Faturalar</button>
+      <button data-t="tahsilat">Tahsilat</button>
+      <button data-t="sozlesme">Sözleşmeler</button>
+      <button data-t="banka">Banka ekstresi</button>
+      <button data-t="arac" hidden>Araç belgeleri<span id="arac-rozet" class="pill bad" hidden></span></button>
+      <button data-t="ozet">Özet</button>
+      <button data-t="aktar" hidden id="tab-aktar">Dışa aktar</button>
+    </div>
+
+    <!-- ---------------- GİDER ---------------- -->
+    <section data-p="gider">
+      <!-- Sürüm 104 · 301: sade gider girişi. Malzeme, matkap, mazot ve kiralama kullanım kaydından
+           hesaplanır; buraya yalnız öbür giderler yazılır. Banka, KDV, fiş no, tedarikçi kalktı. -->
+      <div class="card" id="gider-kart">
+        <h3>Gider girişi</h3>
+        <div class="note" id="gider-not">Malzeme, matkap, mazot ve kiralama buraya yazılmaz; sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır. Buraya yemek, konaklama, nakliye, tamir gibi öbür giderler yazılır.</div>
+        <div class="grid">
+          <div class="field"><label>Tarih</label><input id="e-date" type="date"></div>
+          <div class="field" style="grid-column:span 2"><label>Gider türü</label><select id="e-cat"></select></div>
+          <div class="field" style="grid-column:span 2"><label>Şantiye</label><select id="e-proj"></select></div>
+          <div class="field"><label>Tutar</label><input id="e-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field" style="grid-column:span 2"><label>Açıklama</label><input id="e-desc" type="text"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="btn-exp" type="button">Gideri kaydet</button></div>
+        <div id="e-msg"></div>
+      </div>
+      <!-- Sürüm 104 · 301 (A4): her ay aynı tutarda yazılan gider (ev kirası, araç kirası, sigorta…) -->
+      <div class="card" id="sabit-kart" hidden>
+        <h3>Aylık sabit giderler</h3>
+        <div class="hint" style="margin-bottom:8px">Her ay aynı tutarda çıkan gider bir kez tanımlanır; panel her ayın gideri olarak kendisi yazar. Kaldırılınca gelecek aylar silinir, geçmiş aylar kalır.</div>
+        <div class="scroll" id="sabit-tablo"><div class="hint">Yükleniyor…</div></div>
+        <div class="grid" style="margin-top:12px">
+          <div class="field" style="grid-column:span 2"><label>Gider türü</label><select id="sg-cat"></select></div>
+          <div class="field" style="grid-column:span 2"><label>Şantiye</label><select id="sg-proj"></select></div>
+          <div class="field"><label>Aylık tutar</label><input id="sg-tutar" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>İlk ay</label><input id="sg-bas" type="month"></div>
+          <div class="field"><label>Son ay</label><input id="sg-bit" type="month"></div>
+          <div class="field" style="grid-column:span 2"><label>Açıklama</label><input id="sg-not" type="text" placeholder="örn. Personel evi kirası"></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btn-sg" type="button">Sabit gideri kaydet</button>
+          <button class="btn ghost" id="btn-sg-vazgec" type="button" hidden>Vazgeç</button>
+        </div>
+        <div id="sg-msg"></div>
+      </div>
+      <div class="card">
+        <h3>Bu dönemin giderleri</h3>
+        <div id="gider-msg"></div>
+        <div class="scroll" id="gider-tablo"></div>
+      </div>
+      <!-- Sürüm 103 · 288 (A2) -->
+      <div class="card" id="gelen-yakit-kart">
+        <h3>Sahaya gelen yakıt</h3>
+        <div class="hint" style="margin-bottom:6px">Şantiye şefinin sahada yazdığı teslimler. Burada yalnız görünür; kaydı şef girer ve düzeltir.</div>
+        <div class="scroll" id="gelen-yakit"><div class="hint">Yükleniyor…</div></div>
+      </div>
+    </section>
+
+    <!-- ---------------- FATURA ---------------- -->
+    <section data-p="fatura" hidden>
+      <div class="card">
+        <h3>Fatura / hakediş kesimi</h3>
+        <div class="note">Tevkifat oranını "4/10" biçiminde gir; KDV'nin o kadarı işveren tarafından kesilir.</div>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Proje</label><select id="i-proj"></select></div>
+          <div class="field"><label>Fatura no</label><input id="i-no" type="text"></div>
+          <div class="field"><label>Fatura tarihi</label><input id="i-date" type="date"></div>
+          <div class="field"><label>Dönem başı</label><input id="i-from" type="date"></div>
+          <div class="field"><label>Dönem sonu</label><input id="i-to" type="date"></div>
+          <div class="field"><label>Matrah (net)</label><input id="i-net" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>KDV %</label><input id="i-vat" type="number" inputmode="decimal" step="0.5" value="20"></div>
+          <div class="field"><label>Tevkifat</label><input id="i-with" type="text" placeholder="4/10"></div>
+          <div class="field" style="grid-column:span 2"><label>Not</label><input id="i-note" type="text"></div>
+        </div>
+        <div style="margin-top:12px"><label>Kesintiler</label><div id="i-ded"></div>
+          <button class="btn ghost sm" id="btn-ded" type="button" style="margin-top:6px">+ Kesinti satırı</button></div>
+        <div class="msg" id="i-calc" style="margin-top:12px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="btn-inv" type="button">Faturayı kaydet</button></div>
+        <div id="i-msg"></div>
+      </div>
+      <div class="card">
+        <h3>Kesilen faturalar</h3>
+        <div class="scroll" id="fatura-tablo"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- TAHSİLAT ---------------- -->
+    <section data-p="tahsilat" hidden>
+      <div class="card">
+        <h3>Tahsilat girişi</h3>
+        <div class="grid">
+          <div class="field"><label>Tarih</label><input id="t-date" type="date"></div>
+          <div class="field"><label>Tutar</label><input id="t-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Yöntem</label><select id="t-method">
+            <option value="banka">Banka</option><option value="nakit">Nakit</option>
+            <option value="cek">Çek</option><option value="senet">Senet</option><option value="mahsup">Mahsup</option></select></div>
+          <div class="field"><label>Tür</label><select id="t-kind">
+            <option value="hakedis">Hakediş</option><option value="avans">Avans</option>
+            <option value="teminat_iade">Teminat iadesi</option><option value="diger">Diğer</option></select></div>
+          <div class="field" style="grid-column:span 2"><label>Fatura (varsa)</label><select id="t-inv"></select></div>
+          <div class="field" style="grid-column:span 2"><label>Proje</label><select id="t-proj"></select></div>
+          <div class="field"><label>Banka hesabı</label><input id="t-bank" type="text"></div>
+          <div class="field"><label>Vade (çek / senet)</label><input id="t-due" type="date"></div>
+          <div class="field"><label>Belge no</label><input id="t-doc" type="text"></div>
+          <div class="field" style="grid-column:span 2"><label>Not</label><input id="t-note" type="text"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="btn-coll" type="button">Tahsilatı kaydet</button></div>
+        <div id="t-msg"></div>
+      </div>
+      <div class="card"><h3>Tahsilatlar</h3><div class="scroll" id="tahsilat-tablo"></div></div>
+    </section>
+
+    <!-- Sürüm 92 · 241: çek / senet kendi sekmesinde (Hakediş ve tahsilat › Çek / senet) -->
+    <section data-p="cek" hidden>
+      <div class="card"><h3>Vadesi gelecek çek / senet</h3><div class="scroll" id="vadeli-tablo"></div></div>
+    </section>
+
+    <!-- ---------------- SÖZLEŞME ---------------- -->
+    <section data-p="sozlesme" hidden>
+      <div class="card">
+        <h3>Sözleşme yükleme</h3>
+        <div class="note">Taranmış sözleşmeyi PDF veya fotoğraf olarak yükle. Girilen bedel aynı zamanda merkez ofis gider dağıtımının ağırlığı olur.</div>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Proje</label><select id="c-proj"></select></div>
+          <div class="field"><label>Sözleşme no</label><input id="c-no" type="text"></div>
+          <div class="field"><label>İmza tarihi</label><input id="c-date" type="date"></div>
+          <div class="field"><label>Bedel</label><input id="c-amount" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field"><label>Başlangıç</label><input id="c-start" type="date"></div>
+          <div class="field"><label>Bitiş</label><input id="c-end" type="date"></div>
+          <div class="field" style="grid-column:span 2"><label>Dosya</label><input id="c-file" type="file" accept="application/pdf,image/*"></div>
+          <div class="field" style="grid-column:span 2"><label>Not</label><input id="c-note" type="text"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="btn-con" type="button">Sözleşmeyi kaydet</button></div>
+        <div id="c-msg"></div>
+      </div>
+      <div class="card"><h3>Sözleşmeler</h3><div class="scroll" id="sozlesme-tablo"></div></div>
+    </section>
+
+    <!-- ---------------- BANKA ---------------- -->
+    <section data-p="banka" hidden>
+      <div class="card">
+        <h3>Banka ekstresi aktarımı</h3>
+        <div class="note">Bankadan aldığın Excel (.xlsx) veya CSV dökümünü buraya sürükle. Açıklamada şantiye / proje adı geçiyorsa proje otomatik eşleşir.</div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field"><label>Banka hesabı adı</label><input id="b-acc" type="text" placeholder="örn. Ziraat TL ...1234"></div>
+        </div>
+        <div class="drop" id="b-drop">Dosyayı buraya sürükle<br><span class="hint">veya <label for="b-file" style="text-decoration:underline;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;color:var(--accent-ink)">dosya seç</label></span>
+          <input id="b-file" type="file" accept=".xlsx,.xls,.csv,text/csv" hidden></div>
+        <div id="b-map" hidden style="margin-top:14px">
+          <div class="grid">
+            <div class="field"><label>Tarih kolonu</label><select id="b-c-date"></select></div>
+            <div class="field"><label>Açıklama kolonu</label><select id="b-c-desc"></select></div>
+            <div class="field"><label>Tutar kolonu</label><select id="b-c-amt"></select></div>
+            <div class="field"><label>Borç kolonu (varsa)</label><select id="b-c-deb"></select></div>
+            <div class="field"><label>Alacak kolonu (varsa)</label><select id="b-c-cre"></select></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="btn-bimport" type="button">Aktar</button>
+            <span class="hint" id="b-info"></span>
+          </div>
+          <div class="scroll" id="b-preview" style="margin-top:10px"></div>
+        </div>
+        <div id="b-msg"></div>
+      </div>
+      <div class="card">
+        <h3>Yüklenen dökümler</h3>
+        <div class="row" style="margin-bottom:10px">
+          <div class="field" style="flex:1"><label>Döküm</label><select id="b-batch"></select></div>
+          <button class="btn ghost" id="btn-brefresh" type="button">Yenile</button>
+          <button class="btn" id="btn-bpost" type="button">Eşleşenleri işle</button>
+        </div>
+        <div class="scroll" id="b-lines"></div>
+        <div id="b-msg2"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- ÖZET ---------------- -->
+    <!-- ============================================================
+         ARAÇ BELGELERİ — muayene · sigorta · kasko
+         ============================================================
+         Tayfun, 19 Ekim: "Kasko tarih vs bunlar muhasebenin girmesi
+         gereken veriler, o tarafta işlenecek. Tarihler girildiğinde bitiş
+         süreleri de girilecek ve bitmeye yakın uyarı verecekler."
+
+         Uyarı yönetici, muhasebe ve ZİMMETLİ KİŞİye gidiyor; zimmetli
+         kişi saha şefiyse kendi panelinde de görüyor.
+         ============================================================ -->
+    <section data-p="arac" hidden>
+      <div class="card">
+        <h3>Süresi dolan ve dolmak üzere olan belgeler</h3>
+        <div class="note">30 gün kala turuncu, süresi geçince kırmızı. Yenileme girildiğinde
+          eski kayıt uyarı vermeyi bırakır — silmeye gerek yok.</div>
+        <div id="arac-uyari"></div>
+      </div>
+
+      <div class="card">
+        <h3>Belge girişi</h3>
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Araç</label><select id="ab-arac"></select></div>
+          <div class="field"><label>Belge türü</label>
+            <select id="ab-tur">
+              <option value="muayene">Muayene</option>
+              <option value="sigorta">Trafik sigortası</option>
+              <option value="kasko">Kasko</option>
+              <option value="egzoz">Egzoz</option>
+              <option value="k_belgesi">K belgesi</option>
+              <option value="diger">Diğer</option>
+            </select></div>
+          <div class="field"><label>Başlangıç</label><input id="ab-bas" type="date"></div>
+          <div class="field"><label>Bitiş <span class="req">*</span></label><input id="ab-bit" type="date"></div>
+          <div class="field"><label>Şirket</label><input id="ab-sirket" placeholder="NEOVA, QUICK, KORU…"></div>
+          <div class="field"><label>Tutar</label><input id="ab-tutar" type="number" data-para inputmode="decimal" step="0.01"></div>
+          <div class="field" style="grid-column:span 2"><label>Not</label><input id="ab-not"></div>
+        </div>
+        <button class="btn" id="btn-ab-kaydet" type="button">Belgeyi kaydet</button>
+        <div id="ab-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3>Araç kütüğü</h3>
+        <div class="note">Zimmetli kişi ve şantiye bilgisi saha listesinden gelir; burada yalnız görünür.</div>
+        <div class="scroll" id="arac-liste"></div>
+      </div>
+    </section>
+
+    <!-- ---------------- MUHASEBEYE AKTAR (sürüm 87 · Kurumsal · 223) ---------------- -->
+    <section data-p="aktar" hidden>
+      <div class="card">
+        <h3>Dışa aktarım</h3>
+        <div class="hint" style="margin-bottom:10px">Hakediş (fatura), tahsilat, harcama ve yakıt kayıtları seçilen dönem için tek dosyada.
+          Excel her türü ayrı sayfada verir; CSV, Logo, Mikro, Netsis, ETA, Luca gibi programların "dışarıdan aktar" ekranına uygun düz dosyadır
+          (noktalı virgülle ayrılmış, Türkçe karakterli, ondalık virgüllü). Programa özel doğrudan bağlantı ilk kurumsal müşterinin programına göre yapılacak.</div>
+        <div class="row">
+          <div class="field"><label for="ak-bas">Başlangıç</label><input id="ak-bas" type="date"></div>
+          <div class="field"><label for="ak-bit">Bitiş</label><input id="ak-bit" type="date"></div>
+          <button class="btn" id="btn-ak-getir" type="button">Getir</button>
+        </div>
+        <div id="ak-msg"></div>
+        <div id="ak-out" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section data-p="ozet" hidden>
+      <div class="card"><h3>Gider grupları</h3><div class="bars" id="o-grup"></div></div>
+      <div class="card"><h3>En yüksek kategoriler</h3><div class="bars" id="o-kat"></div></div>
+      <div class="card"><h3>Proje bazlı gider</h3><div class="bars" id="o-proj"></div></div>
+      <div class="card"><h3>Aylık akış</h3><div class="scroll" id="o-aylik"></div></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app-shell.js?v=104"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+"use strict";
+window.addEventListener("error", function(ev){
+  if(document.getElementById("fatal")) return;
+  var d=document.createElement("div"); d.id="fatal"; d.className="wrap";
+  d.innerHTML='<div class="card"><div class="msg err"><b>Sayfa hatası</b><br>'+
+    String(ev.message||"bilinmeyen hata")+'</div></div>';
+  (document.body||document.documentElement).appendChild(d);
+});
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var tl=function(n,d){ d=(d===undefined?2:d); return Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}); };
+var money=function(n){ return "₺"+Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:0}); };
+var AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
+function msg(el,t,k){ el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
+function iso(d){ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+var DURUM={taslak:"Taslak",kesildi:"Kesildi",kismi_tahsil:"Kısmi tahsil",tahsil_edildi:"Tahsil edildi",iptal:"İptal"};
+var YONTEM={nakit:"Nakit",banka:"Banka",cek:"Çek",senet:"Senet",mahsup:"Mahsup"};
+
+var sb=null, BOOT=null, DATA=null, TENANT=null;
+var RAW=null, ROWS=null, HEAD=null;   // banka ekstresi
+
+/* ============================================================
+   MUHASEBEYE AKTAR — sürüm 87 · Kurumsal (223)
+   "Önce Excel/CSV; doğrudan bağlantı ilk kurumsal müşterinin programına göre."
+   Sunucu: muhasebe_aktarim(p_bas, p_bit) — mali işler ve yönetici.
+   ============================================================ */
+var AK = null;
+var AK_TUR = [
+  ["hakedisler", "Hakedişler (fatura)", [["no","Hakediş no"],["proje","Şantiye"],["grup","Fiyat grubu"],["isveren","İşveren"],["vergi_no","Vergi no"],["donem","Dönem"],["duzenleme","Düzenleme tarihi","t"],
+      ["fatura_no","Fatura no"],["fatura_tarihi","Fatura tarihi","t"],["metre","Metre","s"],["ara_toplam","Tutar (KDV hariç)","s"],["kdv_orani","KDV %","s"],["kdv","KDV","s"],
+      ["tevkifat","Tevkifat oranı"],["tevkifat_tutar","Tevkifat","s"],["kesinti","Kesinti","s"],["net","Net","s"],["tahsil","Tahsil edilen","s"]]],
+  ["tahsilatlar", "Tahsilatlar", [["tarih","Tarih","t"],["proje","Şantiye"],["isveren","İşveren"],["tutar","Tutar","s"],["yontem","Yöntem"],["tur","Tür"],["banka","Banka hesabı"],
+      ["vade","Vade","t"],["belge_no","Belge no"],["hakedis_no","Hakediş no"],["aciklama","Açıklama"]]],
+  ["harcamalar", "Harcamalar", [["tarih","Tarih","t"],["proje","Şantiye"],["kod","Kategori kodu"],["kategori","Kategori"],["grup","Grup"],["tutar","Tutar","s"],["kdv_orani","KDV %","s"],
+      ["kdv","KDV","s"],["yontem","Yöntem"],["banka","Banka hesabı"],["belge_no","Belge no"],["tedarikci","Tedarikçi"],["aciklama","Açıklama"]]],
+  ["yakit", "Yakıt", [["tarih","Tarih","t"],["proje","Şantiye"],["kule","Kule"],["arac","Araç"],["tur","Yakıt türü"],["litre","Litre","s"],["tutar","Tutar","s"],["tedarikci","Tedarikçi"]]]
+];
+function akDeger(v, tip){ if(v == null) return ""; if(tip === "t"){ var p = String(v).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : String(v); }
+  if(tip === "s") return String(v).replace(".", ","); return String(v); }
+function aktarKur(){
+  if(!(window.SP && SP.modulVar && SP.modulVar("kurumsal"))) return;
+  $("#tab-aktar").hidden = false;
+  var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  var ilk = new Date(y, m - 1, 1), son = new Date(y, m, 0), f = function(x){ return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
+  $("#ak-bas").value = f(ilk); $("#ak-bit").value = f(son);
+  $("#btn-ak-getir").addEventListener("click", aktarGetir);
+  $("#ak-out").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ak]"); if(!b || !AK) return;
+    if(b.dataset.ak === "excel") aktarExcel(); else aktarCsv(b.dataset.ak);
+  });
+}
+function aktarGetir(){
+  var b = $("#btn-ak-getir"); b.disabled = true; msg($("#ak-msg"), "Getiriliyor…");
+  sb.rpc("muhasebe_aktarim", {p_bas:$("#ak-bas").value, p_bit:$("#ak-bit").value}).then(function(r){
+    b.disabled = false;
+    if(r.error){ msg($("#ak-msg"), esc(r.error.message), "err"); $("#ak-out").innerHTML = ""; return; }
+    AK = r.data; msg($("#ak-msg"), "");
+    $("#ak-out").innerHTML = '<table id="ak-t"><thead><tr><th>Tür</th><th class="num">Kayıt</th><th class="num">Tutar</th><th></th></tr></thead><tbody>' +
+      AK_TUR.map(function(t){ var l = AK[t[0]] || [], top = l.reduce(function(a, x){ return a + Number(x.net != null ? x.net : (x.tutar || 0)); }, 0);
+        return '<tr><td><b>' + t[1] + '</b></td><td class="num">' + l.length + '</td><td class="num">' + Number(top).toLocaleString("tr-TR", {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>' +
+          '<td style="text-align:end"><button type="button" class="btn ghost sm" data-ak="' + t[0] + '"' + (l.length ? '' : ' disabled') + '>CSV</button></td></tr>'; }).join("") +
+      '</tbody></table><div style="margin-top:10px"><button type="button" class="btn" data-ak="excel">Excel (hepsi, ayrı sayfalarda)</button></div>';
+  });
+}
+function akAd(){ return "Collarlog aktarım " + $("#ak-bas").value + " – " + $("#ak-bit").value; }
+function aktarCsv(k){
+  var t = AK_TUR.filter(function(x){ return x[0] === k; })[0], l = AK[k] || [];
+  var q = function(v){ v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var satir = [t[2].map(function(c){ return q(c[1]); }).join(";")].concat(l.map(function(x){ return t[2].map(function(c){ return q(akDeger(x[c[0]], c[2])); }).join(";"); }));
+  var blob = new Blob(["\ufeff" + satir.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = akAd() + " " + t[1] + ".csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function aktarExcel(){
+  var yap = function(){
+    var wb = XLSX.utils.book_new();
+    AK_TUR.forEach(function(t){
+      var l = AK[t[0]] || [], aoa = [t[2].map(function(c){ return c[1]; })];
+      l.forEach(function(x){ aoa.push(t[2].map(function(c){ var v = x[c[0]]; return v == null ? "" : c[2] === "s" ? Number(v) : c[2] === "t" ? akDeger(v, "t") : v; })); });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), t[1].slice(0, 30));
+    });
+    XLSX.writeFile(wb, akAd() + ".xlsx");
+  };
+  if(window.XLSX) return yap();
+  var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = yap; document.head.appendChild(sc);
+}
+
+/* Sürüm 92 · 241: Muhasebe sayfası bölündü. Hangi bölüm açılacağı adresten:
+   harcamalar.html?bolum=fatura … Menü anahtarı bölüme göre (app-shell SAYFALAR). */
+var BOLUM_AD = {gider:["muhasebe","Harcamalar"], fatura:["fatura","Faturalar"], tahsilat:["tahsilat","Tahsilatlar"],
+  cek:["cek","Çek / senet"], banka:["banka","Banka ekstresi"], sozlesme:["sozlesme","Projeler"],
+  arac:["aracbelge","Araç belgeleri"], aktar:["aktarim","Dışa aktarım"]};
+var BOLUM = (function(){ try{ var b = new URLSearchParams(location.search).get("bolum");
+  if(BOLUM_AD[b]) return b;
+  /* eski adresler (sürüm 91'e kadar ?sekme=…): aynı bölüme; Özet → Analizler › Maliyet */
+  var es = new URLSearchParams(location.search).get("sekme");
+  if(es === "ozet"){ location.replace("analiz.html?sekme=maliyet"); return "gider"; }
+  if(BOLUM_AD[es]) return es; }catch(e){} return "gider"; })();
+/* Sürüm 94 · 252: araç belgeleri Personel ve ekipman › Araç ve ekipman'da, aracın kartında.
+   Eski adresler (menü, zildeki belge uyarısı ?sekme=arac&arac=…&tur=…) oraya gider. */
+if(BOLUM === "arac"){ (function(){ var u = new URLSearchParams(location.search), h = "yonetim.html?bolum=sirket&sekme=araclar";
+  if(u.get("arac")) h += "&arac=" + encodeURIComponent(u.get("arac")) + (u.get("tur") ? "&tur=" + encodeURIComponent(u.get("tur")) : "");
+  location.replace(h); })(); }
+function bolumAc(){
+  $$("section[data-p]").forEach(function(s){ s.hidden = (s.dataset.p !== BOLUM); });
+  /* dönem seçimi ve özet kutuları yalnız para hareketi gösteren bölümlerde */
+  $("#donem-kart").hidden = !({gider:1, fatura:1, tahsilat:1, cek:1, banka:1})[BOLUM];
+  if(BOLUM === "arac") aracYukle();
+}
+SP.boot({sayfa:BOLUM_AD[BOLUM][0], baslik:BOLUM_AD[BOLUM][1], esanahtar:["muhasebe"], hazir:function(){
+  sb = SP.sb;
+  if(!SP.girebilir()) SP.$$("#sp-icerik button.btn").forEach(function(b){
+    if(b.id && b.id.indexOf("btn-") === 0 && b.id !== "btn-load") b.disabled = true; });
+  boot();
+  aktarKur();
+  bolumAc();
+  if(BOLUM === "aktar" && $("#tab-aktar").hidden)
+    $("section[data-p=aktar]").innerHTML = '<div class="card"><div class="msg">Dışa aktarım Kurumsal modülde.</div></div>';
+}});
+
+$("#btn-load").addEventListener("click", load);
+["#f-year","#f-month"].forEach(function(s){ $(s).addEventListener("change", load); });
+
+$$("#tabs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$("#tabs button").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    $$("section[data-p]").forEach(function(s){ s.hidden = (s.dataset.p !== b.dataset.t); });
+    if(b.dataset.t === "arac") aracYukle();
+  });
+});
+
+/* ============================================================
+   ARAÇ BELGELERİ
+   ============================================================
+   Muayene, sigorta ve kasko tarihlerini muhasebe giriyor; panel süresi
+   dolana yakın uyarıyor. Uyarı eşiği 1.11.2026'da 30 güne indi: 30 gün
+   kala turuncu, geçince kırmızı.
+   ============================================================ */
+var ARACLAR = [];
+var BELGE_AD = {muayene:"Muayene", sigorta:"Trafik sigortası", kasko:"Kasko",
+                egzoz:"Egzoz", k_belgesi:"K belgesi", diger:"Diğer"};
+
+function trd(s){ if(!s) return "—"; var p=String(s).slice(0,10).split("-"); return p[2]+"."+p[1]+"."+p[0]; }
+
+/* DİKKAT: burada `#ab-msg` TEMİZLENMİYOR. Önceki sürümde kayıttan sonra
+   aracYukle() çağrılıyor ve "kaydedildi" yazısını anında siliyordu —
+   muhasebeci kaydın gidip gitmediğini göremiyordu. Mesajı kim yazdıysa
+   o siliyor. */
+function aracYukle(){
+  return Promise.all([
+    Promise.resolve(sb.from("vehicles")
+      .select("id,plate,kind,brand_model,model_year,project_id,zimmetli_personel_id")
+      .eq("is_active", true).order("plate")),
+    Promise.resolve(sb.rpc("arac_belge_durumu", {p_project:null, p_kisi:null}))
+  ]).then(function(r){
+    var av = r[0], uy = r[1];
+    if(av && av.error){ msg($("#ab-msg"), esc(av.error.message), "err"); return; }
+    ARACLAR = (av && av.data) || [];
+    aracSecKur();
+    aracListeCiz();
+    uyariCiz((uy && !uy.error) ? (uy.data || []) : [],
+             (uy && uy.error) ? uy.error.message : null);
+    aracHedef();
+  });
+}
+/* Sürüm 82 · 191: zildeki belge uyarısından gelindiyse (?sekme=arac&arac=…&tur=…)
+   o araç ve belge türü formda seçili gelir, uyarı listesindeki satırı işaretlenir. */
+var ARAC_HEDEF = (function(){ try{ var u = new URLSearchParams(location.search);
+  return u.get("sekme") === "arac" ? {arac:u.get("arac"), tur:u.get("tur")} : null; }catch(e){ return null; } })();
+function aracHedef(){
+  if(!ARAC_HEDEF) return; var h = ARAC_HEDEF; ARAC_HEDEF = null;
+  if(h.arac && $("#ab-arac")) $("#ab-arac").value = h.arac;
+  if(h.tur && $("#ab-tur") && $("#ab-tur").querySelector('option[value="' + h.tur + '"]')) $("#ab-tur").value = h.tur;
+  var a = ARACLAR.filter(function(x){ return x.id === h.arac; })[0], plaka = a ? a.plate : null, hedef = null;
+  $$("#arac-uyari tbody tr").forEach(function(tr){
+    if(hedef || !plaka) return;
+    if(tr.children[0].textContent.indexOf(plaka) === 0 && (!h.tur || tr.children[1].textContent === (BELGE_AD[h.tur] || h.tur))) hedef = tr; });
+  var git = hedef || $("#arac-uyari");
+  if(hedef) hedef.classList.add("hedef");
+  if(git && git.scrollIntoView) git.scrollIntoView({block:"center"});
+}
+
+function aracSecKur(){
+  var sel = $("#ab-arac"); if(!sel) return;
+  var eski = sel.value;
+  sel.innerHTML = '<option value="">— seçin —</option>';
+  ARACLAR.forEach(function(a){
+    var o = document.createElement("option");
+    o.value = a.id;
+    o.textContent = a.plate + (a.brand_model ? " · " + a.brand_model : "");
+    sel.appendChild(o);
+  });
+  if(eski) sel.value = eski;
+}
+
+function uyariCiz(liste, hata){
+  var el = $("#arac-uyari"); if(!el) return;
+  if(hata){
+    el.innerHTML = '<div class="msg err">Uyarılar getirilemedi: ' + esc(hata) + '</div>';
+    return;
+  }
+  var gecti = liste.filter(function(x){ return x.durum === "gecti"; });
+  var yakin = liste.filter(function(x){ return x.durum === "yaklasti"; });
+
+  /* Sekme başlığındaki rozet: muhasebeci bu sekmeye girmeden de görsün. */
+  var roz = $("#arac-rozet");
+  if(roz){
+    var n = gecti.length + yakin.length;
+    roz.hidden = (n === 0);
+    roz.textContent = n ? String(n) : "";
+    roz.className = gecti.length ? "pill bad" : "pill warn";
+  }
+
+  if(!gecti.length && !yakin.length){
+    el.innerHTML = '<div class="note">30 gün içinde dolan ya da süresi geçmiş belge yok.</div>';
+    return;
+  }
+  function satir(x){
+    var gun = Number(x.kalan);
+    var ne = gun < 0 ? Math.abs(gun) + " gün önce doldu" : gun + " gün kaldı";
+    return '<tr class="' + (x.durum === "gecti" ? "kotu" : "uyari") + '">' +
+      '<td><b>' + esc(x.plaka) + '</b><br><span class="hint">' + esc(x.arac || "") + '</span></td>' +
+      '<td>' + esc(BELGE_AD[x.tur] || x.tur) + '</td>' +
+      '<td>' + trd(x.bitis) + '</td>' +
+      '<td>' + esc(ne) + '</td>' +
+      '<td>' + esc(x.sirket || "") + '</td>' +
+      '<td>' + esc(x.zimmetli || "—") + '</td></tr>';
+  }
+  el.innerHTML =
+    (gecti.length ? '<div class="msg err"><b>' + gecti.length +
+      ' belgenin süresi geçmiş.</b> Araç trafiğe çıkmamalı.</div>' : "") +
+    '<div class="scroll"><table><thead><tr><th>Araç</th><th>Belge</th><th>Bitiş</th>' +
+    '<th>Durum</th><th>Şirket</th><th>Zimmetli</th></tr></thead><tbody>' +
+    gecti.concat(yakin).map(satir).join("") + '</tbody></table></div>';
+}
+
+function aracListeCiz(){
+  var el = $("#arac-liste"); if(!el) return;
+  if(!ARACLAR.length){ el.innerHTML = '<div class="note">Araç kaydı yok.</div>'; return; }
+  el.innerHTML = '<table><thead><tr><th>Plaka</th><th>Marka / model</th><th>Yıl</th>' +
+    '<th>Tür</th></tr></thead><tbody>' +
+    ARACLAR.map(function(a){
+      return '<tr><td><b>' + esc(a.plate) + '</b></td><td>' + esc(a.brand_model || "—") +
+        '</td><td>' + (a.model_year || "—") + '</td><td>' + esc(a.kind || "") + '</td></tr>';
+    }).join("") + '</tbody></table>';
+}
+
+$("#btn-ab-kaydet").addEventListener("click", function(){
+  var arac = $("#ab-arac").value, bit = $("#ab-bit").value;
+  if(!arac){ msg($("#ab-msg"), "Araç seçilmedi.", "err"); return; }
+  if(!bit){ msg($("#ab-msg"), "Bitiş tarihi zorunlu — uyarı ona dayanıyor.", "err"); return; }
+  var bas = $("#ab-bas").value || null;
+  if(bas && bas > bit){ msg($("#ab-msg"), "Bitiş, başlangıçtan önce olamaz.", "err"); return; }
+  msg($("#ab-msg"), "Kaydediliyor…");
+  Promise.resolve(sb.rpc("arac_belge_kaydet", {
+    p_vehicle: arac, p_kind: $("#ab-tur").value, p_ends: bit, p_starts: bas,
+    p_company: $("#ab-sirket").value.trim() || null,
+    p_amount: $("#ab-tutar").value === "" ? null : Number($("#ab-tutar").value),
+    p_note: $("#ab-not").value.trim() || null
+  })).then(function(r){
+    if(r && r.error) throw new Error(r.error.message);
+    var d = r.data || {};
+    msg($("#ab-msg"), esc(d.plaka || "") + " · " + esc(BELGE_AD[d.tur] || "") +
+        " · " + trd(d.bitis) + " kaydedildi.", "ok");
+    $("#ab-bas").value = ""; $("#ab-bit").value = "";
+    $("#ab-sirket").value = ""; $("#ab-tutar").value = ""; $("#ab-not").value = "";
+    return aracYukle();
+  }).catch(function(e){
+    msg($("#ab-msg"), esc((e && e.message) || String(e)), "err");
+  });
+});
+
+function boot(){
+  var t=iso(new Date());
+  ["#e-date","#i-date","#t-date","#c-date"].forEach(function(s){ $(s).value=t; });
+  var now=new Date(), ys=$("#f-year");
+  for(var y=now.getFullYear()+1; y>=now.getFullYear()-3; y--){ var o=document.createElement("option"); o.value=y; o.textContent=y; ys.appendChild(o); }
+  ys.value=now.getFullYear();
+  var ms=$("#f-month");
+  var o0=document.createElement("option"); o0.value=""; o0.textContent="Yıl geneli"; ms.appendChild(o0);
+  AYLAR.forEach(function(a,i){ var o=document.createElement("option"); o.value=i+1; o.textContent=a; ms.appendChild(o); });
+  ms.value=now.getMonth()+1;
+  sb.rpc("accounting_bootstrap").then(function(r){
+    if(r.error){ msg($("#msg"), esc(r.error.message), "err"); return; }
+    BOOT=r.data;
+    var ad = BOOT.tenant ? BOOT.tenant.name : "";
+    var lg = (BOOT.tenant && BOOT.tenant.logo) ? BOOT.tenant.logo : "logo-mark.png";
+    $("#antet").innerHTML = '<img src="'+lg+'" alt="" onerror="this.onerror=null;this.src=\'icon.svg\'">' +
+      '<div class="ad">'+esc(ad)+'</div><div class="sag">Gider dökümü</div>';
+    TENANT = BOOT.tenant ? BOOT.tenant.id : null;
+    fillCats(); fillProjects(); ensureCats();
+    sb.rpc("kullanim_bas", {p_t:TENANT}).then(function(k){ if(!k.error && k.data){ KULLANIM_BAS = k.data; fillCats(); } });
+    sabitYukle();
+    load();
+  });
+}
+
+/* Sürüm 104 · 301: kullanımdan hesaplanan türler (sunucu: kategori_kullanimdan). Yeni yöntemin
+   başladığı günden önceki bir tarih seçilirse eski kayıt için yine seçilebilir. */
+var KULLANIMDAN = {S01:1,S02:1,S06:1,S07:1,S10:1,M01:1,M02:1,M06:1,M09:1,A06:1}, KULLANIM_BAS = null;
+function kullanimdanMi(c, tarih){ return !!KULLANIMDAN[c.code] && !(KULLANIM_BAS && tarih && tarih < KULLANIM_BAS); }
+function katSecenekleri(sel, tarih, bos){
+  var eski = sel.value;
+  sel.innerHTML='<option value="">'+bos+'</option>';
+  var groups={};
+  (BOOT.kategoriler||[]).forEach(function(c){ if(!kullanimdanMi(c, tarih)) (groups[c.grp]=groups[c.grp]||[]).push(c); });
+  Object.keys(groups).forEach(function(g){
+    var og=document.createElement("optgroup"); og.label=g;
+    groups[g].forEach(function(c){
+      var o=document.createElement("option"); o.value=c.id;
+      o.textContent=c.name; o.dataset.proj=c.proje_gerekli?"1":"0";
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if(eski && sel.querySelector('option[value="'+eski+'"]')) sel.value = eski;
+}
+function fillCats(){
+  katSecenekleri($("#e-cat"), $("#e-date").value, "— gider türü seçin —");
+  katSecenekleri($("#sg-cat"), null, "— gider türü seçin —");
+}
+function projeDurumu(cat, proj){
+  var o=$(cat).selectedOptions[0];
+  var need = o && o.dataset.proj === "1";
+  $(proj).closest(".field").style.opacity = need ? 1 : .45;
+  $(proj).disabled = !need;
+  if(!need) $(proj).value="";
+}
+$("#e-cat").addEventListener("change", function(){ projeDurumu("#e-cat", "#e-proj"); });
+$("#sg-cat").addEventListener("change", function(){ projeDurumu("#sg-cat", "#sg-proj"); });
+$("#e-date").addEventListener("change", function(){ katSecenekleri($("#e-cat"), $("#e-date").value, "— gider türü seçin —"); projeDurumu("#e-cat", "#e-proj"); });
+
+function fillProjects(){
+  var opts='<option value="">— proje seçin —</option>' + (BOOT.projeler||[]).map(function(p){
+    return '<option value="'+p.id+'">'+esc(p.ad)+(p.isveren?' — '+esc(p.isveren):'')+'</option>'; }).join("");
+  ["#e-proj","#i-proj","#t-proj","#c-proj"].forEach(function(s){ $(s).innerHTML=opts; });
+  $("#e-proj").innerHTML = $("#sg-proj").innerHTML = opts.replace("— proje seçin —", "— şantiye seçin —");
+}
+
+// Kategori listesi normalde 14. adım SQL'i çalıştırıldığında kurulur.
+// Herhangi bir sebeple boşsa sessizce kurulur, kullanıcıya iş çıkmaz.
+function ensureCats(){
+  if((BOOT.kategoriler||[]).length) return;
+  sb.rpc("seed_expense_categories").then(function(r){
+    if(r.error){ msg($("#e-msg"), "Kategori listesi kurulamadı: "+esc(r.error.message), "err"); return; }
+    sb.rpc("accounting_bootstrap").then(function(x){
+      if(!x.error){ BOOT=x.data; fillCats(); fillProjects(); msg($("#e-msg"), ""); }
+    });
+  });
+}
+
+function load(){
+  var y=Number($("#f-year").value), m=$("#f-month").value?Number($("#f-month").value):null;
+  msg($("#msg"), "Yükleniyor…");
+  sb.rpc("accounting_overview", {p_year:y, p_month:m}).then(function(r){
+    if(r.error){ msg($("#msg"), esc(r.error.message), "err"); return; }
+    DATA=r.data; msg($("#msg"), ""); render();
+  });
+  loadBatches();
+}
+
+function tblHtml(cols, rows, empty, foot){
+  if(!rows || !rows.length) return '<div class="hint">'+empty+'</div>';
+  return '<table><thead><tr>'+cols.map(function(c){ return '<th>'+c[0]+'</th>'; }).join("")+'</tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr>'+cols.map(function(c){ return '<td>'+c[1](r)+'</td>'; }).join("")+'</tr>'; }).join("")+
+    '</tbody>'+(foot?'<tfoot><tr>'+foot+'</tr></tfoot>':'')+'</table>';
+}
+function bars(el, rows, key, lbl, fmt){
+  if(!rows || !rows.length){ el.innerHTML='<div class="hint">Veri yok.</div>'; return; }
+  var max=Math.max.apply(null, rows.map(function(r){ return Number(r[key])||0; })) || 1;
+  el.innerHTML = rows.slice(0,20).map(function(r){
+    return '<div class="bar"><span>'+esc(r[lbl])+'</span><span class="track"><i style="width:'+
+      ((Number(r[key])||0)/max*100)+'%"></i></span><span class="val">'+fmt(r[key])+'</span></div>'; }).join("");
+}
+
+function render(){
+  var o=DATA.ozet||{};
+  /* Sürüm 104 · 301: nakit / banka / KDV kutuları kalktı; gider kaynağına göre ayrılır */
+  $("#tiles").innerHTML=[
+    ["Toplam gider", money(o.gider), o.gider_adet+" kayıt"],
+    ["Kullanımdan", money(o.gider_kullanim), "malzeme, matkap, kiralama"],
+    ["Aylık sabit", money(o.gider_sabit), ""],
+    ["Elle yazılan", money(o.gider_diger), "şef ve yönetici"],
+    ["Kesilen fatura", money(o.fatura), "net "+money(o.fatura_net)],
+    ["Tahsilat", money(o.tahsilat), ""],
+    ["Açık alacak", money(o.alacak), "tüm dönemler"]
+  ].map(function(x){ return '<div class="tile"><div class="k">'+x[0]+'</div><div class="v num">'+x[1]+
+      '</div><div class="hint">'+x[2]+'</div></div>'; }).join("");
+
+  /* Sürüm 104 · 301: tedarikçi / fiş ve ödeme sütunları kalktı. Kullanımdan ve sabit giderden gelen
+     satır panelin yazdığıdır: türü değişmez, silinmez (kaynağı düzeltilince kendisi düzelir). */
+  var oto = function(r){ return r.kaynak === "kullanim"; };
+  $("#gider-tablo").innerHTML = tblHtml([
+    ["Tarih", function(r){ return r.tarih; }],
+    ["Gider türü", function(r){
+      if(oto(r)) return esc(r.kategori);
+      if(KAT_AC === r.id) return '<select class="kat-sec" data-kat-sec="'+r.id+'"><option value="">— gider türü seçin —</option>'+
+        (BOOT.kategoriler||[]).filter(function(c){ return !kullanimdanMi(c, r.tarih); }).map(function(c){ return '<option value="'+c.id+'"'+(c.id===r.kategori_id?' selected':'')+'>'+esc(c.name)+'</option>'; }).join("")+
+        '</select> <button class="btn ghost sm" data-kat-vazgec="1">vazgeç</button>';
+      return esc(r.kategori)+(r.kategorisiz?' <span class="pill warn" title="Gider türü listesine bağlı değil; gider gruplarında Diğer sayılır">bağsız</span>':'')+
+        ' <button class="btn ghost sm" data-kat-ac="'+r.id+'">değiştir</button>'; }],
+    ["Açıklama", function(r){ return esc(r.aciklama||"—")+(r.giren?'<div class="hint gd-alt">giren: '+esc(r.giren)+'</div>':''); }],
+    ["Şantiye", function(r){ return esc(r.proje||"— merkez"); }],
+    ["Kaynak", function(r){
+      if(oto(r)) return r.kaynak_tur === "sabit" ? '<span class="pill" title="Aylık sabit gider tanımından">sabit</span>'
+                                                  : '<span class="pill ok" title="Sondörün girdiği kullanımdan ve tanımlı fiyattan hesaplandı">kullanım</span>';
+      return r.kaynak==="banka_ekstre"?'<span class="pill">ekstre</span>':(r.kaynak==="saha"?'<span class="pill warn">saha</span>':"el"); }],
+    ["Tutar", function(r){ return '<span class="num">'+money(r.tutar)+'</span>'; }],
+    ["", function(r){ return oto(r) ? '' : '<button class="btn ghost sm" data-del="'+r.id+'">sil</button>'; }]
+  ], DATA.son_giderler, "Bu dönemde gider kaydı yok.",
+     '<td>Toplam</td><td colspan="4"></td><td class="num">'+money(o.gider)+'</td><td></td>');
+  gelenYakitYukle();
+
+  $("#fatura-tablo").innerHTML = tblHtml([
+    ["No", function(r){ return esc(r.no||"—"); }],
+    ["Tarih", function(r){ return r.tarih; }],
+    ["Proje", function(r){ return esc(r.proje||"—"); }],
+    ["Net", function(r){ return '<span class="num">'+money(r.net)+'</span>'; }],
+    ["KDV", function(r){ return '<span class="num">'+money(r.kdv)+'</span>'; }],
+    ["Tevkifat", function(r){ return '<span class="num">'+money(r.tevkifat)+'</span>'; }],
+    ["Kesinti", function(r){ return '<span class="num">'+money(r.kesinti)+'</span>'; }],
+    ["Fatura tutarı", function(r){ return '<span class="num"><b>'+money(r.tutar)+'</b></span>'; }],
+    ["Tahsil", function(r){ return '<span class="num">'+money(r.tahsil)+'</span>'; }],
+    ["Kalan", function(r){ return '<span class="num">'+money(Number(r.tutar)-Number(r.tahsil))+'</span>'; }],
+    ["Durum", function(r){ return '<span class="pill'+(r.durum==="tahsil_edildi"?"":" warn")+'">'+(DURUM[r.durum]||r.durum)+'</span>'; }]
+  ], DATA.faturalar, "Bu dönemde fatura yok.");
+
+  var invSel=$("#t-inv");
+  invSel.innerHTML='<option value="">— fatura seçilmedi —</option>' + (DATA.faturalar||[])
+    .filter(function(f){ return f.durum==="kesildi" || f.durum==="kismi_tahsil"; })
+    .map(function(f){ return '<option value="'+f.id+'">'+esc(f.no||f.tarih)+' · '+esc(f.proje||"")+' · kalan '+
+        money(Number(f.tutar)-Number(f.tahsil))+'</option>'; }).join("");
+
+  $("#tahsilat-tablo").innerHTML = tblHtml([
+    ["Tarih", function(r){ return r.tarih; }],
+    ["Proje", function(r){ return esc(r.proje||"—"); }],
+    ["Yöntem", function(r){ return YONTEM[r.yontem]||r.yontem; }],
+    ["Tür", function(r){ return esc(r.tur); }],
+    ["Vade", function(r){ return r.vade||"—"; }],
+    ["Not", function(r){ return '<span class="hint">'+esc(r["not"]||"")+'</span>'; }],
+    ["Tutar", function(r){ return '<span class="num">'+money(r.tutar)+'</span>'; }]
+  ], DATA.tahsilatlar, "Bu dönemde tahsilat yok.",
+     '<td>Toplam</td><td colspan="5"></td><td class="num">'+money(o.tahsilat)+'</td>');
+
+  $("#vadeli-tablo").innerHTML = tblHtml([
+    ["Vade", function(r){ return r.tarih; }],
+    ["Belge", function(r){ return esc(r.no||"—"); }],
+    ["Yöntem", function(r){ return YONTEM[r.yontem]||r.yontem; }],
+    ["Tutar", function(r){ return '<span class="num">'+money(r.tutar)+'</span>'; }]
+  ], DATA.vadeli, "Vadesi gelecek çek / senet yok.");
+
+  $("#sozlesme-tablo").innerHTML = tblHtml([
+    ["Proje", function(r){ return '<b>'+esc(r.proje||"—")+'</b>'; }],
+    ["İşveren", function(r){ return esc(r.isveren||"—"); }],
+    ["Sözleşme no", function(r){ return esc(r.no||"—"); }],
+    ["İmza", function(r){ return r.tarih||"—"; }],
+    ["Bedel", function(r){ return '<span class="num">'+(r.tutar==null?"—":money(r.tutar))+'</span>'; }],
+    ["Dosya", function(r){ return r.yol ? '<button class="btn ghost sm" data-open="'+esc(r.yol)+'">aç</button>' : '<span class="hint">yok</span>'; }]
+  ], DATA.sozlesmeler, "Sözleşme kaydı yok.");
+
+  bars($("#o-grup"), DATA.grup||[], "tutar", "grup", money);
+  bars($("#o-kat"), DATA.kategori||[], "tutar", "kategori", money);
+  bars($("#o-proj"), DATA.proje||[], "tutar", "proje", money);
+  $("#o-aylik").innerHTML = tblHtml([
+    ["Ay", function(r){ return AYLAR[r.ay-1]; }],
+    ["Gider", function(r){ return '<span class="num">'+money(r.gider)+'</span>'; }],
+    ["Fatura", function(r){ return '<span class="num">'+money(r.fatura)+'</span>'; }],
+    ["Tahsilat", function(r){ return '<span class="num">'+money(r.tahsilat)+'</span>'; }],
+    ["Fark", function(r){ return '<span class="num">'+money(Number(r.tahsilat)-Number(r.gider))+'</span>'; }]
+  ], DATA.aylik, "Veri yok.");
+}
+
+var KAT_AC = null;
+document.addEventListener("change", function(ev){
+  var k=ev.target.closest && ev.target.closest("[data-kat-sec]");
+  if(!k || !k.value) return;
+  k.disabled=true;
+  sb.rpc("harcama_kategori_degistir", {p_id:k.dataset.katSec, p_category:k.value}).then(function(r){
+    if(r.error){ k.disabled=false; msg($("#gider-msg"), esc(r.error.message), "err"); return; }
+    KAT_AC=null; msg($("#gider-msg"), "Kategori değişti: "+esc(r.data.kategori)+".", "ok"); load(); });
+});
+/* Sürüm 103 · 288 (A2): şefin sahada yazdığı gelen yakıt (litre, tutar) yöneticide ve muhasebede görünür */
+function gelenYakitYukle(){
+  var el=$("#gelen-yakit"); if(!el) return;
+  var y=Number($("#f-year").value), m=$("#f-month").value?Number($("#f-month").value):null;
+  Promise.resolve(sb.rpc("gelen_yakit_listesi", {p_year:y, p_month:m})).then(function(r){
+    if(!r || r.error){ el.innerHTML='<div class="hint">'+esc((r&&r.error&&r.error.message)||"Liste okunamadı.")+'</div>'; return; }
+    var l=r.data.satirlar||[], v=r.data.verilen||{};
+    var tl_=l.reduce(function(a,x){ return a+Number(x.litre||0); },0), tt=l.reduce(function(a,x){ return a+Number(x.tutar||0); },0);
+    el.innerHTML = tblHtml([
+      ["Tarih", function(x){ return x.tarih; }],
+      ["Şantiye", function(x){ return esc(x.santiye||"—"); }],
+      ["Yakıt", function(x){ return esc(x.tur||"mazot"); }],
+      ["Litre", function(x){ return '<span class="num">'+Number(x.litre||0).toLocaleString("tr-TR")+'</span>'; }],
+      ["Litre fiyatı", function(x){ return x.litre_fiyati!=null?'<span class="num">'+money(x.litre_fiyati)+'</span>':'<span class="pill warn">tutar yazılmamış</span>'; }],
+      ["Tutar", function(x){ return '<span class="num">'+(x.tutar!=null?money(x.tutar):"—")+'</span>'; }],
+      ["Tedarikçi", function(x){ return esc(x.tedarikci||"—"); }],
+      ["Not", function(x){ return esc(x.not||"—"); }],
+      ["Giren", function(x){ return esc(x.giren||"—"); }]
+    ], l, "Bu dönemde sahaya gelen yakıt kaydı yok.",
+      '<td>Toplam</td><td colspan="2"></td><td class="num">'+tl_.toLocaleString("tr-TR")+'</td><td></td><td class="num">'+money(tt)+'</td><td colspan="3"></td>') +
+      '<div class="hint" style="margin-top:6px">Aynı dönemde kulelere ve araçlara verilen yakıt: <b>'+Number(v.litre||0).toLocaleString("tr-TR")+' lt · '+money(v.tutar||0)+'</b>'+
+      (Number(v.tutarsiz_litre||0)>0?' · <span class="pill warn">'+Number(v.tutarsiz_litre).toLocaleString("tr-TR")+' lt için fiyat yok (gelen yakıta tutar yazılmamış)</span>':'')+
+      '. Verilen yakıtın tutarı, gelen yakıtın litre fiyatından kendiliğinden hesaplanır ve Maliyet analizine mazot gideri olarak girer; '+
+      'yakıt ayrıca gider olarak yazılmaz.</div>';
+  }, function(){});
+}
+document.addEventListener("click", function(ev){
+  var ka=ev.target.closest("[data-kat-ac]");
+  if(ka){ KAT_AC=ka.dataset.katAc; render(); return; }
+  if(ev.target.closest("[data-kat-vazgec]")){ KAT_AC=null; render(); return; }
+  var d=ev.target.closest("[data-del]");
+  if(d){ if(!confirm("Bu harcama kaydı silinsin mi?")) return;
+    sb.rpc("delete_expense", {p_id:d.dataset.del}).then(function(r){
+      if(r.error){ msg($("#gider-msg"), esc(r.error.message), "err"); return; }
+      msg($("#gider-msg"), "Harcama silindi.", "ok"); load(); });
+    return; }
+  var op=ev.target.closest("[data-open]");
+  if(op){ sb.storage.from("sozlesme").createSignedUrl(op.dataset.open, 300).then(function(r){
+      if(r.error){ alert(r.error.message); return; } window.open(r.data.signedUrl, "_blank"); });
+  }
+});
+
+// ---------- gider kaydı ----------
+$("#btn-exp").addEventListener("click", function(){
+  var cat=$("#e-cat").value, amt=Number($("#e-amount").value);
+  if(!cat){ msg($("#e-msg"), "Gider türünü seçin.", "err"); return; }
+  if(!amt || !$("#e-date").value){ msg($("#e-msg"), "Tarih ve tutar zorunlu.", "err"); return; }
+  /* Sürüm 104 · 301: tutar olduğu gibi gider yazılır (KDV ayrıştırılmaz); ödeme yolu sorulmaz */
+  sb.rpc("add_expense2", {
+    p_date:$("#e-date").value, p_category:cat, p_amount:amt, p_method:"banka",
+    p_project:$("#e-proj").value||null, p_vat_rate:0,
+    p_supplier:null, p_doc_no:null, p_bank_account:null, p_desc:$("#e-desc").value||null, p_source:"el"
+  }).then(function(r){
+    if(r.error){ msg($("#e-msg"), esc(r.error.message), "err"); return; }
+    ["#e-amount","#e-desc"].forEach(function(s){ $(s).value=""; });
+    msg($("#e-msg"), "Gider kaydedildi.", "ok"); load();
+  });
+});
+
+/* ============================================================
+   AYLIK SABİT GİDER — sürüm 104 · 301 (A4)
+   Sunucu: sabit_gider_listesi / sabit_gider_kaydet / sabit_gider_sil (yalnız yönetici).
+   ============================================================ */
+var SABIT = [], SABIT_DUZ = null;
+function ayYaz(d){ return d ? String(d).slice(0,7) : ""; }
+function sabitYukle(){
+  sb.rpc("sabit_gider_listesi").then(function(r){
+    if(r.error){ $("#sabit-kart").hidden = true; return; }      /* yönetici değil: kart hiç görünmez */
+    SABIT = r.data || []; $("#sabit-kart").hidden = false; sabitCiz();
+  });
+}
+function sabitCiz(){
+  var yazar = SP.girebilir();
+  $("#sabit-tablo").innerHTML = tblHtml([
+    ["Gider türü", function(x){ return esc(x.tur)+(x.aktif?'':' <span class="pill">kaldırıldı</span>'); }],
+    ["Şantiye", function(x){ return esc(x.santiye||"— merkez"); }],
+    ["Açıklama", function(x){ return esc(x.aciklama||"—"); }],
+    ["Dönem", function(x){ return ayYaz(x.bas_ay)+" → "+ayYaz(x.bit_ay); }],
+    ["Aylık tutar", function(x){ return '<span class="num">'+money(x.tutar)+'</span>'; }],
+    ["", function(x){ return (x.aktif && yazar) ? '<button class="btn ghost sm" data-sg-duz="'+x.id+'">düzelt</button> <button class="btn ghost sm" data-sg-sil="'+x.id+'">kaldır</button>' : ''; }]
+  ], SABIT, "Tanımlı aylık sabit gider yok.");
+  $("#btn-sg").disabled = !yazar;
+}
+function sabitFormu(x){
+  SABIT_DUZ = x ? x.id : null;
+  $("#sg-cat").value = x ? x.category_id : ""; projeDurumu("#sg-cat", "#sg-proj");
+  $("#sg-proj").value = x && x.project_id ? x.project_id : "";
+  $("#sg-tutar").value = x ? x.tutar : ""; $("#sg-bas").value = x ? ayYaz(x.bas_ay) : ""; $("#sg-bit").value = x ? ayYaz(x.bit_ay) : "";
+  $("#sg-not").value = x ? (x.aciklama||"") : "";
+  $("#btn-sg").textContent = x ? "Değişikliği kaydet" : "Sabit gideri kaydet";
+  $("#btn-sg-vazgec").hidden = !x;
+}
+$("#btn-sg-vazgec").addEventListener("click", function(){ sabitFormu(null); msg($("#sg-msg"), ""); });
+$("#btn-sg").addEventListener("click", function(){
+  if(!$("#sg-cat").value){ msg($("#sg-msg"), "Gider türünü seçin.", "err"); return; }
+  if(!(Number($("#sg-tutar").value) > 0)){ msg($("#sg-msg"), "Aylık tutarı yazın.", "err"); return; }
+  sb.rpc("sabit_gider_kaydet", {p:{id:SABIT_DUZ, category_id:$("#sg-cat").value, project_id:$("#sg-proj").value||null,
+      tutar:Number($("#sg-tutar").value), bas_ay:$("#sg-bas").value?$("#sg-bas").value+"-01":null,
+      bit_ay:$("#sg-bit").value?$("#sg-bit").value+"-01":null, aciklama:$("#sg-not").value||null}}).then(function(r){
+    if(r.error){ msg($("#sg-msg"), esc(r.error.message), "err"); return; }
+    msg($("#sg-msg"), (SABIT_DUZ ? "Sabit gider düzeltildi" : "Sabit gider tanımlandı")+"; "+(r.data.ay||0)+" ayın gideri yazıldı.", "ok");
+    sabitFormu(null); sabitYukle(); load();
+  });
+});
+$("#sabit-tablo").addEventListener("click", function(ev){
+  var d = ev.target.closest("[data-sg-duz]"), k = ev.target.closest("[data-sg-sil]");
+  if(d){ sabitFormu(SABIT.filter(function(x){ return x.id === d.dataset.sgDuz; })[0]); $("#sg-tutar").focus(); return; }
+  if(k){
+    if(k.dataset.emin !== "1"){ k.dataset.emin = "1"; k.textContent = "emin misiniz? kaldır"; return; }
+    sb.rpc("sabit_gider_sil", {p_id:k.dataset.sgSil}).then(function(r){
+      if(r.error){ msg($("#sg-msg"), esc(r.error.message), "err"); return; }
+      msg($("#sg-msg"), "Sabit gider kaldırıldı; gelecek "+(r.data.silinen_ay||0)+" ayın gideri silindi, geçmiş aylar duruyor.", "ok");
+      sabitYukle(); load();
+    });
+  }
+});
+
+// ---------- fatura ----------
+function dedRow(){
+  var d=document.createElement("div"); d.className="row"; d.style.marginTop="6px";
+  d.innerHTML='<select class="ded-kind"><option value="avans_mahsubu">Avans mahsubu</option>'+
+    '<option value="teminat">Teminat kesintisi</option><option value="stopaj">Stopaj</option>'+
+    '<option value="ceza">Ceza</option><option value="barter">Barter</option><option value="diger">Diğer</option></select>'+
+    '<input class="ded-amt" type="number" data-para inputmode="decimal" step="0.01" placeholder="tutar" style="width:130px">'+
+    '<input class="ded-note" type="text" placeholder="not" style="flex:1;min-width:120px">'+
+    '<button class="btn ghost sm" type="button" onclick="this.parentNode.remove()">×</button>';
+  $("#i-ded").appendChild(d);
+  d.querySelector(".ded-amt").addEventListener("input", calcInv);
+}
+$("#btn-ded").addEventListener("click", dedRow);
+function deds(){
+  return $$("#i-ded .row").map(function(r){
+    return {kind:r.querySelector(".ded-kind").value,
+            amount:Number(r.querySelector(".ded-amt").value)||0,
+            note:r.querySelector(".ded-note").value||null}; }).filter(function(x){ return x.amount>0; });
+}
+function calcInv(){
+  var net=Number($("#i-net").value)||0, vr=Number($("#i-vat").value)||0;
+  var va=Math.round(net*vr)/100, wa=0, w=$("#i-with").value.trim();
+  if(w.indexOf("/")>0){ var p=w.split("/"); var n=Number(p[0]), dd=Number(p[1]);
+    if(dd>0) wa=Math.round(va*n/dd*100)/100; }
+  var da=deds().reduce(function(s,x){ return s+x.amount; },0);
+  var pay=net+va-wa-da;
+  $("#i-calc").innerHTML="Matrah "+money(net)+" + KDV "+money(va)+" − tevkifat "+money(wa)+
+    " − kesinti "+money(da)+" = <b>"+money(pay)+"</b> tahsil edilecek";
+}
+["#i-net","#i-vat","#i-with"].forEach(function(s){ $(s).addEventListener("input", calcInv); });
+$("#i-proj").addEventListener("change", function(){
+  var p=(BOOT.projeler||[]).filter(function(x){ return x.id===$("#i-proj").value; })[0];
+  if(p){ if(p.kdv!=null) $("#i-vat").value=p.kdv; if(p.tevkifat) $("#i-with").value=p.tevkifat; calcInv(); }
+});
+$("#btn-inv").addEventListener("click", function(){
+  if(!$("#i-proj").value){ msg($("#i-msg"), "Proje seçin.", "err"); return; }
+  var net=Number($("#i-net").value);
+  if(!net || !$("#i-date").value){ msg($("#i-msg"), "Tarih ve matrah zorunlu.", "err"); return; }
+  sb.rpc("save_invoice", {
+    p_project:$("#i-proj").value, p_invoice_no:$("#i-no").value||null, p_date:$("#i-date").value,
+    p_net:net, p_vat_rate:Number($("#i-vat").value)||0, p_withholding:$("#i-with").value||null,
+    p_from:$("#i-from").value||null, p_to:$("#i-to").value||null,
+    p_deductions:deds(), p_note:$("#i-note").value||null
+  }).then(function(r){
+    if(r.error){ msg($("#i-msg"), esc(r.error.message), "err"); return; }
+    ["#i-no","#i-net","#i-note"].forEach(function(s){ $(s).value=""; });
+    $("#i-ded").innerHTML=""; calcInv();
+    msg($("#i-msg"), "Fatura kaydedildi.", "ok"); load();
+  });
+});
+
+// ---------- tahsilat ----------
+$("#btn-coll").addEventListener("click", function(){
+  var amt=Number($("#t-amount").value);
+  if(!amt || !$("#t-date").value){ msg($("#t-msg"), "Tarih ve tutar zorunlu.", "err"); return; }
+  sb.rpc("add_collection", {
+    p_date:$("#t-date").value, p_amount:amt, p_method:$("#t-method").value,
+    p_project:$("#t-proj").value||null, p_invoice:$("#t-inv").value||null,
+    p_kind:$("#t-kind").value, p_bank_account:$("#t-bank").value||null,
+    p_due:$("#t-due").value||null, p_doc_no:$("#t-doc").value||null, p_note:$("#t-note").value||null
+  }).then(function(r){
+    if(r.error){ msg($("#t-msg"), esc(r.error.message), "err"); return; }
+    ["#t-amount","#t-doc","#t-note"].forEach(function(s){ $(s).value=""; });
+    msg($("#t-msg"), "Tahsilat kaydedildi.", "ok"); load();
+  });
+});
+
+// ---------- sözleşme ----------
+$("#btn-con").addEventListener("click", function(){
+  var pj=$("#c-proj").value;
+  if(!pj){ msg($("#c-msg"), "Proje seçin.", "err"); return; }
+  var f=$("#c-file").files[0];
+  msg($("#c-msg"), "Kaydediliyor…");
+  var done=function(path, name){
+    sb.rpc("save_contract", {
+      p_project:pj, p_contract_no:$("#c-no").value||null, p_signed:$("#c-date").value||null,
+      p_amount:$("#c-amount").value===""?null:Number($("#c-amount").value),
+      p_path:path, p_file:name, p_start:$("#c-start").value||null,
+      p_end:$("#c-end").value||null, p_note:$("#c-note").value||null
+    }).then(function(r){
+      if(r.error){ msg($("#c-msg"), esc(r.error.message), "err"); return; }
+      $("#c-file").value=""; $("#c-no").value=""; $("#c-note").value="";
+      msg($("#c-msg"), "Sözleşme kaydedildi.", "ok"); load();
+    });
+  };
+  if(!f){ done(null, null); return; }
+  if(!TENANT){ msg($("#c-msg"), "Firma kimliği okunamadı, dosya yüklenemedi.", "err"); return; }
+  var ext=(f.name.split(".").pop()||"pdf").toLowerCase();
+  var path=TENANT+"/"+pj+"/"+Date.now()+"."+ext;
+  sb.storage.from("sozlesme").upload(path, f, {upsert:false, contentType:f.type||undefined})
+    .then(function(u){
+      if(u.error){ msg($("#c-msg"), "Dosya yüklenemedi: "+esc(u.error.message), "err"); return; }
+      done(path, f.name);
+    });
+});
+
+// ---------- banka ekstresi ----------
+var drop=$("#b-drop");
+["dragenter","dragover"].forEach(function(e){ drop.addEventListener(e, function(ev){ ev.preventDefault(); drop.classList.add("hot"); }); });
+["dragleave","drop"].forEach(function(e){ drop.addEventListener(e, function(ev){ ev.preventDefault(); drop.classList.remove("hot"); }); });
+drop.addEventListener("drop", function(ev){ var f=ev.dataTransfer.files[0]; if(f) readFile(f); });
+$("#b-file").addEventListener("change", function(){ var f=this.files[0]; if(f) readFile(f); });
+
+function readFile(f){
+  msg($("#b-msg"), "Dosya okunuyor…");
+  if(!$("#b-acc").value.trim()) $("#b-acc").value = f.name.replace(/\.[^.]+$/,"");
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var wb=XLSX.read(fr.result, {type:"array", cellDates:true, raw:false});
+      var sh=wb.Sheets[wb.SheetNames[0]];
+      var aoa=XLSX.utils.sheet_to_json(sh, {header:1, defval:"", raw:false});
+      buildMap(aoa, f.name);
+      msg($("#b-msg"), "");
+    }catch(e){ msg($("#b-msg"), "Dosya okunamadı: "+esc(e.message), "err"); }
+  };
+  fr.readAsArrayBuffer(f);
+}
+
+function buildMap(aoa, fname){
+  // başlık satırını bul: en çok dolu hücreye sahip ilk 12 satırdan biri
+  var hi=0, best=-1;
+  for(var i=0; i<Math.min(12, aoa.length); i++){
+    var n=aoa[i].filter(function(c){ return String(c).trim()!==""; }).length;
+    if(n>best){ best=n; hi=i; }
+  }
+  HEAD=aoa[hi].map(function(c,ix){ return String(c).trim()||("Kolon "+(ix+1)); });
+  RAW={rows:aoa.slice(hi+1), name:fname};
+  var opts=function(extra){ return (extra?'<option value="">— yok —</option>':'') +
+      HEAD.map(function(h,ix){ return '<option value="'+ix+'">'+esc(h)+'</option>'; }).join(""); };
+  $("#b-c-date").innerHTML=opts(false); $("#b-c-desc").innerHTML=opts(false);
+  $("#b-c-amt").innerHTML=opts(true); $("#b-c-deb").innerHTML=opts(true); $("#b-c-cre").innerHTML=opts(true);
+  var find=function(re){ for(var i=0;i<HEAD.length;i++){ if(re.test(HEAD[i])) return i; } return -1; };
+  var g=function(sel, ix){ if(ix>=0) $(sel).value=String(ix); };
+  g("#b-c-date", find(/tarih|date/i));
+  g("#b-c-desc", find(/a[çc][iı]klama|description|detay|i[şs]lem/i));
+  g("#b-c-amt",  find(/^tutar|miktar|amount|hareket/i));
+  g("#b-c-deb",  find(/bor[çc]|[çc][iı]k[iı][şs]|debit/i));
+  g("#b-c-cre",  find(/alacak|giri[şs]|credit/i));
+  $("#b-map").hidden=false;
+  preview();
+}
+["#b-c-date","#b-c-desc","#b-c-amt","#b-c-deb","#b-c-cre"].forEach(function(s){ $(s).addEventListener("change", preview); });
+
+function trDate(v){
+  if(v instanceof Date && !isNaN(v)) return iso(v);
+  var s=String(v||"").trim(); if(!s) return null;
+  var m=s.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);
+  if(m){ var y=m[3].length===2?("20"+m[3]):m[3];
+    return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2); }
+  m=s.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) return m[0];
+  return null;
+}
+function trNum(v){
+  if(typeof v==="number") return v;
+  var s=String(v||"").replace(/\s|₺|TL|TRY/gi,"").trim(); if(!s) return null;
+  var neg = /^\(.*\)$/.test(s) || s.indexOf("-")===0;
+  s=s.replace(/[()\-+]/g,"");
+  if(s.indexOf(",")>-1 && s.indexOf(".")>-1) s=s.replace(/\./g,"").replace(",",".");
+  else if(s.indexOf(",")>-1) s=s.replace(",",".");
+  var n=Number(s); if(isNaN(n)) return null;
+  return neg ? -n : n;
+}
+function parsed(){
+  var di=Number($("#b-c-date").value), si=Number($("#b-c-desc").value);
+  var ai=$("#b-c-amt").value===""?-1:Number($("#b-c-amt").value);
+  var bi=$("#b-c-deb").value===""?-1:Number($("#b-c-deb").value);
+  var ci=$("#b-c-cre").value===""?-1:Number($("#b-c-cre").value);
+  var out=[];
+  (RAW?RAW.rows:[]).forEach(function(r){
+    var d=trDate(r[di]); if(!d) return;
+    var a=null;
+    if(ai>=0) a=trNum(r[ai]);
+    if(a===null && (bi>=0 || ci>=0)){
+      var b=bi>=0?trNum(r[bi]):null, c=ci>=0?trNum(r[ci]):null;
+      if(b) a=-Math.abs(b); else if(c) a=Math.abs(c);
+    }
+    if(a===null || a===0) return;
+    out.push({tarih:d, aciklama:String(r[si]||"").trim(), tutar:a});
+  });
+  return out;
+}
+function preview(){
+  var rows=parsed();
+  $("#b-info").textContent = rows.length+" satır okundu";
+  $("#b-preview").innerHTML = tblHtml([
+    ["Tarih", function(r){ return r.tarih; }],
+    ["Açıklama", function(r){ return esc(r.aciklama).slice(0,90); }],
+    ["Tutar", function(r){ return '<span class="num" style="color:'+(r.tutar<0?"var(--bad)":"var(--good)")+'">'+tl(r.tutar)+'</span>'; }]
+  ], rows.slice(0,12), "Kolonları eşleştirin.");
+}
+$("#btn-bimport").addEventListener("click", function(){
+  var rows=parsed();
+  if(!rows.length){ msg($("#b-msg"), "Aktarılacak satır bulunamadı.", "err"); return; }
+  var batch=(RAW.name||"ekstre")+" · "+new Date().toLocaleString("tr-TR");
+  msg($("#b-msg"), rows.length+" satır aktarılıyor…");
+  sb.rpc("bank_import", {p_batch:batch, p_account:$("#b-acc").value.trim()||null, p_rows:rows})
+    .then(function(r){
+      if(r.error){ msg($("#b-msg"), esc(r.error.message), "err"); return; }
+      msg($("#b-msg"), r.data.eklendi+" satır eklendi, "+r.data.tekrar+" satır daha önce yüklenmiş.", "ok");
+      $("#b-map").hidden=true; RAW=null;
+      loadBatches(r.data.batch);
+    });
+});
+
+function loadBatches(sel){
+  sb.rpc("bank_batches").then(function(r){
+    if(r.error) return;
+    var s=$("#b-batch");
+    s.innerHTML=(r.data||[]).map(function(b){
+      return '<option value="'+esc(b.batch)+'">'+esc(b.batch)+' — '+b.satir+' satır, '+b.bekliyor+' bekliyor</option>'; }).join("");
+    if(sel) s.value=sel;
+    if(s.value) loadLines();
+    else $("#b-lines").innerHTML='<div class="hint">Henüz ekstre yüklenmemiş.</div>';
+  });
+}
+$("#b-batch").addEventListener("change", loadLines);
+$("#btn-brefresh").addEventListener("click", function(){ loadBatches($("#b-batch").value); });
+
+function loadLines(){
+  sb.rpc("bank_batch_lines", {p_batch:$("#b-batch").value}).then(function(r){
+    if(r.error){ msg($("#b-msg2"), esc(r.error.message), "err"); return; }
+    var projOpt=function(v){ return '<option value="">—</option>'+(BOOT.projeler||[]).map(function(p){
+        return '<option value="'+p.id+'"'+(p.id===v?' selected':'')+'>'+esc(p.ad)+'</option>'; }).join(""); };
+    var catOpt=function(v){ return '<option value="">—</option>'+(BOOT.kategoriler||[]).map(function(c){
+        return '<option value="'+c.id+'"'+(c.id===v?' selected':'')+'>'+esc(c.code+" "+c.name)+'</option>'; }).join(""); };
+    $("#b-lines").innerHTML = tblHtml([
+      ["Tarih", function(l){ return l.tarih; }],
+      ["Açıklama", function(l){ return '<span class="hint">'+esc(String(l.aciklama||"")).slice(0,80)+'</span>'; }],
+      ["Tutar", function(l){ return '<span class="num" style="color:'+(l.tutar<0?"var(--bad)":"var(--good)")+'">'+tl(l.tutar)+'</span>'; }],
+      ["Proje", function(l){ return l.durum==="bekliyor"||l.durum==="atlandi"
+          ? '<select data-line="'+l.id+'" data-f="proj" style="width:150px">'+projOpt(l.proje_id)+'</select>'
+          : esc(l.proje||"—"); }],
+      ["Kategori", function(l){ return (l.tutar<0 && (l.durum==="bekliyor"||l.durum==="atlandi"))
+          ? '<select data-line="'+l.id+'" data-f="cat" style="width:190px">'+catOpt(l.kategori_id)+'</select>'
+          : esc(l.kategori||"—"); }],
+      ["Durum", function(l){ return l.durum==="bekliyor" ? '<span class="pill warn">bekliyor</span>'
+          : (l.durum==="atlandi" ? '<span class="hint">atlandı</span>' : '<span class="pill">'+l.durum+'</span>'); }],
+      ["", function(l){ return (l.durum==="bekliyor")
+          ? '<button class="btn ghost sm" data-skip="'+l.id+'">atla</button>' : ""; }]
+    ], r.data, "Bu dökümde satır yok.");
+  });
+}
+$("#b-lines").addEventListener("change", function(ev){
+  var s=ev.target.closest("select[data-line]"); if(!s) return;
+  var row=s.closest("tr");
+  var pj=row.querySelector('select[data-f="proj"]'), ct=row.querySelector('select[data-f="cat"]');
+  sb.rpc("bank_line_set", {p_id:s.dataset.line, p_project:(pj&&pj.value)||null,
+                           p_category:(ct&&ct.value)||null, p_skip:false}).then(function(r){
+    if(r.error) msg($("#b-msg2"), esc(r.error.message), "err");
+  });
+});
+$("#b-lines").addEventListener("click", function(ev){
+  var b=ev.target.closest("[data-skip]"); if(!b) return;
+  sb.rpc("bank_line_set", {p_id:b.dataset.skip, p_skip:true}).then(function(){ loadLines(); });
+});
+$("#btn-bpost").addEventListener("click", function(){
+  if(!$("#b-batch").value){ return; }
+  if(!confirm("Eşleşmesi tamamlanan satırlar gidere ve tahsilata dönüştürülecek. Devam?")) return;
+  sb.rpc("bank_post", {p_batch:$("#b-batch").value}).then(function(r){
+    if(r.error){ msg($("#b-msg2"), esc(r.error.message), "err"); return; }
+    msg($("#b-msg2"), r.data.gider+" gider, "+r.data.tahsilat+" tahsilat kaydedildi. "+
+        r.data.eksik+" satır kategori beklediği için atlandı.", "ok");
+    loadBatches($("#b-batch").value); load();
+  });
+});
+})();
+</script>
+</body>
+</html>
