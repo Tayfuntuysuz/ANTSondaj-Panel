@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=104">
+<link rel="stylesheet" href="app.css?v=104.1">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -68,7 +68,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
            hesaplanır; buraya yalnız öbür giderler yazılır. Banka, KDV, fiş no, tedarikçi kalktı. -->
       <div class="card" id="gider-kart">
         <h3>Gider girişi</h3>
-        <div class="note" id="gider-not">Malzeme, matkap, mazot ve kiralama buraya yazılmaz; sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır. Buraya yemek, konaklama, nakliye, tamir gibi öbür giderler yazılır.</div>
+        <div class="note" id="gider-not">Malzeme, matkap, mazot ve kiralama buraya yazılmaz; sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır. Personelin maaşı, avansı ve SGK'sı da yazılmaz; işçilik maliyeti puantajdan hesaplanır. Buraya yemek, konaklama, nakliye, tamir gibi öbür giderler yazılır.</div>
         <div class="grid">
           <div class="field"><label>Tarih</label><input id="e-date" type="date"></div>
           <div class="field" style="grid-column:span 2"><label>Gider türü</label><select id="e-cat"></select></div>
@@ -305,7 +305,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=104"></script>
+<script src="app-shell.js?v=104.1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -611,7 +611,10 @@ function boot(){
 /* Sürüm 104 · 301: kullanımdan hesaplanan türler (sunucu: kategori_kullanimdan). Yeni yöntemin
    başladığı günden önceki bir tarih seçilirse eski kayıt için yine seçilebilir. */
 var KULLANIMDAN = {S01:1,S02:1,S06:1,S07:1,S10:1,M01:1,M02:1,M06:1,M09:1,A06:1}, KULLANIM_BAS = null;
-function kullanimdanMi(c, tarih){ return !!KULLANIMDAN[c.code] && !(KULLANIM_BAS && tarih && tarih < KULLANIM_BAS); }
+/* Sürüm 104.1: puantajdan hesaplanan personel giderleri (maaş ödemesi, avans, SGK primi, muhtasar) hiçbir tarihte
+   elle girilmez; işçilik maliyeti puantajdan geliyor (sunucu: kategori_puantajdan). */
+var PUANTAJDAN = {P01:1,P02:1,P03:1,P04:1};
+function kullanimdanMi(c, tarih){ return !!PUANTAJDAN[c.code] || (!!KULLANIMDAN[c.code] && !(KULLANIM_BAS && tarih && tarih < KULLANIM_BAS)); }
 function katSecenekleri(sel, tarih, bos){
   var eski = sel.value;
   sel.innerHTML='<option value="">'+bos+'</option>';

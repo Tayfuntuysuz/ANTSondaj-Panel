@@ -106,7 +106,7 @@ window.ACIKLAMA = {
       ["Kesilen fatura", "Dönemde işverenlere kesilen faturaların toplamı."],
       ["Tahsilat", "Dönemde işverenlerden alınan ödemeler."],
       ["Açık alacak", "Kesilmiş ama henüz tahsil edilmemiş tutar."],
-      ["Gider girişi", "Kullanımdan hesaplanmayan giderler buraya yazılır: tarih, şantiye, gider türü, tutar. Maliyet hesapları gider türüne göre ayrılır."],
+      ["Gider girişi", "Kullanımdan ve puantajdan hesaplanmayan giderler buraya yazılır: tarih, şantiye, gider türü, tutar. Malzeme, matkap, mazot, kiralama ile personelin maaşı, avansı ve SGK'sı listede yoktur; onları panel kendisi hesaplar."],
       ["Aylık sabit giderler", "Her ay aynı tutarda çıkan gider bir kez tanımlanır; panel her ayın gideri olarak kendisi yazar."],
       ["Bu dönemin giderleri", "Seçilen dönemin giderleri. \"kullanım\" ve \"sabit\" yazan satırları panel yazar; düzeltmek için kaynağı (vardiyadaki malzeme, fiyat, sabit gider tanımı) düzeltilir."],
       ["Fatura / hakediş kesimi", "Kesilen hakedişlere fatura bilgisi (numara, tarih) işlenir."],
