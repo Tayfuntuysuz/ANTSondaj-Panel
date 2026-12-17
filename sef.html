@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=101">
+<link rel="stylesheet" href="app.css?v=102">
 <style>
 /* ============================================================
    Sürüm 101 · ŞEF PANELİ (292, 293)
@@ -75,7 +75,8 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 .sf-kutu h4{font-family:inherit;font-size:14.5px;font-weight:600;margin:0 0 7px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sf-kutu .v{font-size:14px;line-height:1.5} .sf-kutu .v small{color:var(--ink-3);font-size:12.5px}
 .sf-t{width:100%;border-collapse:collapse;font-size:13px} .sf-t th{font-weight:500;color:var(--ink-3);text-align:start;font-size:11.5px;padding:2px 6px 4px 0;border:0;background:transparent;text-transform:none;letter-spacing:0;white-space:nowrap}
-.sf-t td{padding:5px 6px 5px 0;border:0;border-top:1px solid var(--line);vertical-align:top} .sf-t td small{color:var(--ink-3)} .sf-t .r{text-align:end;font-variant-numeric:tabular-nums}
+.sf-t td{padding:5px 6px 5px 0;border:0;border-top:1px solid var(--line);vertical-align:top;text-align:start} .sf-t td small{color:var(--ink-3)} .sf-t .r,.sf-t td.r{text-align:end;font-variant-numeric:tabular-nums} .sf-t td.sar{white-space:normal}
+.sf-t tbody tr:hover td{background:transparent} .sf-t tr.tik:hover td{background:#26364a}
 .sf-t tr.sec td{background:#2b3a4c} .sf-t tr.tik{cursor:pointer}
 .sf-kay{overflow-x:auto}
 .sf-et{font-size:10px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:5px;white-space:nowrap;text-transform:none}
@@ -88,12 +89,42 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 .sf-alt{display:flex;gap:6px;flex-wrap:wrap} .sf-alt button{font:inherit;font-size:13px;font-weight:600;padding:6px 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink-3);cursor:pointer} .sf-alt button.on{background:#2b3a4c;color:var(--ink);border-color:var(--turuncu)}
 .sf-bos{color:var(--ink-3);font-size:13.5px;padding:18px 6px;text-align:center}
 .sf-geri{display:none}
-@media (min-width:901px){ .sf-sag{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto} }
+/* Sürüm 102 · 295/1: geniş ekranda yalnız soldaki liste kayar; üst satır, sayı kutuları, tablo başlıkları ve sağ sütun yerinde kalır.
+   Sınıfı (sf-sabitli) ve #sf yüksekliğini betik koyar; dar ekranda (telefon) sayfa eskisi gibi akar. */
+.sf-sabit,.sf-kayar{display:flex;flex-direction:column;gap:inherit;min-width:0}
+.sf-tek{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sf-sabitli .sp-icerik{padding-bottom:10px}
+.sf-sabitli #sf{display:flex;flex-direction:column;min-height:0}
+.sf-sabitli #sf > .sf-arac{flex:none}
+.sf-sabitli #sf > .sf-iki,.sf-sabitli #sf > .sf-sayfa,.sf-sabitli #sf > .sf-tek{flex:1;min-height:0}
+.sf-sabitli .sf-iki,.sf-sabitli .sf-sayfa{align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.sf-sabitli .sf-sol,.sf-sabitli .sf-sayfa > .sf-c1{min-height:0}
+.sf-sabitli .sf-sabit{flex:none}
+.sf-sabitli .sf-kayar{flex:1;min-height:0;overflow-y:auto;padding-inline-end:5px;scrollbar-width:thin}
+.sf-sabitli .sf-sag,.sf-sabitli .sf-sayfa > .sf-c1:last-child{overflow-y:auto;padding-inline-end:5px;scrollbar-width:thin}
+.sf-sabitli .sf-kayar .sf-kay{overflow:visible}
+.sf-sabitli .sf-kayar .sf-t th{position:sticky;top:0;z-index:1;background:var(--card-2);box-shadow:0 1px 0 var(--line)}
+/* başlıktan süzme (Puantaj) */
+.sf-t th select.sf-suz,.sf-suz{font:inherit;font-size:11.5px;font-weight:500;color:var(--ink-3);background:transparent none;border:1px solid transparent;border-radius:6px;padding:1px 5px;margin:0 0 0 -6px;cursor:pointer;max-width:140px;width:auto;min-height:0;height:auto;line-height:1.5;-webkit-appearance:none;appearance:none;text-align:start}
+.sf-t th select.sf-suz:hover{border-color:#3a4d60} .sf-t th select.sf-suz.on{color:#fff;background:var(--turuncu) none;border-color:var(--turuncu);font-weight:600}
+.sf-suz option{color:#EAF2F6;background:#17212b}
+.sf-menu-alt{font-size:12.5px !important;opacity:.82}
+.sf-hd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .sf-hd span{display:block;font-size:11.5px;color:var(--ink-3)} .sf-hd b{font-size:17px;font-variant-numeric:tabular-nums}
+/* Özet */
+.sf-oz-tile{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sf-oz-iki{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:12px;align-items:start}
+.sf-dkl{display:flex;flex-direction:column;margin-top:-2px}
+.sf-dk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer;width:100%}
+.sf-dk:first-child{border-top:0} .sf-dk:hover em{text-decoration:underline}
+.sf-dk i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px} .sf-dk span{flex:1;min-width:0} .sf-dk b{display:block;font-size:13.5px} .sf-dk small{display:block;font-size:12.5px;color:var(--ink-3)}
+.sf-dk em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+.sf-oz-gun:hover{fill:rgba(255,255,255,.06)}
 .sf-c1{display:flex;flex-direction:column;gap:10px;min-width:0} .sf-sayfa{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:12px;align-items:start}
 .sf-cub{display:inline-block;width:34px;height:6px;border-radius:3px;background:#0f1a25;vertical-align:middle;margin-inline-end:5px;overflow:hidden} .sf-cub i{display:block;height:100%;background:var(--accent-2)}
 .sf-alt-not{font-size:12px;color:var(--ink-3)}
 @media (max-width:900px){
   .sf-iki,.sf-sayfa{grid-template-columns:1fr} .sf-ikili{grid-template-columns:1fr}
+  .sf-oz-iki{grid-template-columns:1fr} .sf-oz-tile{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sf-iki.kart-acik .sf-sol{display:none} .sf-iki:not(.kart-acik) .sf-sag{display:none}
   .sf-geri{display:inline-flex;align-self:flex-start} .sf-gun{margin-inline-start:0}
 }
@@ -103,7 +134,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=101"></script>
+<script src="app-shell.js?v=102"></script>
 <script>
 (function(){
 "use strict";
@@ -111,7 +142,7 @@ var $ = function(s, k){ return (k || document).querySelector(s); };
 var $$ = function(s, k){ return Array.prototype.slice.call((k || document).querySelectorAll(s)); };
 var esc = SP.esc, tl = SP.tl, trd = SP.trd;
 var sb = null, ER = null;
-var SEKMELER = [["kontrol","Kontrol","sefk"],["puantaj","Puantaj","sefp"],["gider","Gider","sefg"],["makine","Makine","sefm"],["malzeme","Malzeme","sefz"],["ozet","Özet","sefo"]];
+var SEKMELER = [["kontrol","Vardiyalar","sefk"],["puantaj","Puantaj","sefp"],["gider","Gider","sefg"],["makine","Makine","sefm"],["malzeme","Malzeme","sefz"],["ozet","Özet","sefo"]];
 var CIZ = {};                       /* sekme adı → çizen işlev */
 var IS = {};                        /* öbür sekmelerin düğmeleri: data-is="ad" */
 var D = {gun:null, santiye:"", sec:null, G:null, altGider:"yakit"};
@@ -166,8 +197,12 @@ var DURUM = {bekliyor:["bek","Kontrol bekliyor"], onaylandi:["ok","Onaylandı �
 function sebepAd(k){ var s = ((D.G && D.G.sebepler) || []).filter(function(x){ return x.anahtar === k; })[0]; return s ? s.ad : (k || ""); }
 function satirlar(){ var ids = {}; seciliSantiyeler().forEach(function(s){ ids[s.id] = 1; }); return ((D.G && D.G.satirlar) || []).filter(function(r){ return ids[r.proje]; }); }
 function satirAnahtar(r){ return r.id || ("m:" + r.makine + ":" + r.slot); }
+/* Sürüm 102 · 295/6: kuyu hedefleri (hedef bitiş, günde en az, son 7 günün hızı). Sunucu sürüm 95'ten beri hazır; okunamazsa panel hedefsiz çalışır. */
+var HEDEF_DURUM = {geride:["yok","Hedefin altında"], yetisir:["ok","Hedefte"], gecti:["yok","Hedef tarihi geçti"], tamam:["ok","Derinliğe ulaşıldı"], hizsiz:["n","Hız henüz belli değil"], plansiz:["n","Planlanan derinlik yok"]};
+function hedefYukle(){ return rpc("kuyu_hedef_durum", {p_project:null}).then(function(h){ D.H = (h && h.kuyular) || []; }, function(){ D.H = D.H || []; }); }
+function hedefBul(proje, kod){ return (D.H || []).filter(function(h){ return h.project_id === proje && h.kod === kod; })[0] || null; }
 function gunYukle(){
-  return rpc("sef_gun", {p_gun:D.gun}).then(function(g){
+  return Promise.all([rpc("sef_gun", {p_gun:D.gun}), hedefYukle()]).then(function(x){ var g = x[0];
     D.G = g; if(!D.gun) D.gun = g.gun;
     if(D.santiye && !g.santiyeler.some(function(s){ return s.id === D.santiye; })) D.santiye = "";
     durumYaz(); return g; });
@@ -213,6 +248,9 @@ function satirHtml(r){
     if(r.durum === "geri") alt = (r.sondor || "") + ' · geri gönderdiniz: "' + (r.sef_not || "") + '"';
     var uy = (r.uyari || []).slice(); if(r.cakisma) uy.unshift("Aynı kule aynı vardiya: " + r.cakisma);
     if(uy.length) ek = '<div class="w">⚠ ' + esc(uy[0]) + (uy.length > 1 ? " (+" + (uy.length - 1) + ")" : "") + '</div>';
+    var hd = r.kuyu ? hedefBul(r.proje, r.kuyu) : null;
+    if(hd && hd.durum === "geride") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedefin altında · günde ' + tl(hd.hiz, 1) + ' m, gereken ' + tl(hd.enaz, 1) + ' m</div>';
+    else if(hd && hd.durum === "gecti") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedef tarihi geçti (' + trd(hd.hedef) + ')</div>';
   } else if(r.durum === "girilmedi"){ alt = "Sondör henüz göndermedi" + (r.ariza ? " · kulede açık arıza var" : "");
   } else if(r.durum === "calismadi"){ alt = "Kule çalışmadı: " + sebepAd(r.calismadi && r.calismadi.sebep) + (r.calismadi && r.calismadi.not ? " · " + r.calismadi.not : "");
   } else alt = "Vardiya henüz başlamadı";
@@ -257,10 +295,10 @@ var KART = null;
 function kartYukle(r){
   var s = $("#sf-sag"); s.dataset.sat = r.id;
   s.innerHTML = '<div class="sf-kart">' + GERI_DUGME + '<div class="sf-bos">Vardiya açılıyor…</div></div>';
-  Promise.all([rpc("vardiya_karti", {p_shift:r.id}), rpc("sef_vardiya_ek", {p_shift:r.id})]).then(function(x){
+  Promise.all([rpc("vardiya_karti", {p_shift:r.id}), rpc("sef_vardiya_ek", {p_shift:r.id}), rpc("vardiya_kuyu_hedef", {p_shift:r.id}).then(null, function(){ return null; })]).then(function(x){
     if(s.dataset.sat !== r.id) return;
     if(!x[0]){ s.innerHTML = '<div class="sf-kart">' + GERI_DUGME + '<div class="msg err">Bu vardiyanın kartı açılamadı.</div></div>'; return; }
-    KART = {k:x[0], e:x[1], r:r}; kartCiz();
+    KART = {k:x[0], e:x[1], r:r, h:x[2]}; kartCiz();
   }, function(e){ if(s.dataset.sat === r.id) s.innerHTML = '<div class="sf-kart">' + GERI_DUGME + '<div class="msg err">' + hata(e) + '</div></div>'; });
 }
 function kartCiz(){
@@ -292,6 +330,7 @@ function kartCiz(){
         (man.length ? '<div class="sf-kay"><table class="sf-t"><tr><th>#</th><th>Saat</th><th>Metre aralığı</th><th class="r">m</th><th>Çap</th></tr>' + man.map(function(m){
           return '<tr><td>' + m.seq + '</td><td>' + (m.bas ? esc(m.bas + "–" + (m.bit || "")) : '<small>—</small>') + '</td><td>' + sayi(m.from_m) + ' → ' + sayi(m.to_m) + '</td><td class="r"><b>' + sayi(m.metre) + '</b></td><td>' + esc(m.cap || "") + '</td></tr>'; }).join("") + '</table></div>'
           : '<div class="v"><small>Bu vardiyada manevra yok' + (k.ilerleme_yok ? ": " + esc(k.ilerleme_yok.ad || "") + (k.ilerleme_yok.not ? " · " + esc(k.ilerleme_yok.not) : "") : ".") + '</small></div>') + '</div>' +
+      hedefKutusu(KART.h, k) +
       '<div class="sf-kutu"><div class="et">Öbür işler</div>' +
         (op.length ? '<div class="sf-kay"><table class="sf-t">' + op.map(function(o){
           return '<tr><td>' + (o.bas ? esc(o.bas + "–" + (o.bit || "")) : '<small>—</small>') + '</td><td><b>' + esc(AKT[o.tur] || o.tur) + '</b> · ' + sure(o.saat) + '</td><td><small>' +
@@ -308,8 +347,21 @@ function kartCiz(){
         : '<small>Bu gün matkap takılmadı, çıkarılmadı.</small>') + '</div></div>' +
       '<div class="sf-kutu"><div class="et">Malzeme</div><div class="v">' + ((k.malzeme || []).length ? k.malzeme.map(function(m){
         return esc(m.ad) + ' ' + sayi(m.miktar) + ' ' + esc(m.birim || "") + (m.kuyuda_kaldi ? ' <small>kuyuda kaldı</small>' : ''); }).join(" · ") : '<small>Malzeme yazılmamış.</small>') + '</div></div>' +
+
     '</div></div></div>';
   $("#sf-sag").innerHTML = h;
+}
+/* kuyunun hedefi: bugün itibarıyla kalan metre, günde en az, son 7 günün hızı; bu vardiyanın metresi yanında */
+function hedefKutusu(h, k){
+  if(!k.kuyu) return "";
+  if(!h || !h.hedef) return '<div class="sf-kutu" id="sf-k-hedef"><div class="et">Kuyu ve hedef</div><div class="v"><small>Bu kuyuya hedef bitiş tarihi girilmemiş.</small></div></div>';
+  var d = HEDEF_DURUM[h.durum] || ["n", h.durum], kg = Number(h.kalan_gun);
+  return '<div class="sf-kutu" id="sf-k-hedef"><div class="et">Kuyu ve hedef · bugün itibarıyla <span class="sf-p ' + d[0] + '" style="text-transform:none;letter-spacing:0;margin-inline-start:auto">' + d[1] + '</span></div>' +
+    '<div class="sf-hd"><div><span>Günde en az</span><b>' + (h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</b></div>' +
+      '<div><span>Son 7 gün (günde)</span><b' + (h.durum === "geride" ? ' style="color:var(--bad)"' : h.durum === "yetisir" ? ' style="color:var(--good)"' : '') + '>' + (h.hiz != null ? tl(h.hiz, 1) + " m" : "—") + '</b></div>' +
+      '<div><span>Bu vardiya</span><b>' + sayi(h.vardiya_m) + ' m</b></div></div>' +
+    '<div class="v" style="margin-top:6px"><small>Hedef bitiş ' + trd(h.hedef) + ' · ' + (kg > 0 ? kg + " gün kaldı" : "tarih geçti") + (h.planlanan != null ? ' · kalan ' + sayi(h.kalan) + ' m' : '') +
+      (h.hiz_kaynak === "ortalama" ? ' · hız kuyunun ortalamasından' : '') + (h.ariza_gun ? ' · kulede ' + h.ariza_gun + ' gündür açık arıza var' : '') + '</small></div></div>';
 }
 /* delgi ile arıza aynı vardiyada görünüyorsa şef arızayı buradan, makinenin çalışmaya başladığı saatle kapatır */
 function arizaKutusu(e, bek){
@@ -437,6 +489,7 @@ function makineCiz(){
     '</div><div class="sf-c1" id="sf-mk-sag"></div></div>';
   makineSag();
 }
+function sureAcik(h){ h = Number(h || 0); return h >= 48 ? tl(h / 24, 0) + " gündür" : tl(h, 0) + " saattir"; }
 function sureUzun(h){ h = Number(h || 0); return h >= 48 ? tl(h / 24, 0) + " gün" : tl(h, 0) + " saat"; }
 function makineSag(){
   var m = kuleler().filter(function(x){ return x.id === MK.sec; })[0], kok = $("#sf-mk-sag"); if(!kok) return;
@@ -445,7 +498,7 @@ function makineSag(){
   kok.innerHTML =
     (fs.length ? kutu(esc(m.code) + ' · açık arıza ' + ET.s, fs.map(function(f){
         return '<div class="v"><b>' + esc((ARIZA_TIP.filter(function(t){ return t[0] === f.tip; })[0] || [0, f.tip])[1]) + '</b>' + (f.aciklama ? ' · ' + esc(f.aciklama) : '') +
-          '<br><small>başlangıç ' + esc(SP.zamanSaf(f.baslangic)) + ' · ' + sureUzun(f.saat) + 'tir açık' + (f.kuyu ? ' · ' + esc(f.kuyu) : '') + (f.durum === "fabrikada" ? ' · fabrikada' : '') + '</small></div>' +
+          '<br><small>başlangıç ' + esc(SP.zamanSaf(f.baslangic)) + ' · ' + sureAcik(f.saat) + ' açık' + (f.kuyu ? ' · ' + esc(f.kuyu) : '') + (f.durum === "fabrikada" ? ' · fabrikada' : '') + '</small></div>' +
           '<div class="sf-frm" style="margin-top:7px"><div class="tam"><label for="sf-ar-z-' + f.id + '">Makine ne zaman çalışmaya başladı?</label><input type="datetime-local" id="sf-ar-z-' + f.id + '" value="' + simdiYerel() + '"></div></div>' +
           '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b ana" data-is="mk-giderildi" data-f="' + f.id + '">Giderildi</button>' +
           (f.durum === "fabrikada" ? '' : '<button type="button" class="sf-b" data-is="mk-fabrika" data-f="' + f.id + '">Fabrikaya gitti</button>') + '</div>'; }).join('<hr style="border:0;border-top:1px solid var(--line);margin:10px 0">') + '<div id="sf-mk-msg"></div>') : '') +
@@ -644,33 +697,66 @@ IS["gd-harcama"] = function(b){ var dz = GD.duzelt, p = dz ? dz.project_id : for
 /* ============================================================
    PUANTAJ — kuleye çıkan vardiyadan gelir; şef izin, rapor, avans ve saha ekibini girer
    ============================================================ */
-var PU = {veri:[], ekipAcik:false, ekip:[], havuz:[], ozet:null};
+var PU = {veri:[], ekipAcik:false, ekip:[], havuz:[], ozet:null, suz:{gorev:"", vardiya:"", durum:""}, sec:null};
 var ATT = [["calisti","Çalıştı"],["izin","İzinli"],["rapor","Raporlu"],["ucretsiz_izin","Ücretsiz izin"],["bayram","Bayram"],["ozel_durum","Özel durum"]];
 CIZ.puantaj = function(){ return herSantiye("puantaj_gun", {p_date:D.gun}, null).then(function(x){ PU.veri = x; puantajCiz(); }); };
 function attAd(k){ return (ATT.filter(function(a){ return a[0] === k; })[0] || [0, k])[1]; }
+/* Sürüm 102 · 295/3–4: başlıktan süzme (Görev · Vardiya · Durum) ve kişiye basınca sağdaki kutunun o kişiyle dolu gelmesi */
+function puSatirlar(){
+  var cok = seciliSantiyeler().length > 1, l = [];
+  PU.veri.forEach(function(y){
+    var d = y.v; if(!d) return;
+    var slotAd = {}; (d.vardiyalar || []).forEach(function(vd){ (vd.kisiler || []).forEach(function(k){ slotAd[k.id] = (slotAd[k.id] ? slotAd[k.id] + " + " : "") + vd.ad; }); });
+    (d.puantaj || []).forEach(function(k){ var du = k.durum || "calisti";
+      l.push({a:y.s.id + ":" + k.id, p:y.s.id, id:k.id, ad:k.ad, gorev:k.gorev || "", vardiya:slotAd[k.id] || (k.kaynak === "atama" ? "~" : ""), durum:du, avans:Number(k.avans) > 0 ? Number(k.avans) : 0,
+              secAd:k.ad + (cok ? " · " + y.s.ad.replace(/ Şantiyesi$/, "") : ""), santiye:y.s.ad}); });
+    (d.calismadi || []).forEach(function(k){
+      l.push({a:y.s.id + ":" + k.id, p:y.s.id, id:k.id, ad:k.ad, gorev:k.gorev || "", vardiya:"-", durum:"yok", avans:0, secAd:k.ad + (cok ? " · " + y.s.ad.replace(/ Şantiyesi$/, "") : ""), santiye:y.s.ad}); });
+  });
+  return l;
+}
+function puVardiyaAd(x){ return x === "~" ? "vardiyasız sayılır" : x === "-" ? "vardiyada yok" : x; }
+function puDurumAd(d){ return d === "yok" ? "Çalışmadı" : attAd(d); }
+function puUyar(r){ var z = PU.suz;
+  if(z.gorev && r.gorev !== z.gorev) return false;
+  if(z.durum && r.durum !== z.durum) return false;
+  if(z.vardiya){ if(z.vardiya === "~" || z.vardiya === "-"){ if(r.vardiya !== z.vardiya) return false; } else if((" + " + r.vardiya + " + ").indexOf(" + " + z.vardiya + " + ") < 0) return false; }
+  return true; }
+function puSuzSec(alan, ad, secenekler){
+  return '<select class="sf-suz' + (PU.suz[alan] ? " on" : "") + '" data-suz="' + alan + '" aria-label="' + ad + ' süz"><option value="">' + ad + (PU.suz[alan] ? " · hepsi" : " ▾") + '</option>' +
+    secenekler.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (PU.suz[alan] === o[0] ? " selected" : "") + '>' + esc(o[1]) + '</option>'; }).join("") + '</select>';
+}
 function puantajCiz(){
-  var say = {calisti:0, izin:0, rapor:0, yok:0}, avans = 0, cok = seciliSantiyeler().length > 1, kisiler = [];
+  var hepsi = puSatirlar(), say = {calisti:0, izin:0, rapor:0}, avans = 0;
+  hepsi.forEach(function(r){ if(r.durum === "calisti") say.calisti++; else if(r.durum === "izin" || r.durum === "ucretsiz_izin") say.izin++; else if(r.durum === "rapor") say.rapor++; avans += r.avans; });
+  /* süzgeç seçenekleri: o gün listede geçen değerler */
+  var gs = {}, vs = {}, ds = {};
+  hepsi.forEach(function(r){ gs[r.gorev] = 1; ds[r.durum] = 1; if(r.vardiya === "~" || r.vardiya === "-") vs[r.vardiya] = 1; else r.vardiya.split(" + ").forEach(function(x){ if(x) vs[x] = 1; }); });
+  var gSec = Object.keys(gs).filter(Boolean).map(function(g){ return [g, GOREV[g] || g]; }).sort(function(a, b){ return a[1].localeCompare(b[1], "tr"); });
+  var vSec = Object.keys(vs).sort(function(a, b){ return (a === "~" || a === "-" ? 1 : 0) - (b === "~" || b === "-" ? 1 : 0) || a.localeCompare(b, "tr"); }).map(function(x){ return [x, puVardiyaAd(x)]; });
+  var dSec = ATT.map(function(a){ return a[0]; }).concat(["yok"]).filter(function(d){ return ds[d]; }).map(function(d){ return [d, puDurumAd(d)]; });
+  ["gorev", "vardiya", "durum"].forEach(function(k){ var l = k === "gorev" ? gSec : k === "vardiya" ? vSec : dSec; if(PU.suz[k] && !l.some(function(o){ return o[0] === PU.suz[k]; })) PU.suz[k] = ""; });
+  var suzVar = !!(PU.suz.gorev || PU.suz.vardiya || PU.suz.durum), uyan = 0;
+  var basliklar = ["Kişi", puSuzSec("gorev", "Görev", gSec), puSuzSec("vardiya", "Vardiya", vSec), puSuzSec("durum", "Durum", dSec), ">Avans"];
   var gruplar = PU.veri.map(function(y){
     var d = y.v; if(!d) return '<div class="sf-grp"><b>' + esc(y.s.ad) + '</b><span>açılamadı</span></div>';
-    var slotAd = {}; (d.vardiyalar || []).forEach(function(vd){ (vd.kisiler || []).forEach(function(k){ slotAd[k.id] = (slotAd[k.id] ? slotAd[k.id] + " + " : "") + vd.ad; }); });
-    var sat = (d.puantaj || []).map(function(k){
-      kisiler.push([y.s.id + ":" + k.id, k.ad + (cok ? " · " + y.s.ad.replace(/ Şantiyesi$/, "") : "")]);
-      var du = k.durum || "calisti"; if(du === "calisti") say.calisti++; else if(du === "izin" || du === "ucretsiz_izin") say.izin++; else if(du === "rapor") say.rapor++;
-      if(Number(k.avans) > 0) avans += Number(k.avans);
-      return '<tr><td>' + esc(k.ad) + '</td><td>' + esc(GOREV[k.gorev] || k.gorev || "") + '</td><td>' + (slotAd[k.id] ? esc(slotAd[k.id]) : '<small>' + (k.kaynak === "atama" ? "vardiyasız sayılır" : "") + '</small>') +
-        '</td><td><span class="sf-p ' + (du === "calisti" ? "ok" : du === "rapor" ? "yok" : "bek") + '">' + esc(attAd(du)) + '</span></td><td class="r">' + (Number(k.avans) > 0 ? SP.money(k.avans) : "") + '</td></tr>'; })
-      .concat((d.calismadi || []).map(function(k){ say.yok++; kisiler.push([y.s.id + ":" + k.id, k.ad + (cok ? " · " + y.s.ad.replace(/ Şantiyesi$/, "") : "")]);
-        return '<tr><td>' + esc(k.ad) + '</td><td>' + esc(GOREV[k.gorev] || k.gorev || "") + '</td><td><small>vardiyada yok</small></td><td><span class="sf-p n">Çalışmadı</span></td><td></td></tr>'; }));
-    return '<div class="sf-grp" style="margin-top:8px"><b>' + esc(y.s.ad) + ' <small>· ' + (d.ekip_sayisi || 0) + ' kişi</small></b><span class="tm">' + (d.vardiya_girildi ? (d.calisan_sayisi || 0) + " çalıştı" : "vardiya girilmemiş") + '</span></div>' +
-      tablo(["Kişi", "Görev", "Vardiya", "Durum", ">Avans"], sat, "Bu gün için kayıt yok.");
+    var rs = hepsi.filter(function(r){ return r.p === y.s.id && puUyar(r); }); uyan += rs.length;
+    var sat = rs.map(function(r){
+      return '<tr class="tik' + (PU.sec === r.a ? " sec" : "") + '" data-is="pu-sec" data-a="' + r.a + '"><td>' + esc(r.ad) + '</td><td>' + esc(GOREV[r.gorev] || r.gorev || "") + '</td><td>' +
+        (r.vardiya === "~" || r.vardiya === "-" || !r.vardiya ? '<small>' + puVardiyaAd(r.vardiya) + '</small>' : esc(r.vardiya)) +
+        '</td><td><span class="sf-p ' + (r.durum === "calisti" ? "ok" : r.durum === "rapor" ? "yok" : r.durum === "yok" ? "n" : "bek") + '">' + esc(puDurumAd(r.durum)) + '</span></td><td class="r">' + (r.avans ? SP.money(r.avans) : "") + '</td></tr>'; });
+    return '<div class="sf-grp" style="margin-top:8px"><b>' + esc(y.s.ad) + ' <small>· ' + (d.ekip_sayisi || 0) + ' kişi' + (suzVar ? ' · süzgeçte ' + rs.length : '') + '</small></b><span class="tm">' + (d.vardiya_girildi ? (d.calisan_sayisi || 0) + " çalıştı" : "vardiya girilmemiş") + '</span></div>' +
+      (sat.length ? tablo(basliklar, sat) : (suzVar ? tablo(basliklar, ['<tr><td colspan="5"><small>Bu süzgece uyan kimse yok.</small></td></tr>']) : '<div class="v"><small>Bu gün için kayıt yok.</small></div>'));
   });
-  kisiler.sort(function(a, b){ return a[1].localeCompare(b[1], "tr"); });
+  var kisiler = hepsi.map(function(r){ return [r.a, r.secAd]; }).sort(function(a, b){ return a[1].localeCompare(b[1], "tr"); });
+  if(PU.sec && !hepsi.some(function(r){ return r.a === PU.sec; })) PU.sec = null;
   $("#sf").innerHTML = ust(gunCubugu()) + '<div class="sf-sayfa"><div class="sf-c1">' +
     '<div class="sf-tile" style="grid-template-columns:repeat(4,1fr)"><div><b style="color:var(--good)">' + say.calisti + '</b><span>Çalıştı</span></div><div><b style="color:var(--warn)">' + say.izin + '</b><span>İzinli</span></div><div><b style="color:var(--bad)">' + say.rapor +
       '</b><span>Raporlu</span></div><div><b>' + SP.money(avans) + '</b><span>O gün verilen avans</span></div></div>' +
-    kutu(esc(gunAdi(D.gun)) + ' · kim çalıştı ' + ET.o, gruplar.join("")) +
+    kutu(esc(gunAdi(D.gun)) + ' · kim çalıştı ' + ET.o + (suzVar ? '<span style="margin-inline-start:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:400;color:var(--ink-3)">' + uyan + ' / ' + hepsi.length + ' kişi<button type="button" class="sf-b k" data-is="pu-suz-sil">Süzgeci temizle</button></span>' : ''),
+      '<div class="sf-alt-not" style="margin:-2px 0 2px">Süzmek için Görev, Vardiya ya da Durum başlığına basın. Kişinin satırına basınca sağdaki kutu o kişiyle dolar.</div>' + gruplar.join("")) +
     '</div><div class="sf-c1">' +
-    kutu('Kişinin durumunu değiştir ' + ET.s, '<div class="sf-frm"><div class="tam"><label for="sf-pu-k">Kişi</label>' + sec("sf-pu-k", kisiler, "", "— seçin —") + '</div><div><label for="sf-pu-d">Durum</label>' + sec("sf-pu-d", ATT, "izin") +
+    kutu('<span id="sf-pu-bas">Kişinin durumunu değiştir</span> ' + ET.s, '<div id="sf-pu-kim" class="sf-alt-not" style="margin:-3px 0 6px" hidden></div><div class="sf-frm"><div class="tam"><label for="sf-pu-k">Kişi</label>' + sec("sf-pu-k", kisiler, "", "— seçin —") + '</div><div><label for="sf-pu-d">Durum</label>' + sec("sf-pu-d", ATT, "izin") +
       '</div><div><label for="sf-pu-a">Saha avansı</label><input type="text" inputmode="decimal" id="sf-pu-a"></div></div>' +
       '<div class="sf-alt-not" style="margin-top:6px">' + esc(gunAdi(D.gun)) + ' için. "Çalıştı" seçip avansı boş bırakırsanız kişinin o günkü istisnası kalkar.</div>' +
       '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b ana" data-is="pu-kaydet">Kaydet</button></div><div id="sf-pu-msg"></div>') +
@@ -678,7 +764,25 @@ function puantajCiz(){
       '<div id="sf-pu-ekip" style="margin-top:10px"></div>') +
     kutu(ayAdi(D.gun) + ' ' + ET.g, '<div class="v"><small>Kişi başına çalışılan gün, izin ve avans toplamı.</small></div><div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b" data-is="pu-ozet">Aylık puantaj özetini aç</button></div><div id="sf-pu-ozet" style="margin-top:8px"></div>') +
     '</div></div>';
+  var ks = $("#sf-pu-k"); if(ks) ks.addEventListener("change", function(){ puKisiSec(ks.value || null, true); });
+  if(PU.sec) puKisiSec(PU.sec);
 }
+/* kişi seçildi: satır işaretlenir, sağdaki kutu o kişinin o günkü durumuyla dolar */
+function puKisiSec(a, listeden){
+  PU.sec = a || null;
+  $$("#sf tr.tik[data-a]").forEach(function(t){ t.classList.toggle("sec", t.getAttribute("data-a") === PU.sec); });
+  var r = puSatirlar().filter(function(x){ return x.a === PU.sec; })[0], kim = $("#sf-pu-kim"), bas = $("#sf-pu-bas");
+  if(!r){ if(kim) kim.hidden = true; if(bas) bas.textContent = "Kişinin durumunu değiştir"; return; }
+  var ks = $("#sf-pu-k"); if(ks && !listeden) ks.value = r.a;
+  $("#sf-pu-d").value = r.durum === "yok" ? "izin" : r.durum;
+  $("#sf-pu-a").value = r.avans ? String(r.avans).replace(".", ",") : "";
+  if(bas) bas.textContent = r.ad;
+  if(kim){ kim.hidden = false; kim.innerHTML = esc([GOREV[r.gorev] || r.gorev, r.santiye, "şimdi: " + puDurumAd(r.durum) + (r.avans ? " · avans " + SP.money(r.avans) : "")].filter(Boolean).join(" · ")); }
+  msg($("#sf-pu-msg"), "");
+}
+IS["pu-sec"] = function(b){ puKisiSec(b.getAttribute("data-a")); };
+IS["pu-suz-sil"] = function(){ PU.suz = {gorev:"", vardiya:"", durum:""}; puantajCiz(); };
+document.addEventListener("change", function(ev){ var t = ev.target; if(t && t.classList && t.classList.contains("sf-suz") && sekme() === "puantaj"){ PU.suz[t.getAttribute("data-suz")] = t.value; puantajCiz(); } });
 IS["pu-kaydet"] = function(b){ var k = v("sf-pu-k"), a = sayiOku("sf-pu-a"), du = v("sf-pu-d");
   if(!k){ msg($("#sf-pu-msg"), "Kişiyi seçin.", "err"); return; } if(a != null && (isNaN(a) || a < 0)){ msg($("#sf-pu-msg"), "Avans eksi olamaz.", "err"); return; }
   var p = k.split(":")[0], kid = k.split(":")[1], y = PU.veri.filter(function(x){ return x.s.id === p; })[0];
@@ -718,47 +822,148 @@ IS["pu-pin"] = function(b){ var k = v("sf-pin-k"), p = v("sf-pin-p"); if(!k){ ms
 /* ============================================================
    ÖZET — ayın rakamları, kuyular, yakıt dökümü
    ============================================================ */
-var OZ = {ay:null, ozet:[], yakit:[]};
+var OZ = {ay:null, ozet:[], yakit:[], so:null, ariza:[], malz:[], hepsi:false};
+var KUYU_DURUM = {drilling:["ok","Devam ediyor"], completed:["n","Sonlandı"], planned:["n","Planlandı"], suspended:["bek","Bekliyor"], cancelled:["n","İptal"]};
+var OZ_RENK = ["#2fa89f", "#a587e0", "#d98652"];      /* vardiya 1 · 2 · 3 (koyu zeminde doğrulanmış üçlü) */
 CIZ.ozet = function(){
   if(!OZ.ay) OZ.ay = ayBasi(bugun());
-  var son = aySonu(OZ.ay) > bugun() ? bugun() : aySonu(OZ.ay);
-  return Promise.all([master(), herSantiye("monthly_summary", {p_month:OZ.ay}, {}), herSantiye("yakit_vardiya_dokumu", {p_from:OZ.ay, p_to:son}, [])]).then(function(x){ M = null; return master().then(function(){ OZ.ozet = x[1]; OZ.yakit = x[2]; ozetCiz(); }); });
+  var son = aySonu(OZ.ay) > bugun() ? bugun() : aySonu(OZ.ay), stok = !(ER && ER.stok === false);
+  var sessiz = function(pr, bos){ return pr.then(null, function(){ return bos; }); };
+  return Promise.all([master(), herSantiye("monthly_summary", {p_month:OZ.ay}, {}), herSantiye("yakit_vardiya_dokumu", {p_from:OZ.ay, p_to:son}, []),
+      /* sef_ozet SQL 137 ile gelir; kurulmadıysa grafik ve kule tablosu yerine not çıkar, sayfanın kalanı çalışır */
+      sessiz(herSantiye("sef_ozet", {p_ay:OZ.ay}), null), hedefYukle(),
+      sessiz(herSantiye("bakim_durumu", {}, []), []), sessiz(herSantiye("open_faults", {}, []), []), stok ? sessiz(herSantiye("sef_malzeme", {}, null), []) : Promise.resolve([])]).then(function(x){
+    M = null; return master().then(function(){
+      OZ.ozet = x[1]; OZ.yakit = x[2]; OZ.so = x[3];
+      MK.bakim = duz(x[5].map(function(y){ return y.v || []; })); OZ.ariza = duz(x[6].map(function(y){ return y.v || []; })); OZ.malz = x[7] || [];
+      ozetCiz(); }); });
 };
-var KUYU_DURUM = {drilling:["ok","Devam ediyor"], completed:["n","Sonlandı"], planned:["n","Planlandı"], suspended:["bek","Bekliyor"], cancelled:["n","İptal"]};
+function ozetGrafik(){
+  OZ.gereken = 0;
+  if(!OZ.so) return '<div class="v"><small>Günlük metraj grafiği için SQL 137 kurulmalı.</small></div>';
+  var gunSay = Number(aySonu(OZ.ay).slice(8, 10)), gunler = [], slotlar = {}, i;
+  for(i = 0; i < gunSay; i++) gunler.push({g:OZ.ay.slice(0, 8) + ("0" + (i + 1)).slice(-2), s:{}, t:0});
+  OZ.so.forEach(function(y){ ((y.v && y.v.gunler) || []).forEach(function(r){ var d = gunler[Number(String(r.gun).slice(8, 10)) - 1]; if(!d) return;
+    d.s[r.slot] = (d.s[r.slot] || 0) + Number(r.metre || 0); d.t += Number(r.metre || 0); slotlar[r.slot] = 1; }); });
+  var sl = Object.keys(slotlar).map(Number).sort(function(a, b){ return a - b; });
+  if(!sl.length) return '<div class="v"><small>Bu ay metraj yazılmamış.</small></div>';
+  var slotAd = {}; seciliSantiyeler().forEach(function(s){ (s.slotlar || []).forEach(function(x){ if(!slotAd[x.slot]) slotAd[x.slot] = x.ad; }); });
+  /* hedef çizgisi: yalnız içinde bulunulan ayda; hedefli açık kuyuların "günde en az"larının toplamı */
+  var ids = {}; santiyeKimlikleri().forEach(function(k){ ids[k] = 1; });
+  var gereken = 0; if(OZ.ay === ayBasi(bugun())) (D.H || []).forEach(function(h){ if(ids[h.project_id] && h.enaz != null && (h.durum === "geride" || h.durum === "yetisir" || h.durum === "hizsiz")) gereken += Number(h.enaz); });
+  OZ.gereken = gereken;
+  var enCok = Math.max.apply(null, gunler.map(function(d){ return d.t; }).concat([gereken, 1]));
+  var adim = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].filter(function(a){ return enCok / a <= 4.2; })[0] || 2000, maks = Math.ceil(enCok * 1.08 / adim) * adim;
+  var W = 620, H = 250, sol = 34, alt = 22, ust_ = 16, bw = (W - sol - 4) / gunSay, y = function(v){ return ust_ + (H - ust_ - alt) * (1 - v / maks); };
+  var cizgi = "", cub = "", v;
+  for(v = 0; v <= maks + 0.001; v += adim) cizgi += '<line x1="' + sol + '" x2="' + W + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '" stroke="#2E3F4F" stroke-width="1"/><text x="' + (sol - 6) + '" y="' + (y(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#90A6B5">' + v + '</text>';
+  gunler.forEach(function(d, n){
+    var x = sol + n * bw + 2, w = Math.max(3, bw - 4), tab = 0, son = sl.filter(function(k){ return d.s[k] > 0; }).slice(-1)[0];
+    sl.forEach(function(k, ki){ var m = d.s[k] || 0; if(m <= 0) return;
+      var y1 = y(tab + m), y0 = y(tab) - (tab > 0 ? 2 : 0), h = Math.max(1, y0 - y1), r = Math.min(3, w / 2, h);
+      cub += k === son ? '<path d="M' + x.toFixed(1) + ',' + y0.toFixed(1) + ' v' + (-(h - r)).toFixed(1) + ' a' + r + ',' + r + ' 0 0 1 ' + r + ',' + (-r) + ' h' + (w - 2 * r).toFixed(1) + ' a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + ' v' + (h - r).toFixed(1) + ' z" fill="' + OZ_RENK[ki % 3] + '"/>'
+        : '<rect x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + OZ_RENK[ki % 3] + '"/>';
+      tab += m; });
+    if(n === 0 || (n + 1) % 5 === 0) cub += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10.5" fill="#90A6B5">' + (n + 1) + '</text>';
+    if(d.g <= bugun()) cub += '<rect class="sf-oz-gun" data-is="oz-gun" data-g="' + d.g + '" x="' + (sol + n * bw).toFixed(1) + '" y="' + ust_ + '" width="' + bw.toFixed(1) + '" height="' + (H - ust_ - alt) + '" fill="transparent" style="cursor:pointer"><title>' +
+      esc(gunAdi(d.g) + " · " + (d.t ? sl.filter(function(k){ return d.s[k] > 0; }).map(function(k){ return (slotAd[k] || "Vardiya " + k) + " " + sayi(d.s[k]) + " m"; }).join(" · ") + " · toplam " + sayi(Math.round(d.t * 100) / 100) + " m" : "metraj yok")) + '</title></rect>';
+  });
+  var hedef = gereken > 0 ? '<line x1="' + sol + '" x2="' + W + '" y1="' + y(gereken).toFixed(1) + '" y2="' + y(gereken).toFixed(1) + '" stroke="#f3c27a" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<text x="' + (W - 2) + '" y="' + (y(gereken) - 6).toFixed(1) + '" text-anchor="end" font-size="11" fill="#EAF2F6">hedefli kuyular için günde en az ' + tl(gereken, 1) + ' m</text>' : '';
+  return '<svg id="sf-oz-svg" viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;display:block" role="img" aria-label="Günlük metraj">' + cizgi + cub.replace(/<rect class="sf-oz-gun"[\s\S]*?<\/rect>/g, "") + hedef + (cub.match(/<rect class="sf-oz-gun"[\s\S]*?<\/rect>/g) || []).join("") + '</svg>' +
+    '<div class="sf-alt-not" style="margin-top:4px">Günün üstüne gelince metresi görünür; basınca o günün vardiyaları açılır.</div>';
+}
+function ozetLejant(){
+  if(!OZ.so) return ""; var slotlar = {}, slotAd = {};
+  OZ.so.forEach(function(y){ ((y.v && y.v.gunler) || []).forEach(function(r){ slotlar[r.slot] = 1; }); });
+  seciliSantiyeler().forEach(function(s){ (s.slotlar || []).forEach(function(x){ if(!slotAd[x.slot]) slotAd[x.slot] = x.ad; }); });
+  var sl = Object.keys(slotlar).map(Number).sort(function(a, b){ return a - b; }); if(!sl.length) return "";
+  return '<span style="display:inline-flex;gap:12px;font-size:12px;color:var(--ink-3);font-weight:400;margin-inline-start:auto;flex-wrap:wrap">' + sl.map(function(k, ki){
+    return '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + OZ_RENK[ki % 3] + ';margin-inline-end:5px"></i>' + esc(slotAd[k] || "Vardiya " + k) + '</span>'; }).join("") +
+    (OZ.gereken ? '<span><i style="display:inline-block;width:14px;border-top:2px dashed #f3c27a;margin-inline-end:5px;vertical-align:middle"></i>Gereken</span>' : '') + '</span>';
+}
+function ozetDikkat(T){
+  var ids = {}, l = [], kl = kuleler(); santiyeKimlikleri().forEach(function(k){ ids[k] = 1; });
+  var dk = function(renk, bas, alt, git, hash){ return '<button type="button" class="sf-dk" data-is="oz-git" data-h="' + hash + '"><i style="background:' + renk + '"></i><span><b>' + bas + '</b><small>' + alt + '</small></span><em>' + git + ' ›</em></button>'; };
+  var geri = (D.H || []).filter(function(h){ return ids[h.project_id] && (h.durum === "geride" || h.durum === "gecti"); });
+  if(geri.length) l.push(dk("#ff9c92", geri.length + " kuyu hedefin altında", esc(geri.slice(0, 2).map(function(h){ return h.kod + (h.durum === "gecti" ? " · hedef tarihi geçti" : " · günde " + tl(h.hiz, 1) + " m, gereken " + tl(h.enaz, 1) + " m"); }).join(" · ")) + (geri.length > 2 ? " (+" + (geri.length - 2) + ")" : ""), "Kuyular", "kuyular"));
+  var ar = OZ.ariza.filter(function(f){ return kl.some(function(m){ return m.id === f.makine_id; }); });
+  if(ar.length) l.push(dk("#ff9c92", ar.length + " açık arıza", esc(ar.slice(0, 2).map(function(f){ return (f.makine || (kl.filter(function(m){ return m.id === f.makine_id; })[0] || {}).code || "") + " · " + sureAcik(f.saat) + " açık"; }).join(" · ")) + (ar.length > 2 ? " (+" + (ar.length - 2) + ")" : ""), "Makine", "makine"));
+  var gecen = kl.filter(function(m){ return bakimBilgi(m.id).gecti; });
+  if(gecen.length) l.push(dk("#f3c27a", gecen.length + " kulenin bakımı geçti", esc(gecen.slice(0, 3).map(function(m){ return m.code; }).join(" · ")) + (gecen.length > 3 ? " (+" + (gecen.length - 3) + ")" : ""), "Makine", "makine"));
+  var eksik = []; OZ.malz.forEach(function(y){ ((y.v && y.v.malzemeler) || []).forEach(function(m){ if(m.sayim && Number(m.sayim.fark) > 0) eksik.push(m.ad + " · " + sayi(m.sayim.fark) + " " + (m.birim || "") + " eksik"); }); });
+  if(eksik.length) l.push(dk("#f3c27a", "Malzemede eksik", esc(eksik.slice(0, 2).join(" · ")) + (eksik.length > 2 ? " (+" + (eksik.length - 2) + ")" : ""), "Malzeme", "malzeme"));
+  if(T.bekleyen) l.push(dk("#4bb3d6", T.bekleyen + " vardiya kontrol bekliyor", "onaylamanız ya da geri göndermeniz bekleniyor", "Vardiyalar", "kontrol"));
+  return l.length ? '<div class="sf-dkl">' + l.join("") + '</div>' : '<div class="v"><small style="color:var(--good)">Şu an dikkat gerektiren bir şey yok.</small></div>';
+}
 function ozetCiz(){
-  var T = {m:0, v:0, vm:0, y:0}, cok = seciliSantiyeler().length > 1, ids = {}; santiyeKimlikleri().forEach(function(i){ ids[i] = 1; });
-  OZ.ozet.forEach(function(y){ var o = y.v || {}; T.m += Number(o.meters || 0); T.v += Number(o.shifts || 0); T.vm += Number(o.shifts_metreli || 0); T.y += Number(o.fuel_liters || 0); });
+  var T = {m:0, v:0, vm:0, y:0, nakit:0, ariza:null, bekleme:null, girilmeyen:null, bekleyen:0}, cok = seciliSantiyeler().length > 1, ids = {}; santiyeKimlikleri().forEach(function(i){ ids[i] = 1; });
+  OZ.ozet.forEach(function(y){ var o = y.v || {}; T.m += Number(o.meters || 0); T.v += Number(o.shifts || 0); T.vm += Number(o.shifts_metreli || 0); T.y += Number(o.fuel_liters || 0); T.nakit += Number(o.cash || 0); });
+  var kuyuAy = {}, kuleSat = [];
+  if(OZ.so){ T.ariza = 0; T.bekleme = 0; T.girilmeyen = 0;
+    OZ.so.forEach(function(y){ var o = y.v || {}; T.ariza += Number(o.ariza_saat || 0); T.bekleme += Number(o.bekleme_saat || 0); T.girilmeyen += Number(o.girilmeyen || 0); T.bekleyen += Number(o.bekleyen || 0);
+      (o.kuyular || []).forEach(function(k){ kuyuAy[k.well_id] = k; }); (o.kuleler || []).forEach(function(k){ kuleSat.push({k:k, s:y.s}); }); }); }
   var tumKuyu = ((M && M.wells) || []).filter(function(w){ return ids[w.project_id]; }), bitenSay = tumKuyu.filter(function(w){ return w.status === "completed" || w.status === "cancelled"; }).length;
   var kuyu = tumKuyu.filter(function(w){ return OZ.hepsi || !(w.status === "completed" || w.status === "cancelled"); }).sort(function(a, b){ return (a.status === "drilling" ? 0 : 1) - (b.status === "drilling" ? 0 : 1) || String(a.code).localeCompare(String(b.code), "tr", {numeric:true}); });
   var aylar = [], d0 = new Date(bugun().slice(0, 7) + "-01T12:00:00Z"); for(var i = 0; i < 6; i++){ var dd = new Date(d0); dd.setUTCMonth(dd.getUTCMonth() - i); var g = dd.toISOString().slice(0, 10); aylar.push([g, ayAdi(g)]); }
+  var kuyuSatir = kuyu.map(function(w){
+    var pl = Number(w.planned_depth || 0), cd = Number(w.current_depth || 0), h = hedefBul(w.project_id, w.code), ka = kuyuAy[w.id], hd = h ? (HEDEF_DURUM[h.durum] || ["n", h.durum]) : null, kg = h ? Number(h.kalan_gun) : 0;
+    var acik = w.status === "planned" || w.status === "drilling", du = KUYU_DURUM[w.status] || ["n", w.status];
+    return '<tr><td><b>' + esc(w.code) + '</b></td>' + (cok ? '<td>' + esc(santiyeAd(w.project_id).replace(/ Şantiyesi$/, "")) + '</td>' : '') + '<td>' + esc((h && h.kule) || (ka && ka.kule) || "—") + '</td><td>' +
+      (pl ? '<span class="sf-cub" style="width:56px"><i style="width:' + Math.min(100, Math.round(cd / pl * 100)) + '%"></i></span>' : '') + sayi(cd) + (pl ? ' / ' + sayi(pl) : '') + ' m</td>' +
+      '<td class="r">' + (ka ? sayi(ka.metre) + " m" : "—") + '</td>' +
+      '<td>' + (h ? trd(h.hedef) + ' <small>· ' + (kg > 0 ? kg + " gün" : "geçti") + '</small>' : (acik ? '<small>hedef girilmemiş</small>' : '')) + '</td>' +
+      '<td class="r">' + (h && h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</td>' +
+      '<td class="r">' + (h && h.hiz != null ? (h.durum === "geride" ? '<b style="color:var(--bad)">' + tl(h.hiz, 1) + ' m</b>' : tl(h.hiz, 1) + " m") : "—") + '</td>' +
+      '<td>' + (!acik ? '<span class="sf-p ' + du[0] + '">' + esc(du[1]) + '</span>' : hd ? '<span class="sf-p ' + hd[0] + '">' + hd[1] + '</span>' : '<span class="sf-p n">Hedef yok</span>') + '</td></tr>'; });
+  kuleSat.sort(function(a, b){ return Number(b.k.metre) - Number(a.k.metre); });
+  var kuleTablo = OZ.so ? tablo(["Kule"].concat(cok ? ["Şantiye"] : []).concat([">Metre", ">Vardiya", ">Vardiya başına", ">Arıza", ">Metre başına mazot"]), kuleSat.map(function(x){ var k = x.k, m = Number(k.metre || 0), vm = Number(k.vardiya_metreli || 0), ar = Number(k.ariza_saat || 0);
+      return '<tr><td><b>' + esc(k.kule) + '</b></td>' + (cok ? '<td>' + esc(x.s.ad.replace(/ Şantiyesi$/, "")) + '</td>' : '') + '<td class="r">' + sayi(m) + ' m</td><td class="r">' + k.vardiya + '</td><td class="r">' + (vm ? tl(m / vm, 1) + " m" : "—") +
+        '</td><td class="r">' + (ar >= 12 ? '<b style="color:var(--bad)">' + sure(ar) + '</b>' : sure(ar)) + '</td><td class="r">' + (m > 0 && Number(k.mazot) > 0 ? tl(Number(k.mazot) / m, 1) + " lt" : "—") + '</td></tr>'; }), "Bu ay vardiya girilmemiş.") +
+      '<div class="sf-alt-not" style="margin-top:6px">Vardiya başına: metraj yazılan vardiyaların ortalaması. Mazot: sondörün vardiyada yazdığı.</div>'
+    : '<div class="v"><small>Kule tablosu için SQL 137 kurulmalı.</small></div>';
   $("#sf").innerHTML = ust('<div class="sf-gun" style="padding:3px 8px"><label for="sf-oz-ay" style="font-size:12px;color:var(--ink-3);margin-inline-end:6px">Ay</label>' + sec("sf-oz-ay", aylar, OZ.ay).replace("<select", '<select class="sf-in" style="width:auto;padding:4px 8px"') + '</div>') +
-    '<div class="sf-sayfa"><div class="sf-c1">' +
-    '<div class="sf-tile" style="grid-template-columns:repeat(4,1fr)"><div><b>' + sayi(Math.round(T.m * 10) / 10) + ' m</b><span>' + esc(ayAdi(OZ.ay)) + ' metrajı</span></div><div><b>' + T.v + '</b><span>Vardiya</span></div><div><b>' + (T.vm ? tl(T.m / T.vm, 1) : "—") +
-      ' m</b><span>Vardiya başına</span></div><div><b>' + sayi(Math.round(T.y)) + ' lt</b><span>Kulelere verilen yakıt</span></div></div>' +
+    '<div class="sf-tek"><div class="sf-sabit">' +
+    '<div class="sf-tile sf-oz-tile"><div><b>' + sayi(Math.round(T.m * 10) / 10) + ' m</b><span>' + esc(ayAdi(OZ.ay)) + ' metrajı</span></div>' +
+      '<div><b>' + (T.vm ? tl(T.m / T.vm, 1) : "—") + ' m</b><span>Vardiya başına</span></div>' +
+      '<div><b>' + T.v + (T.girilmeyen ? ' <small style="font-size:12px;color:var(--bad);font-weight:600">· ' + T.girilmeyen + ' girilmedi</small>' : '') + '</b><span>Vardiya</span></div>' +
+      '<div><b>' + (T.ariza == null ? "—" : sure(Math.round((T.ariza + T.bekleme) * 10) / 10)) + '</b><span>' + (T.ariza == null ? "Arıza ve bekleme" : "Arıza " + sure(T.ariza) + " · bekleme " + sure(T.bekleme)) + '</span></div>' +
+      '<div><b>' + sayi(Math.round(T.y)) + ' lt</b><span>Kulelere verilen yakıt' + (T.m > 0 && T.y > 0 ? " · metre başına " + tl(T.y / T.m, 1) + " lt" : "") + '</span></div>' +
+      '<div><b>' + SP.money(T.nakit) + '</b><span>Nakit harcama</span></div></div>' +
+    '</div><div class="sf-kayar" style="gap:12px">' +
+    '<div class="sf-oz-iki">' + (function(){ var gr = ozetGrafik(); return kutu('Günlük metraj · ' + esc(ayAdi(OZ.ay)) + ozetLejant(), gr); })() + kutu('Dikkat', ozetDikkat(T)) + '</div>' +
     kutu('Kuyular ' + ET.g + '<span style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">' + ET.s + '<button type="button" class="sf-b k" data-is="oz-kuyu-ac">+ Yeni kuyu</button></span>',
-      '<div id="sf-oz-kuyu" hidden style="margin-bottom:10px"><div class="sf-frm">' + santiyeAlani("sf-ky-s") + '<div><label for="sf-ky-k">Kuyu adı</label><input type="text" id="sf-ky-k"></div><div><label for="sf-ky-p">Planlanan derinlik (m)</label><input type="text" inputmode="decimal" id="sf-ky-p"></div>' +
+      '<div id="sf-oz-kuyu" hidden style="margin-bottom:10px"><div class="sf-frm" style="grid-template-columns:repeat(3,1fr)">' + santiyeAlani("sf-ky-s").replace('class="tam"', 'style="grid-column:1/-1"') + '<div><label for="sf-ky-k">Kuyu adı</label><input type="text" id="sf-ky-k"></div><div><label for="sf-ky-p">Planlanan derinlik (m)</label><input type="text" inputmode="decimal" id="sf-ky-p"></div>' +
+        '<div><label for="sf-ky-h">Hedef bitiş tarihi (isteğe bağlı)</label><input type="date" id="sf-ky-h" min="' + bugun() + '"></div>' +
         '<div><label for="sf-ky-e">Eğim (°)</label><input type="text" inputmode="decimal" id="sf-ky-e" value="90"></div><div><label for="sf-ky-a">Azimut (°)</label><input type="text" inputmode="decimal" id="sf-ky-a"></div></div>' +
+        '<div class="sf-alt-not" style="margin-top:6px">Hedefi kuyu açılırken siz yazarsınız; sonradan yönetici değiştirir. Hedef yazılınca "günde en az kaç metre" hesaplanır.</div>' +
         '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b ana" data-is="oz-kuyu">Kuyuyu aç</button></div><div id="sf-ky-msg"></div></div>' +
-      tablo(["Kuyu"].concat(cok ? ["Şantiye"] : []).concat(["Durum", "İlerleme"]), kuyu.map(function(w){ var du = KUYU_DURUM[w.status] || ["n", w.status], pl = Number(w.planned_depth || 0), cd = Number(w.current_depth || 0);
-        return '<tr><td><b>' + esc(w.code) + '</b></td>' + (cok ? '<td>' + esc(santiyeAd(w.project_id).replace(/ Şantiyesi$/, "")) + '</td>' : '') + '<td><span class="sf-p ' + du[0] + '">' + esc(du[1]) + '</span></td><td>' +
-          (pl ? '<span class="sf-cub" style="width:70px"><i style="width:' + Math.min(100, Math.round(cd / pl * 100)) + '%"></i></span>' : '') + sayi(cd) + (pl ? ' / ' + sayi(pl) : '') + ' m</td></tr>'; }), "Süren kuyu yok.") +
-      (bitenSay ? '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b k" data-is="oz-hepsi">' + (OZ.hepsi ? "Sonlanan kuyuları gizle" : "Sonlanan " + bitenSay + " kuyuyu da göster") + '</button></div>' : '')) +
-    '</div><div class="sf-c1">' +
-    kutu('Yakıt dökümü · ' + esc(ayAdi(OZ.ay)) + ' ' + ET.g, tablo(["Şantiye", ">Beyan", ">Defter", ">Fark"], OZ.yakit.map(function(y){ var b = 0, d = 0; (y.v || []).forEach(function(r){ b += Number(r.beyan || 0); d += Number(r.defter || 0); });
+      tablo(["Kuyu"].concat(cok ? ["Şantiye"] : []).concat(["Kule", "İlerleme", ">Bu ay", "Hedef bitiş", ">Günde en az", ">Son 7 gün", "Hedefe göre"]), kuyuSatir, "Süren kuyu yok.") +
+      '<div class="sf-alt-not" style="margin-top:6px">Günde en az = kalan metre ÷ hedefe kalan gün. Son 7 gün = kuyunun son 7 gündeki günlük ortalaması (bugün hariç).</div>' +
+      (bitenSay ? '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b k" data-is="oz-hepsi">' + (OZ.hepsi ? "Sonlanan kuyuları gizle" : "Sonlanan " + bitenSay + " kuyuyu da göster") + '</button></div>' : ''), ' id="sf-oz-kuyular"') +
+    '<div class="sf-oz-iki">' + kutu('Kuleler · ' + esc(ayAdi(OZ.ay)) + ' ' + ET.g, kuleTablo) +
+      kutu('Yakıt dökümü · ' + esc(ayAdi(OZ.ay)) + ' ' + ET.g, tablo(["Şantiye", ">Beyan", ">Defter", ">Fark"], OZ.yakit.map(function(y){ var b = 0, d = 0; (y.v || []).forEach(function(r){ b += Number(r.beyan || 0); d += Number(r.defter || 0); });
         return '<tr><td>' + esc(y.s.ad.replace(/ Şantiyesi$/, "")) + '</td><td class="r">' + sayi(Math.round(b)) + ' lt</td><td class="r">' + sayi(Math.round(d)) + ' lt</td><td class="r">' + sayi(Math.round(d - b)) + ' lt</td></tr>'; })) +
-      '<div class="sf-alt-not" style="margin-top:6px">Beyan: sondörün vardiyada yazdığı mazot. Defter: o vardiyada kuleye verilen yakıt.</div>') +
-    kutu('Öbür ekranlar', '<div class="sf-dug"><a class="sf-b" href="panel.html">Günlük rapor ›</a><a class="sf-b" href="index.html?eski=1">Eski saha ekranı ›</a></div>' +
-      '<div class="sf-alt-not" style="margin-top:6px">Eski saha ekranı internet yokken kayıt girmek ve tanımlamalara bakmak için duruyor.</div>') +
+      '<div class="sf-alt-not" style="margin-top:6px">Beyan: sondörün vardiyada yazdığı mazot. Defter: o vardiyada kuleye verilen yakıt.</div>') + '</div>' +
     '</div></div>';
   $("#sf-oz-ay").addEventListener("change", function(ev){ OZ.ay = ev.target.value; yenile(); });
+  boy();
 }
 IS["oz-hepsi"] = function(){ OZ.hepsi = !OZ.hepsi; ozetCiz(); };
+IS["oz-gun"] = function(b){ D.gun = b.getAttribute("data-g"); D.sec = null; durumYaz(); location.hash = "kontrol"; };
+IS["oz-git"] = function(b){ var h = b.getAttribute("data-h"); if(h === "kuyular"){ var e = $("#sf-oz-kuyular"); if(e) e.scrollIntoView({behavior:"smooth", block:"start"}); return; } location.hash = h; };
 IS["oz-kuyu-ac"] = function(){ var e = $("#sf-oz-kuyu"); e.hidden = !e.hidden; if(!e.hidden) $("#sf-ky-k").focus(); };
-IS["oz-kuyu"] = function(b){ var p = formSantiye("sf-ky-s"), k = v("sf-ky-k"), e = sayiOku("sf-ky-e"), a = sayiOku("sf-ky-a"), pl = sayiOku("sf-ky-p");
+IS["oz-kuyu"] = function(b){ var p = formSantiye("sf-ky-s"), k = v("sf-ky-k"), e = sayiOku("sf-ky-e"), a = sayiOku("sf-ky-a"), pl = sayiOku("sf-ky-p"), hd = v("sf-ky-h");
   if(!p){ msg($("#sf-ky-msg"), "Şantiyeyi seçin.", "err"); return; } if(!k){ msg($("#sf-ky-msg"), "Kuyu adını yazın.", "err"); return; }
   if(e == null || isNaN(e) || e < 0 || e > 90){ msg($("#sf-ky-msg"), "Eğim 0 ile 90 arasında olmalı.", "err"); return; }
   if(a != null && (isNaN(a) || a < 0 || a > 360)){ msg($("#sf-ky-msg"), "Azimut 0 ile 360 arasında olmalı.", "err"); return; }
-  calis(b, rpc("create_well4", {p_project:p, p_code:k, p_dip:e, p_azimuth:a, p_dip_yon:"asagi", p_planned:pl}), "sf-ky-msg").then(function(){ return CIZ.ozet(); }); };
+  if(hd && hd < bugun()){ msg($("#sf-ky-msg"), "Hedef bitiş tarihi bugünden önce olamaz.", "err"); return; }
+  if(hd && (pl == null || !(pl > 0))){ msg($("#sf-ky-msg"), "Hedef yazıyorsanız planlanan derinliği de yazın; günde en az metre ondan hesaplanır.", "err"); return; }
+  calis(b, rpc("create_well4", {p_project:p, p_code:k, p_dip:e, p_azimuth:a, p_dip_yon:"asagi", p_planned:pl}).then(function(wid){
+    if(!hd || !wid) return null;
+    /* kuyu açıldı; hedef yazılamazsa kuyu durur, sebebi söylenir */
+    return rpc("kuyu_hedef_ayarla", {p_well:wid, p_hedef:hd, p_sebep:null}).then(null, function(er){ OZ.hedefHata = "Kuyu açıldı ama hedef yazılamadı: " + ((er && er.message) || er); }); }), "sf-ky-msg").then(function(){
+    return CIZ.ozet(); }).then(function(){ if(OZ.hedefHata){ var e2 = $("#sf-oz-kuyu"); if(e2){ e2.hidden = false; msg($("#sf-ky-msg"), esc(OZ.hedefHata), "err"); } OZ.hedefHata = null; } }); };
 
 
 /* ---------- ortak: tıklamalar ---------- */
@@ -788,7 +993,42 @@ function menuIsaretle(){
   var b = sekmeBilgi();
   $$("#sp-menu a").forEach(function(a){ var h = a.getAttribute("href") || ""; if(h.indexOf("sef.html") === 0) a.classList.toggle("on", h === "sef.html#" + b[0]); });
   SP.baslik(b[1]); document.title = "Collarlog · " + b[1];
+  var yol = $("#sp-yol"); if(yol) yol.textContent = "Operasyon / " + b[1];
+  menuAlt();
 }
+/* Sürüm 102 · 295/7: "Öbür ekranlar" kutusu kalktı; iki bağlantı menünün altında, Ayarlar'ın üstünde durur.
+   Eski saha ekranı internetsiz yedek olduğu için kaldırılmaz. */
+function menuAlt(){
+  var m = $("#sp-menu"); if(!m || m.querySelector(".sf-menu-alt")) return;
+  var ay = $$("a", m).filter(function(a){ return /ayarlar\.html$/.test(a.getAttribute("href") || ""); })[0]; if(!ay) return;
+  [["panel.html", "Günlük rapor"], ["index.html?eski=1", "Eski saha ekranı (internetsiz)"]].forEach(function(x){
+    var a = document.createElement("a"); a.href = x[0]; a.className = (ay.className || "").replace(/\bon\b/g, "") + " sf-menu-alt"; a.textContent = x[1];
+    ay.parentNode.insertBefore(a, ay); });
+}
+/* ---------- sabitleme ---------- */
+var SABIT_BAS = ".sf-sayi,.sf-tile,.sf-alt,.sf-bant";
+function sabitle(){
+  var kok = $("#sf"); if(!kok) return;
+  $$(".sf-sol, .sf-sayfa > .sf-c1:first-child", kok).forEach(function(k){
+    if(k.querySelector(":scope > .sf-kayar")) return;
+    var sab = document.createElement("div"), kay = document.createElement("div"); sab.className = "sf-sabit"; kay.className = "sf-kayar";
+    var ust = true;
+    Array.prototype.slice.call(k.childNodes).forEach(function(c){
+      if(ust && c.nodeType === 1 && c.matches(SABIT_BAS)) sab.appendChild(c); else { ust = false; kay.appendChild(c); } });
+    if(sab.firstChild) k.appendChild(sab); k.appendChild(kay);
+  });
+  boy();
+}
+function boy(){
+  var kok = $("#sf"); if(!kok) return;
+  var genis = window.matchMedia("(min-width:901px)").matches && window.innerHeight >= 520;
+  document.documentElement.classList.toggle("sf-sabitli", genis);
+  if(!genis){ kok.style.height = ""; return; }
+  var ust = kok.getBoundingClientRect().top + (window.scrollY || 0);
+  kok.style.height = Math.max(300, window.innerHeight - ust - 10) + "px";
+}
+window.addEventListener("resize", boy);
+try{ new MutationObserver(function(){ sabitle(); }).observe(document.getElementById("sf"), {childList:true}); }catch(e){}
 window.addEventListener("hashchange", function(){ menuIsaretle(); document.documentElement.classList.remove("sp-menu-acik"); yenile(); });
 window.addEventListener("online", function(){ yenile(); });
 /* sayfaya dönülünce (saha formundan, başka sekmeden) liste tazelenir */

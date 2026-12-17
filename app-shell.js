@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "101";
+var SURUM = "102";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -152,7 +152,7 @@ var SAYFALAR = [
   /* Sürüm 101 · ŞEF PANELİ (292, 293): şefin işi vardiya girmek değil, kontrol etmek.
      Altı satır tek sayfanın (sef.html) sekmeleri; yetki anahtarı "sef".
      Şef paneli açıksa eski üç satır (sefEski) şefin menüsünden çekilir. */
-  {k:"sefk", yetki:"sef", d:"sef.html#kontrol", ad:"Kontrol", i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
+  {k:"sefk", yetki:"sef", d:"sef.html#kontrol", ad:"Vardiyalar", i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
   {k:"sefp", yetki:"sef", d:"sef.html#puantaj", ad:"Puantaj", i:"takvim", g:"Operasyon", yalniz:{site_chief:1}},
   {k:"sefg", yetki:"sef", d:"sef.html#gider",   ad:"Gider",   i:"pano",   g:"Operasyon", yalniz:{site_chief:1}},
   {k:"sefm", yetki:"sef", d:"sef.html#makine",  ad:"Makine",  i:"kule",   g:"Operasyon", yalniz:{site_chief:1}},
