@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=102">
+<link rel="stylesheet" href="app.css?v=103">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -506,6 +506,10 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
       <span class="hint">Boş bırakılan değişmez · eski fiyat geçmişte kalır · tüketim o günün fiyatıyla maliyetlenir</span>
       <span class="ek-sag"><button class="btn gh" type="button" id="btn-mf-vazgec">Vazgeç</button><button class="btn" type="button" id="btn-mf-kaydet" data-fiyat="1">Fiyatları kaydet</button></span></div>
     <div id="mf-uyari"></div>
+    <!-- Sürüm 103 · 294: şefin sayımında eksik çıkan malzeme (gelen − kullanılan > sayılan) -->
+    <div class="card" id="mz-eksik-kart" hidden><h3 style="margin-top:0">Sahada eksik çıkan malzeme</h3>
+      <div class="hint" style="margin-bottom:6px">Şefin son sayımına göre: sahaya gelen − vardiyalarda kullanılan miktardan az sayılan malzemeler. Sayım Şef paneli › Malzeme'de girilir.</div>
+      <div class="scroll" id="mz-eksik"></div></div>
     <div class="card ek-liste"><div class="scroll"><div id="malzeme-tablo">Yükleniyor…</div></div>
       <div class="not" style="margin-top:8px">Malzeme hakedişe girmez, işverene gösterilmez; alış fiyatı yalnız kendi maliyetimiz için. Şef fiyat görmez.</div>
       <div id="mf-msg"></div></div>
@@ -675,8 +679,8 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=102"></script>
-<script src="isveren-ayar.js?v=102"></script>
+<script src="app-shell.js?v=103"></script>
+<script src="isveren-ayar.js?v=103"></script>
 <script>
 (function(){
 "use strict";
@@ -937,6 +941,19 @@ new MutationObserver(function(){ Object.keys(SZ).forEach(function(id){
 
 /* ---------------- Sürüm 82 · 191: bakım durumu ---------------- */
 var BAKIM = null, BAKIM_AC = null;
+/* Sürüm 103 · 294: malzeme eksikleri (sunucu 136'dan beri hazır; yöneticide yeri yoktu) */
+var MZ_EKSIK_AT = 0;
+function mzEksikYukle(){
+  if(Date.now() - MZ_EKSIK_AT < 30000) return; MZ_EKSIK_AT = Date.now();
+  Promise.resolve(sb.rpc("malzeme_eksikleri")).then(function(r){
+    var k = $("#mz-eksik-kart"); if(!k) return;
+    var l = (r && !r.error && r.data) || [];
+    k.hidden = !l.length; if(!l.length) return;
+    $("#mz-eksik").innerHTML = '<table><thead><tr><th>Şantiye</th><th>Malzeme</th><th>Sayım</th><th class="num">Olması gereken</th><th class="num">Sayılan</th><th class="num">Eksik</th></tr></thead><tbody>' +
+      l.map(function(x){ return '<tr><td>' + esc(x.santiye || "—") + '</td><td>' + esc(x.malzeme) + '</td><td>' + trd(x.tarih) + '</td><td class="num">' + tl(x.beklenen, 1) + ' ' + esc(x.birim || "") +
+        '</td><td class="num">' + tl(x.sayilan, 1) + '</td><td class="num"><b>' + tl(x.eksik, 1) + ' ' + esc(x.birim || "") + '</b></td></tr>'; }).join("") + '</tbody></table>';
+  }, function(){});
+}
 var BAKIM_AD = {gecti:["bad","Zamanı geçti"], yaklasti:["warn","Yaklaşıyor"], tamam:["ok","Tamam"], kayit_yok:["","Kayıt yok"]};
 function bakimYukle(){
   return Promise.resolve(sb.rpc("bakim_ozeti")).then(function(r){
@@ -954,30 +971,32 @@ function bakimHucre(r){
     (b.gun != null ? ' · ' + b.gun + ' gün' : '') + (b.saat != null ? ' · ' + tl(b.saat, 0) + ' sa' : '') + '</div>' +
     /* kule ataması başka şantiyeyi gösteriyorsa görünsün (iki kayıt ayrışmış olabilir) */
     (b.saha && r.santiye && b.saha !== r.santiye ? '<div class="hint">atama: ' + esc(b.saha) + '</div>' : '');
-  if(BAKIM_AC === r.id) h += '<div class="bk-form"><input type="date" id="bk-tarih" value="' + bugun() + '" max="' + bugun() + '" aria-label="Bakım tarihi">' +
-    '<input id="bk-not" placeholder="Not (isteğe bağlı)" aria-label="Bakım notu">' +
-    '<button class="btn sm" type="button" data-bk-kaydet="' + r.id + '">Kaydet</button>' +
-    '<button class="btn gh sm" type="button" data-bk-vazgec>Vazgeç</button><div id="bk-msg"></div></div>';
-  else if(YAZAR) h += '<button class="lnk bk-ac" type="button" data-bk-ac="' + r.id + '">Bakım yapıldı</button>';
+  /* Sürüm 103 · 292: yönetici bakımı girmez, görür. Periyodik bakımı sondör vardiyanın
+     Operasyon adımında yazar; burada geçmiş (yapılan iş, motor saati, not, giren) açılır. */
+  if(BAKIM_AC === r.id) h += '<div class="bk-form" style="display:block"><div id="bk-gecmis" class="hint">Bakım geçmişi yükleniyor…</div>' +
+    '<button class="btn gh sm" type="button" data-bk-vazgec>Kapat</button></div>';
+  else h += '<button class="lnk bk-ac" type="button" data-bk-ac="' + r.id + '">Bakım geçmişi</button>';
   return h;
+}
+function bakimGecmisCiz(id){
+  Promise.resolve(sb.rpc("bakim_gecmisi", {p_machine:id, p_limit:8})).then(function(r){
+    var e = $("#bk-gecmis"); if(!e || BAKIM_AC !== id) return;
+    if(!r || r.error){ e.textContent = (r && r.error && r.error.message) || "Bakım geçmişi okunamadı."; return; }
+    var l = r.data || [];
+    e.classList.remove("hint");
+    e.innerHTML = l.length ? '<table class="bk-gt"><thead><tr><th>Tarih</th><th>Yapılan iş</th><th>Motor saati</th><th>Giren</th></tr></thead><tbody>' +
+      l.map(function(x){ return '<tr><td>' + trd(x.tarih) + '</td><td>' + esc((x.isler || []).join(", ") || "periyodik bakım") +
+        (x.not ? '<div class="hint">' + esc(x.not) + '</div>' : '') + '</td><td class="num">' + (x.motor_saati != null ? tl(x.motor_saati, 0) : "—") +
+        '</td><td>' + esc(x.giren || "—") + '</td></tr>'; }).join("") + '</tbody></table>' +
+      '<div class="hint">Bakımı sondör, vardiyanın Operasyon adımında "Bakım › Periyodik bakım" olarak yazar.</div>'
+      : '<span class="hint">Bakım kaydı yok. Bakımı sondör, vardiyanın Operasyon adımında "Bakım › Periyodik bakım" olarak yazar.</span>';
+  }, function(){});
 }
 document.addEventListener("click", function(e){
   if(!e.target.closest) return;
   var a = e.target.closest("[data-bk-ac]");
-  if(a){ BAKIM_AC = a.dataset.bkAc; TASI_AC = null; ciz(); var t = $("#bk-tarih"); if(t) t.focus(); return; }
+  if(a){ BAKIM_AC = a.dataset.bkAc; TASI_AC = null; ciz(); bakimGecmisCiz(BAKIM_AC); return; }
   if(e.target.closest("[data-bk-vazgec]")){ BAKIM_AC = null; ciz(); return; }
-  var k = e.target.closest("[data-bk-kaydet]");
-  if(k){ var id = k.dataset.bkKaydet, b = BAKIM[id] || {}, tarih = $("#bk-tarih").value;
-    if(!tarih){ msg($("#bk-msg"), "Bakım tarihini seçin.", "err"); return; }
-    k.disabled = true;
-    sb.rpc("bakim_kaydet", {p_machine:id, p_date:tarih, p_kind:"periyodik", p_note:$("#bk-not").value.trim() || null, p_project:b.proje || null, p_client:null})
-      .then(function(r){
-        if(r.error){ k.disabled = false; msg($("#bk-msg"), esc(r.error.message), "err"); return; }
-        BAKIM_AC = null;
-        return bakimYukle().then(function(){ var t = $("#makine-tablo table"); if(t) delete t.dataset.sz; ciz();
-          msg($("#msg"), esc(b.makine || "Kule") + " için bakım kaydedildi (" + trd(tarih) + ").", "ok"); });
-      });
-  }
 });
 
 /* ============================================================
@@ -1837,6 +1856,7 @@ function malzemeFiyatCiz(){
   var fiyatsiz = s.filter(function(x){ return x.fiyat == null; }).length;
   msg($("#mf-uyari"), fiyatsiz && !MF_KIP ? "<b>Fiyatı girilmemiş " + fiyatsiz + " malzeme var.</b> Bunların tüketimi maliyette görünmez — “Fiyatları güncelle”." : "", "warn");
   $("#mf-bant").hidden = !MF_KIP; $("#mf-ust-dug").hidden = MF_KIP;
+  try{ mzEksikYukle(); }catch(e){}
   if(MF_KIP && !$("#mf-tarih").value) $("#mf-tarih").value = bugun();
   var gr = {}, adlar = [];
   s.forEach(function(x){ var k = x.kategori || ""; if(!gr[k]){ gr[k] = []; adlar.push(k); } gr[k].push(x); });

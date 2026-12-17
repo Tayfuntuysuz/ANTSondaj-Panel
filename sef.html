@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=102">
+<link rel="stylesheet" href="app.css?v=103">
 <style>
 /* ============================================================
    Sürüm 101 · ŞEF PANELİ (292, 293)
@@ -134,7 +134,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=102"></script>
+<script src="app-shell.js?v=103"></script>
 <script>
 (function(){
 "use strict";
@@ -508,11 +508,13 @@ function makineSag(){
       '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b" data-is="mk-ariza-ac">Arızayı aç</button></div><div id="sf-ar-msg"></div>') +
     kutu(esc(m.code) + ' · bakım ' + ET.g, '<div class="v">' + b.sayac + ' <span class="sf-p ' + b.sinif + '">' + esc(b.yazi) + '</span><br><small>' +
         (b.b && b.b.son_bakim ? "son bakım " + trd(b.b.son_bakim) : "bakım kaydı yok") + '</small></div><div id="sf-bk-gecmis" class="sf-alt-not" style="margin-top:6px">Geçmiş yükleniyor…</div>' +
-      '<div class="sf-dug" style="margin-top:8px"><button type="button" class="sf-b k" data-is="mk-bakim">Bakım yapıldı</button></div>' +
-      '<div class="sf-alt-not" style="margin-top:5px">Geçici: bakım girişi sondör tabletine taşınınca bu düğme kalkar.</div><div id="sf-bk-msg"></div>');
-  Promise.resolve(sb.from("machine_maintenance").select("done_at,kind,note,engine_hours").eq("machine_id", m.id).order("done_at", {ascending:false}).limit(5)).then(function(r){
-    var e = $("#sf-bk-gecmis"); if(!e || MK.sec !== m.id) return; var l = (r && r.data) || [];
-    e.innerHTML = l.length ? tablo(["Tarih", "Yapılan iş", ">Motor saati"], l.map(function(x){ return '<tr><td>' + trd(x.done_at) + '</td><td>' + esc(x.note || (x.kind === "periyodik" ? "periyodik bakım" : x.kind || "")) + '</td><td class="r">' + (x.engine_hours != null ? tl(x.engine_hours, 0) : "—") + '</td></tr>'; })) : "Bakım geçmişi yok.";
+      '<div class="sf-alt-not" style="margin-top:6px">Periyodik bakımı sondör, vardiyanın Operasyon adımında "Bakım" olarak yazar; sayaç o zaman sıfırlanır.</div>');
+  /* Sürüm 103: bakım geçmişi yapılan iş, motor saati, not ve girenle (şef girmez, görür) */
+  Promise.resolve(sb.rpc("bakim_gecmisi", {p_machine:m.id, p_limit:6})).then(function(r){
+    var e = $("#sf-bk-gecmis"); if(!e || MK.sec !== m.id) return; var l = (r && !r.error && r.data) || [];
+    e.innerHTML = l.length ? tablo(["Tarih", "Yapılan iş", ">Motor saati", "Giren"], l.map(function(x){
+      var is = (x.isler || []).join(", ") || "periyodik bakım";
+      return '<tr><td>' + trd(x.tarih) + '</td><td>' + esc(is) + (x.not ? '<br><small>' + esc(x.not) + '</small>' : '') + '</td><td class="r">' + (x.motor_saati != null ? tl(x.motor_saati, 0) : "—") + '</td><td>' + esc(x.giren || "—") + '</td></tr>'; })) : "Bakım kaydı yok.";
   }, function(){});
 }
 IS["mk-sec"] = function(b){ MK.sec = b.getAttribute("data-m"); $$("#sf tr.tik").forEach(function(t){ t.classList.toggle("sec", t.getAttribute("data-m") === MK.sec); }); makineSag(); };
@@ -523,10 +525,6 @@ IS["mk-ariza-ac"] = function(b){ var m = kuleler().filter(function(x){ return x.
   if(!z){ msg($("#sf-ar-msg"), "Arızanın başladığı tarihi ve saati yazın.", "err"); return; }
   if(z > simdiYerel()){ msg($("#sf-ar-msg"), "Gelecek saatli arıza açılamaz.", "err"); return; }
   calis(b, rpc("save_fault", {p_project:m.project_id, p_machine:m.id, p_kind:v("sf-ar-tip"), p_started:z + ":00", p_ended:null, p_note:v("sf-ar-not") || null, p_well:null, p_shift:null, p_client:uuid()}), "sf-ar-msg").then(function(){ return CIZ.makine(); }); };
-IS["mk-bakim"] = function(b){ var m = kuleler().filter(function(x){ return x.id === MK.sec; })[0];
-  if(b.dataset.emin !== "1"){ b.dataset.emin = "1"; b.textContent = "Emin misiniz? Sayaç sıfırlanır"; setTimeout(function(){ b.dataset.emin = ""; b.textContent = "Bakım yapıldı"; }, 5000); return; }
-  calis(b, rpc("bakim_kaydet", {p_machine:m.id, p_date:bugun(), p_kind:"periyodik", p_note:null, p_project:m.project_id, p_client:uuid()}), "sf-bk-msg").then(function(){ return CIZ.makine(); }); };
-
 /* ============================================================
    MALZEME — gelen (şef) − kullanılan (sondörün vardiyası) = olması gereken; sayım ve fark
    ============================================================ */

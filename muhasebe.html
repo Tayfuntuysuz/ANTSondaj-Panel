@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=102">
+<link rel="stylesheet" href="app.css?v=103">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -24,6 +24,15 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .card{border:0;box-shadow:none;padding:0 0 10px;page-break-inside:avoid}
   section[data-p]{page-break-before:auto}
 }
+.gd-alt{font-size:12px;margin-top:1px}
+#gider-tablo td:nth-child(2),#gider-tablo td:nth-child(3),#gider-tablo th:nth-child(2),#gider-tablo th:nth-child(3){text-align:start}
+#gider-tablo .kat-sec{max-width:230px}
+/* tablo karta sığsın: açıklama ve kategori satır kırar, tarih ve tutar kırmaz */
+#gider-tablo td{white-space:normal}
+#gider-tablo td:nth-child(1),#gider-tablo td:nth-child(8),#gider-tablo td:nth-child(9){white-space:nowrap}
+#gider-tablo td:nth-child(3){max-width:270px}
+#gider-tablo td:nth-child(2){max-width:210px}
+#gider-tablo [data-kat-ac]{padding:1px 7px;min-height:0;font-size:12px}
 </style>
 </head>
 <body>
@@ -75,7 +84,14 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
       </div>
       <div class="card">
         <h3>Bu dönemin harcamaları</h3>
+        <div id="gider-msg"></div>
         <div class="scroll" id="gider-tablo"></div>
+      </div>
+      <!-- Sürüm 103 · 288 (A2) -->
+      <div class="card" id="gelen-yakit-kart">
+        <h3>Sahaya gelen yakıt</h3>
+        <div class="hint" style="margin-bottom:6px">Şantiye şefinin sahada yazdığı teslimler. Burada yalnız görünür; kaydı şef girer ve düzeltir.</div>
+        <div class="scroll" id="gelen-yakit"><div class="hint">Yükleniyor…</div></div>
       </div>
     </section>
 
@@ -273,7 +289,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=102"></script>
+<script src="app-shell.js?v=103"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -654,16 +670,25 @@ function render(){
 
   $("#gider-tablo").innerHTML = tblHtml([
     ["Tarih", function(r){ return r.tarih; }],
-    ["Kategori", function(r){ return esc(r.kategori); }],
+    /* Sürüm 103 · 288 (B1): kategori listeden değiştirilir; kütüğe bağlı olmayan kayıt işaretli.
+       Açıklama ve giren de görünür (şefin sahadan yazdığı harcamada tedarikçi ve fiş yok). */
+    ["Kategori", function(r){
+      if(KAT_AC === r.id) return '<select class="kat-sec" data-kat-sec="'+r.id+'"><option value="">— kategori seçin —</option>'+
+        (BOOT.kategoriler||[]).map(function(c){ return '<option value="'+c.id+'"'+(c.id===r.kategori_id?' selected':'')+'>'+esc((c.code?c.code+' ':'')+c.name)+'</option>'; }).join("")+
+        '</select> <button class="btn ghost sm" data-kat-vazgec="1">vazgeç</button>';
+      return esc(r.kategori)+(r.kategorisiz?' <span class="pill warn" title="Muhasebe kategorisine bağlı değil; gider gruplarında Diğer sayılır">bağsız</span>':'')+
+        ' <button class="btn ghost sm" data-kat-ac="'+r.id+'">değiştir</button>'; }],
+    /* sütun sayısı aynı kalsın diye (tablo karta sığsın): giren açıklamanın, fiş tedarikçinin altında */
+    ["Açıklama", function(r){ return esc(r.aciklama||"—")+(r.giren?'<div class="hint gd-alt">giren: '+esc(r.giren)+'</div>':''); }],
     ["Proje", function(r){ return esc(r.proje||"— merkez"); }],
-    ["Tedarikçi", function(r){ return esc(r.tedarikci||"—"); }],
-    ["Fiş", function(r){ return esc(r.fis||"—"); }],
+    ["Tedarikçi / fiş", function(r){ return esc(r.tedarikci||"—")+(r.fis?'<div class="hint gd-alt">'+esc(r.fis)+'</div>':''); }],
     ["Ödeme", function(r){ return YONTEM[r.yontem]||r.yontem; }],
     ["Kaynak", function(r){ return r.kaynak==="banka_ekstre"?'<span class="pill">ekstre</span>':(r.kaynak==="saha"?'<span class="pill warn">saha</span>':"el"); }],
     ["Tutar", function(r){ return '<span class="num">'+money(r.tutar)+'</span>'; }],
     ["", function(r){ return '<button class="btn ghost sm" data-del="'+r.id+'">sil</button>'; }]
   ], DATA.son_giderler, "Bu dönemde harcama kaydı yok.",
      '<td>Toplam</td><td colspan="6"></td><td class="num">'+money(o.gider)+'</td><td></td>');
+  gelenYakitYukle();
 
   $("#fatura-tablo").innerHTML = tblHtml([
     ["No", function(r){ return esc(r.no||"—"); }],
@@ -724,11 +749,50 @@ function render(){
   ], DATA.aylik, "Veri yok.");
 }
 
+var KAT_AC = null;
+document.addEventListener("change", function(ev){
+  var k=ev.target.closest && ev.target.closest("[data-kat-sec]");
+  if(!k || !k.value) return;
+  k.disabled=true;
+  sb.rpc("harcama_kategori_degistir", {p_id:k.dataset.katSec, p_category:k.value}).then(function(r){
+    if(r.error){ k.disabled=false; msg($("#gider-msg"), esc(r.error.message), "err"); return; }
+    KAT_AC=null; msg($("#gider-msg"), "Kategori değişti: "+esc(r.data.kategori)+".", "ok"); load(); });
+});
+/* Sürüm 103 · 288 (A2): şefin sahada yazdığı gelen yakıt (litre, tutar) yöneticide ve muhasebede görünür */
+function gelenYakitYukle(){
+  var el=$("#gelen-yakit"); if(!el) return;
+  var y=Number($("#f-year").value), m=$("#f-month").value?Number($("#f-month").value):null;
+  Promise.resolve(sb.rpc("gelen_yakit_listesi", {p_year:y, p_month:m})).then(function(r){
+    if(!r || r.error){ el.innerHTML='<div class="hint">'+esc((r&&r.error&&r.error.message)||"Liste okunamadı.")+'</div>'; return; }
+    var l=r.data.satirlar||[], v=r.data.verilen||{};
+    var tl_=l.reduce(function(a,x){ return a+Number(x.litre||0); },0), tt=l.reduce(function(a,x){ return a+Number(x.tutar||0); },0);
+    el.innerHTML = tblHtml([
+      ["Tarih", function(x){ return x.tarih; }],
+      ["Şantiye", function(x){ return esc(x.santiye||"—"); }],
+      ["Yakıt", function(x){ return esc(x.tur||"mazot"); }],
+      ["Litre", function(x){ return '<span class="num">'+Number(x.litre||0).toLocaleString("tr-TR")+'</span>'; }],
+      ["Litre fiyatı", function(x){ return x.litre_fiyati!=null?'<span class="num">'+money(x.litre_fiyati)+'</span>':'<span class="pill warn">tutar yazılmamış</span>'; }],
+      ["Tutar", function(x){ return '<span class="num">'+(x.tutar!=null?money(x.tutar):"—")+'</span>'; }],
+      ["Tedarikçi", function(x){ return esc(x.tedarikci||"—"); }],
+      ["Not", function(x){ return esc(x.not||"—"); }],
+      ["Giren", function(x){ return esc(x.giren||"—"); }]
+    ], l, "Bu dönemde sahaya gelen yakıt kaydı yok.",
+      '<td>Toplam</td><td colspan="2"></td><td class="num">'+tl_.toLocaleString("tr-TR")+'</td><td></td><td class="num">'+money(tt)+'</td><td colspan="3"></td>') +
+      '<div class="hint" style="margin-top:6px">Aynı dönemde kulelere ve araçlara verilen yakıt: <b>'+Number(v.litre||0).toLocaleString("tr-TR")+' lt · '+money(v.tutar||0)+'</b>'+
+      (Number(v.tutarsiz_litre||0)>0?' · <span class="pill warn">'+Number(v.tutarsiz_litre).toLocaleString("tr-TR")+' lt için fiyat yok (gelen yakıta tutar yazılmamış)</span>':'')+
+      '. Verilen yakıtın tutarı, gelen yakıtın litre fiyatından kendiliğinden hesaplanır ve Maliyet analizine mazot gideri olarak girer; '+
+      'aynı yakıtın faturasını ayrıca proje harcaması olarak girerseniz maliyette iki kez sayılır.</div>';
+  }, function(){});
+}
 document.addEventListener("click", function(ev){
+  var ka=ev.target.closest("[data-kat-ac]");
+  if(ka){ KAT_AC=ka.dataset.katAc; render(); return; }
+  if(ev.target.closest("[data-kat-vazgec]")){ KAT_AC=null; render(); return; }
   var d=ev.target.closest("[data-del]");
   if(d){ if(!confirm("Bu harcama kaydı silinsin mi?")) return;
     sb.rpc("delete_expense", {p_id:d.dataset.del}).then(function(r){
-      if(r.error){ msg($("#e-msg"), esc(r.error.message), "err"); return; } load(); });
+      if(r.error){ msg($("#gider-msg"), esc(r.error.message), "err"); return; }
+      msg($("#gider-msg"), "Harcama silindi.", "ok"); load(); });
     return; }
   var op=ev.target.closest("[data-open]");
   if(op){ sb.storage.from("sozlesme").createSignedUrl(op.dataset.open, 300).then(function(r){

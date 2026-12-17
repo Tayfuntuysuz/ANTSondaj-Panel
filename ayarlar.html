@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=102">
+<link rel="stylesheet" href="app.css?v=103">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -143,6 +143,15 @@
 #saha .pin-g{display:flex;gap:6px;align-items:center}#saha .pin-g input{width:90px;min-height:0;padding:6px 8px}
 .sh-bilgi{margin:10px 0;padding:12px 14px;border-radius:10px;background:#fff6e8;border:1px solid #f0c98c}.sh-bilgi code{font-size:15px;font-weight:700;user-select:all}
 .sh-sn{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,#5b6b7c);white-space:nowrap}.sh-sn input{width:84px;padding:6px 8px;border:1px solid var(--line,#cfd8e3);border-radius:8px;font:inherit;text-align:right}
+.sh-duzen{display:grid;gap:8px;margin:8px 0 4px}
+.sh-dz{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);font-size:14px;margin:0}
+.sh-dz b{font-weight:600}
+.sh-dz input{margin-top:3px;flex:none;width:18px;height:18px}
+.sh-dz small{display:block;color:var(--ink-3);font-size:13px;margin-top:2px;text-transform:none;letter-spacing:0;font-weight:400}
+.sh-dz input{min-height:0}
+#sh-sef-blok .alt{color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.893);margin-bottom:8px}
+.sh-dz:has(input:checked){border-color:var(--accent, #2f6fd1);background:color-mix(in srgb, var(--accent, #2f6fd1) 9%, transparent)}
 </style>
 </head>
 <body>
@@ -251,13 +260,18 @@
       <section class="ay-kart genis" id="saha" data-g="akis" hidden>
         <h2>Saha</h2>
         <div class="alt">Vardiyayı kim girer, kim onaylar. Sondör kulenin tabletinden girer, şantiye şefi kontrol eder, yönetici onaylar, vardiya işverene açılır.</div>
-        <h4 class="kr-h">Saha akışı</h4>
-        <div class="ay-sat"><div class="k">Vardiyaları önce şantiye şefi kontrol etsin<small>Açıkken tabletten gönderilen vardiya şefin "Kontrol bekleyenler" listesine düşer; şef onaylar, düzeltir ya da notla sondöre geri gönderir.
-          Kapalıysa tabletten gönderilen vardiya doğrudan yöneticiye gelir.</small></div>
-          <label class="anahtar2"><input type="checkbox" id="sh-sef"><span></span></label></div>
-        <div class="ay-sat"><div class="k">Şef onayı yeter<small>Açıkken şefin onayladığı vardiya yönetici onayını beklemeden işverene açılır (işveren onayı açıksa işveren onaylar). Yönetici yine görür, düzeltir, onayı geri alabilir.
-          Şef, işveren karar vermediyse kendi onayını geri alabilir. Kapalıyken işverene açmayı yönetici yapar.</small></div>
-          <label class="anahtar2"><input type="checkbox" id="sh-yeter"><span></span></label></div>
+        <!-- Sürüm 103 · 288 (A1): iki anahtarın yerine tek seçim. Tayfun, 15 Aralık: "opsiyonel olsun; bazı
+             firmalarda sadece şefin onayı yeterli, bazılarında ikisinin de onayı gerekir, bazısında şef onayı zorunlu olmaz". -->
+        <h4 class="kr-h">Onay düzeni</h4>
+        <div class="alt" style="margin-top:0">Tabletten gönderilen vardiya her düzende şantiye şefinin "Vardiyalar" listesine düşer; şef onaylar, düzeltir ya da notla sondöre geri gönderir.</div>
+        <div class="sh-duzen" id="sh-duzen" role="radiogroup" aria-label="Onay düzeni">
+          <label class="sh-dz"><input type="radio" name="sh-dz" value="ikisi"><span><b>Önce şef, sonra yönetici</b>
+            <small>İkisinin de onayı gerekir. Yönetici, şefin onaylamadığı vardiyayı onaylayamaz; toplu onay o vardiyaları atlar.</small></span></label>
+          <label class="sh-dz"><input type="radio" name="sh-dz" value="sef_yeter"><span><b>Şef onayı yeter</b>
+            <small>Şefin onayladığı vardiya yönetici onayını beklemeden onaylanır ve işverene açılır. Yönetici yine görür, düzeltir, onayı geri alabilir.</small></span></label>
+          <label class="sh-dz"><input type="radio" name="sh-dz" value="yonetici_yeter"><span><b>Yönetici onayı yeter</b>
+            <small>Şef onayı zorunlu değil. Yönetici şefi beklemeden onaylayabilir; şef kontrol etmediyse vardiyada "Şef kontrol etmedi; yönetici onayladı" yazar.</small></span></label>
+        </div>
         <div id="sh-msg"></div>
         <h4 class="kr-h">Vardiya sınırları</h4>
         <div class="alt" style="margin-top:0">Yanlış yazılan rakam kayda girmesin diye. <b>Sor</b> sınırını geçen değer kaydetmeden önce “Emin misiniz?” diye sorulur; <b>engel</b> sınırını geçen değer kaydedilmez. Gelecek tarihli vardiya hiç girilmez; tablette yalnız bugün ve dün girilir, daha eski günü şantiye şefi girer.</div>
@@ -267,6 +281,13 @@
           <span class="sh-sn">sor <input type="number" id="sh-zs" min="1" step="1" inputmode="numeric"> engel <input type="number" id="sh-ze" min="1" step="1" inputmode="numeric"></span></div>
         <div class="ay-sat"><div class="k"></div><button class="btn sm" type="button" id="sh-sn-kaydet">Sınırları kaydet</button></div>
         <div id="sh-sn-msg"></div>
+        <!-- Sürüm 103 · 294: bir şefe birden çok şantiye -->
+        <div id="sh-sef-blok" hidden>
+          <h4 class="kr-h">Şantiye şefleri</h4>
+          <div class="alt" style="margin-top:0">Şef yalnız kendisine verilen şantiyeleri görür. Birden çok şantiye verilen şefin panelinde üstte şantiye düğmeleri çıkar.</div>
+          <div class="scroll"><table class="tb" id="sh-sefler"></table></div>
+          <div id="sh-sf-msg"></div>
+        </div>
         <h4 class="kr-h">Kule tabletleri</h4>
         <div class="alt" style="margin-top:0">Her kuleye bir tablet. <b>Kurmak için</b> tablette uygulamayı açın, giriş ekranında <b>Kule tableti kur</b>'a dokunun; siz ya da şantiye şefi kendi hesabınızla onaylayıp kuleyi seçersiniz. Parola yazılmaz, kimseye gösterilmez. Tablet kulenin bulunduğu şantiyede çalışır; kule başka şantiyeye taşınınca (Personel ve ekipman › Makineler › kule kartı › Taşı) tablet de geçer. Sondör vardiya başında adını seçip PIN'ini girer. Tablet yalnız kendi kulesini görür; fiyat, maliyet, maaş göremez.</div>
         <div class="scroll"><table class="tb" id="sh-tablet"></table></div>
@@ -387,8 +408,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=102"></script>
-<script src="hakedis-sablon.js?v=102"></script>
+<script src="app-shell.js?v=103"></script>
+<script src="hakedis-sablon.js?v=103"></script>
 <script>
 (function(){
 "use strict";
@@ -542,10 +563,9 @@ function sahaYukle(){
   Promise.resolve(sb.rpc("saha_ayar")).then(function(r){
     if(r.error || !r.data) return;
     SH = r.data; $("#saha").hidden = false; document.querySelector('#ay-nav a[data-b="saha"]').hidden = false;
-    $("#sh-sef").checked = !!SH.sef_kontrolu; $("#sh-yeter").checked = !!SH.sef_onayi_yeter;
-    $("#sh-sef").disabled = $("#sh-yeter").disabled = !SH.yazabilir;
+    duzenCiz();
     sinirCiz();
-    if(SH.yazabilir) tabletYukle();
+    if(SH.yazabilir){ tabletYukle(); sefYukle(); }
   });
 }
 /* Sürüm 98 · 284: vardiya sınırları */
@@ -591,14 +611,50 @@ function tabletCiz(){
         (x.pin ? '<button class="btn gh sm" type="button" data-pin-ver="' + esc(x.id) + '" data-sil="1">Kaldır</button>' : '') + '</span></td></tr>'; }).join("")
       : '<tr><td colspan="4" class="hint">Sondör ya da formen tanımlı değil.</td></tr>') + '</tbody>';
 }
+var SEFL = null, SEF_AC = null;
+function sefYukle(){
+  Promise.resolve(sb.rpc("sef_listesi")).then(function(r){
+    if(!r || r.error || !r.data) return;
+    SEFL = r.data; $("#sh-sef-blok").hidden = false; sefCiz();
+  }, function(){});
+}
+function sefCiz(){
+  var ad = {}; (SEFL.santiyeler || []).forEach(function(p){ ad[p.id] = p.ad; });
+  $("#sh-sefler").innerHTML = '<thead><tr><th>Şef</th><th>Şantiyeleri</th><th></th></tr></thead><tbody>' +
+    ((SEFL.sefler || []).length ? SEFL.sefler.map(function(u){
+      var l = u.santiyeler || [];
+      if(SEF_AC === u.user_id) return '<tr><td><b>' + esc(u.ad || "—") + '</b></td><td colspan="2"><div class="kr-sec" id="sh-sf-sec">' +
+        (SEFL.santiyeler || []).map(function(p){ return '<label><input type="checkbox" value="' + esc(p.id) + '"' + (l.indexOf(p.id) > -1 ? ' checked' : '') + '> ' + esc(p.ad) + '</label>'; }).join("") + '</div>' +
+        '<div style="margin-top:8px"><button type="button" class="btn sm" data-sf-kaydet="' + esc(u.user_id) + '">Kaydet</button> <button type="button" class="btn gh sm" data-sf-vazgec="1">Vazgeç</button></div></td></tr>';
+      return '<tr><td><b>' + esc(u.ad || "—") + '</b>' + (u.aktif ? '' : ' <small class="hint">kapalı hesap</small>') + '</td><td>' +
+        (l.length ? l.map(function(id){ return '<span class="pill">' + esc(ad[id] || "?") + '</span>'; }).join(" ") : '<span class="pill bad">şantiye verilmemiş</span>') + '</td>' +
+        '<td style="text-align:end"><button type="button" class="btn gh sm" data-sf-ac="' + esc(u.user_id) + '">Şantiyeleri değiştir</button></td></tr>'; }).join("")
+    : '<tr><td colspan="3" class="hint">Şantiye şefi rolünde kullanıcı yok.</td></tr>') + '</tbody>';
+}
+document.addEventListener("click", function(ev){
+  if(!ev.target.closest) return;
+  var a = ev.target.closest("[data-sf-ac]"); if(a){ SEF_AC = a.dataset.sfAc; msg($("#sh-sf-msg"), ""); sefCiz(); return; }
+  if(ev.target.closest("[data-sf-vazgec]")){ SEF_AC = null; sefCiz(); return; }
+  var k = ev.target.closest("[data-sf-kaydet]"); if(!k) return;
+  var sec = Array.prototype.map.call(document.querySelectorAll("#sh-sf-sec input:checked"), function(i){ return i.value; });
+  if(!sec.length){ msg($("#sh-sf-msg"), "En az bir şantiye seçin.", "err"); return; }
+  k.disabled = true;
+  sb.rpc("sef_santiye_ata", {p_user:k.dataset.sfKaydet, p_santiyeler:sec}).then(function(r){
+    k.disabled = false;
+    if(r.error){ msg($("#sh-sf-msg"), esc(r.error.message), "err"); return; }
+    SEF_AC = null; msg($("#sh-sf-msg"), "Kaydedildi. Şef bir sonraki sayfa açılışında " + sec.length + " şantiyeyi görür.", "ok"); sefYukle();
+  });
+});
+function duzenCiz(){
+  Array.prototype.forEach.call(document.querySelectorAll('#sh-duzen input'), function(x){
+    x.checked = x.value === (SH && SH.onay_duzeni); x.disabled = !(SH && SH.yazabilir); });
+}
 document.addEventListener("change", function(ev){
-  if(ev.target.id !== "sh-sef" && ev.target.id !== "sh-yeter") return;
-  var p = {}; p[ev.target.id === "sh-sef" ? "sef_kontrolu" : "sef_onayi_yeter"] = ev.target.checked;
-  ev.target.disabled = true;
-  sb.rpc("saha_ayar_kaydet", {p_ayar:p}).then(function(r){
-    ev.target.disabled = false;
-    if(r.error){ ev.target.checked = !ev.target.checked; msg($("#sh-msg"), esc(r.error.message), "err"); return; }
-    SH = r.data; msg($("#sh-msg"), "Kaydedildi.", "ok");
+  if(ev.target.name !== "sh-dz" || !ev.target.checked) return;
+  Array.prototype.forEach.call(document.querySelectorAll('#sh-duzen input'), function(x){ x.disabled = true; });
+  sb.rpc("saha_ayar_kaydet", {p_ayar:{onay_duzeni:ev.target.value}}).then(function(r){
+    if(r.error){ duzenCiz(); msg($("#sh-msg"), esc(r.error.message), "err"); return; }
+    SH = r.data; duzenCiz(); msg($("#sh-msg"), "Onay düzeni kaydedildi. Onaylanmış vardiyalar değişmez; yeni onaylar bu düzene göre yapılır.", "ok");
   });
 });
 document.addEventListener("click", function(ev){

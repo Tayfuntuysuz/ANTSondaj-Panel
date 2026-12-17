@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "102";
+var SURUM = "103";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -1080,12 +1080,31 @@ function ayriSekmeAc(){
   var yol = location.pathname.replace(/[^\/]*$/, "") + "panel.html?ayri=1";
   window.open(yol, "_blank", "noopener");
 }
+/* Sürüm 103 · 295 (8): ayrı oturumlu sekmelerin hepsi oturumu aynı adla saklıyor; giriş
+   kitaplığı aynı adı taşıyan sekmelere "şu hesap açık" diye haber yolluyor (BroadcastChannel).
+   İki ayrı sekmede iki hesap açıkken (şef paneli + kule tableti) biri öne gelince öbürü
+   "oturum başka sekmede değişti" diyordu; oturum aslında değişmiyordu. Ayrı sekme haber
+   yollamaz, almaz; uyarıdan önce de sekmenin KENDİ oturumuna bakılır. */
+function ayriKanalKapat(c){
+  if(!ayriSekme()) return;
+  try{ var a = c && c.auth; if(a && a.broadcastChannel){ a.broadcastChannel.close(); a.broadcastChannel = null; } }catch(e){}
+}
 function oturumIzle(){
   if(API._izliyor || !sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
   API._izliyor = true;
   var ilk = OTURUM && OTURUM.id;
   sb.auth.onAuthStateChange(function(olay, ses){
     var yeni = ses && ses.user;
+    if(ayriSekme()){
+      setTimeout(function(){
+        Promise.resolve(sb.auth.getSession()).then(function(r){
+          var u = r && r.data && r.data.session && r.data.session.user;
+          if(!u){ if(olay === "SIGNED_OUT") oturumUyari(null); return; }
+          if(ilk && u.id && u.id !== ilk) oturumUyari(u);
+        }, function(){});
+      }, 400);
+      return;
+    }
     if(olay === "SIGNED_OUT"){ setTimeout(function(){ oturumUyari(null); }, 400); return; }
     if(ilk && yeni && yeni.id && yeni.id !== ilk) oturumUyari(yeni);
   });
@@ -1206,6 +1225,7 @@ function baglan(){
     var ao = {persistSession:true, autoRefreshToken:true};
     if(ayriSekme()){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
     sb = window.supabase.createClient(cfg.url, cfg.key, {auth:ao});
+    ayriKanalKapat(sb);
     API.sb = sb;
   }catch(e){
     kurulumEkrani("Bağlantı bilgisi geçersiz: " + (e && e.message ? e.message : e));
