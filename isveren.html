@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=105.1">
+<link rel="stylesheet" href="app.css?v=105.2">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -659,9 +659,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=105.1"></script>
-<script src="kuyu3d.js?v=105.1"></script>
-<script src="kart-duzenle.js?v=105.1"></script>
+<script src="app-shell.js?v=105.2"></script>
+<script src="kuyu3d.js?v=105.2"></script>
+<script src="kart-duzenle.js?v=105.2"></script>
 <script>
 (function(){
 "use strict";
@@ -870,6 +870,13 @@ Object.assign(T.en, {k3Ac:"3D view", k3Gor:"View in 3D", k3Yakin:"Nearby", k3Hep
   k3Dogu:"Easting", k3Kuzey:"Northing", k3DkNot:"", k3Boylam:"Longitude", k3Enlem:"Latitude", k3Kot:"Elev.", k3Yok:"no coordinates", k3Kuyu:"Hole",
   k3Not:"Drag to rotate; scroll or pinch to zoom. The surface grid is approximated from collar elevations.",
   k3Bos:"No holes with coordinates in this project. Coordinates are entered by the contractor.", k3Bas:"Click to open the hole.", k3Eksik:"{n} holes have no coordinates and are not drawn."});
+/* Sürüm 105.2 · 308: pencere yalnız sahne, bilgi kartı */
+Object.assign(T.tr, {k3KuyuSec:"Kuyu seç…", k3KesitAc:"Kesiti aç", k3Not2:"Sürükleyince döner; tekerlekle ya da iki parmakla yakınlaşır. Kuyuya basınca bilgisi açılır.", k3Bas2:"Basınca bilgisi açılır.",
+  k3Yuklenemedi:"3D çizimi yüklenemedi.", k3YenileNot:"Sayfayı yenileyin; düzelmezse internet bağlantınızı denetleyin.", k3SayfaYenile:"Sayfayı yenile",
+  k3Kule:"Kule", k3Derinlik:"Derinlik", k3Egim:"Eğim", k3Azimut:"Azimut"});
+Object.assign(T.en, {k3KuyuSec:"Select hole…", k3KesitAc:"Open section", k3Not2:"Drag to rotate; scroll or pinch to zoom. Tap a hole to see its details.", k3Bas2:"Tap for details.",
+  k3Yuklenemedi:"The 3D view could not be loaded.", k3YenileNot:"Reload the page; if it persists, check your connection.", k3SayfaYenile:"Reload page",
+  k3Kule:"Rig", k3Derinlik:"Depth", k3Egim:"Dip", k3Azimut:"Azimuth"});
 function t(k, v){ var s=(T[DIL]&&T[DIL][k]!=null)?T[DIL][k]:(T.tr[k]!=null?T.tr[k]:k);
   if(v) Object.keys(v).forEach(function(x){ s=s.split("{"+x+"}").join(v[x]); }); return s; }
 function S(k){ return SOZ[DIL][k]; }
@@ -1937,72 +1944,92 @@ function kuyular(){
   if(K3P!==pj){ K3V=null; ky3Kapat(); }
 }
 /* ---- Sürüm 105 · 297 ve 105.1 · 308: 3D penceresi (işverenin görebildiği veriyle; hedef ve düzenleme yok) ---- */
-var K3V=null, K3P="", K3S=null, K3K=null, K3KAP="hepsi", K3G="", K3_YAKIN=10;
+var K3V=null, K3P="", K3S=null, K3K=null, K3G="", K3_YAKIN=10;
 var K3_KUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>';
 function ky3Dugme(id, yazi){ return '<button type="button" class="k3-dg" id="'+id+'">'+K3_KUP+esc(yazi)+'</button>'; }
 $("#ky3-liste-ac").addEventListener("click", function(){ ky3Ac(null); });
 function ky3Kapat(){ var o=$("#ky3-ort"); if(o) o.remove(); K3S=null; document.documentElement.classList.remove("k3-acik"); }
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && $("#ky3-ort")) ky3Kapat(); });
 document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#ky3-kesit-ac")) ky3Ac(KSEC); });
+/* Sürüm 105.2 · 308: pencere yalnız sahne. Kuyudan açılınca yalnız o kuyu; "Yakındakiler" ve "Hepsi" aç-kapa.
+   Kuyuya basınca pencere kapanmaz; köşede bilgi kartı açılır ("Kesiti aç" kesite götürür). */
+var K3YAKIN=false, K3HEPSI=false, K3KART=false;
+function ky3Hata(yazi){
+  var e=$("#ky3-sahne"); if(!e) return;
+  e.innerHTML='<div class="k3-bos" id="ky3-hata"><div><b>'+esc(yazi)+'</b><br>'+esc(t("k3YenileNot"))+'<br><button type="button" class="btn sm" id="ky3-yenile" style="margin-top:10px">'+esc(t("k3SayfaYenile"))+'</button></div></div>';
+  var y=$("#ky3-yenile"); if(y) y.addEventListener("click", function(){ location.reload(); });
+}
 function ky3Ac(kuyuId){
   var pj=$("#f-proj").value; if(!pj) return;
-  ky3Kapat(); K3K=kuyuId||null; K3KAP=K3K?"yakin":"hepsi"; K3G="";
+  ky3Kapat(); K3K=kuyuId||null; K3YAKIN=false; K3HEPSI=false; K3KART=!!K3K; K3G="";
   document.documentElement.classList.add("k3-acik");
   var o=document.createElement("div"); o.className="k3-ort"; o.id="ky3-ort"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-label", t("k3Ac"));
-  o.innerHTML='<div class="k3-pen"><div class="k3-bas" id="ky3-bas"></div><div class="k3-gov"><div class="k3-sol"><div id="ky3-sahne" class="k3"></div><div class="hint">'+esc(t("k3Not"))+'</div></div>'+
-    '<div class="k3-yan"><div class="card" id="ky3-yan"><div class="hint">'+esc(t("yukleniyor"))+'</div></div></div></div></div>';
+  o.innerHTML='<div class="k3-pen"><div class="k3-bas" id="ky3-bas"></div><div class="k3-gov"><div class="k3-sol"><div class="k3-sar"><div id="ky3-sahne" class="k3"><div class="k3-bos">'+esc(t("yukleniyor"))+'</div></div><div class="k3-kart" id="ky3-kart" hidden></div></div><div class="hint">'+esc(t("k3Not2"))+'</div></div></div></div>';
   document.body.appendChild(o);
   o.addEventListener("mousedown", function(e){ if(e.target===o) ky3Kapat(); });
   ky3Bas();
   K3V=null;   /* her açılışta taze veri (yeni onaylanan vardiya görünsün) */
+  if(!window.Kuyu3D || !Kuyu3D.sahne){ ky3Hata(t("k3Yuklenemedi")); return; }
   Promise.resolve(sb.rpc("employer_kuyu_3d", {p_project:pj})).then(function(r){
     if($("#f-proj").value!==pj || !$("#ky3-ort")) return;
-    if(r.error || !r.data){ $("#ky3-yan").innerHTML='<div class="msg err">'+esc((r.error&&r.error.message)||"—")+'</div>'; return; }
+    if(r.error || !r.data){ ky3Hata((r.error&&r.error.message)||t("k3Yuklenemedi")); return; }
     K3V=r.data; K3P=pj; ky3Ciz();
-  });
+  }, function(){ if($("#ky3-ort")) ky3Hata(t("k3Yuklenemedi")); });
 }
 function ky3Bas(){
   var b=$("#ky3-bas"); if(!b) return;
   var kl=(K3V && K3V.kuyular)||[], sec=kl.filter(function(k){ return k.id===K3K; })[0];
   var gr={}; kl.forEach(function(k){ if(k.grup) gr[k.grup]=1; }); gr=Object.keys(gr).sort();
-  var yakinOlur=sec && sec.dogu!=null && kl.filter(function(k){ return k.dogu!=null && k.kuzey!=null; }).length>K3_YAKIN+1;
-  if(K3V && !yakinOlur) K3KAP="hepsi";
+  var koor=kl.filter(function(k){ return k.dogu!=null && k.kuzey!=null; }).sort(function(x,y){ return String(x.kod).localeCompare(String(y.kod), "tr", {numeric:true}); });
+  var kap=(sec && sec.dogu!=null && koor.length>1) ? [["yakin","k3Yakin",K3YAKIN && !K3HEPSI],["hepsi","k3Hepsi",K3HEPSI]] : [];
   b.innerHTML='<b class="k3-ad">'+esc(t("k3Ac"))+'</b><span class="k3-san">'+esc((K3V && K3V.santiye)||"")+'</span>'+
-    (sec ? '<span class="k3-cip" id="ky3-secili">'+esc(t("k3Secili",{k:sec.kod}))+'</span>' : '')+
-    (yakinOlur ? '<div class="k3-sec" id="ky3-kapsam">'+[["yakin","k3Yakin"],["hepsi","k3Hepsi"]].map(function(x){ return '<button type="button" data-k3kap="'+x[0]+'"'+(K3KAP===x[0]?' class="on"':'')+'>'+esc(t(x[1]))+'</button>'; }).join("")+'</div>' : '')+
+    (koor.length ? '<select id="ky3-kuyu-sec" aria-label="'+esc(t("k3KuyuSec"))+'"><option value="">'+esc(t("k3KuyuSec"))+'</option>'+koor.map(function(k){ return '<option value="'+k.id+'"'+(k.id===K3K?' selected':'')+'>'+esc(k.kod)+'</option>'; }).join("")+'</select>' : '')+
+    (sec && !koor.some(function(k){ return k.id===sec.id; }) ? '<span class="k3-cip" id="ky3-secili">'+esc(t("k3Secili",{k:sec.kod}))+'</span>' : '')+
+    (kap.length ? '<div class="k3-tgs" id="ky3-kapsam">'+kap.map(function(x){ return '<button type="button" class="k3-tg" data-k3kap="'+x[0]+'" aria-pressed="'+(x[2]?"true":"false")+'">'+esc(t(x[1]))+'</button>'; }).join("")+'</div>' : '')+
     (gr.length>1 ? '<select id="ky3-grup"><option value="">'+esc(t("k3Gruplar"))+'</option>'+gr.map(function(g){ return '<option value="'+esc(g)+'"'+(K3G===g?' selected':'')+'>'+esc(g)+'</option>'; }).join("")+'</select>' : '')+
     '<span class="k3-bilgi" id="ky3-bilgi"></span><button type="button" class="k3-x" id="ky3-kapat" aria-label="'+esc(t("k3Kapat"))+'" title="'+esc(t("k3Kapat"))+'">✕</button>';
   $("#ky3-kapat").addEventListener("click", ky3Kapat);
-  $$("#ky3-bas [data-k3kap]").forEach(function(x){ x.addEventListener("click", function(){ if(K3KAP===x.dataset.k3kap) return; K3KAP=x.dataset.k3kap; ky3Ciz(); }); });
+  $$("#ky3-bas [data-k3kap]").forEach(function(x){ x.addEventListener("click", function(){
+    if(x.dataset.k3kap==="yakin"){ K3YAKIN=!(K3YAKIN && !K3HEPSI); K3HEPSI=false; } else K3HEPSI=!K3HEPSI;
+    ky3Ciz(); }); });
+  var ks=$("#ky3-kuyu-sec"); if(ks) ks.addEventListener("change", function(){ K3K=ks.value||null; K3KART=!!K3K; ky3Ciz(); });
   var gs=$("#ky3-grup"); if(gs) gs.addEventListener("change", function(){ K3G=gs.value; ky3Ciz(); });
 }
 function ky3Kapsam(){
   var kl=(K3V && K3V.kuyular)||[], sec=kl.filter(function(k){ return k.id===K3K; })[0];
   if(K3G) kl=kl.filter(function(k){ return k.grup===K3G || k.id===K3K; });
-  if(K3KAP==="yakin" && sec && sec.dogu!=null){
-    var uz=function(k){ return Math.pow(Number(k.dogu)-Number(sec.dogu),2)+Math.pow(Number(k.kuzey)-Number(sec.kuzey),2); };
-    kl=[sec].concat(kl.filter(function(k){ return k.id!==sec.id && k.dogu!=null && k.kuzey!=null; }).sort(function(a,b){ return uz(a)-uz(b); }).slice(0,K3_YAKIN));
-  }
-  return kl;
+  if(K3HEPSI || !sec || sec.dogu==null) return kl;
+  if(!K3YAKIN) return [sec];
+  var uz=function(k){ return Math.pow(Number(k.dogu)-Number(sec.dogu),2)+Math.pow(Number(k.kuzey)-Number(sec.kuzey),2); };
+  return [sec].concat(kl.filter(function(k){ return k.id!==sec.id && k.dogu!=null && k.kuzey!=null; }).sort(function(a,b){ return uz(a)-uz(b); }).slice(0,K3_YAKIN));
+}
+function ky3KartCiz(){
+  var e=$("#ky3-kart"); if(!e) return;
+  var k=K3V && (K3V.kuyular||[]).filter(function(x){ return x.id===K3K; })[0];
+  if(!k || !K3KART){ e.hidden=true; e.innerHTML=""; return; }
+  var cog=K3V.sistem && K3V.sistem.tur==="cografi", sy=function(n, h){ return n==null?"—":Number(n).toLocaleString(DIL==="en"?"en-GB":"tr-TR", {maximumFractionDigits:h}); };
+  var st=function(a, d){ return '<div><small>'+esc(a)+'</small><b>'+d+'</b></div>'; };
+  var egim=(k.egim_yon==="yukari"?"+":k.egim_yon==="yatay"?"":"−")+sy(k.egim_yon==="yatay"?0:(k.egim==null?90:k.egim), 1)+"°";
+  e.innerHTML='<div class="k3-kb"><b>'+esc(k.kod)+'</b><button type="button" class="k3-kx" id="ky3-kart-kapat" aria-label="'+esc(t("k3Kapat"))+'">✕</button></div>'+
+    '<div class="k3-ki">'+(k.kule ? st(t("k3Kule"), esc(k.kule)) : '')+st(t("k3Derinlik"), sy(k.derinlik, 1)+(k.planlanan ? ' / '+sy(k.planlanan, 0) : '')+' m')+
+      st(t("k3Egim"), egim)+st(t("k3Azimut"), k.azimut!=null ? sy(k.azimut, 1)+"°" : "—")+
+      st(t(cog?"k3Boylam":"k3Dogu"), sy(k.dogu, cog?6:2))+st(t(cog?"k3Enlem":"k3Kuzey"), sy(k.kuzey, cog?6:2))+st(t("k3Kot"), sy(k.kot, 1))+'</div>'+
+    '<div class="k3-kd"><button type="button" class="btn sm" id="ky3-kart-kesit">'+esc(t("k3KesitAc"))+'</button></div>';
+  e.hidden=false;
+  $("#ky3-kart-kapat").addEventListener("click", function(){ K3KART=false; ky3KartCiz(); });
+  $("#ky3-kart-kesit").addEventListener("click", function(){ var id=k.id; ky3Kapat(); KSEC=id; kuyuListe(); kuyuDetay(); });
 }
 function ky3Ciz(){
   if(!$("#ky3-ort") || !K3V) return;
   ky3Bas();
-  var kl=ky3Kapsam(), v=Object.assign({}, K3V, {kuyular:kl}), cog=v.sistem && v.sistem.tur==="cografi", once=K3S && K3S.durum();
+  var kl=ky3Kapsam(), v=Object.assign({}, K3V, {kuyular:kl}), once=K3S && K3S.durum();
   $("#ky3-sahne").innerHTML="";
-  K3S=Kuyu3D.sahne($("#ky3-sahne"), v, {dil:DIL, bosYazi:t("k3Bos"), basYazi:t("k3Bas"), sec:K3K, vurgu:K3K,
-    tikla:function(id){ ky3Kapat(); KSEC=id; kuyuListe(); kuyuDetay(); }});
+  K3S=Kuyu3D.sahne($("#ky3-sahne"), v, {dil:DIL, bosYazi:t("k3Bos"), basYazi:t("k3Bas2"), sec:K3K, vurgu:K3K,
+    tikla:function(id){ K3K=id; K3KART=true; ky3Ciz(); }});
   if(once) K3S.bak(once.yaw, once.pitch, null);
   var d=K3S.durum(), top=(K3V.kuyular||[]).length;
   $("#ky3-bilgi").textContent=(v.sistem_adi ? v.sistem_adi : t("k3SistemYok"))+" · "+t("k3Cizildi",{t:top, c:d.cizilen});
-  var eksik=kl.filter(function(k){ return k.dogu==null; }).length, sy=function(n, k){ return n==null?"—":Number(n).toLocaleString(DIL==="en"?"en-GB":"tr-TR", {maximumFractionDigits:k}); };
-  $("#ky3-yan").innerHTML='<h3>'+t("k3Agiz")+'</h3>'+(kl.length ? '<table><thead><tr><th>'+t("k3Kuyu")+'</th><th class="num">'+t(cog?"k3Boylam":"k3Dogu")+'</th><th class="num">'+t(cog?"k3Enlem":"k3Kuzey")+'</th><th class="num">'+t("k3Kot")+'</th></tr></thead><tbody>'+
-    kl.slice().sort(function(a,b){ return (a.dogu==null)-(b.dogu==null) || String(a.kod).localeCompare(String(b.kod), "tr", {numeric:true}); }).map(function(k){
-      return '<tr data-k="'+k.id+'"'+(k.id===K3K?' class="sec"':'')+'><td><b>'+esc(k.kod)+'</b></td>'+(k.dogu==null ? '<td colspan="3"><span class="hint">'+t("k3Yok")+'</span></td>' :
-        '<td class="num">'+sy(k.dogu, cog?6:2)+'</td><td class="num">'+sy(k.kuzey, cog?6:2)+'</td><td class="num">'+sy(k.kot, 1)+'</td>')+'</tr>'; }).join("")+'</tbody></table>' : '<div class="hint">'+t("kuyuYok")+'</div>')+
-    (!cog && kl.length && t("k3DkNot") ? '<div class="hint" style="margin-top:6px">'+t("k3DkNot")+'</div>' : '')+
-    (eksik ? '<div class="hint" style="margin-top:6px">'+t("k3Eksik",{n:eksik})+'</div>' : '');
-  $$("#ky3-yan tr[data-k]").forEach(function(tr){ tr.addEventListener("click", function(){ K3S.sec(tr.dataset.k); $$("#ky3-yan tr[data-k]").forEach(function(x){ x.classList.toggle("sec", x===tr); }); }); });
+  ky3KartCiz();
 }
 function bitisHucre(k){
   if(k.durum==="completed") return trd(k.bitis);

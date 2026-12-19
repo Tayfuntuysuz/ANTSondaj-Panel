@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=105.1">
+<link rel="stylesheet" href="app.css?v=105.2">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=105.1"></script>
-<script src="kart.js?v=105.1"></script>
-<script src="kuyu3d.js?v=105.1"></script>
+<script src="app-shell.js?v=105.2"></script>
+<script src="kart.js?v=105.2"></script>
+<script src="kuyu3d.js?v=105.2"></script>
 <script>
 (function(){
 "use strict";
@@ -1731,9 +1731,11 @@ var KF = "hepsi";
    ============================================================ */
 /* Sürüm 105.1 · 308: 3D ayrı görünüm değil, pencere. Kuyu kesitindeki "3D'de gör" (o kuyu vurgulu, en yakın 10 kuyu)
    ya da Kuyu listesi başlığındaki "3D görünüm" (listedeki kuyular) açar. */
-var K3 = {acik:false, kuyu:null, kapsam:"hepsi", grup:"", liste:[], kok:null, ilk:false, proje:"", veri:null, sahne:null, yazar:false, hedef:{}, duz:null, yukle:false, sis:false, onizle:null};
+var K3 = {acik:false, kuyu:null, kapsam:"hepsi", yakin:false, hepsi:false, cekmece:false, kart:false, grup:"", liste:[], kok:null, ilk:false, proje:"", veri:null, sahne:null, yazar:false, hedef:{}, duz:null, yukle:false, sis:false, onizle:null};
 var K3_YAKIN = 10;
-try{ if(new URLSearchParams(location.search).get("gorunum") === "3d") K3.ilk = true; }catch(e){}
+try{ var k3q = new URLSearchParams(location.search); if(k3q.get("gorunum") === "3d") K3.ilk = true;
+  /* Projeler › Kuyular'daki "Listeden yükle" buraya gelir: pencere koordinat çekmecesi açık başlar */
+  if(k3q.get("koordinat")) K3.koorAc = k3q.get("koordinat") === "yukle" ? "yukle" : "ac"; }catch(e){}
 function k3Projeler(){ return $$("#f-proje option").filter(function(o){ return o.value; }).map(function(o){ return [o.value, o.textContent]; }); }
 function k3Sayi(n, k){ return n == null ? '—' : Number(n).toLocaleString("tr-TR", {maximumFractionDigits:k == null ? 2 : k}); }
 function k3Durum(k){
@@ -1752,7 +1754,9 @@ function k3Ac(kok, kuyuId){
   var pl = k3Projeler();
   var baslat = function(pid){
     K3.proje = pid && pl.some(function(x){ return x[0] === pid; }) ? pid : ($("#f-proje").value || K3.proje || (pl[0] || [""])[0]);
-    K3.kapsam = K3.kuyu ? "yakin" : "liste";
+    /* 105.2 · 308: kuyudan açılınca yalnız o kuyu çizilir; "Yakındakiler" ve "Hepsi" basınca eklenir (aç-kapa) */
+    K3.yakin = false; K3.hepsi = false; K3.kart = !!K3.kuyu;
+    K3.cekmece = !!K3.koorAc; K3.yukle = K3.koorAc === "yukle"; K3.koorAc = null;
     k3Pen(); k3Yukle(kok); };
   if(!kuyuId){ baslat(""); return; }
   Promise.resolve(sb.from("wells").select("project_id").eq("id", kuyuId).maybeSingle()).then(function(r){ baslat(r && r.data ? r.data.project_id : ""); }, function(){ baslat(""); });
@@ -1765,9 +1769,9 @@ function k3Pen(){
   k3Kapat(); K3.acik = true; document.documentElement.classList.add("k3-acik");
   var o = document.createElement("div"); o.className = "k3-ort"; o.id = "k3-ort"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "3D görünüm");
   o.innerHTML = '<div class="k3-pen"><div class="k3-bas" id="k3-bas"></div>' +
-    '<div class="k3-gov"><div class="k3-sol"><div id="k3-sahne" class="k3"></div>' +
-    '<div class="hint">Sürükleyince döner; tekerlekle ya da iki parmakla yakınlaşır. Kuyuya basınca kesiti açılır. Yüzey kuyu ağzı kotlarından yaklaşık çizilir.</div></div>' +
-    '<div class="k3-yan" id="k3-yan"><div class="an-g"><div class="hint">Yükleniyor…</div></div></div></div></div>';
+    '<div class="k3-gov' + (K3.cekmece ? ' k3-cek' : '') + '" id="k3-gov"><div class="k3-sol"><div class="k3-sar"><div id="k3-sahne" class="k3"><div class="k3-bos">Yükleniyor…</div></div><div class="k3-kart" id="k3-kart" hidden></div></div>' +
+    '<div class="hint">Sürükleyince döner; tekerlekle ya da iki parmakla yakınlaşır. Kuyuya basınca bilgisi açılır. Yüzey kuyu ağzı kotlarından yaklaşık çizilir.</div></div>' +
+    '<div class="k3-yan" id="k3-yan"' + (K3.cekmece ? '' : ' hidden') + '><div class="an-g"><div class="hint">Yükleniyor…</div></div></div></div></div>';
   document.body.appendChild(o);
   o.addEventListener("mousedown", function(e){ if(e.target === o) k3Kapat(); });
   k3Bas();
@@ -1779,88 +1783,134 @@ function k3Bas(){
   var pl = k3Projeler(), v = K3.veri, kl = (v && v.kuyular) || [], sec = kl.filter(function(k){ return k.id === K3.kuyu; })[0];
   var gr = {}; kl.forEach(function(k){ if(k.grup) gr[k.grup] = 1; }); gr = Object.keys(gr).sort();
   var koordinatli = kl.filter(function(k){ return k.dogu != null && k.kuzey != null; }).length;
+  /* 105.2 · 308 (Tayfun: "yakındakiler ve hepsi seçenekleri seçimli olsun, tıklayınca eklensinler"):
+     iki bağımsız aç-kapa düğme. Kuyu seçiliyken öntanım yalnız o kuyu; listeden açılınca listedeki kuyular. */
   var kap = [];
-  if(K3.kuyu && sec && sec.dogu != null && koordinatli > K3_YAKIN + 1) kap.push(["yakin", "Yakındakiler"]);
-  if(!K3.kuyu && K3.liste.length && kl.some(function(k){ return K3.liste.indexOf(k.id) < 0; })) kap.push(["liste", "Listedekiler"]);
-  if(kap.length) kap.push(["hepsi", "Hepsi"]);
-  if(v && !kap.some(function(x){ return x[0] === K3.kapsam; })) K3.kapsam = "hepsi";   /* veri gelmeden karar verilmez */
+  if(K3.kuyu && sec && sec.dogu != null && koordinatli > 1) kap.push(["yakin", "Yakındakiler", K3.yakin && !K3.hepsi, "En yakın " + K3_YAKIN + " kuyuyu ekle"]);
+  if(koordinatli > 1 && (K3.kuyu || (K3.liste.length && kl.some(function(k){ return K3.liste.indexOf(k.id) < 0; })))) kap.push(["hepsi", "Hepsi", K3.hepsi, "Şantiyenin bütün kuyularını ekle"]);
+  var secenek = kl.filter(function(k){ return k.dogu != null && k.kuzey != null; }).sort(function(x, y){ return String(x.kod).localeCompare(String(y.kod), "tr", {numeric:true}); });
   b.innerHTML = '<b class="k3-ad">3D görünüm</b>' +
     (pl.length > 1 ? '<select id="k3-proje" aria-label="Şantiye">' + pl.map(function(x){ return '<option value="' + x[0] + '"' + (x[0] === K3.proje ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join("") + '</select>'
                    : '<span class="k3-san">' + esc((pl[0] || ["", ""])[1]) + '</span>') +
-    (sec ? '<span class="k3-cip" id="k3-secili">' + esc(sec.kod) + ' seçili</span>' : '') +
-    (kap.length ? '<div class="k3-sec" id="k3-kapsam" role="tablist">' + kap.map(function(x){ return '<button type="button" data-k3kap="' + x[0] + '"' + (K3.kapsam === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join("") + '</div>' : '') +
+    (secenek.length ? '<select id="k3-kuyu-sec" aria-label="Kuyu seç"><option value="">Kuyu seç…</option>' + secenek.map(function(k){ return '<option value="' + k.id + '"' + (k.id === K3.kuyu ? ' selected' : '') + '>' + esc(k.kod) + '</option>'; }).join("") + '</select>' : '') +
+    (sec && !secenek.some(function(k){ return k.id === sec.id; }) ? '<span class="k3-cip" id="k3-secili">' + esc(sec.kod) + ' seçili</span>' : '') +
+    (kap.length ? '<div class="k3-tgs" id="k3-kapsam">' + kap.map(function(x){ return '<button type="button" class="k3-tg" data-k3kap="' + x[0] + '" aria-pressed="' + (x[2] ? "true" : "false") + '" title="' + x[3] + '">' + x[1] + '</button>'; }).join("") + '</div>' : '') +
     (gr.length > 1 ? '<select id="k3-grup" aria-label="Fiyat grubu"><option value="">Bütün gruplar</option>' + gr.map(function(g){ return '<option value="' + esc(g) + '"' + (K3.grup === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join("") + '</select>' : '') +
-    '<span class="k3-bilgi" id="k3-bilgi"></span><button type="button" class="k3-x" id="k3-kapat" title="Kapat (Esc)" aria-label="Kapat">✕</button>';
+    '<span class="k3-bilgi" id="k3-bilgi"></span>' +
+    (K3.yazar && v ? '<button type="button" class="k3-tg" id="k3-koor-ac" aria-pressed="' + (K3.cekmece ? "true" : "false") + '" title="Kuyu ağzı koordinatları: sistem, düzenleme, listeden yükleme">Koordinatlar</button>' : '') +
+    '<button type="button" class="k3-x" id="k3-kapat" title="Kapat (Esc)" aria-label="Kapat">✕</button>';
   $("#k3-kapat").addEventListener("click", k3Kapat);
-  var ps = $("#k3-proje"); if(ps) ps.addEventListener("change", function(){ K3.proje = ps.value; K3.kuyu = null; K3.kapsam = "liste"; K3.grup = ""; K3.duz = null; K3.onizle = null; K3.veri = null; k3Bas(); k3Yukle(K3.kok); });
-  $$("[data-k3kap]", b).forEach(function(x){ x.addEventListener("click", function(){ if(K3.kapsam === x.dataset.k3kap) return; K3.kapsam = x.dataset.k3kap; k3Bas(); k3Sahne(K3.kok); k3Yan(K3.kok); }); });
+  var ps = $("#k3-proje"); if(ps) ps.addEventListener("change", function(){ K3.proje = ps.value; K3.kuyu = null; K3.kart = false; K3.yakin = false; K3.hepsi = false; K3.liste = []; K3.grup = ""; K3.duz = null; K3.onizle = null; K3.veri = null; k3Bas(); k3Yukle(K3.kok); });
+  $$("[data-k3kap]", b).forEach(function(x){ x.addEventListener("click", function(){
+    if(x.dataset.k3kap === "yakin"){ K3.yakin = !(K3.yakin && !K3.hepsi); K3.hepsi = false; } else K3.hepsi = !K3.hepsi;
+    k3Bas(); k3Sahne(K3.kok); k3Yan(K3.kok); }); });
+  var kq = $("#k3-kuyu-sec"); if(kq) kq.addEventListener("change", function(){ k3KuyuSec(kq.value || null); });
+  var ka = $("#k3-koor-ac"); if(ka) ka.addEventListener("click", function(){ k3Cekmece(!K3.cekmece); });
   var gs = $("#k3-grup"); if(gs) gs.addEventListener("change", function(){ K3.grup = gs.value; k3Sahne(K3.kok); k3Yan(K3.kok); });
 }
 /* sahnede çizilecek kuyular: kapsam (yakındakiler / listedekiler / hepsi) ve grup süzgeci */
 function k3Kapsam(){
   var kl = (K3.veri && K3.veri.kuyular) || [], sec = kl.filter(function(k){ return k.id === K3.kuyu; })[0];
   if(K3.grup) kl = kl.filter(function(k){ return k.grup === K3.grup || k.id === K3.kuyu; });
-  if(K3.kapsam === "yakin" && sec && sec.dogu != null){
+  if(K3.hepsi) return kl;
+  if(sec && sec.dogu != null){
+    if(!K3.yakin) return [sec];
     var uz = function(k){ return Math.pow(Number(k.dogu) - Number(sec.dogu), 2) + Math.pow(Number(k.kuzey) - Number(sec.kuzey), 2); };
-    var yakin = kl.filter(function(k){ return k.id !== sec.id && k.dogu != null && k.kuzey != null; }).sort(function(a, b){ return uz(a) - uz(b); }).slice(0, K3_YAKIN);
-    kl = [sec].concat(yakin);
-  } else if(K3.kapsam === "liste" && K3.liste.length){
-    kl = kl.filter(function(k){ return K3.liste.indexOf(k.id) >= 0; });
+    return [sec].concat(kl.filter(function(k){ return k.id !== sec.id && k.dogu != null && k.kuzey != null; }).sort(function(a, b){ return uz(a) - uz(b); }).slice(0, K3_YAKIN));
   }
+  if(K3.liste.length) return kl.filter(function(k){ return K3.liste.indexOf(k.id) >= 0; });
   return kl;
 }
+/* çekmece: yöneticinin koordinat işleri (sistem, tek tek düzenleme, listeden yükleme). Öntanım kapalı; pencere yalnız sahnedir. */
+function k3Cekmece(ac){
+  K3.cekmece = !!ac; var g = $("#k3-gov"), y = $("#k3-yan"); if(!g || !y) return;
+  g.classList.toggle("k3-cek", K3.cekmece); y.hidden = !K3.cekmece;
+  var ka = $("#k3-koor-ac"); if(ka) ka.setAttribute("aria-pressed", String(K3.cekmece));
+  if(K3.cekmece) k3Yan(K3.kok);
+  var s0 = K3.sahne && K3.sahne.durum(); k3Sahne(K3.kok); if(s0 && K3.sahne) K3.sahne.bak(s0.yaw, s0.pitch, null);
+}
+/* kuyu seçimi: sahneden, "Kuyu seç" kutusundan ya da çekmecedeki satırdan. Pencere kapanmaz; köşede bilgi kartı açılır. */
+function k3KuyuSec(id){
+  K3.kuyu = id || null; K3.kart = !!K3.kuyu;
+  k3Bas(); k3Sahne(K3.kok);
+  $$("#k3-yan tr[data-k3k]").forEach(function(t){ t.classList.toggle("secili", t.dataset.k3k === id); });
+}
+function k3KesitAc(id){
+  var k = ((K3.veri && K3.veri.kuyular) || []).filter(function(x){ return x.id === id; })[0]; if(!k) return;
+  k3Kapat();
+  var ks = $("#k-sec"); if(!ks) return;
+  /* kesit her kuyu için açılır; seçilen dönemin listesinde olmayan kuyu seçiciye eklenir */
+  if(!$$("option", ks).some(function(o){ return o.value === id; }))
+    ks.insertAdjacentHTML("beforeend", '<option value="' + id + '" data-ad="' + esc(k.kod + ' · ' + (K3.veri.santiye || '')) + '">' + esc(k.kod) + ' — ' + tl0(k.derinlik) + (k.planlanan ? ' / ' + tl0(k.planlanan) : '') + ' m · seçilen dönemin dışında</option>');
+  ks.value = id; kuyuCiz(true);
+}
+function k3KartCiz(){
+  var e = $("#k3-kart"); if(!e) return;
+  var v = K3.veri, k = v && (v.kuyular || []).filter(function(x){ return x.id === K3.kuyu; })[0];
+  if(!k || !K3.kart){ e.hidden = true; e.innerHTML = ""; return; }
+  var d = k3Durum(k), h = K3.hedef[k.id], ad = Kuyu3D.alanAd(v.sistem), cog = v.sistem && v.sistem.tur === "cografi";
+  var egim = (k.egim_yon === "yukari" ? "+" : k.egim_yon === "yatay" ? "" : "−") + k3Sayi(k.egim_yon === "yatay" ? 0 : (k.egim == null ? 90 : k.egim), 1) + "°";
+  var st = function(a, b){ return '<div><small>' + a + '</small><b>' + b + '</b></div>'; };
+  var hy = (h && h.hedef && d[1] !== 'Sonlandı' && d[1] !== 'İptal') ? VKART.hedefKisa(h, {tahminYok:true}).replace(/<[^>]+>/g, '') : '';
+  e.innerHTML = '<div class="k3-kb"><b>' + esc(k.kod) + '</b><span class="pp ' + d[0] + '">' + d[1] + '</span><button type="button" class="k3-kx" id="k3-kart-kapat" aria-label="Bilgiyi kapat">✕</button></div>' +
+    '<div class="k3-ki">' + st("Kule", esc(k.kule || "—")) + st("Derinlik", k3Sayi(k.derinlik, 1) + (k.planlanan ? ' / ' + k3Sayi(k.planlanan, 0) : '') + ' m') +
+      st("Eğim", egim) + st("Azimut", k.azimut != null ? k3Sayi(k.azimut, 1) + "°" : "—") +
+      st(ad.dogu.replace(/ \(.*/, ""), k.dogu == null ? "—" : k3Sayi(k.dogu, cog ? 6 : 2)) + st(ad.kuzey.replace(/ \(.*/, ""), k.kuzey == null ? "—" : k3Sayi(k.kuzey, cog ? 6 : 2)) +
+      st("Kot", k.kot == null ? "—" : k3Sayi(k.kot, 1)) + (k.grup ? st("Grup", esc(k.grup)) : '') + '</div>' +
+    (hy ? '<div class="hint">' + esc(hy) + '</div>' : '') +
+    '<div class="k3-kd">' + (Number(k.derinlik) > 0 ? '<button type="button" class="btn sm" id="k3-kart-kesit">Kesiti aç</button>' : '<span class="hint">Delinmemiş kuyunun kesiti yok.</span>') +
+      (K3.yazar ? '<button type="button" class="btn gh sm" id="k3-kart-duz">Koordinatı düzenle</button>' : '') + '</div>';
+  e.hidden = false;
+  $("#k3-kart-kapat").addEventListener("click", function(){ K3.kart = false; k3KartCiz(); });
+  var kb = $("#k3-kart-kesit"); if(kb) kb.addEventListener("click", function(){ k3KesitAc(k.id); });
+  var db = $("#k3-kart-duz"); if(db) db.addEventListener("click", function(){ K3.duz = k.id; k3Cekmece(true); var f = $("#k3-duz"); if(f) f.scrollIntoView({block:"nearest"}); });
+}
+/* 310: çizim dosyası ya da veri gelmezse pencere "Yükleniyor…"da kalmaz */
+function k3Hata(yazi){
+  var e = $("#k3-sahne"); if(!e) return;
+  e.innerHTML = '<div class="k3-bos" id="k3-hata"><div><b>' + esc(yazi) + '</b><br>Sayfayı yenileyin; düzelmezse internet bağlantınızı denetleyin.<br><button type="button" class="btn sm" id="k3-yenile" style="margin-top:10px">Sayfayı yenile</button></div></div>';
+  var b = $("#k3-yenile"); if(b) b.addEventListener("click", function(){ location.reload(); });
+}
 function k3Yukle(kok){
-  if(!K3.proje){ $("#k3-yan").innerHTML = '<div class="an-g">' + bos("Şantiye yok.") + '</div>'; return; }
+  if(!K3.proje){ k3Hata("Şantiye yok."); return; }
+  if(!window.Kuyu3D || !Kuyu3D.sahne){ k3Hata("3D çizimi yüklenemedi."); return; }
   var pid = K3.proje;
   Promise.all([Promise.resolve(sb.rpc("kuyu_3d", {p_project:pid})), Promise.resolve(sb.rpc("kuyu_hedef_durum", {p_project:pid}))]).then(function(r){
     if(pid !== K3.proje || !K3.acik || !$("#k3-sahne")) return;
-    if(r[0].error || !r[0].data){ $("#k3-yan").innerHTML = '<div class="an-g"><div class="msg err">' + esc((r[0].error && r[0].error.message) || "3D verisi okunamadı (SQL 141 kurulu mu?).") + '</div></div>'; return; }
+    if(r[0].error || !r[0].data){ k3Hata((r[0].error && r[0].error.message) || "3D verisi okunamadı."); return; }
     K3.veri = r[0].data; K3.hedef = {};
     var hd = (r[1] && !r[1].error && r[1].data) || {};
     /* koordinatı yönetici yazar (sunucu da böyle denetler); patron görür */
     K3.yazar = /^(manager|tenant_admin|platform_admin|platform)$/.test(String((SP.erisim || {}).rol || ""));
     (hd.kuyular || []).forEach(function(h){ K3.hedef[h.well_id] = h; });
-    k3Bas(); k3Sahne(kok); k3Yan(kok);
-  });
+    if(!K3.yazar && K3.cekmece) K3.cekmece = false;
+    k3Bas(); k3Cekmece(K3.cekmece);
+  }, function(){ if(K3.acik) k3Hata("3D verisi okunamadı."); });
 }
 function k3Sahne(kok){
   var kl = k3Kapsam(), v = Object.assign({}, K3.veri, {kuyular:kl}), alt = {};
   kl.forEach(function(k){ if(k3Durum(k)[0] === 'k') alt[k.id] = 1; });
-  var ayar = {hedefAlti:alt, vurgu:K3.kuyu, sec:K3.kuyu, basYazi:"Basınca kesiti açılır.",
-    bosYazi: v.sistem ? "Bu şantiyede koordinatı yazılmış kuyu yok. Sağdaki “Kuyu ağzı” kutusundan yazın ya da listeden yükleyin."
-                      : "Bu şantiyenin koordinat sistemi seçilmemiş. Sağdaki “Kuyu ağzı” kutusundan seçin; sonra koordinatları yazın ya da listeden yükleyin.",
+  var ayar = {hedefAlti:alt, vurgu:K3.kuyu, sec:K3.kuyu, basYazi:"Basınca bilgisi açılır.",
+    bosYazi: v.sistem ? "Bu şantiyede koordinatı yazılmış kuyu yok. Tanımlar › Projeler › şantiye › Kuyular'dan yazın." + (K3.yazar ? " Buradaki “Koordinatlar” düğmesinden listeyle de yüklenir." : "")
+                      : "Bu şantiyenin koordinat sistemi seçilmemiş. Tanımlar › Projeler › şantiye › Genel'den seçin; sonra koordinatları yazın.",
     ekSatir:function(k){ var h = K3.hedef[k.id], d = k3Durum(k); if(!h || !h.hedef || d[1] === 'Sonlandı' || d[1] === 'İptal') return '';
       var yz = VKART.hedefKisa(h, {tahminYok:true}).replace(/<[^>]+>/g, '');
       return (d[0] === 'k' ? '<span class="kt">Hedefin altında</span> · ' : '') + esc(yz); },
-    tikla:function(id){
-      /* kesit her kuyu için açılır; seçilen dönemin listesinde olmayan kuyu seçiciye eklenir */
-      var k = (K3.veri.kuyular || []).filter(function(x){ return x.id === id; })[0];
-      if(!k || !(Number(k.derinlik) > 0)){ k3Sec(id); return; }      /* delinmemiş (planlı) kuyunun kesiti yok */
-      k3Kapat();
-      var ks = $("#k-sec"); if(!ks) return;
-      if(!$$("option", ks).some(function(o){ return o.value === id; }))
-        ks.insertAdjacentHTML("beforeend", '<option value="' + id + '" data-ad="' + esc(k.kod + ' · ' + (K3.veri.santiye || '')) + '">' + esc(k.kod) + ' — ' + tl0(k.derinlik) + (k.planlanan ? ' / ' + tl0(k.planlanan) : '') + ' m · seçilen dönemin dışında</option>');
-      ks.value = id; kuyuCiz(true);
-    }};
+    tikla:function(id){ k3KuyuSec(id);     }};
   var once = K3.sahne && K3.sahne.durum();
   $("#k3-sahne").innerHTML = ""; K3.sahne = Kuyu3D.sahne($("#k3-sahne"), v, ayar);
   if(once) K3.sahne.bak(once.yaw, once.pitch, null);
   var d = K3.sahne.durum(), b = $("#k3-bilgi"), top = (K3.veri.kuyular || []).length;
   if(b) b.textContent = (v.sistem_adi ? v.sistem_adi : 'Koordinat sistemi seçilmedi') + ' · ' + top + ' kuyudan ' + d.cizilen + ' tanesi çizildi';
+  k3KartCiz();
 }
-function k3Sec(id){
-  if(K3.sahne) K3.sahne.sec(id);
-  $$("#k3-yan tr[data-k3k]").forEach(function(t){ t.classList.toggle("secili", t.dataset.k3k === id); });
-  var t = $('#k3-yan tr.secili'); if(t) t.scrollIntoView({block:"nearest"});
-}
+function k3Sec(id){ k3KuyuSec(id); var t = $('#k3-yan tr.secili'); if(t) t.scrollIntoView({block:"nearest"}); }
 function k3Yan(kok){
+  if(!K3.cekmece || !K3.veri || !$("#k3-yan")) return;
   var v = K3.veri, kl = v.kuyular || [], ad = Kuyu3D.alanAd(v.sistem), cog = v.sistem && v.sistem.tur === "cografi";
   var eksik = kl.filter(function(k){ return k.dogu == null || k.kuzey == null; }), azYok = kl.filter(function(k){ return k.dogu != null && k.azimut == null && k.egim_yon !== "yatay" && Number(k.egim == null ? 90 : k.egim) < 89.5; });
   var yon = function(k){ return (k.egim_yon === "yukari" ? "+" : k.egim_yon === "yatay" ? "" : "−") + k3Sayi(k.egim_yon === "yatay" ? 0 : (k.egim == null ? 90 : k.egim), 1) + '°' + (k.azimut != null ? ' / ' + k3Sayi(k.azimut, 1) + '°' : ''); };
-  var kp = k3Kapsam();
-  var h = '<div class="an-g" id="k3-liste"><h3>Kuyular<em>' + (kp.length < kl.length ? kp.length + ' / ' + kl.length : kl.length) + ' kuyu</em></h3><div class="k3-kay"><table><thead><tr><th>Kuyu</th><th class="num">Derinlik</th><th>Eğim / az.</th><th>Durum</th></tr></thead><tbody>' +
-    kp.map(function(k){ var d = k3Durum(k); return '<tr data-k3k="' + k.id + '"' + (k.id === K3.kuyu ? ' class="secili"' : '') + '><td><b>' + esc(k.kod) + '</b></td><td class="num">' + k3Sayi(k.derinlik, 1) + (k.planlanan ? ' / ' + k3Sayi(k.planlanan, 0) : '') + '</td><td>' + yon(k) + '</td><td><span class="pp ' + d[0] + '">' + d[1] + '</span></td></tr>'; }).join("") +
-    '</tbody></table></div></div>';
+  var h = '';
   h += '<div class="an-g" id="k3-agiz"><h3>Kuyu ağzı<em>' + (kl.length - eksik.length) + ' / ' + kl.length + ' kuyunun koordinatı yazılı</em></h3>' +
     '<div class="hint" id="k3-sis-satir">Koordinat sistemi: <b>' + esc(v.sistem_adi || "seçilmedi") + '</b>' + (K3.yazar ? ' <button class="lnk" type="button" id="k3-sis-ac">' + (v.sistem ? 'değiştir' : 'seç') + '</button>' : '') + '</div>' +
     '<div id="k3-sis-form" hidden></div>' +

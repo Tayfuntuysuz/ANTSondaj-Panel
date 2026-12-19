@@ -840,6 +840,35 @@ body.ydz:not(.ydz-acik) #bantlar,body.ydz:not(.ydz-acik) .sekme-bas{display:none
 .ayar-sat .k{color:var(--ink-2);font-size:13.5px}
 .ayar-sat .v{margin-inline-start:auto;font-size:14px;text-align:end}
 .btn.teh{border-color:var(--bad);color:var(--bad);background:none}
+/* Sürüm 105.2 · 312: Matkap adımı ve tablette alt sekme çubuğunun kalkması */
+#mk-bant[hidden]{display:none !important}
+.mk-sec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mk-sec button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:17px;font-weight:700;color:var(--ink);min-height:60px}
+.mk-sec button small{display:block;font-size:12.5px;font-weight:500;color:var(--ink-3);margin-top:2px}
+.mk-sec button[aria-pressed="true"]{border-color:var(--turuncu);background:#fdf1e6;color:#7a3a06}
+.mk-tak{padding:10px 12px;border-radius:10px;background:#e6edf2;font-size:15px}
+.mk-tak b{font-weight:700}.mk-tak small{display:block;font-size:12.5px;color:var(--ink-3)}
+.mk-bol{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin:4px 0 -4px;display:flex;gap:8px;align-items:center}
+.mk-bol button{all:unset;cursor:pointer;margin-inline-start:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--bad)}
+.mk-ek{all:unset;cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:14px;padding:6px 0}
+.mk-onay{display:flex;gap:8px;align-items:center;font-size:14px}.mk-onay input{width:20px;height:20px;min-height:0}
+body.kule #tabs{display:none !important}
+#kule-geri{display:none}body.kule #kule-geri{display:flex}
+#kd-matkap{cursor:pointer}
+/* Sürüm 105.2 · Tayfun 19 Aralık: "ayarlar … neden açık renk çıkıyor?" Ayarlar doldurulan bir form değil,
+   kabuğun parçası: zemin ve kart koyu katmanla çizilir (kabuk · yüzey · kutu). */
+.ayar-ort .ayar-kut{background:var(--yuzey);color:var(--kutu-ink)}
+.ayar-ort .ayar-bas{background:var(--kabuk);border-bottom:1px solid var(--ayirac)}
+.ayar-ort .card{background:var(--kutu);border-color:var(--kutu-cizgi);color:var(--kutu-ink)}
+.ayar-ort .ayar-sat{border-bottom-color:var(--ayirac)}
+.ayar-ort .ayar-sat .k,.ayar-ort label{color:var(--kutu-ink-2)}
+.ayar-ort .ayar-ayirac{background:var(--ayirac)}
+.ayar-ort .pill{background:var(--kutu-ust);color:var(--kutu-ink)}
+.ayar-ort .hint{color:var(--kutu-ink-2)}
+.ayar-ort select{background-color:var(--kutu-ust);border-color:var(--kutu-cizgi);color:var(--kutu-ink);
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2390A6B5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+.ayar-ort .btn.ghost{background:var(--kutu-ust);border-color:var(--kutu-cizgi);color:var(--kutu-ink)}
+.ayar-ort .btn.ghost.teh{background:none;border-color:#F0857A;color:#F0857A}
 
 /* yalnız ekran okuyucu */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
@@ -1529,6 +1558,18 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
           </div>
         </section>
 
+        <!-- Sürüm 105.2 · 312: MATKAP ADIMI (yalnız kule tableti). Sondör sırayla giderken görsün; soru zorunlu. -->
+        <section class="adim-bant" id="mk-bant" hidden>
+          <button class="adim-bas" type="button" id="mk-bas" aria-expanded="false" aria-controls="mk-ic">
+            <span class="nk">04</span>
+            <span class="kik"><svg aria-hidden="true"><use href="#ik-tak"></use></svg></span>
+            <span class="adim-yazi"><span class="adim-ad">Matkap</span>
+              <span class="adim-ozet" id="mk-ozet"></span></span>
+            <span class="adim-im" id="mk-im"></span>
+            <span class="adim-ok" aria-hidden="true">›</span>
+          </button>
+          <div class="adim-ic" id="mk-ic" hidden></div>
+        </section>
         <section class="adim-bant" data-bant="4">
           <button class="adim-bas" type="button" data-bant-bas="4"
                   aria-expanded="false" aria-controls="bant-ic-4">
@@ -2548,8 +2589,8 @@ body.kule #msj-serit,body.kule #uy-serit,body.kule #sk-serit,body.kule #kc-serit
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=105.1"></script>
-<script src="kart-duzenle.js?v=105.1"></script>
+<script src="kart.js?v=105.2"></script>
+<script src="kart-duzenle.js?v=105.2"></script>
 <script>
 (function(){
 "use strict";
@@ -5418,7 +5459,8 @@ $$(".ilerle").forEach(function(b){
     BANT_GECILDI[simdi] = true;
     BANT_ACIK[simdi] = false;
     msg($("#step-msg"), "");
-    bantAc(n, false);
+    /* 105.2 · 312: tablette Operasyon'dan sonra Matkap adımı gelir */
+    if(n === 4 && mkVar()) mkAc(false); else bantAc(n, false);
     /* Kaydırma AÇILAN banda değil, YENİ KAPANAN banda yapılıyor:
        Tayfun'un istediği "doldurulan kısımlar geçildikten sonra belli
        olsun" ancak böyle oluyor — şef, az önce doldurduğu bandın
@@ -6324,6 +6366,7 @@ function kartKapatEl(s){
 function tumKartlariKapat(haric){
   var i;
   for(i = 1; i <= BANT_SON; i++){ if(haric !== "b" + i) BANT_ACIK[i] = false; }
+  try{ if(haric !== "mk") MK.acik = false; }catch(e){}
   $$("[data-kart]").forEach(function(s){
     if(s.getAttribute("data-kart") !== haric) kartKapatEl(s);
   });
@@ -6446,10 +6489,15 @@ if(window.ResizeObserver){
    3. bant (Kontrol & Arıza) kalktı; içeriği Operasyon'a taşındı. */
 var BANT_SON = 5;
 function bantSifirla(){
-  BANT_ACIK = {}; BANT_GECILDI = {};
-  for(var i = 1; i <= BANT_SON; i++){ BANT_ACIK[i] = false; BANT_GECILDI[i] = false; }
+  BANT_ACIK = {}; BANT_GECILDI = {}; BANT_DOKUN = {}; BANT_ZORLA = false;
+  for(var i = 1; i <= BANT_SON; i++){ BANT_ACIK[i] = false; BANT_GECILDI[i] = false; BANT_DOKUN[i] = false; }
+  try{ mkSifirla(); }catch(e){}
 }
-var BANT_ACIK = {}, BANT_GECILDI = {};
+/* Sürüm 105.2 · 312-5 (Tayfun: "sadece içlerine girip baksan bile … eksik veri yazıyor. ona gerek yok"):
+   BANT_DOKUN  = o adımda kullanıcı kendi eliyle bir alanı değiştirdi.
+   BANT_ZORLA  = Kaydet'e basıldı ya da kayıtlı vardiya düzeltiliyor: eksikler artık hep söylenir.
+   Adım yalnız açılıp kapatıldıysa "eksik" demez. */
+var BANT_ACIK = {}, BANT_GECILDI = {}, BANT_DOKUN = {}, BANT_ZORLA = false;
 bantSifirla();
 var BANT_ADI = {1:"Vardiya", 2:"Ekip", 3:"Kontrol & Arıza", 4:"Delgi",
                 5:"Tüketim", 6:"Özet"};
@@ -6499,22 +6547,23 @@ function bantCiz(){
     b.setAttribute("data-eksik", eks.length ? "1" : "0");
     b.classList.toggle("acik",  acik);
     b.classList.toggle("ok",    !acik && gec && !eks.length);
-    b.classList.toggle("eksik", !acik && gec && eks.length > 0);
+    var soyle = eks.length > 0 && (BANT_ZORLA || !!BANT_DOKUN[n]);
+    b.classList.toggle("eksik", !acik && soyle);
     /* ⚠ RAKAM HİÇ DEĞİŞMİYOR (88. dosya · 4 · Tayfun: "biten adım:
        ikon yeşil, rakam DEĞİŞMİYOR"). Eskiden tamamlanan bandın
        rakamı "✓" oluyordu; o zaman kart sırasını kaybediyordu ve
        "3. adıma dön" demek anlamsızlaşıyordu. Durumu artık yalnız
        ikon kabının rengi söylüyor: turuncu açık, yeşil tamam. */
-    nk.textContent = (n < 10 ? "0" : "") + n;
+    nk.textContent = "0" + adimNo(n);
     if(acik){
       ozet.textContent = ""; im.textContent = "";
       /* Özet bandı açıldığında kart tazeleniyor: 4. adımda bir rakam
          değişip geri dönülmüş olabilir. */
       if(n === BANT_SON) ozetKartCiz();
-    } else if(gec && eks.length){
+    } else if(soyle){
       ozet.textContent = eks.join(", ");
       im.textContent = "eksik";
-    } else if(gec){
+    } else if(gec && !eks.length){
       ozet.textContent = bantOzet(n);
       im.textContent = "Düzelt";
     } else {
@@ -6525,6 +6574,7 @@ function bantCiz(){
     }
   }
   vardiyaSayacCiz();
+  try{ mkCiz(); }catch(e){}
 }
 /* Sağ üstteki sayaç: beş doldurulabilir adımdan kaçı tamam.
    6. adım (Özet) sayılmıyor — doldurulan bir şey değil, okunan. */
@@ -6532,8 +6582,229 @@ function vardiyaSayacCiz(){
   var e = document.getElementById("vardiya-sayac"); if(!e) return;
   var t = 0;
   for(var i = 1; i <= 5; i++){ if(!stepProblems(i).length) t++; }
-  e.textContent = t + " / 5 adım tamam";
+  var mv = mkVar(); if(mv && !mkEksik().length) t++;
+  e.textContent = t + " / " + (mv ? 6 : 5) + " adım tamam";
 }
+/* ============================================================
+   Sürüm 105.2 · 312 · MATKAP ADIMI (yalnız kule tableti)
+   Tayfun, 19 Aralık: "yan tarafı sondör unutabilir. sırayla giderken gözüne çarpsın,
+   matkap değiştirdiyse oraya işlesin. vardiya işlerinde."
+   · Operasyon ile Malzeme arasında durur; ekranda 04, Malzeme 05, Özet 06 olur.
+     İç numaralar (1–5) DEĞİŞMEDİ: adimNo() yalnız yazıyı kaydırır.
+   · Soru zorunlu: cevaplanmadan vardiya kaydedilmez ("hiç çalışmadı" vardiyası hariç).
+   · Yeni sunucu işi yok: değişim, eski kartların kullandığı kuyruk kayıtlarıyla
+     (bit_remove, bit_install) vardiyanın PEŞİNDEN gider; internetsiz de çalışır.
+   · Düzeltmede (kayıtlı vardiya) adım görünmez; matkap kaydı vardiyaya bağlı değil,
+     düzeltme eski kartlardan yapılır (üstteki "Takılı matkap" kutusu).
+   ============================================================ */
+var MK = {acik:false, gec:false, dokun:false, cevap:"", satir:[]};
+function mkSifirla(){ MK = {acik:false, gec:false, dokun:false, cevap:"", satir:[]}; }
+function mkVar(){ return kuleMi() && !DUZELT && !ydzMi(); }
+function adimNo(n){ return n + ((n >= 4 && mkVar()) ? 1 : 0); }
+function mkMakineKod(){
+  var m = $("#f-machine").value;
+  return (((MASTER && MASTER.machines) || []).filter(function(x){ return x.id === m; })[0] || {}).code || ((KULE && KULE.kule) || "");
+}
+function mkTakili(){
+  var m = $("#f-machine").value, kod = mkMakineKod();
+  if(!m && !kod) return null;
+  var l = (OPENBITS || []).filter(function(b){ return (m && b.machine_id === m) || (kod && b.machine === kod); });
+  if(!l.length) return null;
+  /* Kulede birden çok açık kayıt kalmışsa (eski veri): önce bu kuyudaki, yoksa en son takılan */
+  var w = $("#f-well").value, bu = l.filter(function(b){ return w && b.well_id === w; });
+  return bu.length ? bu[bu.length - 1] : l[l.length - 1];
+}
+function mkSayi(v){ if(v === "" || v == null) return null; var n = Number(String(v).replace(",", ".")); return isNaN(n) ? null : n; }
+function mkMarka(r){ return r.marka === "__diger" ? String(r.markaD || "").trim() : (r.marka || ""); }
+function mkForm(r){ return r.form === "__diger" ? (String(r.formD || "").trim() || null) : (r.form || null); }
+function mkSatirYeni(cik){
+  var t = mkTakili();
+  return {cik:cik, to:"", durum:"bitti", form:"", formD:"", tak:true, from:(cik ? "" : String(baseDepth())),
+          cap:(t && t.diameter) || "", marka:"", markaD:"", seri:""};
+}
+function mkCevap(c){
+  MK.cevap = c; MK.dokun = true;
+  if(c === "e" && !MK.satir.length) MK.satir = [mkSatirYeni(!!mkTakili())];
+  if(c === "h") MK.satir = [];
+  mkCiz(true);
+}
+function mkEksik(){
+  if(!mkVar() || HIC_CALISMADI) return [];
+  var t = mkTakili(), p = [];
+  if(!MK.cevap) return [t ? "matkap değişti mi" : "matkap takıldı mı"];
+  if(MK.cevap === "h") return [];
+  var alt = t ? Number(t.from_m) : null, ust = depth();
+  MK.satir.forEach(function(r, i){
+    var no = MK.satir.length > 1 ? (i + 1) + ". değişim: " : "";
+    if(r.cik){
+      var to = mkSayi(r.to);
+      if(to === null) p.push(no + "çıktığı metre");
+      else if(alt !== null && to < alt - 0.005) p.push(no + "çıktığı metre takıldığı metreden (" + tl(alt) + ") küçük");
+      else if(to > ust + 0.005) p.push(no + "çıktığı metre vardiya sonundan (" + tl(ust) + ") büyük");
+      if(to !== null) alt = to;
+    } else {
+      var fr = mkSayi(r.from);
+      if(fr === null) p.push(no + "takıldığı metre");
+      else if(fr < 0 || fr > ust + 0.005) p.push(no + "takıldığı metre vardiya sonundan (" + tl(ust) + ") büyük");
+      if(fr !== null) alt = fr;
+    }
+    if(r.tak){ if(!r.cap) p.push(no + "çap"); if(!mkMarka(r)) p.push(no + "marka"); }
+  });
+  return p;
+}
+function mkOzet(){
+  var t = mkTakili(), ad = function(b){ return b ? ((b.brand || "matkap") + " · " + (b.diameter || "")) : ""; };
+  if(HIC_CALISMADI) return "Kule çalışmadı";
+  if(!MK.cevap) return t ? "Matkap değişti mi?" : "Matkap takıldı mı?";
+  if(MK.cevap === "h") return t ? "Değişmedi · " + ad(t) : "Takılmadı";
+  var r0 = MK.satir[0] || {}, son = MK.satir[MK.satir.length - 1] || {};
+  if(!r0.cik) return "Takıldı · " + (mkMarka(r0) || "marka?") + " · " + (r0.cap || "") + (mkSayi(r0.from) !== null ? " · " + tl(mkSayi(r0.from)) + " m'den" : "");
+  return (MK.satir.length > 1 ? MK.satir.length + " kez değişti" : "Değişti") + (mkSayi(r0.to) !== null ? " · " + tl(mkSayi(r0.to)) + " m" : "") +
+         " · " + (t ? (t.brand || "matkap") : "matkap") + " → " + (son.tak ? (mkMarka(son) || "marka?") : "takılmadı");
+}
+function mkSecenek(kaynak, secili, haric){
+  var el = $(kaynak); if(!el) return "";
+  return [].slice.call(el.options).filter(function(o){ return !haric || o.value !== haric; }).map(function(o){
+    return '<option value="' + esc(o.value) + '"' + (o.value === secili ? " selected" : "") + '>' + esc(o.textContent) + '</option>'; }).join("");
+}
+function mkIcHtml(){
+  var t = mkTakili(), h = "";
+  if(t) h += '<div class="mk-tak" id="mk-takili"><b>Takılı: ' + esc((t.brand || "matkap") + " · " + (t.diameter || "")) + '</b><small>' +
+      (t.serial ? "Seri " + esc(t.serial) + " · " : "") + tl(t.from_m) + " m'de takıldı" +
+      (depth() > Number(t.from_m) ? " · bu matkapla " + tl(depth() - Number(t.from_m)) + " m" : "") + (t.pending ? " · gönderilmeyi bekliyor" : "") + '</small></div>';
+  else h += '<div class="mk-tak" id="mk-takili"><b>Bu kulede takılı matkap görünmüyor</b><small>İlk matkabı takdıysanız aşağıdan yazın.</small></div>';
+  /* Kulede birden çok açık matkap kaydı kalmışsa sunucu yenisini kabul etmez ("Bu kulede takılı matkap var"); önceden söylenir */
+  var mq = $("#f-machine").value, kq = mkMakineKod();
+  var acikSay = (OPENBITS || []).filter(function(b){ return (mq && b.machine_id === mq) || (kq && b.machine === kq); }).length;
+  if(acikSay > 1) h += '<div class="msg warn" id="mk-cok">Bu kulede ' + acikSay + ' açık matkap kaydı var. Fazlası kapatılmadan yeni matkap merkeze işlenmez; şantiye şefinize haber verin (üstteki Takılı matkap kutusundan da çıkarılabilir).</div>';
+  if(HIC_CALISMADI) return '<div class="card" id="mk-kart" style="margin-top:0">' + h + '<div class="hint">Kule bu vardiyada çalışmadı; matkap sorulmuyor.</div></div>';
+  h += '<div class="field" style="margin:0"><label>' + (t ? "Bu vardiyada matkap değişti mi?" : "Bu vardiyada matkap takıldı mı?") + ' <span class="req">*</span></label>' +
+       '<div class="mk-sec"><button type="button" data-mk-cevap="h" aria-pressed="' + (MK.cevap === "h") + '">' + (t ? "Değişmedi<small>Aynı matkapla devam</small>" : "Takılmadı<small>Matkap yok</small>") + '</button>' +
+       '<button type="button" data-mk-cevap="e" aria-pressed="' + (MK.cevap === "e") + '">' + (t ? "Matkap değişti<small>Çıkanı ve takılanı yazın</small>" : "Matkap takıldı<small>Takılanı yazın</small>") + '</button></div></div>';
+  if(MK.cevap === "e") MK.satir.forEach(function(r, i){
+    var son = i === MK.satir.length - 1, a = ' data-i="' + i + '"';
+    if(r.cik){
+      h += '<div class="mk-bol"><span>' + (MK.satir.length > 1 ? (i + 1) + ". değişim · " : "") + 'Çıkan matkap' + (i === 0 && t ? " · " + esc((t.brand || "") + " · " + (t.diameter || "")) : "") + '</span>' +
+           (i > 0 && son ? '<button type="button" data-mk-sil="' + i + '">Bu değişimi sil</button>' : '') + '</div>' +
+        '<div class="grid2"><div class="field"><label>Çıktığı metre <span class="req">*</span></label><input type="number" step="0.01" min="0" inputmode="decimal" data-mk="to"' + a + ' value="' + esc(r.to) + '"></div>' +
+        '<div class="field"><label>Durumu <span class="req">*</span></label><select data-mk="durum"' + a + '>' + mkSecenek("#b-status", r.durum) + '</select></div></div>' +
+        '<div class="field"><label>Formasyon</label><select data-mk="form"' + a + '>' + mkSecenek("#b-formasyon", r.form) + '</select></div>' +
+        (r.form === "__diger" ? '<div class="field"><label>Formasyon adı</label><input data-mk="formD"' + a + ' value="' + esc(r.formD) + '" placeholder="örn. kloritli şist"></div>' : '') +
+        (son ? '<label class="mk-onay"><input type="checkbox" data-mk="yok"' + a + (r.tak ? "" : " checked") + '> Yenisi takılmadı (kuyu bitti ya da takım dışarıda)</label>' : '');
+    }
+    if(r.tak){
+      h += '<div class="mk-bol"><span>Takılan matkap' + (r.cik ? (mkSayi(r.to) !== null ? " · " + tl(mkSayi(r.to)) + " m'den" : "") : "") + '</span></div>' +
+        (r.cik ? '' : '<div class="field"><label>Takıldığı metre <span class="req">*</span></label><input type="number" step="0.01" min="0" inputmode="decimal" data-mk="from"' + a + ' value="' + esc(r.from) + '"></div>') +
+        '<div class="grid2"><div class="field"><label>Çap <span class="req">*</span></label><select data-mk="cap"' + a + '>' + mkSecenek("#b-dia", r.cap) + '</select></div>' +
+        '<div class="field"><label>Marka <span class="req">*</span></label><select data-mk="marka"' + a + '><option value="">— seçin —</option>' + mkSecenek("#b-brand", r.marka, "") + '</select></div></div>' +
+        (r.marka === "__diger" ? '<div class="field"><label>Yeni markanın adı <span class="req">*</span></label><input data-mk="markaD"' + a + ' value="' + esc(r.markaD) + '" placeholder="Örn. Fastdrill Red"></div>' : '') +
+        '<div class="field"><label>Seri no</label><input data-mk="seri"' + a + ' value="' + esc(r.seri) + '" placeholder="varsa"></div>';
+    }
+    if(son && r.tak && MK.satir.length < 4) h += '<button type="button" class="mk-ek" id="mk-ekle">+ Bu vardiyada bir matkap daha değişti</button>';
+  });
+  h += '<div id="mk-msg"></div><button class="btn" type="button" id="mk-devam" style="margin-top:4px">İlerle →</button>';
+  return '<div class="card" id="mk-kart" style="margin-top:0">' + h + '</div>';
+}
+/* icYenile: kartın içini de yeniden kur (yapı değiştiyse). Yazarken çağrılmaz; odak kaybolmasın. */
+function mkCiz(icYenile){
+  var b = $("#mk-bant"); if(!b) return;
+  var var_ = mkVar();
+  b.hidden = !var_;
+  if(!var_){ MK.acik = false; return; }
+  var eks = mkEksik(), ic = $("#mk-ic"), soyle = eks.length > 0 && (BANT_ZORLA || MK.gec && MK.dokun || (MK.dokun && MK.cevap === "e"));
+  b.setAttribute("data-eksik", eks.length ? "1" : "0");
+  b.classList.toggle("acik", MK.acik);
+  b.classList.toggle("ok", !MK.acik && !eks.length && (!!MK.cevap || HIC_CALISMADI && MK.gec));
+  b.classList.toggle("eksik", !MK.acik && soyle);
+  $("#mk-bas").setAttribute("aria-expanded", String(MK.acik));
+  $("#mk-ozet").textContent = MK.acik ? "" : (soyle ? eks.join(", ") : mkOzet());
+  $("#mk-im").textContent = MK.acik ? "" : (soyle ? "eksik" : (MK.cevap ? "Düzelt" : ""));
+  if(ic.hidden === MK.acik || icYenile || (MK.acik && !ic.firstChild)){ ic.hidden = !MK.acik; ic.innerHTML = MK.acik ? mkIcHtml() : ""; }
+}
+function mkAc(kaydir){
+  tumKartlariKapat("mk");
+  MK.acik = true; MK.gec = true; bantCiz(); mkCiz(true);
+  if(kaydir){ try{ kartaKaydir($("#mk-bant")); }catch(e){} }
+}
+function mkKapat(){ MK.acik = false; bantCiz(); }
+$("#mk-bas").addEventListener("click", function(){ if(MK.acik) mkKapat(); else mkAc(true); });
+$("#mk-ic").addEventListener("click", function(e){
+  var c = e.target.closest("[data-mk-cevap]"); if(c){ mkCevap(c.getAttribute("data-mk-cevap")); return; }
+  if(e.target.closest("#mk-ekle")){ MK.satir.push(mkSatirYeni(true)); MK.satir[MK.satir.length - 1].cap = MK.satir[MK.satir.length - 2].cap; mkCiz(true); return; }
+  var sil = e.target.closest("[data-mk-sil]"); if(sil){ MK.satir.splice(Number(sil.getAttribute("data-mk-sil")), 1); mkCiz(true); return; }
+  if(e.target.closest("#mk-devam")){
+    MK.acik = false; msg($("#step-msg"), "");
+    bantAc(4, false); try{ bantaKaydir(3); }catch(e2){}
+  }
+});
+function mkAlanYaz(e){
+  var el = e.target.closest("[data-mk]"); if(!el) return;
+  var r = MK.satir[Number(el.getAttribute("data-i"))], a = el.getAttribute("data-mk"); if(!r) return;
+  MK.dokun = true;
+  if(a === "yok"){ r.tak = !el.checked; mkCiz(true); return; }
+  r[a] = el.value;
+  /* seçim kutuları yapıyı değiştirebilir (Diğer…); yazı kutularında kart yeniden kurulmaz */
+  if(el.tagName === "SELECT" && (a === "marka" || a === "form")) mkCiz(true); else mkCiz(false);
+  try{ vardiyaSayacCiz(); }catch(e3){}
+}
+$("#mk-ic").addEventListener("input", mkAlanYaz);
+$("#mk-ic").addEventListener("change", mkAlanYaz);
+/* Vardiya kaydedilirken: değişimler vardiyanın peşinden kuyruğa girer. Önce çıkan, sonra takılan;
+   ikinci değişimde çıkan matkap az önce takılandır (yerel kimlik, kuyruk sırayla çözer). */
+function mkKuyruk(yuk, kuyruk){
+  if(MK.cevap !== "e" || HIC_CALISMADI) return;
+  var t = mkTakili(), bitId = t ? t.bit_id : null, eski = t, zaman = Date.now() + 10;
+  var kod = mkMakineKod(), kuyu = currentWell() ? currentWell().code : null;
+  MK.satir.forEach(function(r){
+    var to = null;
+    if(r.cik && bitId){
+      to = mkSayi(r.to);
+      kuyruk.push({ id:uuid(), kind:"bit_remove", created:zaman++, title:"Matkap çıkarıldı",
+        sub:(eski ? (eski.brand || "") + " · " : "") + tl(to) + " m",
+        payload:{ bit_id:bitId, to_m:to, status:r.durum, date:yuk.work_date, formasyon:mkForm(r) } });
+      var cikan = bitId;
+      OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== cikan; });
+      bitId = null; eski = null;
+    }
+    if(r.tak){
+      var from = r.cik ? to : mkSayi(r.from), lid = "localbit:" + uuid(), marka = mkMarka(r);
+      var yeni = {bit_id:lid, brand:marka, diameter:r.cap, machine:kod, machine_id:yuk.machine_id, well:kuyu, well_id:yuk.well_id,
+                  serial:r.seri || "", from_m:from, installed_at:yuk.work_date, pending:true};
+      OPENBITS.push(yeni);
+      kuyruk.push({ id:uuid(), kind:"bit_install", created:zaman++, title:"Matkap takıldı · " + marka, sub:kod + " · " + tl(from) + " m",
+        payload:{ local_id:lid, machine_id:yuk.machine_id, well_id:yuk.well_id, brand:marka, hardness:null, diameter:r.cap,
+                  serial:r.seri || "", from_m:from, date:yuk.work_date, second_hand:false, prev_meters:0 } });
+      bitId = lid; eski = yeni;
+    }
+  });
+  cacheBits(OPENBITS);
+}
+/* 312-5: adımın içinde kullanıcı bir alanı kendi eliyle değiştirdi mi (yalnız gerçek olaylar) */
+["input", "change"].forEach(function(olay){
+  $("#bantlar").addEventListener(olay, function(e){
+    var b = e.target.closest(".adim-bant[data-bant]"); if(!b) return;
+    var n = Number(b.getAttribute("data-bant"));
+    if(!BANT_DOKUN[n]){ BANT_DOKUN[n] = true; }
+  });
+});
+$("#bantlar").addEventListener("click", function(e){
+  /* çip, düğme gibi tıklanarak doldurulan alanlar da "dokunuldu" sayılır; başlığa basmak sayılmaz */
+  var ic = e.target.closest(".adim-ic"); if(!ic) return;
+  var b = ic.closest(".adim-bant[data-bant]"); if(!b) return;
+  if(e.target.closest("button,.chip,input,select,textarea") && !e.target.closest(".ilerle")) BANT_DOKUN[Number(b.getAttribute("data-bant"))] = true;
+});
+/* Tablette alt sekme çubuğu yok: eski matkap kartlarına üstteki "Takılı matkap" kutusundan gidilir, geri dönülür. */
+(function(){
+  var g = document.createElement("button"); g.type = "button"; g.id = "kule-geri"; g.className = "msj-serit sk";
+  g.innerHTML = "<span>‹ Vardiyaya dön</span><i>Matkap kayıtları</i>";
+  var tm = $("#tab-malzeme"); if(tm) tm.insertBefore(g, tm.firstChild);
+  g.addEventListener("click", function(){ var v = $('#tabs button[data-tab="vardiya"]'); if(v) v.click(); });
+  var kd = $("#kule-durum");
+  if(kd){ var git = function(e){ if(e.target.closest("#kd-matkap")){ var m = $('#tabs button[data-tab="malzeme"]'); if(m) m.click(); } };
+    kd.addEventListener("click", git);
+    kd.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " ") git(e); }); }
+})();
+
 $$("[data-bant-bas]").forEach(function(bas){
   bas.addEventListener("click", function(){
     var n = Number(bas.getAttribute("data-bant-bas"));
@@ -6753,8 +7024,10 @@ function ozetKartCiz(){
   for(var i = 1; i <= 5; i++){
     var e = stepProblems(i);
     if(e.length) eksikler.push('<button class="metin-dugme" type="button" data-ozet-git="' + i + '">' +
-      i + ". adım: " + esc(e.join(", ")) + '</button>');
+      adimNo(i) + ". adım: " + esc(e.join(", ")) + '</button>');
+    if(i === 3 && mkVar() && mkEksik().length) eksikler.push('<button class="metin-dugme" type="button" data-ozet-git="mk">4. adım: ' + esc(mkEksik().join(", ")) + '</button>');
   }
+  if(mkVar() && !mkEksik().length && MK.cevap) h += '<div class="hint" id="oz-matkap">Matkap: ' + esc(mkOzet()) + '</div>';
   if(eksikler.length){
     h += '<div class="oz-eksik"><div class="hint">Kaydetmeden önce tamamlanacaklar:</div>' +
          eksikler.join("") + '</div>';
@@ -6766,6 +7039,7 @@ function ozetKartCiz(){
 function ozetDugmeleriBagla(){
   $$("[data-ozet-git]").forEach(function(b){
     b.addEventListener("click", function(){
+      if(b.getAttribute("data-ozet-git") === "mk"){ MK.gec = true; mkAc(true); return; }
       var n = Number(b.getAttribute("data-ozet-git"));
       BANT_GECILDI[n] = true;
       bantAc(n, true);
@@ -7055,6 +7329,7 @@ function vardiyaDuzelt(sat, satirEl){
          dolu; şef neyi düzeltmek istiyorsa ona dokunuyor. Birini
          açmak, düzeltilecek yerin o olduğunu söylemek olurdu. */
       for(var bi = 1; bi <= BANT_SON; bi++){ BANT_ACIK[bi] = false; BANT_GECILDI[bi] = true; }
+      BANT_ZORLA = true;
       seritGoster(true);
       window.scrollTo(0, 0);
       refreshState(); syncDepth();
@@ -7450,9 +7725,19 @@ $("#btn-save-shift").addEventListener("click", function(){
        her bant aynı anda turuncu yansın, şef hepsini bir bakışta
        görsün. Tek tek keşfettirmek sahada vakit kaybı. */
     for(var i = 1; i <= 5; i++) BANT_GECILDI[i] = true;
-    msg($("#shift-msg"), "Kaydedilmedi — " + fi + ". adımda eksik var: " +
+    BANT_ZORLA = true; MK.gec = true;
+    msg($("#shift-msg"), "Kaydedilmedi — " + adimNo(fi) + ". adımda eksik var: " +
         stepProblems(fi).join(", ") + ". Sizi oraya götürdüm.", "err");
     adimaGit(fi);
+    return;
+  }
+  /* 105.2 · 312: Matkap adımı cevaplanmadan vardiya kaydedilmez (yalnız kule tableti) */
+  var mke = mkVar() ? mkEksik() : [];
+  if(mke.length){
+    for(var mi = 1; mi <= 5; mi++) BANT_GECILDI[mi] = true;
+    BANT_ZORLA = true; MK.gec = true;
+    msg($("#shift-msg"), "Kaydedilmedi — 4. adımda (Matkap) eksik var: " + mke.join(", ") + ". Sizi oraya götürdüm.", "err");
+    mkAc(true);
     return;
   }
   /* Eksik kalmadı: önceki kırmızı uyarılar MUTLAKA silinmeli. Yoksa kayıt
@@ -7569,6 +7854,8 @@ $("#btn-save-shift").addEventListener("click", function(){
   var cu = item.payload.client_uuid;
   if(!duzeltmeMi) KAYDEDILEN[[item.payload.machine_id, item.payload.work_date, item.payload.shift_slot, item.payload.well_id].join("|")] = Date.now();
   var durusKuyrugu = [];
+  /* 105.2 · 312: Matkap adımındaki değişim vardiyanın peşinden gider (önce çıkan, sonra takılan) */
+  if(!duzeltmeMi && kuleMi() && !ydzMi()){ try{ mkKuyruk(item.payload, durusKuyrugu); }catch(e){ console.error(e); } }
   /* 98. dosya · operasyon listesi her kayıtta toplu gidiyor. Boş liste
      de gönderiliyor: düzeltmede şef bütün operasyonları sildiyse
      merkezdekiler de silinsin — gönderilmezse eskiler orada kalırdı
@@ -8378,7 +8665,9 @@ function syncAll(){
     msg($("#sync-msg"), takilan
       ? takilan + " kayıt gönderilemedi, sebebi aşağıda yazıyor. Diğerleri gitti."
       : "Tüm kayıtlar gönderildi.", takilan ? "warn" : "ok");
-    return loadMaster(true).then(refreshQueue).then(function(){ if(!$("#tab-malzeme").hidden){ loadBits(); loadStok(); } });
+    return loadMaster(true).then(refreshQueue).then(function(){ if(!$("#tab-malzeme").hidden){ loadBits(); loadStok(); }
+      /* 105.2 · 312: tablette sekme çubuğu yok; Matkap adımının yazdığı kayıt gidince takılı matkap yeniden okunur */
+      else if(kuleMi()) loadBits(); });
   }).catch(function(e){
     syncing = false; msg($("#sync-msg"), "Gönderilemedi: " + hataTr(e && e.message ? e.message : e), "err"); return refreshQueue();
   });
@@ -8965,7 +9254,7 @@ $("#btn-summary").addEventListener("click", function(){
 
 /* ---------------- matkap & stok ---------------- */
 var OPENBITS = [];
-function cacheBits(list){ OPENBITS = list || []; try{ DEPO.setItem("sp_openbits", JSON.stringify(OPENBITS)); }catch(e){} renderBits(); try{ kuleDurumCiz(); }catch(e){} }
+function cacheBits(list){ OPENBITS = list || []; try{ DEPO.setItem("sp_openbits", JSON.stringify(OPENBITS)); }catch(e){} renderBits(); try{ kuleDurumCiz(); }catch(e){} try{ mkCiz(!MK.dokun); }catch(e){} }
 try { OPENBITS = JSON.parse(DEPO.getItem("sp_openbits") || "[]"); } catch(e){ OPENBITS = []; }
 
 /* Matkabın şu ana kadar yaptığı metre:
@@ -10253,7 +10542,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "105.1";
+var SURUM = "105.2";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -10466,7 +10755,7 @@ function kuleDurumCiz(){
   function kd(ad, yazi, sinif){ return '<div class="kd' + (sinif ? ' ' + sinif : '') + '"><small>' + ad + '</small><b>' + yazi + '</b></div>'; }
   el.innerHTML =
     kd("Kuyu", w ? esc(w.code) + " · " + tl(w.current_depth) + " m" : "seçilmedi") +
-    kd("Takılı matkap", mt ? esc((mt.brand || "") + " · " + (mt.diameter || "")) + " · " + tl(mt.from_m) + " m'den" : "yok") +
+    kd("Takılı matkap", mt ? esc((mt.brand || "") + " · " + (mt.diameter || "")) + " · " + tl(mt.from_m) + " m'den" : "yok").replace('<div class="kd"', '<div class="kd" id="kd-matkap" role="button" tabindex="0" title="Matkap kayıtları"') +
     kd("Periyodik bakım", esc(bk.yazi), bk.sinif) +
     kd("Açık arıza", ar.length ? ar.length + " açık arıza" + (ar[0].baslangic ? " · başlangıç " + trk(ar[0].baslangic) + " " + String(ar[0].baslangic).slice(11, 16) : "") : "yok", ar.length ? "kt" : "");
   el.hidden = false;
@@ -10483,6 +10772,8 @@ function kuleDurumYukle(){
   }, function(){});
   try{ acikArizaYukle(); }catch(e){}
   try{ kuleIslerYukle(); }catch(e){}
+  /* 105.2 · 312: sekme çubuğu kalktı; takılı matkap listesi artık açılışta okunur (Matkap adımı ve üstteki kutu için) */
+  try{ loadBits(); }catch(e){}
 }
 /* ---------- Sürüm 104 · 302: tablette "Yakıt ver" ve "Kule çalışmadı" ---------- */
 var KULE_YAKIT = null, KULE_CM = null;

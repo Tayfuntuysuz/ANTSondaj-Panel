@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=105.1">
+<link rel="stylesheet" href="app.css?v=105.2">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -230,6 +230,40 @@ table.mt input{max-width:110px}
 .pj-dug .btn{margin:0}
 .pj-is .scroll,.pj-is table{margin-top:8px}
 .card.duzen{border:2px solid var(--accent);margin:12px 0}
+/* Sürüm 105.2 · 313: Projeler yeni düzen — solda ağaç, sağda seçilenin tam genişlikte sayfası */
+.pz{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.pz-agac{padding:8px;position:sticky;top:8px;max-height:calc(100vh - 110px);overflow:auto;gap:0}
+.pz-agac .ara{margin:4px 4px 8px}.pz-agac .ara input{width:100%}
+.pz-i,.pz-p,.pz-s{all:unset;box-sizing:border-box;display:flex;align-items:baseline;gap:6px;width:100%;cursor:pointer;border-radius:8px}
+.pz-i{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;padding:8px 10px 3px;color:var(--ink)}
+.pz-i small,.pz-s small{font-family:"IBM Plex Sans",sans-serif;font-weight:400;font-size:11.5px;color:var(--ink-3);margin-inline-start:auto;white-space:nowrap}
+.pz-p{padding:6px 10px;margin-inline-start:8px;width:calc(100% - 8px);font-size:13.5px;color:var(--ink-2);font-weight:500}
+.pz-s{padding:6px 10px;margin-inline-start:26px;width:calc(100% - 26px);font-size:13.5px}
+.pz-i:hover,.pz-p:hover,.pz-s:hover{background:var(--line-soft)}
+.pz-i[aria-current="true"],.pz-p[aria-current="true"],.pz-s[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
+.pz-ayr{height:1px;background:var(--line-soft);margin:6px 4px}
+.pz-sag{padding:18px 20px;min-width:0}
+.pz-bas{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.pz-bas h2{font-size:27px;line-height:1.1}.pz-bas .yol{font-size:12.5px;color:var(--ink-3);margin-bottom:2px}
+.pz-bas .sag{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pz-oz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.pz-oz div{background:var(--card-2);border-radius:10px;padding:9px 12px;min-width:0}
+.pz-oz small{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.pz-oz b{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:600}
+.pz-oz b.yz{font-family:"IBM Plex Sans",sans-serif;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.pz-sag .sekmeler{margin:0 0 16px}
+.pz-sag .card.duzen{border:0;padding:0;margin:0;box-shadow:none;background:none}
+.pz-sag .card.duzen > h3{display:none}
+.pz-sag .card.duzen .satir .field{flex:1 1 200px}.pz-sag .card.duzen .satir .field.genis{flex:2 1 320px}
+.pz-sag .card.duzen .field input,.pz-sag .card.duzen .field select{width:100%}
+.pz-arac{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pz-arac .sag{margin-inline-start:auto;display:flex;gap:8px}.pz-arac input{width:200px}
+.pz-t th{background:var(--card-2);padding:8px 8px}.pz-t td{padding:7px 8px;font-variant-numeric:tabular-nums}
+.pz-t tr.yok td{color:var(--ink-3)}.pz-t tr.sec td{background:var(--accent-soft)}
+.pz-kf{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.pz-kf .ky-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.pz-kf .field input{width:100%}
+.pz-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:1000px){.pz{grid-template-columns:minmax(0,1fr)}.pz-agac{position:static;max-height:260px}.pz-oz{grid-template-columns:repeat(2,minmax(0,1fr))}.pz-kf .ky-g{grid-template-columns:repeat(3,minmax(0,1fr))}.pz-iki{grid-template-columns:minmax(0,1fr)}}
 .alt-bas{margin:14px 0 6px;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .lnk{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
 .lnk:hover{text-decoration:underline}
@@ -679,9 +713,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=105.1"></script>
-<script src="kuyu3d.js?v=105.1"></script>
-<script src="isveren-ayar.js?v=105.1"></script>
+<script src="app-shell.js?v=105.2"></script>
+<script src="kuyu3d.js?v=105.2"></script>
+<script src="isveren-ayar.js?v=105.2"></script>
 <script>
 (function(){
 "use strict";
@@ -768,7 +802,8 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
       var fy = new URLSearchParams(location.search).get("fiyat");
       /* Sürüm 90 · 234: Ay kapanışı › Prim'deki "Prim tablosu →" (?prim=<şantiye>) */
       var pq = new URLSearchParams(location.search).get("prim");
-      if(pq && santiyeBul(pq)){ primAc(pq); setTimeout(function(){ var k = $("#pt"); if(k) k.scrollIntoView({block:"center"}); }, 400); }
+      if(pq && santiyeBul(pq) && !PZ.eski){ PZ.tur = "santiye"; PZ.id = pq; PZ.sekme = "prim"; pzCiz(); }
+      else if(pq && santiyeBul(pq)){ primAc(pq); setTimeout(function(){ var k = $("#pt"); if(k) k.scrollIntoView({block:"center"}); }, 400); }
       if(fy && isBul(fy)){ sekmeAc("fiyatlar"); $("#f-is").value = fy;
         $("#fl-liste").hidden = true; $("#fl-detay").hidden = false; $("#fl-detay-ad").textContent = isBul(fy).ad || "";
         fiyatSekmesi(true); }
@@ -2330,6 +2365,8 @@ function sablonAd(id){
 }
 function agacCiz(){
   var duz = $("#duzen"); duz.hidden = true; $("#sp-icerik [data-bol=projeler]").appendChild(duz);
+  if(!PZ.eski){ if(PZ.tur === "isveren" && !PZ.id) PZ.tur = "";   /* yeni işveren kaydedildi: öntanımlı seçime dön */
+    pzCiz(); $("#btn-yeni-isveren").hidden = !YAZAR; return; }
   /* Sürüm 90 · 213: Fiyatlar listesiyle aynı sıra — işverenler alfabetik, işvereni olmayanlar sonda */
   var h = (AGAC.isverenler || []).filter(function(e){ return (e.isler || []).length; }).slice()
     .sort(function(a, b){ return String(a.ad).localeCompare(String(b.ad), "tr"); }).map(isverenKart).join("");
@@ -2340,6 +2377,233 @@ function agacCiz(){
   $("#agac").innerHTML = h || '<div class="card"><div class="hint">Henüz proje yok. "+ Yeni proje" ile başlayın.</div></div>';
   $("#btn-yeni-isveren").hidden = !YAZAR;
 }
+/* ============================================================
+   Sürüm 105.2 · 313 · PROJELER YENİ DÜZEN
+   Tayfun, 19 Aralık: "bu niye sondörün ekranı gibi çıkıyor … projeler kısmında genel olarak bir sıkıntı var."
+   Solda ağaç (işveren › proje › şantiye), sağda seçilenin tam genişlikte sayfası.
+   · Formlar ve kayıt işleri ESKİ kodun aynısı (duzenAc, primAc, IVAYAR); yalnız yerleri değişti.
+   · Şantiye › Kuyular yeni: kuyu_3d okur, kuyu_konum_yaz ve create_well3 yazar.
+   · Eski ekran yedek: yonetim.html?eskiprojeler=1
+   ============================================================ */
+var PZ = {eski:false, tur:"", id:"", sekme:"", ara:"", ky:null, kyDuz:null, kyEkle:false, kyAra:""};
+try{ PZ.eski = new URLSearchParams(location.search).get("eskiprojeler") === "1" || window.__eskiProjeler === true; }catch(e){}
+var PZ_DURUM = {drilling:["ok", "Sürüyor"], planned:["", "Planlandı"], completed:["", "Sonlandı"], cancelled:["", "İptal"]};
+function pzIsverenler(){
+  var l = (AGAC.isverenler || []).slice().sort(function(a, b){ return String(a.ad).localeCompare(String(b.ad), "tr"); });
+  if((AGAC.isvereni_yok || []).length) l.push({id:"", ad:"İşvereni girilmemiş projeler", isler:AGAC.isvereni_yok, yok:true});
+  return l;
+}
+function pzIsinIsvereni(isId){ return pzIsverenler().filter(function(e){ return (e.isler || []).some(function(i){ return i.id === isId; }); })[0] || null; }
+function pzSantiyeninIsi(sid){ var x = tumIsler().filter(function(p){ return (p[0].santiyeler || []).some(function(q){ return q.id === sid; }); })[0]; return x ? x[0] : null; }
+function pzSecimDogrula(){
+  var var_ = PZ.tur === "santiye" ? !!santiyeBul(PZ.id) : PZ.tur === "is" ? !!isBul(PZ.id) : PZ.tur === "isveren" ? (!PZ.id || (AGAC.isverenler || []).some(function(e){ return e.id === PZ.id; })) : false;
+  if(var_) return;
+  var ilk = null; pzIsverenler().forEach(function(e){ (e.isler || []).forEach(function(i){ (i.santiyeler || []).forEach(function(x){ if(!ilk) ilk = ["santiye", x.id]; }); if(!ilk) ilk = ["is", i.id]; }); });
+  if(!ilk && (AGAC.isverenler || []).length) ilk = ["isveren", AGAC.isverenler[0].id];
+  PZ.tur = ilk ? ilk[0] : ""; PZ.id = ilk ? ilk[1] : ""; PZ.sekme = "";
+}
+function pzSec(tur, id, sekme){
+  if(PZ.tur !== tur || PZ.id !== id){ PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false; PZ.kyAra = ""; PT = null; }
+  PZ.tur = tur; PZ.id = id; PZ.sekme = sekme || ""; pzCiz();
+}
+function pzAgacHtml(){
+  var ara = PZ.ara.toLocaleLowerCase("tr"), uy = function(x){ return !ara || String(x || "").toLocaleLowerCase("tr").indexOf(ara) > -1; };
+  var h = '<div class="ara"><input id="pz-ara" type="search" placeholder="İşveren, proje ya da şantiye ara" value="' + esc(PZ.ara) + '"></div>', n = 0;
+  pzIsverenler().forEach(function(e){
+    var isler = (e.isler || []).filter(function(i){ return uy(e.ad) || uy(i.ad) || (i.santiyeler || []).some(function(x){ return uy(x.ad); }); });
+    if(ara && !isler.length && !uy(e.ad)) return;
+    if(n++) h += '<div class="pz-ayr"></div>';
+    h += '<button type="button" class="pz-i" data-pz="isveren" data-pzid="' + esc(e.id) + '"' + (e.yok ? ' disabled style="cursor:default"' : '') + (PZ.tur === "isveren" && PZ.id === e.id && !e.yok ? ' aria-current="true"' : '') + '><span>' + esc(e.ad) + '</span><small>' + (e.isler || []).length + ' proje</small></button>';
+    isler.slice().sort(function(a, b){ return String(a.ad).localeCompare(String(b.ad), "tr"); }).forEach(function(i){
+      h += '<button type="button" class="pz-p" data-pz="is" data-pzid="' + i.id + '"' + (PZ.tur === "is" && PZ.id === i.id ? ' aria-current="true"' : '') + '>' + esc(i.ad) + '</button>';
+      (i.santiyeler || []).forEach(function(x){
+        if(ara && !(uy(e.ad) || uy(i.ad) || uy(x.ad))) return;
+        h += '<button type="button" class="pz-s" data-pz="santiye" data-pzid="' + x.id + '"' + (PZ.tur === "santiye" && PZ.id === x.id ? ' aria-current="true"' : '') + '><span>' + esc(x.ad) + '</span><small>' + (x.kuyu || 0) + ' kuyu</small></button>';
+      });
+    });
+  });
+  if(!n) h += '<div class="hint" style="padding:8px 10px">' + (ara ? "Aramaya uyan kayıt yok." : 'Henüz proje yok. "+ Yeni proje" ile başlayın.') + '</div>';
+  return h;
+}
+function pzSekmeler(l, secili){ return '<div class="sekmeler" id="pz-sek">' + l.map(function(x){ return '<button type="button" data-pzsek="' + x[0] + '" aria-pressed="' + (x[0] === secili) + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
+function pzKutu(l){ return '<div class="pz-oz">' + l.map(function(x){ return '<div><small>' + x[0] + '</small><b' + (x[2] ? ' class="yz"' : '') + '>' + x[1] + '</b></div>'; }).join("") + '</div>'; }
+/* düzenleme kartı (#duzen) tek parçadır ve sayfanın içine taşınır; içerik yeniden çizilmeden önce dışarı alınır, yoksa silinir */
+function pzDuzenKoru(){ var dz = $("#duzen"); if(dz){ dz.hidden = true; $("#sp-icerik [data-bol=projeler]").appendChild(dz); var vz = $("#btn-duzen-vazgec"); if(vz) vz.textContent = "Vazgeç"; } }
+function pzCiz(){
+  var kok = $("#agac"); if(!kok) return;
+  pzDuzenKoru();
+  pzSecimDogrula();
+  var odak = document.activeElement && document.activeElement.id === "pz-ara";
+  kok.innerHTML = '<div class="pz"><div class="card pz-agac" id="pz-agac">' + pzAgacHtml() + '</div><div class="card pz-sag" id="pz-sag"></div></div>';
+  if(odak){ var a = $("#pz-ara"); a.focus(); try{ a.setSelectionRange(a.value.length, a.value.length); }catch(e){} }
+  pzSag();
+}
+function pzSag(){
+  var k = $("#pz-sag"); if(!k) return;
+  pzDuzenKoru();
+  if(PZ.tur === "santiye"){
+    var s = santiyeBul(PZ.id), i = pzSantiyeninIsi(PZ.id), e = i ? pzIsinIsvereni(i.id) : null;
+    var sek = PZ.sekme || "genel"; PZ.sekme = sek;
+    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + esc([e && !e.yok ? e.ad : "", i ? i.ad : ""].filter(Boolean).join(" › ")) + '</div><h2 id="pz-ad">' + esc(s.ad) + '</h2></div></div>' +
+      pzKutu([["Kuyu", s.kuyu || 0], ["Kule", s.makine || 0], ["Ekip", s.ekip || 0], ["Şantiye şefi", s.sef ? esc(s.sef) : "atanmadı", true]]) +
+      pzSekmeler([["genel", "Genel"], ["kuyular", "Kuyular"], ["kadro", "Kuleler ve ekip"], ["prim", "Prim tablosu"]], sek) + '<div id="pz-govde"></div>';
+    if(sek === "genel"){
+      if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("santiye", s.id, $("#pz-form-yer")); }
+      else $("#pz-govde").innerHTML = '<div class="hint">' + esc([s.il, s.ilce].filter(Boolean).join(" / ") || "Yer girilmedi") + ' · ' + ((s.vardiyalar || []).map(function(x){ return esc(x.label) + " " + esc(x.starts) + "–" + esc(x.ends); }).join(" · ") || "vardiya tanımsız") + '</div><div class="hint" style="margin-top:6px">Şantiye bilgilerini yönetici düzenler.</div>';
+    } else if(sek === "kuyular") pzKuyular();
+    else if(sek === "kadro") pzKadro();
+    else { $("#pz-govde").innerHTML = '<div class="pj-kart"><button type="button" hidden data-prim-ac="' + s.id + '"></button><div class="pt-yer"></div></div>'; PT = null; primAc(s.id); }
+  } else if(PZ.tur === "is"){
+    var p = isBul(PZ.id), ev = pzIsinIsvereni(PZ.id), sk = PZ.sekme || "sozlesme"; PZ.sekme = sk;
+    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + esc(ev && !ev.yok ? ev.ad : "İşvereni girilmemiş") + '</div><h2 id="pz-ad">' + esc(p.ad) + '</h2></div>' +
+      (YAZAR && !p.isveren_id ? '<div class="sag"><button class="btn sm" type="button" data-duzen="ata" data-id="' + p.id + '">İşveren ata</button></div>' : '') + '</div>' +
+      pzKutu([["Şantiye", (p.santiyeler || []).length], ["Sözleşme no", p.sozlesme_no ? esc(p.sozlesme_no) : "girilmedi", true],
+              ["Sözleşme", (p.baslangic || p.bitis) ? trd(p.baslangic) + " – " + trd(p.bitis) : "tarih girilmedi", true],
+              ["Fiyat listesi", p.fiyat ? p.fiyat.kalem + " kalem · " + trd(p.fiyat.gecerli) + "'den" : "girilmedi", true]]) +
+      pzSekmeler([["sozlesme", "Sözleşme"], ["fiyat", "Fiyatlar"], ["santiyeler", "Şantiyeler"]], sk) + '<div id="pz-govde"></div>';
+    if(sk === "sozlesme"){
+      if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("is", p.id, $("#pz-form-yer")); }
+      else $("#pz-govde").innerHTML = '<div class="hint">KDV %' + tl(p.kdv == null ? 20 : p.kdv, 0) + (p.tevkifat ? " · tevkifat " + esc(p.tevkifat) : "") + '</div><div class="hint" style="margin-top:6px">Sözleşme bilgilerini yönetici düzenler.</div>';
+    } else if(sk === "fiyat"){
+      $("#pz-govde").innerHTML = (p.fiyat ? '<p>Bu projenin sözleşme fiyatları: <b>' + p.fiyat.kalem + ' kalem</b>, ' + trd(p.fiyat.gecerli) + " tarihinden geçerli.</p>" : '<p><span class="pill warn">Sözleşme fiyatları girilmedi</span></p>') +
+        '<div class="hint" style="margin-bottom:10px">Fiyat listesi, metre kademeleri ve bekleme kuralları kendi ekranında düzenlenir; düğme o ekranı bu projeyle açar.</div>' +
+        '<button class="btn" type="button" id="pz-fiyat-ac" data-fiyat-ac="' + p.id + '">Fiyatları aç</button>';
+    } else {
+      $("#pz-govde").innerHTML = tablo([
+        ["Şantiye", function(x){ return '<b>' + esc(x.ad) + '</b>' + (x.durum !== "active" ? ' <span class="pill">' + esc(x.durum) + '</span>' : ''); }],
+        ["Yer", function(x){ return esc([x.il, x.ilce].filter(Boolean).join(" / ") || "—"); }],
+        ["Kuyu", function(x){ return '<span class="num">' + (x.kuyu || 0) + '</span>'; }], ["Kule", function(x){ return '<span class="num">' + (x.makine || 0) + '</span>'; }],
+        ["Ekip", function(x){ return '<span class="num">' + (x.ekip || 0) + '</span>'; }], ["Şef", function(x){ return x.sef ? esc(x.sef) : '<span class="hint">atanmadı</span>'; }],
+        ["", function(x){ return '<button class="btn gh sm" type="button" data-pz="santiye" data-pzid="' + x.id + '">Aç</button>'; }]
+      ], p.santiyeler, "Bu projede şantiye yok.") + (YAZAR ? '<div style="margin-top:10px"><button class="btn gh" type="button" data-santiye-ekle="' + p.id + '">+ Şantiye ekle</button></div>' : '');
+    }
+  } else if(PZ.tur === "isveren"){
+    var v = (AGAC.isverenler || []).filter(function(x){ return x.id === PZ.id; })[0];
+    if(!PZ.id){
+      k.innerHTML = '<div class="pz-bas"><div><div class="yol">Yeni kayıt</div><h2 id="pz-ad">Yeni işveren</h2></div></div><div id="pz-govde"><div id="pz-form-yer"></div></div>';
+      duzenAc("isveren", null, $("#pz-form-yer"));
+    } else {
+      var sn = (v.isler || []).reduce(function(a, x){ return a + (x.santiyeler || []).length; }, 0), ik = PZ.sekme || "bilgi"; PZ.sekme = ik;
+      k.innerHTML = '<div class="pz-bas"><div><div class="yol">İşveren</div><h2 id="pz-ad">' + esc(v.ad) + '</h2></div></div>' +
+        pzKutu([["Proje", (v.isler || []).length], ["Şantiye", sn], ["Hakediş şablonu", esc(sablonAd(v.sablon_id)), true], ["Vardiya onayı", v.vardiya_onayi ? "İşveren onaylıyor" : "Onay yok", true]]) +
+        pzSekmeler([["bilgi", "Bilgiler"], ["panel", "İşveren ne görür"]], ik) + '<div id="pz-govde"></div>';
+      if(ik === "bilgi"){
+        if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("isveren", v.id, $("#pz-form-yer")); }
+        else $("#pz-govde").innerHTML = '<div class="hint">' + (v.vergi_no ? "Vergi no " + esc(v.vergi_no) : "Vergi no girilmedi") + '</div>';
+      } else {
+        $("#pz-govde").innerHTML = window.IVAYAR ? '<details class="iva" data-iva="' + v.id + '"><summary><b>İşveren ne görür</b><span class="hint">açık başlıklar · panel dili · işveren kullanıcıları</span></summary><div class="iva-ic"></div></details>' : '<div class="hint">Bu bölüm yüklenemedi.</div>';
+        var dt = $("#pz-govde details.iva"); if(dt) dt.open = true;
+      }
+    }
+  } else {
+    k.innerHTML = '<div class="hint">Henüz proje yok. Sağ üstteki "+ Yeni proje" ile başlayın.</div>';
+  }
+  var dz = $("#duzen"); if(dz && k.contains(dz)){ var vz = $("#btn-duzen-vazgec"); if(vz) vz.textContent = "Değişiklikleri geri al"; }
+}
+/* ---------- Şantiye › Kuyular ---------- */
+function pzKuyular(){
+  var g = $("#pz-govde"); if(!g) return; var pid = PZ.id;
+  if(!PZ.ky || PZ.ky.proje !== pid){
+    g.innerHTML = '<div class="hint">Yükleniyor…</div>';
+    Promise.resolve(sb.rpc("kuyu_3d", {p_project:pid})).then(function(r){
+      if(PZ.tur !== "santiye" || PZ.id !== pid) return;
+      if(r.error || !r.data){ g.innerHTML = '<div class="msg err">' + esc((r.error && r.error.message) || "Kuyular okunamadı.") + '</div>'; return; }
+      PZ.ky = {proje:pid, v:r.data}; if(PZ.sekme === "kuyular") pzKuyular();
+    }, function(e){ g.innerHTML = '<div class="msg err">' + esc((e && e.message) || "Kuyular okunamadı.") + '</div>'; });
+    return;
+  }
+  var v = PZ.ky.v, kl = (v.kuyular || []).slice().sort(function(a, b){
+    var sr = {drilling:0, planned:1, completed:2, cancelled:3}; return (sr[a.durum] - sr[b.durum]) || String(a.kod).localeCompare(String(b.kod), "tr", {numeric:true}); });
+  var ara = PZ.kyAra.toLocaleLowerCase("tr"), gos = kl.filter(function(x){ return !ara || String(x.kod).toLocaleLowerCase("tr").indexOf(ara) > -1 || String(x.kule || "").toLocaleLowerCase("tr").indexOf(ara) > -1; });
+  var cog = v.sistem && v.sistem.tur === "cografi", sy = function(n, h){ return n == null ? "—" : tl(n, h); }, eksik = kl.filter(function(x){ return x.dogu == null || x.kuzey == null; }).length;
+  var egim = function(x){ return (x.egim_yon === "yukari" ? "+" : x.egim_yon === "yatay" ? "" : "−") + tl(x.egim_yon === "yatay" ? 0 : (x.egim == null ? 90 : x.egim), 1) + "°"; };
+  var h = '<div class="pz-arac" id="pz-ky-arac"><input id="pz-ky-ara" type="search" placeholder="Kuyu ara" value="' + esc(PZ.kyAra) + '">' +
+    '<span class="hint">Koordinat sistemi: <b>' + esc(v.sistem_adi || "seçilmedi") + '</b> ' + (YAZAR ? '<button class="lnk" type="button" data-pzsek="genel">' + (v.sistem ? "değiştir" : "seç") + '</button>' : '') + '</span>' +
+    (YAZAR ? '<span class="sag"><a class="btn gh" id="pz-ky-yukle" href="analiz.html?sekme=kuyular&proje=' + pid + '&gorunum=3d&koordinat=yukle" title="Kuyu listesini yapıştırarak toplu yükleme (3D penceresinin Koordinatlar bölümünde açılır)">Listeden yükle</a>' +
+      '<button class="btn" type="button" id="pz-ky-ekle">+ Kuyu ekle</button></span>' : '') + '</div>';
+  if(PZ.kyEkle) h += pzKuyuForm(null);
+  h += '<div class="scroll"><table class="pz-t" id="pz-ky-tablo"><thead><tr><th>Kuyu</th><th>Kule</th><th>Plan (m)</th><th>Delinen (m)</th><th>Eğim</th><th>Azimut</th><th>' + (cog ? "Boylam" : "Doğu") + '</th><th>' + (cog ? "Enlem" : "Kuzey") + '</th><th>Kot</th><th>Durum</th><th></th></tr></thead><tbody>' +
+    (gos.length ? gos.map(function(x){ var d = PZ_DURUM[x.durum] || ["", x.durum || "—"];
+      return '<tr data-pzk="' + x.id + '" class="' + (x.dogu == null ? "yok" : "") + (PZ.kyDuz === x.id ? " sec" : "") + '"><td><b>' + esc(x.kod) + '</b></td><td>' + esc(x.kule || "—") + '</td><td>' + sy(x.planlanan, 0) + '</td><td>' + (Number(x.derinlik) > 0 ? tl(x.derinlik, 1) : "—") + '</td><td>' + egim(x) + '</td><td>' + (x.azimut != null ? tl(x.azimut, 1) + "°" : "—") + '</td>' +
+        '<td>' + sy(x.dogu, cog ? 6 : 2) + '</td><td>' + sy(x.kuzey, cog ? 6 : 2) + '</td><td>' + sy(x.kot, 1) + '</td><td><span class="pill ' + d[0] + '">' + d[1] + '</span></td>' +
+        '<td>' + (YAZAR ? '<button class="btn gh sm" type="button" data-pzkduz="' + x.id + '">Düzenle</button>' : '') + '</td></tr>' +
+        (PZ.kyDuz === x.id ? '<tr><td colspan="11" style="text-align:start;white-space:normal">' + pzKuyuForm(x) + '</td></tr>' : ''); }).join("")
+      : '<tr><td colspan="11" style="text-align:start"><span class="hint">' + (kl.length ? "Aramaya uyan kuyu yok." : "Bu şantiyede kuyu yok.") + '</span></td></tr>') + '</tbody></table></div>' +
+    '<div class="hint" id="pz-ky-not" style="margin-top:10px">' + kl.length + ' kuyu' + (gos.length < kl.length ? ' · ' + gos.length + ' tanesi gösteriliyor' : '') + ' · ' + (kl.length - eksik) + ' kuyunun koordinatı yazılı' + (eksik ? ', ' + eksik + ' kuyuda eksik (3D\'de çizilmez)' : '') + '</div><div id="pz-ky-msg"></div>';
+  var odak = document.activeElement && document.activeElement.id === "pz-ky-ara";
+  g.innerHTML = h;
+  if(odak){ var a = $("#pz-ky-ara"); a.focus(); try{ a.setSelectionRange(a.value.length, a.value.length); }catch(e){} }
+}
+function pzKuyuForm(x){
+  var yeni = !x, f = function(ad, id, deger, ek){ return '<div class="field"><label for="' + id + '">' + ad + '</label><input id="' + id + '" value="' + esc(deger == null ? "" : String(deger).replace(".", ",")) + '"' + (ek || ' inputmode="decimal"') + '></div>'; };
+  x = x || {};
+  return '<div class="pz-kf" id="pz-kf"><b>' + (yeni ? "Yeni kuyu" : esc(x.kod) + " · düzenle") + '</b><div class="ky-g" style="margin-top:8px">' +
+    (yeni ? f("Kuyu adı *", "pzk-kod", "", ' placeholder="örn. YV-AMA-054"') : '') +
+    f("Plan (m)", "pzk-plan", x.planlanan) + f("Eğim (°)", "pzk-egim", yeni ? 90 : (x.egim == null ? 90 : x.egim)) + f("Azimut (°)", "pzk-az", x.azimut) +
+    f("Doğu", "pzk-dogu", x.dogu) + f("Kuzey", "pzk-kuzey", x.kuzey) + f("Kot", "pzk-kot", x.kot) + '</div>' +
+    '<div class="hint" style="margin-top:6px">Eğim yataydan aşağı doğru derecedir (dik kuyu 90). ' + (yeni ? "Koordinat boş bırakılabilir; sonradan yazılır." : "Boş bırakılan koordinat silinir; plan boş bırakılırsa değişmez.") + '</div>' +
+    '<div class="satir" style="margin-top:10px;justify-content:flex-end"><button class="btn gh" type="button" id="pzk-vazgec">Vazgeç</button><button class="btn" type="button" id="pzk-kaydet" data-id="' + (x.id || "") + '">Kaydet</button></div><div id="pzk-msg"></div></div>';
+}
+function pzKuyuKaydet(id){
+  var al = function(q){ var e = $("#" + q); return e ? e.value.trim() : ""; }, b = $("#pzk-kaydet"), m = $("#pzk-msg");
+  var konum = {egim:al("pzk-egim"), azimut:al("pzk-az"), dogu:al("pzk-dogu"), kuzey:al("pzk-kuzey"), kot:al("pzk-kot")}, soz;
+  b.disabled = true; msg(m, "Kaydediliyor…");
+  if(id){ konum.planlanan = al("pzk-plan"); soz = Promise.resolve(sb.rpc("kuyu_konum_yaz", {p_well:id, p:konum})); }
+  else {
+    var kod = al("pzk-kod"), sayi = function(t){ return t === "" ? null : Number(t.replace(",", ".")); };
+    if(!kod){ b.disabled = false; msg(m, "Kuyu adı zorunlu.", "err"); return; }
+    if(isNaN(sayi(konum.egim)) || isNaN(sayi(konum.azimut)) || isNaN(sayi(al("pzk-plan")))){ b.disabled = false; msg(m, "Plan, eğim ve azimut sayı olmalı.", "err"); return; }
+    soz = Promise.resolve(sb.rpc("create_well3", {p_project:PZ.id, p_code:kod, p_dip:sayi(konum.egim) == null ? 90 : sayi(konum.egim), p_azimuth:sayi(konum.azimut), p_program:null, p_planned:sayi(al("pzk-plan"))})).then(function(r){
+      if(r.error) return r;
+      var yid = r.data && (r.data.id || r.data), kon = {dogu:konum.dogu, kuzey:konum.kuzey, kot:konum.kot};
+      if(!(kon.dogu || kon.kuzey || kon.kot) || typeof yid !== "string") return r;
+      return Promise.resolve(sb.rpc("kuyu_konum_yaz", {p_well:yid, p:kon})).then(function(k){ return k.error ? {error:{message:"Kuyu açıldı; koordinat yazılamadı: " + k.error.message}, acildi:true} : r; });
+    });
+  }
+  soz.then(function(r){
+    b.disabled = false;
+    if(r.error && !r.acildi){ msg(m, esc(r.error.message), "err"); return; }
+    var hata = r.error ? r.error.message : "";
+    PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false;
+    return agacYukle().then(function(){ msg($("#msg"), hata ? esc(hata) : (id ? "Kuyu kaydedildi." : "Kuyu açıldı."), hata ? "err" : "ok"); });
+  }, function(e){ b.disabled = false; msg(m, esc((e && e.message) || String(e)), "err"); });
+}
+/* ---------- Şantiye › Kuleler ve ekip (yalnız gösterir; atama Personel ve ekipman'da) ---------- */
+function pzKadro(){
+  var g = $("#pz-govde"); if(!g) return; var pid = PZ.id;
+  g.innerHTML = '<div class="hint">Yükleniyor…</div>';
+  Promise.all([Promise.resolve(sb.rpc("makine_listesi")), Promise.resolve(sb.rpc("personel_listesi"))]).then(function(r){
+    if(PZ.tur !== "santiye" || PZ.id !== pid || PZ.sekme !== "kadro") return;
+    var hata = r.filter(function(x){ return x && x.error; })[0];
+    if(hata){ g.innerHTML = '<div class="msg err">' + esc(hata.error.message) + '</div>'; return; }
+    var mk = (r[0].data || []).filter(function(x){ return x.proje === pid; }), pe = (r[1].data || []).filter(function(x){ return x.proje === pid && x.aktif !== false; });
+    pe.sort(function(a, b){ return String(a.gorev).localeCompare(String(b.gorev)) || String(a.ad).localeCompare(String(b.ad), "tr"); });
+    g.innerHTML = '<div class="pz-iki"><div><h3 style="margin-bottom:8px">Kuleler <span class="hint">' + mk.length + '</span></h3>' +
+      tablo([["Kule", function(x){ return '<b>' + esc(x.kod) + '</b>'; }], ["Model", function(x){ return esc(x.model || "—"); }], ["Kuyu", function(x){ return esc(x.kuyu || "—"); }], ["Son vardiya", function(x){ return x.son_vardiya ? trd(x.son_vardiya) : "—"; }]], mk, "Bu şantiyede kule yok.") + '</div>' +
+      '<div><h3 style="margin-bottom:8px">Ekip <span class="hint">' + pe.length + '</span></h3>' +
+      tablo([["Ad", function(x){ return '<b>' + esc(x.ad) + '</b>'; }], ["Görev", function(x){ return esc(GOREV_AD[x.gorev] || x.gorev || "—"); }], ["Son vardiya", function(x){ return x.son_vardiya ? trd(x.son_vardiya) : "—"; }]], pe, "Bu şantiyede atanmış kişi yok.") + '</div></div>' +
+      '<div class="hint" style="margin-top:12px">Kule taşıma ve personel atama <a href="yonetim.html?bolum=sirket">Personel ve ekipman</a> ekranında yapılır.</div>';
+  }, function(e){ g.innerHTML = '<div class="msg err">' + esc((e && e.message) || String(e)) + '</div>'; });
+}
+/* ağaç ve sayfa tıklamaları (eski düğmeler — data-duzen, data-fiyat-ac, data-santiye-ekle, data-prim-ac — eski dinleyicilerle çalışır) */
+$("#agac").addEventListener("click", function(e){
+  if(PZ.eski) return;
+  /* "İşveren ata" formu sayfanın içinde açılır (eski dinleyici kartın dışına koyardı) */
+  var at = e.target.closest('[data-duzen="ata"]');
+  if(at){ e.stopImmediatePropagation(); pzDuzenKoru(); $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("ata", at.dataset.id, $("#pz-form-yer")); return; }
+  var a = e.target.closest("[data-pz]"); if(a && !a.disabled){ pzSec(a.dataset.pz, a.dataset.pzid, ""); return; }
+  var sk = e.target.closest("[data-pzsek]"); if(sk){ PZ.sekme = sk.dataset.pzsek; PZ.kyDuz = null; PZ.kyEkle = false; PT = null; pzCiz(); return; }
+  if(e.target.closest("#pz-ky-ekle")){ PZ.kyEkle = !PZ.kyEkle; PZ.kyDuz = null; pzKuyular(); var kq = $("#pzk-kod"); if(kq) kq.focus(); return; }
+  var dz = e.target.closest("[data-pzkduz]"); if(dz){ PZ.kyDuz = PZ.kyDuz === dz.dataset.pzkduz ? null : dz.dataset.pzkduz; PZ.kyEkle = false; pzKuyular(); return; }
+  if(e.target.closest("#pzk-vazgec")){ PZ.kyDuz = null; PZ.kyEkle = false; pzKuyular(); return; }
+  var kd = e.target.closest("#pzk-kaydet"); if(kd){ pzKuyuKaydet(kd.dataset.id || null); return; }
+});
+$("#agac").addEventListener("input", function(e){
+  if(PZ.eski) return;
+  if(e.target.id === "pz-ara"){ PZ.ara = e.target.value; var ag = $("#pz-agac"), poz = e.target.selectionStart; ag.innerHTML = pzAgacHtml(); var a = $("#pz-ara"); a.focus(); try{ a.setSelectionRange(poz, poz); }catch(x){} }
+  if(e.target.id === "pz-ky-ara"){ PZ.kyAra = e.target.value; pzKuyular(); }
+});
+
 /* Sürüm 90 · 213: işveren büyük başlık, altında şantiye adıyla kartlar (Fiyatlar'la aynı düzen) */
 function isverenKart(e){
   var sn = (e.isler || []).reduce(function(a, i){ return a + (i.santiyeler || []).length; }, 0);
@@ -2480,7 +2744,9 @@ $("#agac").addEventListener("click", function(e){
   else if(b.dataset.santiyeEkle){ sihirbazSifirla(isBul(b.dataset.santiyeEkle)); sekmeAc("yeni"); window.scrollTo(0, 0); }
 });
 $("#btn-yeni-proje").addEventListener("click", function(){ sihirbazSifirla(null); sekmeAc("yeni"); window.scrollTo(0, 0); });
-$("#btn-yeni-isveren").addEventListener("click", function(){ duzenAc("isveren", null, $("#agac").previousElementSibling); });
+$("#btn-yeni-isveren").addEventListener("click", function(){
+  if(!PZ.eski){ PZ.tur = "isveren"; PZ.id = ""; pzCiz(); return; }
+  duzenAc("isveren", null, $("#agac").previousElementSibling); });
 $("#yp-geri").addEventListener("click", function(e){ e.preventDefault(); sekmeAc("projeler"); window.scrollTo(0, 0); });
 
 /* ---------- ortak formlar: işveren · proje · şantiye ---------- */
@@ -2643,10 +2909,13 @@ function duzenAc(tur, id, yer){
   }
   (yer || $("#agac")).insertAdjacentElement("afterend", d);
   d.hidden = false;
+  /* 105.2 · 313: yeni düzende form sayfanın kendisidir; kaydırılmaz, odak alınmaz (her seçimde ekran oynamasın) */
+  if(yer && yer.id === "pz-form-yer") return;
   d.scrollIntoView({behavior:"smooth", block:"nearest"});
   var ilk = g.querySelector(tur === "ata" ? "select" : "input"); if(ilk) ilk.focus();
 }
-$("#btn-duzen-vazgec").addEventListener("click", function(){ $("#duzen").hidden = true; DUZEN = null; });
+$("#btn-duzen-vazgec").addEventListener("click", function(){ $("#duzen").hidden = true; DUZEN = null;
+  if(!PZ.eski && !$("[data-bol=projeler]").hidden){ if(PZ.tur === "isveren" && !PZ.id){ PZ.tur = ""; } pzCiz(); } });
 $("#btn-duzen-kaydet").addEventListener("click", function(){
   if(!DUZEN) return;
   var btn = this, istek, sorun = null;
