@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=105.2">
+<link rel="stylesheet" href="app.css?v=105.3">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -242,6 +242,26 @@ table.mt input{max-width:110px}
 .pz-i:hover,.pz-p:hover,.pz-s:hover{background:var(--line-soft)}
 .pz-i[aria-current="true"],.pz-p[aria-current="true"],.pz-s[aria-current="true"]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
 .pz-ayr{height:1px;background:var(--line-soft);margin:6px 4px}
+/* Sürüm 105.3 · 315: solda yalnız işveren; kart salt okunur; özet tek satır; üstte şerit yok */
+.pz-i{flex-direction:column;align-items:flex-start;gap:1px;padding:9px 12px;font-size:17px}
+.pz-i small{margin-inline-start:0}
+.pz-ozs{font-size:13.5px;color:var(--ink-2);margin-top:4px}.pz-ozs b{color:var(--ink);font-weight:600}
+.pz-geri{all:unset;cursor:pointer;color:var(--accent-ink);font-size:13px;font-weight:600}
+.pz-pr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line-soft)}
+.pz-pr b{font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700}.pz-pr small{color:var(--ink-3);font-size:12.5px}.pz-pr .sag{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.pz-sr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr)) 20px;gap:10px;align-items:center;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:11px 14px;margin-bottom:8px;background:var(--card)}
+.pz-sr:hover{border-color:var(--accent)}.pz-sr b{font-size:15.5px;font-weight:600}.pz-sr small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.pz-sr span{font-size:13.5px;min-width:0;overflow-wrap:anywhere}.pz-sr i{font-style:normal;color:var(--ink-3);font-size:18px;text-align:end}
+.pz-ok{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.pz-ok div{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.pz-ok small{flex:0 0 150px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding-top:3px}.pz-ok b{font-weight:500;font-size:14.5px;overflow-wrap:anywhere}
+.pz-bol{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;margin:18px 0 6px}
+.pz-dosya{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:8px}.pz-dosya b{font-weight:600}.pz-dosya small{color:var(--ink-3)}.pz-dosya .sag{margin-inline-start:auto}
+.pz-syf{padding:14px;border:1px solid var(--accent);border-radius:12px;margin:8px 0}.pz-syf .satir .field{flex:1 1 160px}.pz-syf .field input,.pz-syf .field select{width:100%}
+.pz-ustl{display:flex;gap:8px;align-items:center;margin-inline-end:6px}.pz-ustl span{color:var(--ink-3)}
+body.pz-yeni #sekmeler,body.pz-yeni #sp-serit{display:none !important}
+body.pz-yeni .pj-ust > .not{visibility:hidden}
+@media (max-width:1000px){.pz-sr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pz-sr i{display:none}.pz-ok{grid-template-columns:minmax(0,1fr)}}
 .pz-sag{padding:18px 20px;min-width:0}
 .pz-bas{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}
 .pz-bas h2{font-size:27px;line-height:1.1}.pz-bas .yol{font-size:12.5px;color:var(--ink-3);margin-bottom:2px}
@@ -713,9 +733,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=105.2"></script>
-<script src="kuyu3d.js?v=105.2"></script>
-<script src="isveren-ayar.js?v=105.2"></script>
+<script src="app-shell.js?v=105.3"></script>
+<script src="kuyu3d.js?v=105.3"></script>
+<script src="isveren-ayar.js?v=105.3"></script>
 <script>
 (function(){
 "use strict";
@@ -2365,7 +2385,8 @@ function sablonAd(id){
 }
 function agacCiz(){
   var duz = $("#duzen"); duz.hidden = true; $("#sp-icerik [data-bol=projeler]").appendChild(duz);
-  if(!PZ.eski){ if(PZ.tur === "isveren" && !PZ.id) PZ.tur = "";   /* yeni işveren kaydedildi: öntanımlı seçime dön */
+  if(!PZ.eski){ if(PZ.yeni){ PZ.yeni = false; PZ.tur = ""; }   /* yeni işveren kaydedildi: öntanımlı seçime dön */
+    PZ.duz = false; PZ.soz = null;
     pzCiz(); $("#btn-yeni-isveren").hidden = !YAZAR; return; }
   /* Sürüm 90 · 213: Fiyatlar listesiyle aynı sıra — işverenler alfabetik, işvereni olmayanlar sonda */
   var h = (AGAC.isverenler || []).filter(function(e){ return (e.isler || []).length; }).slice()
@@ -2385,7 +2406,7 @@ function agacCiz(){
    · Şantiye › Kuyular yeni: kuyu_3d okur, kuyu_konum_yaz ve create_well3 yazar.
    · Eski ekran yedek: yonetim.html?eskiprojeler=1
    ============================================================ */
-var PZ = {eski:false, tur:"", id:"", sekme:"", ara:"", ky:null, kyDuz:null, kyEkle:false, kyAra:""};
+var PZ = {eski:false, tur:"", id:"", sekme:"", ara:"", ky:null, kyDuz:null, kyEkle:false, kyAra:"", duz:false, iva:false, soz:null, sozEkle:false};
 try{ PZ.eski = new URLSearchParams(location.search).get("eskiprojeler") === "1" || window.__eskiProjeler === true; }catch(e){}
 var PZ_DURUM = {drilling:["ok", "Sürüyor"], planned:["", "Planlandı"], completed:["", "Sonlandı"], cancelled:["", "İptal"]};
 function pzIsverenler(){
@@ -2396,44 +2417,67 @@ function pzIsverenler(){
 function pzIsinIsvereni(isId){ return pzIsverenler().filter(function(e){ return (e.isler || []).some(function(i){ return i.id === isId; }); })[0] || null; }
 function pzSantiyeninIsi(sid){ var x = tumIsler().filter(function(p){ return (p[0].santiyeler || []).some(function(q){ return q.id === sid; }); })[0]; return x ? x[0] : null; }
 function pzSecimDogrula(){
-  var var_ = PZ.tur === "santiye" ? !!santiyeBul(PZ.id) : PZ.tur === "is" ? !!isBul(PZ.id) : PZ.tur === "isveren" ? (!PZ.id || (AGAC.isverenler || []).some(function(e){ return e.id === PZ.id; })) : false;
+  if(PZ.tur === "sozlesmeler") return;
+  var var_ = PZ.tur === "santiye" ? !!santiyeBul(PZ.id) : PZ.tur === "is" ? !!isBul(PZ.id)
+           : PZ.tur === "isveren" ? (PZ.yeni || pzIsverenler().some(function(e){ return e.id === PZ.id; })) : false;
   if(var_) return;
-  var ilk = null; pzIsverenler().forEach(function(e){ (e.isler || []).forEach(function(i){ (i.santiyeler || []).forEach(function(x){ if(!ilk) ilk = ["santiye", x.id]; }); if(!ilk) ilk = ["is", i.id]; }); });
-  if(!ilk && (AGAC.isverenler || []).length) ilk = ["isveren", AGAC.isverenler[0].id];
-  PZ.tur = ilk ? ilk[0] : ""; PZ.id = ilk ? ilk[1] : ""; PZ.sekme = "";
+  var l = pzIsverenler();
+  PZ.tur = l.length ? "isveren" : ""; PZ.id = l.length ? l[0].id : ""; PZ.sekme = ""; PZ.yeni = false;
 }
 function pzSec(tur, id, sekme){
-  if(PZ.tur !== tur || PZ.id !== id){ PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false; PZ.kyAra = ""; PT = null; }
+  if(PZ.tur !== tur || PZ.id !== id){ PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false; PZ.kyAra = ""; PT = null; PZ.soz = null; }
+  PZ.duz = false; PZ.iva = false; PZ.sozEkle = false; PZ.yeni = false;
   PZ.tur = tur; PZ.id = id; PZ.sekme = sekme || ""; pzCiz();
+}
+/* seçili şantiye ya da projenin işvereni (ağaçta o işaretlenir) */
+function pzSeciliIsveren(){
+  if(PZ.tur === "isveren") return PZ.yeni ? null : PZ.id;
+  var is = PZ.tur === "is" ? isBul(PZ.id) : PZ.tur === "santiye" ? pzSantiyeninIsi(PZ.id) : null, e = is ? pzIsinIsvereni(is.id) : null;
+  return e ? e.id : null;
 }
 function pzAgacHtml(){
   var ara = PZ.ara.toLocaleLowerCase("tr"), uy = function(x){ return !ara || String(x || "").toLocaleLowerCase("tr").indexOf(ara) > -1; };
-  var h = '<div class="ara"><input id="pz-ara" type="search" placeholder="İşveren, proje ya da şantiye ara" value="' + esc(PZ.ara) + '"></div>', n = 0;
+  var h = '<div class="ara"><input id="pz-ara" type="search" placeholder="İşveren ara" value="' + esc(PZ.ara) + '"></div>', n = 0, sec = pzSeciliIsveren();
   pzIsverenler().forEach(function(e){
-    var isler = (e.isler || []).filter(function(i){ return uy(e.ad) || uy(i.ad) || (i.santiyeler || []).some(function(x){ return uy(x.ad); }); });
-    if(ara && !isler.length && !uy(e.ad)) return;
-    if(n++) h += '<div class="pz-ayr"></div>';
-    h += '<button type="button" class="pz-i" data-pz="isveren" data-pzid="' + esc(e.id) + '"' + (e.yok ? ' disabled style="cursor:default"' : '') + (PZ.tur === "isveren" && PZ.id === e.id && !e.yok ? ' aria-current="true"' : '') + '><span>' + esc(e.ad) + '</span><small>' + (e.isler || []).length + ' proje</small></button>';
-    isler.slice().sort(function(a, b){ return String(a.ad).localeCompare(String(b.ad), "tr"); }).forEach(function(i){
-      h += '<button type="button" class="pz-p" data-pz="is" data-pzid="' + i.id + '"' + (PZ.tur === "is" && PZ.id === i.id ? ' aria-current="true"' : '') + '>' + esc(i.ad) + '</button>';
-      (i.santiyeler || []).forEach(function(x){
-        if(ara && !(uy(e.ad) || uy(i.ad) || uy(x.ad))) return;
-        h += '<button type="button" class="pz-s" data-pz="santiye" data-pzid="' + x.id + '"' + (PZ.tur === "santiye" && PZ.id === x.id ? ' aria-current="true"' : '') + '><span>' + esc(x.ad) + '</span><small>' + (x.kuyu || 0) + ' kuyu</small></button>';
-      });
-    });
+    if(!(uy(e.ad) || (e.isler || []).some(function(i){ return uy(i.ad) || (i.santiyeler || []).some(function(x){ return uy(x.ad); }); }))) return;
+    var sn = (e.isler || []).reduce(function(a, i){ return a + (i.santiyeler || []).length; }, 0); n++;
+    h += '<button type="button" class="pz-i" data-pz="isveren" data-pzid="' + esc(e.id) + '"' + (sec === e.id ? ' aria-current="true"' : '') + '><span>' + esc(e.ad) + '</span><small>' + (sn ? sn + ' şantiye' : (e.isler || []).length ? (e.isler || []).length + ' proje · şantiye yok' : 'proje yok') + '</small></button>';
   });
-  if(!n) h += '<div class="hint" style="padding:8px 10px">' + (ara ? "Aramaya uyan kayıt yok." : 'Henüz proje yok. "+ Yeni proje" ile başlayın.') + '</div>';
+  if(!n) h += '<div class="hint" style="padding:8px 10px">' + (ara ? "Aramaya uyan işveren yok." : 'Henüz işveren yok. "+ Yeni işveren" ile başlayın.') + '</div>';
   return h;
 }
 function pzSekmeler(l, secili){ return '<div class="sekmeler" id="pz-sek">' + l.map(function(x){ return '<button type="button" data-pzsek="' + x[0] + '" aria-pressed="' + (x[0] === secili) + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
+function pzOzs(l){ return '<div class="pz-ozs" id="pz-ozs">' + l.filter(Boolean).join(" · ") + '</div>'; }
+function pzOk(l){ return '<div class="pz-ok" id="pz-ok">' + l.map(function(x){ return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join("") + '</div>'; }
+function pzKsAd(k){ if(!k || !k.tur) return "seçilmedi";
+  return k.tur === "tm3" ? (k.datum || "ITRF96") + " / TM" + (k.dom || "") : k.tur === "utm" ? (k.datum || "WGS84") + " / UTM " + (k.zon || k.zone || "") + (k.yarim || "") : k.tur === "cografi" ? "Coğrafi (enlem / boylam)" : k.tur === "yerel" ? "Yerel (şantiye ızgarası)" : String(k.tur); }
 function pzKutu(l){ return '<div class="pz-oz">' + l.map(function(x){ return '<div><small>' + x[0] + '</small><b' + (x[2] ? ' class="yz"' : '') + '>' + x[1] + '</b></div>'; }).join("") + '</div>'; }
 /* düzenleme kartı (#duzen) tek parçadır ve sayfanın içine taşınır; içerik yeniden çizilmeden önce dışarı alınır, yoksa silinir */
 function pzDuzenKoru(){ var dz = $("#duzen"); if(dz){ dz.hidden = true; $("#sp-icerik [data-bol=projeler]").appendChild(dz); var vz = $("#btn-duzen-vazgec"); if(vz) vz.textContent = "Vazgeç"; } }
+/* üstte şerit yok: "Bütün fiyatlar · Bütün sözleşmeler" bağlantıları düğmelerin solunda */
+function pzUstKur(){
+  var d = document.querySelector(".pj-ust .pj-ust-d"); if(!d || $("#pz-ustl")) return;
+  var sp = document.createElement("span"); sp.className = "pz-ustl"; sp.id = "pz-ustl";
+  sp.innerHTML = '<button type="button" class="pz-geri" id="pz-tum-fiyat">Bütün fiyatlar</button><span>·</span><button type="button" class="pz-geri" id="pz-tum-soz">Bütün sözleşmeler</button>';
+  d.insertBefore(sp, d.firstChild);
+  $("#pz-tum-fiyat").addEventListener("click", function(){ sekmeAc("fiyatlar"); pzFiyatGeri(); window.scrollTo(0, 0); });
+  $("#pz-tum-soz").addEventListener("click", function(){ sekmeAc("projeler"); PZ.tur = "sozlesmeler"; PZ.soz = null; pzCiz(); window.scrollTo(0, 0); });
+}
+/* Fiyatlar ekranında şerit olmadığı için geri dönüş bağlantısı */
+function pzFiyatGeri(){
+  var b = document.querySelector('[data-bol="fiyatlar"]'); if(!b || $("#pz-fiyat-geri")) return;
+  var g = document.createElement("div"); g.style.margin = "0 0 10px";
+  g.innerHTML = '<button type="button" class="pz-geri" id="pz-fiyat-geri">‹ İşverenlere dön</button>';
+  b.insertBefore(g, b.firstChild);
+  $("#pz-fiyat-geri").addEventListener("click", function(){ sekmeAc("projeler"); if(PZ.tur === "sozlesmeler") PZ.tur = ""; pzCiz(); window.scrollTo(0, 0); });
+}
 function pzCiz(){
   var kok = $("#agac"); if(!kok) return;
   pzDuzenKoru();
   pzSecimDogrula();
   var odak = document.activeElement && document.activeElement.id === "pz-ara";
+  document.body.classList.add("pz-yeni"); pzUstKur();
+  if(PZ.tur === "sozlesmeler"){ pzTumSozlesmeler(); return; }
   kok.innerHTML = '<div class="pz"><div class="card pz-agac" id="pz-agac">' + pzAgacHtml() + '</div><div class="card pz-sag" id="pz-sag"></div></div>';
   if(odak){ var a = $("#pz-ara"); a.focus(); try{ a.setSelectionRange(a.value.length, a.value.length); }catch(e){} }
   pzSag();
@@ -2441,64 +2485,149 @@ function pzCiz(){
 function pzSag(){
   var k = $("#pz-sag"); if(!k) return;
   pzDuzenKoru();
+  var geri = function(e){ return e && !e.yok ? '<button type="button" class="pz-geri" data-pz="isveren" data-pzid="' + esc(e.id) + '">‹ ' + esc(e.ad) + '</button>' : '<button type="button" class="pz-geri" data-pz="isveren" data-pzid="">‹ İşvereni girilmemiş projeler</button>'; };
+  var duzDugme = function(yazi){ return YAZAR ? '<button class="btn" type="button" id="pz-duzenle">' + (yazi || "Düzenle") + '</button>' : ''; };
   if(PZ.tur === "santiye"){
     var s = santiyeBul(PZ.id), i = pzSantiyeninIsi(PZ.id), e = i ? pzIsinIsvereni(i.id) : null;
     var sek = PZ.sekme || "genel"; PZ.sekme = sek;
-    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + esc([e && !e.yok ? e.ad : "", i ? i.ad : ""].filter(Boolean).join(" › ")) + '</div><h2 id="pz-ad">' + esc(s.ad) + '</h2></div></div>' +
-      pzKutu([["Kuyu", s.kuyu || 0], ["Kule", s.makine || 0], ["Ekip", s.ekip || 0], ["Şantiye şefi", s.sef ? esc(s.sef) : "atanmadı", true]]) +
+    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + geri(e) + (i ? ' · ' + esc(i.ad) : '') + '</div><h2 id="pz-ad">' + esc(s.ad) + (PZ.duz ? ' <span class="pill warn">düzenleniyor</span>' : '') + '</h2>' +
+        pzOzs(['<b>' + (s.kuyu || 0) + '</b> kuyu', '<b>' + (s.makine || 0) + '</b> kule', '<b>' + (s.ekip || 0) + '</b> kişi', 'Şef: <b>' + (s.sef ? esc(s.sef) : 'atanmadı') + '</b>']) + '</div>' +
+        (sek === "genel" && !PZ.duz ? '<div class="sag">' + duzDugme() + '</div>' : '') + '</div>' +
       pzSekmeler([["genel", "Genel"], ["kuyular", "Kuyular"], ["kadro", "Kuleler ve ekip"], ["prim", "Prim tablosu"]], sek) + '<div id="pz-govde"></div>';
     if(sek === "genel"){
-      if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("santiye", s.id, $("#pz-form-yer")); }
-      else $("#pz-govde").innerHTML = '<div class="hint">' + esc([s.il, s.ilce].filter(Boolean).join(" / ") || "Yer girilmedi") + ' · ' + ((s.vardiyalar || []).map(function(x){ return esc(x.label) + " " + esc(x.starts) + "–" + esc(x.ends); }).join(" · ") || "vardiya tanımsız") + '</div><div class="hint" style="margin-top:6px">Şantiye bilgilerini yönetici düzenler.</div>';
+      if(PZ.duz && YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("santiye", s.id, $("#pz-form-yer")); }
+      else $("#pz-govde").innerHTML = pzOk([["Şantiye adı", esc(s.ad)], ["Bağlı olduğu proje", esc(i ? i.ad : "—")], ["İl / ilçe", esc([s.il, s.ilce].filter(Boolean).join(" / ") || "girilmedi")], ["Şantiye şefi", s.sef ? esc(s.sef) : "atanmadı"],
+        ["Vardiya düzeni", (s.vardiyalar || []).map(function(x){ return esc(x.label) + " " + esc(x.starts) + "–" + esc(x.ends); }).join(" · ") || "tanımsız"], ["Koordinat sistemi", esc(pzKsAd(KSIS[s.id]))]]) +
+        (YAZAR ? '' : '<div class="hint" style="margin-top:8px">Şantiye bilgilerini yönetici düzenler.</div>');
     } else if(sek === "kuyular") pzKuyular();
     else if(sek === "kadro") pzKadro();
     else { $("#pz-govde").innerHTML = '<div class="pj-kart"><button type="button" hidden data-prim-ac="' + s.id + '"></button><div class="pt-yer"></div></div>'; PT = null; primAc(s.id); }
   } else if(PZ.tur === "is"){
-    var p = isBul(PZ.id), ev = pzIsinIsvereni(PZ.id), sk = PZ.sekme || "sozlesme"; PZ.sekme = sk;
-    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + esc(ev && !ev.yok ? ev.ad : "İşvereni girilmemiş") + '</div><h2 id="pz-ad">' + esc(p.ad) + '</h2></div>' +
-      (YAZAR && !p.isveren_id ? '<div class="sag"><button class="btn sm" type="button" data-duzen="ata" data-id="' + p.id + '">İşveren ata</button></div>' : '') + '</div>' +
-      pzKutu([["Şantiye", (p.santiyeler || []).length], ["Sözleşme no", p.sozlesme_no ? esc(p.sozlesme_no) : "girilmedi", true],
-              ["Sözleşme", (p.baslangic || p.bitis) ? trd(p.baslangic) + " – " + trd(p.bitis) : "tarih girilmedi", true],
-              ["Fiyat listesi", p.fiyat ? p.fiyat.kalem + " kalem · " + trd(p.fiyat.gecerli) + "'den" : "girilmedi", true]]) +
-      pzSekmeler([["sozlesme", "Sözleşme"], ["fiyat", "Fiyatlar"], ["santiyeler", "Şantiyeler"]], sk) + '<div id="pz-govde"></div>';
+    var p = isBul(PZ.id), ev = pzIsinIsvereni(PZ.id), sk = PZ.sekme === "fiyat" ? "fiyat" : "sozlesme"; PZ.sekme = sk;
+    k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + geri(ev) + '</div><h2 id="pz-ad">' + esc(p.ad) + (PZ.duz ? ' <span class="pill warn">düzenleniyor</span>' : '') + '</h2>' +
+        pzOzs(['<b>' + (p.santiyeler || []).length + '</b> şantiye', p.sozlesme_no ? 'Sözleşme <b>' + esc(p.sozlesme_no) + '</b>' : 'sözleşme no girilmedi', (p.baslangic || p.bitis) ? trd(p.baslangic) + ' – ' + trd(p.bitis) : 'tarih girilmedi']) + '</div>' +
+        '<div class="sag">' + (YAZAR && !p.isveren_id ? '<button class="btn gh" type="button" data-duzen="ata" data-id="' + p.id + '">İşveren ata</button>' : '') + (sk === "sozlesme" && !PZ.duz ? duzDugme() : '') + '</div></div>' +
+      pzSekmeler([["sozlesme", "Sözleşme"], ["fiyat", "Fiyatlar"]], sk) + '<div id="pz-govde"></div>';
     if(sk === "sozlesme"){
-      if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("is", p.id, $("#pz-form-yer")); }
-      else $("#pz-govde").innerHTML = '<div class="hint">KDV %' + tl(p.kdv == null ? 20 : p.kdv, 0) + (p.tevkifat ? " · tevkifat " + esc(p.tevkifat) : "") + '</div><div class="hint" style="margin-top:6px">Sözleşme bilgilerini yönetici düzenler.</div>';
-    } else if(sk === "fiyat"){
+      if(PZ.duz && YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("is", p.id, $("#pz-form-yer")); }
+      else { $("#pz-govde").innerHTML = pzOk([["Sözleşme no", p.sozlesme_no ? esc(p.sozlesme_no) : "girilmedi"], ["Başlangıç – bitiş", (p.baslangic || p.bitis) ? trd(p.baslangic) + " – " + trd(p.bitis) : "girilmedi"],
+          ["KDV · tevkifat", "%" + tl(p.kdv == null ? 20 : p.kdv, 0) + " · " + (p.tevkifat ? esc(p.tevkifat) : "yok")], ["Şantiyeleri", (p.santiyeler || []).map(function(x){ return esc(x.ad); }).join(", ") || "yok"]]) +
+          '<div class="pz-bol">Sözleşme dosyaları</div><div id="pz-soz"><div class="hint">Yükleniyor…</div></div>'; pzSozlesme(p); }
+    } else {
       $("#pz-govde").innerHTML = (p.fiyat ? '<p>Bu projenin sözleşme fiyatları: <b>' + p.fiyat.kalem + ' kalem</b>, ' + trd(p.fiyat.gecerli) + " tarihinden geçerli.</p>" : '<p><span class="pill warn">Sözleşme fiyatları girilmedi</span></p>') +
         '<div class="hint" style="margin-bottom:10px">Fiyat listesi, metre kademeleri ve bekleme kuralları kendi ekranında düzenlenir; düğme o ekranı bu projeyle açar.</div>' +
         '<button class="btn" type="button" id="pz-fiyat-ac" data-fiyat-ac="' + p.id + '">Fiyatları aç</button>';
-    } else {
-      $("#pz-govde").innerHTML = tablo([
-        ["Şantiye", function(x){ return '<b>' + esc(x.ad) + '</b>' + (x.durum !== "active" ? ' <span class="pill">' + esc(x.durum) + '</span>' : ''); }],
-        ["Yer", function(x){ return esc([x.il, x.ilce].filter(Boolean).join(" / ") || "—"); }],
-        ["Kuyu", function(x){ return '<span class="num">' + (x.kuyu || 0) + '</span>'; }], ["Kule", function(x){ return '<span class="num">' + (x.makine || 0) + '</span>'; }],
-        ["Ekip", function(x){ return '<span class="num">' + (x.ekip || 0) + '</span>'; }], ["Şef", function(x){ return x.sef ? esc(x.sef) : '<span class="hint">atanmadı</span>'; }],
-        ["", function(x){ return '<button class="btn gh sm" type="button" data-pz="santiye" data-pzid="' + x.id + '">Aç</button>'; }]
-      ], p.santiyeler, "Bu projede şantiye yok.") + (YAZAR ? '<div style="margin-top:10px"><button class="btn gh" type="button" data-santiye-ekle="' + p.id + '">+ Şantiye ekle</button></div>' : '');
     }
   } else if(PZ.tur === "isveren"){
-    var v = (AGAC.isverenler || []).filter(function(x){ return x.id === PZ.id; })[0];
-    if(!PZ.id){
+    if(PZ.yeni){
       k.innerHTML = '<div class="pz-bas"><div><div class="yol">Yeni kayıt</div><h2 id="pz-ad">Yeni işveren</h2></div></div><div id="pz-govde"><div id="pz-form-yer"></div></div>';
       duzenAc("isveren", null, $("#pz-form-yer"));
     } else {
-      var sn = (v.isler || []).reduce(function(a, x){ return a + (x.santiyeler || []).length; }, 0), ik = PZ.sekme || "bilgi"; PZ.sekme = ik;
-      k.innerHTML = '<div class="pz-bas"><div><div class="yol">İşveren</div><h2 id="pz-ad">' + esc(v.ad) + '</h2></div></div>' +
-        pzKutu([["Proje", (v.isler || []).length], ["Şantiye", sn], ["Hakediş şablonu", esc(sablonAd(v.sablon_id)), true], ["Vardiya onayı", v.vardiya_onayi ? "İşveren onaylıyor" : "Onay yok", true]]) +
-        pzSekmeler([["bilgi", "Bilgiler"], ["panel", "İşveren ne görür"]], ik) + '<div id="pz-govde"></div>';
-      if(ik === "bilgi"){
-        if(YAZAR){ $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("isveren", v.id, $("#pz-form-yer")); }
-        else $("#pz-govde").innerHTML = '<div class="hint">' + (v.vergi_no ? "Vergi no " + esc(v.vergi_no) : "Vergi no girilmedi") + '</div>';
-      } else {
-        $("#pz-govde").innerHTML = window.IVAYAR ? '<details class="iva" data-iva="' + v.id + '"><summary><b>İşveren ne görür</b><span class="hint">açık başlıklar · panel dili · işveren kullanıcıları</span></summary><div class="iva-ic"></div></details>' : '<div class="hint">Bu bölüm yüklenemedi.</div>';
-        var dt = $("#pz-govde details.iva"); if(dt) dt.open = true;
+      var v = pzIsverenler().filter(function(x){ return x.id === PZ.id; })[0] || {isler:[]};
+      var isler = (v.isler || []).slice().sort(function(x, y){ return String(x.ad).localeCompare(String(y.ad), "tr"); }), sn = isler.reduce(function(t, x){ return t + (x.santiyeler || []).length; }, 0);
+      k.innerHTML = '<div class="pz-bas"><div><div class="yol">' + (v.yok ? "İşveren atanmamış" : "İşveren") + '</div><h2 id="pz-ad">' + esc(v.ad) + (PZ.duz ? ' <span class="pill warn">düzenleniyor</span>' : '') + '</h2>' +
+          pzOzs(['<b>' + isler.length + '</b> proje', '<b>' + sn + '</b> şantiye', v.yok ? '' : 'Hakediş şablonu: <b>' + esc(sablonAd(v.sablon_id)) + '</b>', v.yok ? '' : (v.vardiya_onayi ? 'Vardiyaları <b>işveren onaylıyor</b>' : 'Vardiya onayı yok')]) + '</div>' +
+          (v.yok || PZ.duz ? '' : '<div class="sag">' + (window.IVAYAR ? '<button class="btn gh" type="button" id="pz-iva-ac" aria-pressed="' + PZ.iva + '">İşveren ne görür</button>' : '') + duzDugme() + '</div>') + '</div><div id="pz-govde"></div>';
+      var g = $("#pz-govde");
+      if(PZ.duz && YAZAR && !v.yok){ g.innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("isveren", v.id, $("#pz-form-yer")); }
+      else {
+        g.innerHTML = (PZ.iva && !v.yok && window.IVAYAR ? '<details class="iva" data-iva="' + v.id + '"><summary><b>İşveren ne görür</b><span class="hint">açık başlıklar · panel dili · işveren kullanıcıları</span></summary><div class="iva-ic"></div></details>' : '') +
+          '<div id="pz-liste">' + (isler.length ? isler.map(function(q){
+            return '<div class="pz-pr" data-pzis="' + q.id + '"><b>' + esc(q.ad) + '</b><small>' + (q.sozlesme_no ? "Sözleşme " + esc(q.sozlesme_no) : "sözleşme no girilmedi") + ((q.baslangic || q.bitis) ? " · " + trd(q.baslangic) + " – " + trd(q.bitis) : "") + '</small>' +
+              '<span class="sag">' + (YAZAR && !q.isveren_id ? '<button class="btn sm" type="button" data-pz="is" data-pzid="' + q.id + '">İşveren ata</button>' : '') +
+              '<button class="btn gh sm" type="button" data-pz="is" data-pzid="' + q.id + '">Sözleşme</button><button class="btn gh sm" type="button" data-fiyat-ac="' + q.id + '">Fiyatlar</button>' +
+              (YAZAR ? '<button class="btn gh sm" type="button" data-santiye-ekle="' + q.id + '">+ Şantiye ekle</button>' : '') + '</span></div>' +
+              ((q.santiyeler || []).length ? (q.santiyeler || []).map(function(x){
+                return '<button type="button" class="pz-sr" data-pz="santiye" data-pzid="' + x.id + '"><b>' + esc(x.ad) + '</b><span><small>Yer</small>' + esc([x.il, x.ilce].filter(Boolean).join(" / ") || "—") + '</span><span><small>Kuyu</small>' + (x.kuyu || 0) + '</span>' +
+                  '<span><small>Kule · ekip</small>' + (x.makine || 0) + ' · ' + (x.ekip || 0) + '</span><span><small>Şef</small>' + (x.sef ? esc(x.sef) : 'atanmadı') + '</span><i>›</i></button>'; }).join("")
+                : '<div class="hint" style="margin-bottom:8px">Bu projede şantiye yok.</div>'); }).join("")
+            : '<div class="hint">Bu işverenin projesi yok. Sağ üstteki "+ Yeni proje" ile ekleyin.</div>') + '</div>';
+        var dt = g.querySelector("details.iva"); if(dt) dt.open = true;
       }
     }
+  } else if(PZ.tur === "sozlesmeler"){
+    pzTumSozlesmeler();
   } else {
-    k.innerHTML = '<div class="hint">Henüz proje yok. Sağ üstteki "+ Yeni proje" ile başlayın.</div>';
+    k.innerHTML = '<div class="hint">Henüz işveren yok. Sağ üstteki "+ Yeni işveren" ile başlayın.</div>';
   }
-  var dz = $("#duzen"); if(dz && k.contains(dz)){ var vz = $("#btn-duzen-vazgec"); if(vz) vz.textContent = "Değişiklikleri geri al"; }
+}
+/* ---------- Sözleşme dosyaları (proje sayfası) ve "Bütün sözleşmeler" listesi ----------
+   Kayıtlar eski Sözleşmeler sayfasıyla aynı yerde (contracts tablosu, "sozlesme" dosya deposu, save_contract). */
+function pzSozOku(){
+  if(PZ.soz) return Promise.resolve(PZ.soz);
+  return Promise.resolve(sb.from("contracts").select("id,project_id,contract_no,signed_date,amount,start_date,end_date,file_name,storage_path,note,created_at")).then(function(r){
+    if(r.error) throw new Error(r.error.message);
+    PZ.soz = (r.data || []).slice().sort(function(a, b){ return String(b.signed_date || b.created_at || "").localeCompare(String(a.signed_date || a.created_at || "")); });
+    return PZ.soz; });
+}
+function pzSozAc(yol){
+  Promise.resolve(sb.storage.from("sozlesme").createSignedUrl(yol, 300)).then(function(r){
+    if(r.error || !r.data){ msg($("#msg"), "Dosya açılamadı: " + esc((r.error && r.error.message) || ""), "err"); return; }
+    window.open(r.data.signedUrl || r.data.signedURL, "_blank", "noopener"); }, function(e){ msg($("#msg"), esc((e && e.message) || String(e)), "err"); });
+}
+function pzSozlesme(p){
+  var kutu = $("#pz-soz"); if(!kutu) return;
+  var sid = (p.santiyeler || []).map(function(x){ return x.id; });
+  pzSozOku().then(function(l){
+    if(PZ.tur !== "is" || PZ.id !== p.id || !$("#pz-soz")) return;
+    var bu = l.filter(function(c){ return sid.indexOf(c.project_id) > -1; });
+    var h = bu.length ? bu.map(function(c){
+      return '<div class="pz-dosya" data-pzsoz="' + c.id + '"><b>' + esc(c.contract_no || "Sözleşme") + (c.note ? ' · ' + esc(c.note) : '') + '</b><small>' + [c.signed_date ? "imza " + trd(c.signed_date) : "", c.amount != null ? "bedel " + tl(c.amount, 0) : "", c.file_name ? esc(c.file_name) : "dosya yok"].filter(Boolean).join(" · ") + '</small>' +
+        '<span class="sag">' + (c.storage_path ? '<button class="btn gh sm" type="button" data-pzsozac="' + esc(c.storage_path) + '">Aç</button>' : '') + '</span></div>'; }).join("")
+      : '<div class="hint" style="margin-bottom:8px">Bu projeye sözleşme dosyası yüklenmemiş.</div>';
+    if(PZ.sozEkle){
+      h += '<div class="pz-syf" id="pz-soz-form"><div class="satir">' +
+        (sid.length > 1 ? '<div class="field"><label for="pzs-san">Şantiye</label><select id="pzs-san">' + (p.santiyeler || []).map(function(x){ return '<option value="' + x.id + '">' + esc(x.ad) + '</option>'; }).join("") + '</select></div>' : '') +
+        '<div class="field"><label for="pzs-no">Sözleşme no</label><input id="pzs-no" value="' + esc(p.sozlesme_no || "") + '"></div><div class="field"><label for="pzs-tarih">İmza tarihi</label><input id="pzs-tarih" type="date"></div>' +
+        '<div class="field"><label for="pzs-bedel">Bedel</label><input id="pzs-bedel" inputmode="decimal"></div></div>' +
+        '<div class="satir"><div class="field genis"><label for="pzs-dosya">Dosya (PDF ya da fotoğraf)</label><input id="pzs-dosya" type="file" accept="application/pdf,image/*"></div><div class="field genis"><label for="pzs-not">Not</label><input id="pzs-not" placeholder="örn. ana sözleşme, ek protokol 1"></div></div>' +
+        '<div class="satir" style="justify-content:flex-end"><button class="btn gh" type="button" id="pzs-vazgec">Vazgeç</button><button class="btn" type="button" id="pzs-kaydet">Kaydet</button></div><div id="pzs-msg"></div></div>';
+    } else if(FIYAT_YAZAR || YAZAR){
+      h += sid.length ? '<button class="btn gh" type="button" id="pz-soz-ekle">+ Sözleşme dosyası yükle</button>' : '<div class="hint">Dosya yüklemek için projenin en az bir şantiyesi olmalı.</div>';
+    }
+    kutu.innerHTML = h;
+  }, function(e){ if($("#pz-soz")) $("#pz-soz").innerHTML = '<div class="msg err">' + esc((e && e.message) || "Sözleşmeler okunamadı.") + '</div>'; });
+}
+function pzSozKaydet(){
+  var p = isBul(PZ.id), m = $("#pzs-msg"), b = $("#pzs-kaydet"); if(!p) return;
+  var san = $("#pzs-san") ? $("#pzs-san").value : ((p.santiyeler || [])[0] || {}).id, f = $("#pzs-dosya").files[0];
+  var bedel = $("#pzs-bedel").value.trim().replace(/\./g, "").replace(",", ".");
+  if(bedel !== "" && isNaN(Number(bedel))){ msg(m, "Bedel sayı olmalı.", "err"); return; }
+  if(!f && !$("#pzs-no").value.trim()){ msg(m, "Dosya seçin ya da sözleşme no yazın.", "err"); return; }
+  b.disabled = true; msg(m, "Kaydediliyor…");
+  var yaz = function(yol, ad){
+    return Promise.resolve(sb.rpc("save_contract", {p_project:san, p_contract_no:$("#pzs-no").value.trim() || null, p_signed:$("#pzs-tarih").value || null,
+      p_amount:bedel === "" ? null : Number(bedel), p_path:yol, p_file:ad, p_start:p.baslangic || null, p_end:p.bitis || null, p_note:$("#pzs-not").value.trim() || null})).then(function(r){
+        b.disabled = false;
+        if(r.error){ msg(m, esc(r.error.message), "err"); return; }
+        PZ.soz = null; PZ.sozEkle = false; pzSag(); msg($("#msg"), "Sözleşme kaydedildi.", "ok"); });
+  };
+  if(!f){ yaz(null, null); return; }
+  var tn = (AGAC && AGAC.tenant_id) || (SP.erisim && SP.erisim.tenant) || "firma", uz = (f.name.split(".").pop() || "pdf").toLowerCase(), yol = tn + "/" + san + "/" + Date.now() + "." + uz;
+  Promise.resolve(sb.storage.from("sozlesme").upload(yol, f, {upsert:false, contentType:f.type || undefined})).then(function(u){
+    if(u.error){ b.disabled = false; msg(m, "Dosya yüklenemedi: " + esc(u.error.message), "err"); return; }
+    yaz(yol, f.name); }, function(e){ b.disabled = false; msg(m, esc((e && e.message) || String(e)), "err"); });
+}
+function pzTumSozlesmeler(){
+  var kok = $("#agac"); if(!kok) return;
+  kok.innerHTML = '<div class="card pz-sag" id="pz-tum"><div class="pz-bas"><div><div class="yol"><button type="button" class="pz-geri" id="pz-tum-geri">‹ İşverenlere dön</button></div><h2 id="pz-ad">Bütün sözleşmeler</h2><div class="pz-ozs" id="pz-ozs"></div></div></div>' +
+    '<div class="pz-arac"><input id="pz-tum-ara" type="search" placeholder="Proje, işveren ya da sözleşme no ara" style="width:320px" value="' + esc(PZ.sozAra || "") + '"><span class="hint">Sözleşme dosyası projenin içinden yüklenir; burası hepsinin listesi.</span></div><div id="pz-tum-liste"><div class="hint">Yükleniyor…</div></div></div>';
+  pzSozOku().then(function(l){ if(PZ.tur === "sozlesmeler") pzTumCiz(l); }, function(e){ $("#pz-tum-liste").innerHTML = '<div class="msg err">' + esc((e && e.message) || "Sözleşmeler okunamadı.") + '</div>'; });
+}
+function pzTumCiz(l){
+  var kutu = $("#pz-tum-liste"); if(!kutu) return;
+  var ara = String(PZ.sozAra || "").toLocaleLowerCase("tr"), satir = tumIsler().map(function(q){
+    var sid = (q[0].santiyeler || []).map(function(x){ return x.id; }), bu = l.filter(function(c){ return sid.indexOf(c.project_id) > -1; }), dosya = bu.filter(function(c){ return c.storage_path; });
+    return {is:q[0], isveren:q[1] || "—", bu:bu, dosya:dosya, no:q[0].sozlesme_no || (bu[0] || {}).contract_no || "", imza:(bu.filter(function(c){ return c.signed_date; })[0] || {}).signed_date || null}; })
+    .sort(function(a, b){ return String(a.isveren).localeCompare(String(b.isveren), "tr") || String(a.is.ad).localeCompare(String(b.is.ad), "tr"); });
+  var gos = satir.filter(function(r){ return !ara || [r.is.ad, r.isveren, r.no].join(" ").toLocaleLowerCase("tr").indexOf(ara) > -1; }), dolu = satir.filter(function(r){ return r.dosya.length; }).length;
+  $("#pz-ozs").innerHTML = '<b>' + satir.length + '</b> proje · <b>' + dolu + '</b> projede sözleşme dosyası var · <b>' + (satir.length - dolu) + '</b> projede eksik';
+  kutu.innerHTML = '<div class="scroll"><table class="pz-t" id="pz-tum-tablo"><thead><tr><th>Proje</th><th style="text-align:start">İşveren</th><th>Sözleşme no</th><th>İmza</th><th>Süre</th><th>Dosya</th><th></th></tr></thead><tbody>' +
+    (gos.length ? gos.map(function(r){
+      return '<tr><td><b>' + esc(r.is.ad) + '</b></td><td style="text-align:start">' + esc(r.isveren) + '</td><td>' + esc(r.no || "—") + '</td><td>' + (r.imza ? trd(r.imza) : "—") + '</td><td>' + ((r.is.baslangic || r.is.bitis) ? trd(r.is.baslangic) + " – " + trd(r.is.bitis) : "—") + '</td>' +
+        '<td>' + (r.dosya.length ? r.dosya.length + ' dosya <button class="btn gh sm" type="button" data-pzsozac="' + esc(r.dosya[0].storage_path) + '">Aç</button>' : '<span class="pill warn">dosya yok</span>') + '</td>' +
+        '<td><button class="btn gh sm" type="button" data-pz="is" data-pzid="' + r.is.id + '">Projeye git</button></td></tr>'; }).join("")
+      : '<tr><td colspan="7" style="text-align:start"><span class="hint">' + (satir.length ? "Aramaya uyan proje yok." : "Henüz proje yok.") + '</span></td></tr>') + '</tbody></table></div>';
 }
 /* ---------- Şantiye › Kuyular ---------- */
 function pzKuyular(){
@@ -2518,7 +2647,7 @@ function pzKuyular(){
   var cog = v.sistem && v.sistem.tur === "cografi", sy = function(n, h){ return n == null ? "—" : tl(n, h); }, eksik = kl.filter(function(x){ return x.dogu == null || x.kuzey == null; }).length;
   var egim = function(x){ return (x.egim_yon === "yukari" ? "+" : x.egim_yon === "yatay" ? "" : "−") + tl(x.egim_yon === "yatay" ? 0 : (x.egim == null ? 90 : x.egim), 1) + "°"; };
   var h = '<div class="pz-arac" id="pz-ky-arac"><input id="pz-ky-ara" type="search" placeholder="Kuyu ara" value="' + esc(PZ.kyAra) + '">' +
-    '<span class="hint">Koordinat sistemi: <b>' + esc(v.sistem_adi || "seçilmedi") + '</b> ' + (YAZAR ? '<button class="lnk" type="button" data-pzsek="genel">' + (v.sistem ? "değiştir" : "seç") + '</button>' : '') + '</span>' +
+    '<span class="hint">Koordinat sistemi: <b>' + esc(v.sistem_adi || "seçilmedi") + '</b> ' + (YAZAR ? '<button class="lnk" type="button" id="pz-ks-duz">' + (v.sistem ? "değiştir" : "seç") + '</button>' : '') + '</span>' +
     (YAZAR ? '<span class="sag"><a class="btn gh" id="pz-ky-yukle" href="analiz.html?sekme=kuyular&proje=' + pid + '&gorunum=3d&koordinat=yukle" title="Kuyu listesini yapıştırarak toplu yükleme (3D penceresinin Koordinatlar bölümünde açılır)">Listeden yükle</a>' +
       '<button class="btn" type="button" id="pz-ky-ekle">+ Kuyu ekle</button></span>' : '') + '</div>';
   if(PZ.kyEkle) h += pzKuyuForm(null);
@@ -2590,9 +2719,18 @@ $("#agac").addEventListener("click", function(e){
   if(PZ.eski) return;
   /* "İşveren ata" formu sayfanın içinde açılır (eski dinleyici kartın dışına koyardı) */
   var at = e.target.closest('[data-duzen="ata"]');
-  if(at){ e.stopImmediatePropagation(); pzDuzenKoru(); $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("ata", at.dataset.id, $("#pz-form-yer")); return; }
+  if(at){ e.stopImmediatePropagation(); pzDuzenKoru(); if(PZ.tur !== "is" || PZ.id !== at.dataset.id){ PZ.tur = "is"; PZ.id = at.dataset.id; PZ.sekme = ""; pzCiz(); }
+    $("#pz-govde").innerHTML = '<div id="pz-form-yer"></div>'; duzenAc("ata", at.dataset.id, $("#pz-form-yer")); return; }
   var a = e.target.closest("[data-pz]"); if(a && !a.disabled){ pzSec(a.dataset.pz, a.dataset.pzid, ""); return; }
-  var sk = e.target.closest("[data-pzsek]"); if(sk){ PZ.sekme = sk.dataset.pzsek; PZ.kyDuz = null; PZ.kyEkle = false; PT = null; pzCiz(); return; }
+  if(e.target.closest("#pz-ks-duz")){ PZ.sekme = "genel"; PZ.duz = true; pzCiz(); return; }
+  if(e.target.closest("#pz-duzenle")){ PZ.duz = true; PZ.iva = false; pzCiz(); return; }
+  if(e.target.closest("#pz-iva-ac")){ PZ.iva = !PZ.iva; pzSag(); return; }
+  if(e.target.closest("#pz-tum-geri")){ PZ.tur = ""; pzCiz(); return; }
+  var so = e.target.closest("[data-pzsozac]"); if(so){ pzSozAc(so.getAttribute("data-pzsozac")); return; }
+  if(e.target.closest("#pz-soz-ekle")){ PZ.sozEkle = true; pzSozlesme(isBul(PZ.id)); return; }
+  if(e.target.closest("#pzs-vazgec")){ PZ.sozEkle = false; pzSozlesme(isBul(PZ.id)); return; }
+  if(e.target.closest("#pzs-kaydet")){ pzSozKaydet(); return; }
+  var sk = e.target.closest("[data-pzsek]"); if(sk){ PZ.duz = false; PZ.sekme = sk.dataset.pzsek; PZ.kyDuz = null; PZ.kyEkle = false; PT = null; pzCiz(); return; }
   if(e.target.closest("#pz-ky-ekle")){ PZ.kyEkle = !PZ.kyEkle; PZ.kyDuz = null; pzKuyular(); var kq = $("#pzk-kod"); if(kq) kq.focus(); return; }
   var dz = e.target.closest("[data-pzkduz]"); if(dz){ PZ.kyDuz = PZ.kyDuz === dz.dataset.pzkduz ? null : dz.dataset.pzkduz; PZ.kyEkle = false; pzKuyular(); return; }
   if(e.target.closest("#pzk-vazgec")){ PZ.kyDuz = null; PZ.kyEkle = false; pzKuyular(); return; }
@@ -2602,6 +2740,7 @@ $("#agac").addEventListener("input", function(e){
   if(PZ.eski) return;
   if(e.target.id === "pz-ara"){ PZ.ara = e.target.value; var ag = $("#pz-agac"), poz = e.target.selectionStart; ag.innerHTML = pzAgacHtml(); var a = $("#pz-ara"); a.focus(); try{ a.setSelectionRange(poz, poz); }catch(x){} }
   if(e.target.id === "pz-ky-ara"){ PZ.kyAra = e.target.value; pzKuyular(); }
+  if(e.target.id === "pz-tum-ara"){ PZ.sozAra = e.target.value; if(PZ.soz) pzTumCiz(PZ.soz); }
 });
 
 /* Sürüm 90 · 213: işveren büyük başlık, altında şantiye adıyla kartlar (Fiyatlar'la aynı düzen) */
@@ -2745,7 +2884,7 @@ $("#agac").addEventListener("click", function(e){
 });
 $("#btn-yeni-proje").addEventListener("click", function(){ sihirbazSifirla(null); sekmeAc("yeni"); window.scrollTo(0, 0); });
 $("#btn-yeni-isveren").addEventListener("click", function(){
-  if(!PZ.eski){ PZ.tur = "isveren"; PZ.id = ""; pzCiz(); return; }
+  if(!PZ.eski){ sekmeAc("projeler"); PZ.tur = "isveren"; PZ.id = ""; PZ.yeni = true; PZ.duz = false; pzCiz(); return; }
   duzenAc("isveren", null, $("#agac").previousElementSibling); });
 $("#yp-geri").addEventListener("click", function(e){ e.preventDefault(); sekmeAc("projeler"); window.scrollTo(0, 0); });
 
@@ -2915,7 +3054,7 @@ function duzenAc(tur, id, yer){
   var ilk = g.querySelector(tur === "ata" ? "select" : "input"); if(ilk) ilk.focus();
 }
 $("#btn-duzen-vazgec").addEventListener("click", function(){ $("#duzen").hidden = true; DUZEN = null;
-  if(!PZ.eski && !$("[data-bol=projeler]").hidden){ if(PZ.tur === "isveren" && !PZ.id){ PZ.tur = ""; } pzCiz(); } });
+  if(!PZ.eski && !$("[data-bol=projeler]").hidden){ if(PZ.yeni){ PZ.yeni = false; PZ.tur = ""; } PZ.duz = false; pzCiz(); } });
 $("#btn-duzen-kaydet").addEventListener("click", function(){
   if(!DUZEN) return;
   var btn = this, istek, sorun = null;

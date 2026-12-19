@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "105.2";
+var SURUM = "105.3";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -1150,7 +1150,8 @@ function aciklamaUygula(){
     d.id = "sp-ne"; d.className = "sp-ne no-print";
     /* Sürüm 93 · 247: telefonda kapalı gelir (başlığı durur, dokununca açılır) */
     var telefonda = window.matchMedia && window.matchMedia("(max-width:900px)").matches;
-    if(!kapali[AYAR.sayfa] && !telefonda) d.open = true;
+    /* Sürüm 105.3 · 315 (Tayfun: "sayfa açılınca açık gelmesin, kenarda köşede bir yerde olsun"):
+       kutu her sayfada KAPALI açılır ve sağ üstte küçük bir düğme gibi durur; basınca açılır. */
     d.innerHTML = '<summary><span class="sp-ne-i" aria-hidden="true">i</span>' + (en ? "What is this page for?" : "Bu sayfa ne işe yarar?") + '</summary><div class="sp-ne-m">' + esc(metin) + '</div>';
     d.addEventListener("toggle", function(){
       try{ var k = JSON.parse(localStorage.getItem(ACIK_GIZLI) || "{}"); if(d.open) delete k[AYAR.sayfa]; else k[AYAR.sayfa] = 1;
