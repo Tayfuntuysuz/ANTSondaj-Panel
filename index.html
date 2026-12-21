@@ -1103,6 +1103,16 @@ body.kule .adim-ic .ks-adet input{border:0 !important;border-radius:0;text-align
 #scr-kule .center.kule-giris{max-width:760px !important;width:100%;box-sizing:border-box}
 body.kule #sp-panel .msg{font-size:17px}
 body.kule #op-ariza-neden{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* 106.3 · yardımcı listesi kapalı, 01'de "kule çalışmadı", 05'te matkap kayıtları */
+.ks-ek-ac{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:12px;border:2px dashed #b9c9d4;color:var(--accent-ink);font-weight:600;font-size:18px;min-height:58px}
+.ks-kisi-ac{grid-template-columns:repeat(3,1fr) !important;margin-top:12px}
+.ks-kisi-ac .ks-b{min-height:52px;padding:8px 12px}
+.ks-kisi-ac .ks-b b{font-size:17px}
+.ks-cm{all:unset;box-sizing:border-box;cursor:pointer;display:block;margin-top:14px;padding:12px 14px;border-radius:12px;color:var(--ink-2);font-size:17px;font-weight:600;border:1.5px solid #d3dee6;min-height:52px}
+.ks-cm.uy{background:#fdf1e6;border-color:#f0c49a;color:#7a3a06}
+.mk-kayit{display:block;margin-top:14px;color:var(--ink-2) !important}
+body.kule .mk-kayit{font-size:16.5px}
+
 body.kule .satir-bas>*{font-size:14.5px;color:var(--ink-2);letter-spacing:.04em}
 body.kule .adim-ic th{font-size:14.5px;color:var(--ink-2)}
 body.kule .adim-ic td{font-size:18px}
@@ -1921,7 +1931,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
       <div id="done-wrap" hidden style="margin-top:12px"></div>
       <!-- Sürüm 106 · 318: tablette vardiya dışı işler akışın ALTINDA (Kule çalışmadı, geri gönderilen vardiya, matkap kayıtları) -->
-      <div id="kule-alt" class="kule-alt" hidden><div class="sekme-bas"><span class="sb-ad">Diğer işlemler</span></div><div id="kule-alt-ic"></div></div>
+      <div id="kule-alt" class="kule-alt" hidden><div class="sekme-bas"><span class="sb-ad">Bekleyen işler</span></div><div id="kule-alt-ic"></div></div>
       <div id="duzelt-serit" class="msg warn" hidden style="margin-top:12px"></div>
       <!-- A2 · düzeltme ekranından değiştirilemeyen yan kayıtlar
            (arıza, bekleme, malzeme, o günün gideri ve ölçümü).
@@ -2797,8 +2807,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.2"></script>
-<script src="kart-duzenle.js?v=106.2"></script>
+<script src="kart.js?v=106.3"></script>
+<script src="kart-duzenle.js?v=106.3"></script>
 <script>
 (function(){
 "use strict";
@@ -4015,8 +4025,11 @@ function sayacNotuCiz(kart){
     el.textContent = temel + " Son okuma: " + tl(s.sayac, 1) + " · " + (s.okuma_gunu || "") + ".";
     try{ var sbx = $("#f-sayac-bas");
       if(kuleMi() && !DUZELT && !DUZELT_YUKLENIYOR && !TASLAK_YUKLENIYOR && !KO.sayac && sbx && sbx.value === "" && s.sayac != null){
-        KO.sayac = true; sbx.value = String(Number(s.sayac));
-        el.textContent = "Son okuma kendiliğinden geldi (" + (s.okuma_gunu ? trd2(String(s.okuma_gunu).slice(0, 10)) : "") + "). Sayaç farklıysa düzeltin."; refreshState(); }
+        KO.sayac = true; sbx.value = String(Number(s.sayac)); sbx.dataset.oto = sbx.value;
+        refreshState(); }
+      /* 106.3: kutudaki değer kendiliğinden gelen okumaysa yazı da öyle kalır (vardiya ya da kuyu değişince silinmesin) */
+      if(kuleMi() && sbx && sbx.value !== "" && sbx.dataset.oto === sbx.value)
+        el.textContent = "Son okuma kendiliğinden geldi (" + (s.okuma_gunu ? trd2(String(s.okuma_gunu).slice(0, 10)) : "") + "). Sayaç farklıysa düzeltin.";
     }catch(e9){}
     sayacDenetle();
   };
@@ -6739,7 +6752,7 @@ function bantSifirla(){
   BANT_ACIK = {}; BANT_GECILDI = {}; BANT_DOKUN = {}; BANT_ZORLA = false;
   for(var i = 1; i <= BANT_SON; i++){ BANT_ACIK[i] = false; BANT_GECILDI[i] = false; BANT_DOKUN[i] = false; }
   try{ mkSifirla(); }catch(e){}
-  try{ VB = {acik:false, gec:false, dokun:false}; KO = {vardiya:false, kuyu:false, sayac:false, baska:false}; KY = {cevap:"", liste:[]}; }catch(e){}
+  try{ VB = {acik:false, gec:false, dokun:false}; KO = {vardiya:false, kuyu:false, sayac:false, baska:false}; KY = {cevap:"", liste:[]}; YRD_AC = false; }catch(e){}
 }
 /* Sürüm 105.2 · 312-5 (Tayfun: "sadece içlerine girip baksan bile … eksik veri yazıyor. ona gerek yok"):
    BANT_DOKUN  = o adımda kullanıcı kendi eliyle bir alanı değiştirdi.
@@ -6962,6 +6975,7 @@ function mkIcHtml(){
     if(son && r.tak && MK.satir.length < 4) h += '<button type="button" class="mk-ek" id="mk-ekle">+ Bu vardiyada bir matkap daha değişti</button>';
   });
   h += '<div id="mk-msg"></div><button class="btn" type="button" id="mk-devam" style="margin-top:4px">İlerle →</button>';
+  if(kuleMi()) h += '<button type="button" class="mk-ek mk-kayit" id="kd-matkap">Matkap kayıtları · önceki bir değişimi yazmak ya da düzeltmek için ›</button>';
   return '<div class="card" id="mk-kart" style="margin-top:0">' + h + '</div>';
 }
 /* icYenile: kartın içini de yeniden kur (yapı değiştiyse). Yazarken çağrılmaz; odak kaybolmasın. */
@@ -7058,10 +7072,9 @@ $("#bantlar").addEventListener("click", function(e){
   g.innerHTML = "<span>‹ Vardiyaya dön</span><i>Matkap kayıtları</i>";
   var tm = $("#tab-malzeme"); if(tm) tm.insertBefore(g, tm.firstChild);
   g.addEventListener("click", function(){ var v = $('#tabs button[data-tab="vardiya"]'); if(v) v.click(); });
-  var kd = $("#kule-alt");
-  if(kd){ var git = function(e){ if(e.target.closest("#kd-matkap")){ var m = $('#tabs button[data-tab="malzeme"]'); if(m) m.click(); } };
-    kd.addEventListener("click", git);
-    kd.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " ") git(e); }); }
+  /* 106.3: "Matkap kayıtları" bağlantısı 05 Matkap adımının içinde; dinleyici belgede */
+  var git = function(e){ if(e.target.closest && e.target.closest("#kd-matkap")){ var m = $('#tabs button[data-tab="malzeme"]'); if(m) m.click(); } };
+  document.addEventListener("click", git);
 })();
 
 $$("[data-bant-bas]").forEach(function(bas){
@@ -10841,7 +10854,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.2";
+var SURUM = "106.3";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -11089,11 +11102,11 @@ function kuleIslerCiz(){
   var el = $("#kule-isler"); if(!el) return;
   if(!kuleMi() || !KS || (KULE && KULE.bosta)){ el.hidden = true; try{ kuleAltCiz(); }catch(e){} return; }
   var ek = kuleCmEksik();
-  /* 106 · 318: "Yakıt ver" Vardiya sonu adımına girdi; burada vardiya dışı işler kalır */
-  el.innerHTML = '<button type="button" id="kule-cm-ac"' + (ek ? ' class="uy"' : '') + '><span><b>Kule çalışmadı</b><small>' + (ek ? trd2(ek).slice(0, 5) + ' günü vardiya yok: sebebini yazın' : 'Vardiya girilmeyen gün ve sebebi') + '</small></span><i>›</i></button>' +
-    '<button type="button" id="kd-matkap"><span><b>Matkap kayıtları</b><small>Unutulan matkap değişimini yazmak ya da düzeltmek için</small></span><i>›</i></button>';
-  el.hidden = false;
-  try{ kuleAltCiz(); }catch(e){}
+  /* 106.3 (Tayfun, 21 Aralık: "diğer işlemler kısmı olmak zorunda mı"): akışın altında yalnız bekleyen iş durur.
+     "Kule çalışmadı" 01 adımında, "Matkap kayıtları" 05 adımında. Dün vardiya da çalışmadı kaydı da yoksa burada uyarı. */
+  el.innerHTML = ek ? '<button type="button" id="kule-cm-ac" class="uy" data-gun="' + ek + '"><span><b>Kule çalışmadı mı?</b><small>' + trd2(ek).slice(0, 5) + ' günü vardiya yok: vardiyasını girin ya da çalışmama sebebini yazın</small></span><i>›</i></button>' : "";
+  el.hidden = !ek;
+  try{ kuleAltCiz(); kuleSecimCiz(); }catch(e){}
 }
 function kuleIslerYukle(){
   kuleIslerCiz();
@@ -11143,7 +11156,7 @@ function kuleYakitKaydet(b){
     if(navigator.onLine) setTimeout(kuleIslerYukle, 1200);
   }, function(e){ b.disabled = false; msg(m, hataTr((e && e.message) || String(e)), "err"); });
 }
-function kuleCmAc(){ spAc("Kule çalışmadı", ""); $("#sp-panel").dataset.ne = "kcm"; kuleCmCiz(kuleCmEksik() || todayStr()); }
+function kuleCmAc(g){ spAc("Kule çalışmadı", ""); $("#sp-panel").dataset.ne = "kcm"; kuleCmCiz(g || kuleCmEksik() || todayStr()); }
 function kuleCmCiz(gun){
   var g = gun || ($("#kcm-gun") || {}).value || todayStr(), x = kuleCmGun(g), ky = (x && x.kayit) || null, seb = (KULE_CM && KULE_CM.sebepler) || [];
   var h = '<p class="hint" style="margin-top:0">Kule bir gün hiç çalışmadıysa ve vardiya girilmediyse sebebini buraya yazın; şantiye şefi ve yönetici günlük raporda görür. Kule çalıştıysa vardiyasını girin.</p>' +
@@ -11327,6 +11340,12 @@ function kuleSecimCiz(){
   h += '<div class="ks-soru">Hangi gün?</div><div class="ks-sec">' +
     (duz ? '' : ksDugme("gun", bugun, "Bugün", kuleGunUzun(bugun), d === bugun) + ksDugme("gun", dun, "Dün", kuleGunUzun(dun), d === dun)) +
     (d && (duz || (d !== bugun && d !== dun)) ? ksDugme("gun", d, trd2(d), kuleGunUzun(d), true, true) : "") + '</div>';
+  /* 106.3: vardiya girmek yerine "kule bu gün çalışmadı" (seçili gün; tablet yalnız bugün ve dün yazar) */
+  if(!duz && (d === bugun || d === dun)){
+    var cmx = kuleCmGun(d), cmk = cmx && cmx.kayit;
+    h += '<button type="button" class="ks-cm' + (kuleCmEksik() === d ? ' uy' : '') + '" id="kule-cm-ac2" data-gun="' + d + '">' +
+      (cmk ? 'Kule ' + (d === bugun ? 'bugün' : 'dün') + ' çalışmadı · ' + esc(cmk.sebep) + ' · değiştir ›' : (d === bugun ? 'Kule bugün çalışmadı mı? Sebebini yazın ›' : 'Kule dün çalışmadı mı? Sebebini yazın ›')) + '</button>';
+  }
   var sv = $("#f-shift"), so = [].slice.call(sv.options).filter(function(o){ return o.value; });
   h += '<div class="ks-soru">Hangi vardiya?</div><div class="ks-sec">' + (so.length ? so.map(function(o){
       var vd = o.value.charAt(0) === "s" ? slotBilgi(pid, Number(o.value.slice(1))) : null;
@@ -11455,21 +11474,36 @@ function kuleNotEtiket(){
 }
 
 /* ---------- Ekip: yardımcılar dokunmalı liste (açılır liste yerine) ---------- */
+var YRD_AC = false;   /* 106.3: tam yardımcı listesi açık mı */
 function kuleYardimciCiz(){
   var box = $("#f-helpers"); if(!box || !kuleMi()) return;
   var l = yardimcilar(), sec = ISCI.filter(Boolean);
   /* listede olmayan ama kayıtta duran yardımcı (düzeltme) kaybolmasın */
   sec.forEach(function(id){ if(!l.some(function(p){ return p.id === id; })) l = l.concat([{id:id, full_name:personName(id) || "?"}]); });
-  box.innerHTML = l.length
-    ? '<div class="ks-sec ks-kisi">' + l.map(function(p){ var on = sec.indexOf(p.id) >= 0;
-        return '<button type="button" class="ks-b' + (on ? ' on' : '') + '" data-yrd="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(p.full_name) + '</b></button>'; }).join("") + '</div>'
-    : '<div class="hint">Bu şantiyede yardımcı personel tanımlı değil; şefinize söyleyin.</div>';
+  var dug = function(p, on){ return '<button type="button" class="ks-b' + (on ? ' on' : '') + '" data-yrd="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><b>' + esc(p.full_name) + '</b></button>'; };
+  if(!l.length){ box.innerHTML = '<div class="hint">Bu şantiyede yardımcı personel tanımlı değil; şefinize söyleyin.</div>'; return; }
+  /* 106.3 (Tayfun, 21 Aralık: "çok fazla yer kaplıyor"): altıdan az kişide hepsi görünür; fazlasında
+     seçili olanlar üstte, gerisi "Başka yardımcı ekle" düğmesinin arkasında, açılınca üç sütun */
+  if(l.length <= 6){ box.innerHTML = '<div class="ks-sec ks-kisi">' + l.map(function(p){ return dug(p, sec.indexOf(p.id) >= 0); }).join("") + '</div>'; return; }
+  var secili = l.filter(function(p){ return sec.indexOf(p.id) >= 0; }), kalan = l.filter(function(p){ return sec.indexOf(p.id) < 0; });
+  var h = secili.length ? '<div class="ks-sec ks-kisi">' + secili.map(function(p){ return dug(p, true); }).join("") + '</div>'
+                        : '<div class="hint">Yardımcı seçilmedi.</div>';
+  if(kalan.length){
+    h += '<button type="button" class="ks-ek-ac" id="yrd-ac" aria-expanded="' + (YRD_AC ? 'true' : 'false') + '">' +
+         (YRD_AC ? 'Listeyi kapat' : 'Başka yardımcı ekle (' + kalan.length + ' kişi)') + '</button>';
+    if(YRD_AC) h += '<div class="ks-sec ks-kisi ks-kisi-ac">' + kalan.map(function(p){ return dug(p, false); }).join("") + '</div>';
+  }
+  box.innerHTML = h;      /* her seferinde: hemen önce cokluCiz kutuyu açılır listelerle yeniden doldurdu */
 }
+document.addEventListener("click", function(e){
+  if(!(e.target.closest && e.target.closest("#yrd-ac")) || !kuleMi()) return;
+  YRD_AC = !YRD_AC; kuleYardimciCiz();
+});
 document.addEventListener("click", function(e){
   var b = e.target.closest && e.target.closest("[data-yrd]"); if(!b || !kuleMi()) return;
   var id = b.getAttribute("data-yrd"), i = ISCI.indexOf(id);
   ISCI = ISCI.filter(Boolean);
-  i = ISCI.indexOf(id); if(i >= 0) ISCI.splice(i, 1); else ISCI.push(id);
+  i = ISCI.indexOf(id); if(i >= 0) ISCI.splice(i, 1); else { ISCI.push(id); YRD_AC = false; }   /* seçilen yukarı çıkar, liste kapanır */
   BANT_DOKUN[2] = true; vardiyaEkibiCiz(); refreshState();
 });
 
@@ -11654,7 +11688,7 @@ document.addEventListener("click", function(e){
     }); return;
   }
   if(e.target.closest("#kule-yakit-ac")){ kuleYakitAc(); return; }
-  if(e.target.closest("#kule-cm-ac")){ kuleCmAc(); return; }
+  if((b = e.target.closest("#kule-cm-ac, #kule-cm-ac2"))){ kuleCmAc(b.getAttribute("data-gun") || ""); return; }
   if((b = e.target.closest("#ky-kaydet"))){ kuleYakitKaydet(b); return; }
   if((b = e.target.closest("#kcm-kaydet"))){ kuleCmKaydet(b); return; }
   if(e.target.closest("#kuyu-kapandi-tamam")){ spKapat(); return; }
