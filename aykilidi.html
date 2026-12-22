@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.6">
+<link rel="stylesheet" href="app.css?v=106.7">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -270,9 +270,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.6"></script>
-<script src="kart.js?v=106.6"></script>
-<script src="kart-duzenle.js?v=106.6"></script>
+<script src="app-shell.js?v=106.7"></script>
+<script src="kart.js?v=106.7"></script>
+<script src="kart-duzenle.js?v=106.7"></script>
 <script>
 (function(){
 "use strict";
@@ -664,7 +664,7 @@ function govde(k){
     if(!ar.length) return '<div class="kl-bos">✓ Açık arıza yok.</div>';
     h = '<p class="kl-not">Arıza giderildiyse buradan kapatın; sürüyorsa bir şey yapmanız gerekmez, sonraki aya açık devreder.</p>';
     ar.forEach(function(x){
-      h += '<div class="kl-duz" data-ariza="' + esc(x.id) + '"><div class="a"><b>' + esc(x.kule || "—") + '</b> · ' + esc(TUR_AD[x.tur] || x.tur) + (x.durum === "fabrikada" ? ' · fabrikada' : '') +
+      h += '<div class="kl-duz" data-ariza="' + esc(x.id) + '"><div class="a"><b>' + esc(x.kule || "—") + '</b> · ' + esc(TUR_AD[x.tur] || x.tur) + (x.durum === "fabrikada" ? ' · serviste' : '') +
         '<small>' + SP.zamanSaf(x.basladi) + '\'dan beri · ' + x.gun + ' gündür açık' + (x.not ? ' · ' + esc(x.not) : '') + '</small></div>' +
         '<a class="btn gh sm" href="panel.html?gun=' + x.gun_iso + '&ac=' + encodeURIComponent(x.kule || "") + '&santiye=' + DT.pid + '">Günlük rapor\'da aç</a> ' +
         (YAZ && !kapali ? '<button class="btn gh sm" type="button" data-ariza-ac="' + esc(x.id) + '">Giderildi…</button>' : '') +

@@ -46,7 +46,7 @@ var BEKLEME_AD = {su:"Su temini", musteri:"Yer teslimi / talimat", malzeme:"İş
 /* 53. adımda `metraj` ve `manevra` eklendi: manevra_degistir() artık
    metraj değişikliğini de ize yazıyor. Önceden metraj izsiz
    değişiyordu. */
-var DEGISEN_AD = {tarih:"Tarih", vardiya:"Vardiya", mazot:"Mazot",
+var DEGISEN_AD = {tarih:"Tarih", vardiya:"Vardiya", mazot:"Mazot", matkap:"Matkap",
   form_no:"Form no", kuyu:"Kuyu", kuyu_durumu:"Kuyu durumu",
   metraj:"Metraj", manevra:"Manevra",
   motor_sayac:"Motor sayacı", kule:"Kule", malzeme:"Malzeme", kaldirildi:"Kayıt"};

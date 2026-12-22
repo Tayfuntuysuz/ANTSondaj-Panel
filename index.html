@@ -293,6 +293,7 @@ input[type="month"]::-webkit-calendar-picker-indicator{margin-inline-start:auto}
 .eyebrow{font-family:Barlow,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink)}
 .pill.good{background:var(--good-soft);color:var(--good)}
+body.sefkisit #kc-serit{display:none !important} #y-sondor-not{display:none} body.sefkisit #y-sondor-not{display:block} body.sefkisit #y-cikis > :not(.eyebrow):not(#y-sondor-not){display:none}
 /* `.btn.eksikli` KALKTI (81. dosya): "Vardiyayı kaydet" ve "Manevra
    ekle" eksik varken sarıya dönüyordu. Düğme zaten pasif değil ve
    basınca neyin eksik olduğunu söylüyor; renge gerek yok.
@@ -2090,9 +2091,10 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
         <div id="fuelin-msg"></div>
       </div>
 
-      <!-- ÇIKIŞ: ekipmana verilen -->
-      <div class="boluk">
+      <!-- ÇIKIŞ: ekipmana verilen (106.7: şefte kapalı) -->
+      <div class="boluk" id="y-cikis">
         <span class="eyebrow">Ekipmana verilen yakıt</span>
+        <div class="msg warn" id="y-sondor-not">Araca ve iş makinesine verilen yakıtı sondör tabletten yazar. Yanlış yazılan kayıt şef panelinde Gider › Yakıt'tan düzeltilir.</div>
         <div class="hint">Traktöre, su pompasına, araca ya da iş makinesine verilen yakıt.
           Kuleye verilen mazot vardiya formunda yazılır ve bakiyeden kendiliğinden düşer.</div>
         <div class="grid2 kir-alt">
@@ -2506,8 +2508,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
           <button class="btn ghost sm" id="btn-ariza-yenile" type="button">Yenile</button>
         </div>
         <div class="hint">Yeni arıza girişi Vardiya sekmesinin 3. adımında. Arıza giderildiyse
-          "Giderildi"ye basıp makinenin çalışmaya başladığı saati yazın; fabrikaya gönderildiyse
-          "Fabrikaya" ile işaretleyin.</div>
+          "Giderildi"ye basıp makinenin çalışmaya başladığı saati yazın; servise gönderildiyse
+          "Servise" ile işaretleyin.</div>
         <div id="ar-liste-msg"></div>
         <div id="mak-ariza"><div class="hint">Yenile'ye basın.</div></div>
       <!-- ============================================================
@@ -2899,8 +2901,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.6"></script>
-<script src="kart-duzenle.js?v=106.6"></script>
+<script src="kart.js?v=106.7"></script>
+<script src="kart-duzenle.js?v=106.7"></script>
 <script>
 (function(){
 "use strict";
@@ -3147,6 +3149,10 @@ var SEFP = (function(){
 })();
 function sefEskiMi(){ try{ return window.sessionStorage.getItem("sp_eski") === "1"; }catch(e){ return false; } }
 function sefpMi(){ return !!(SEFP && rolu() === "site_chief"); }
+/* Sürüm 106.7 · 328: sondörün girdiğini şef yeniden girmez (bugünün ve dünün vardiyası, araca verilen yakıt); yalnız düzeltir.
+   Kural sunucuda (SQL 148); burada ekran da ona uyar. sp_sefyg: firma ayarı "şef, sondör yerine de girer" (hazır değer kapalı; SQL 148 yoksa eski davranış). */
+function sefKisitli(){ try{ return rolu() === "site_chief" && !kuleMi() && DEPO.getItem("sp_sefyg") === "0"; }catch(e){ return false; } }
+function sefKisitCiz(){ document.body.classList.toggle("sefkisit", sefKisitli()); }
 function sefpDon(){ try{ location.replace("sef.html#kontrol"); }catch(e){ location.href = "sef.html#kontrol"; } }
 /* şef paneli açık mı: my_access söyler; sonraki açılışlarda beklemeden yönlenmek için hatırlanır */
 function sefPaneliVar(){ try{ return DEPO.getItem("sp_sefp") === "1"; }catch(e){ return false; } }
@@ -3372,6 +3378,12 @@ function loadMaster(force){
     if(a && !a.error && a.data) document.body.classList.toggle("stoksuz", a.data.stok === false);
     /* 101: şefin açılışı şef paneli. SQL 136 kurulmadıysa "sef" anahtarı gelmez, eski ekran çalışmaya devam eder. */
     if(a && !a.error && a.data && a.data.rol === "site_chief"){
+      sb.rpc("saha_ayari", {p_t:null}).then(function(y){
+        if(!y || y.error || !y.data) return;
+        var g = y.data.sef_yerine_girer;
+        try{ if(g === undefined) DEPO.removeItem("sp_sefyg"); else DEPO.setItem("sp_sefyg", g ? "1" : "0"); }catch(e){}
+        sefKisitCiz(); tarihDenetle();
+      });
       var sp = !!(a.data.sayfalar && a.data.sayfalar.sef);
       try{ if(sp) DEPO.setItem("sp_sefp", "1"); else DEPO.removeItem("sp_sefp"); }catch(e){}
       if(sp) sefpYonlen();
@@ -4968,7 +4980,7 @@ ol("#btn-ariza-kaydet", "click", function(){
   var bas = secilenAn("#ar-bas");
   if(!bas){ msg($("#ar-msg"), "Arızanın başlangıç saati zorunlu.", "err"); return; }
   if(!AR_SON){
-    msg($("#ar-msg"), "Vardiya biterken arızanın ne olduğunu seçin: giderildi, hâlâ duruyor ya da fabrikaya gönderildi.", "err");
+    msg($("#ar-msg"), "Vardiya biterken arızanın ne olduğunu seçin: giderildi, hâlâ duruyor ya da servise gönderildi.", "err");
     return;
   }
   var bitTs = null;
@@ -5101,21 +5113,21 @@ function devamArizaCiz(){
     el.innerHTML = '<div class="kayit" style="border-color:var(--warn);background:var(--warn-soft)">' +
       '<div class="kayit-ust"><b>BU KULEDE AÇIK ARIZA KAYITLI</b><span class="pill warn">açık</span></div>' +
       '<div class="hint">' + bilgi + '</div>' +
-      '<div class="hint" style="margin-top:6px">Makine bu vardiyada çalıştıysa vardiyanızı normal girin; ' +
-        'şefiniz kontrolde arızayı kapatır. Makine hiç çalışmadıysa şefinize haber verin.</div></div>';
+      '<div class="hint" style="margin-top:6px">Makine bu vardiyada çalıştıysa vardiyanızı normal girin; arıza kendiliğinden kapanır. ' +
+        'Makine hâlâ duruyorsa Operasyon adımına Arıza yazın.</div></div>';
     return;
   }
   el.innerHTML =
     '<div class="kayit" style="border-color:var(--warn);background:var(--warn-soft)">' +
       '<div class="kayit-ust"><b>DEVAM EDEN ARIZA</b>' +
         '<span class="pill ' + (f.durum === "fabrikada" ? "bad" : "warn") + '">' +
-        (f.durum === "fabrikada" ? "fabrikada" : "açık") + '</span></div>' +
+        (f.durum === "fabrikada" ? "serviste" : "açık") + '</span></div>' +
       '<div class="hint">' + bilgi + '</div>' +
       '<div class="field" style="margin-top:10px"><label>Bu vardiyada</label>' +
         '<div class="secim" id="dv-son">' +
           '<button type="button" class="chip" data-dv="calisti" aria-pressed="false">Makine çalışmaya başladı</button>' +
           '<button type="button" class="chip" data-dv="durdu" aria-pressed="false">Vardiya boyunca durdu</button>' +
-          '<button type="button" class="chip" data-dv="fabrika" aria-pressed="false">Fabrikada</button>' +
+          '<button type="button" class="chip" data-dv="fabrika" aria-pressed="false">Serviste</button>' +
         '</div></div>' +
       '<div class="field" id="dv-saat-wrap" hidden><label for="dv-saat">Çalışmaya başladığı saat</label>' +
         '<select id="dv-saat"></select>' +
@@ -5228,13 +5240,13 @@ function acikArizaCiz(){
     html = ACIK_ARIZA.map(function(f){
       return '<div class="kayit"><div class="kayit-ust"><b>' + esc(f.makine) + '</b> · ' + esc(f.tip) +
         '<span class="pill ' + (f.durum === "fabrikada" ? "bad" : "warn") + '">' +
-        (f.durum === "fabrikada" ? "fabrikada" : "açık") + '</span>' +
+        (f.durum === "fabrikada" ? "serviste" : "açık") + '</span>' +
         '<span class="hint">başlangıç ' + esc(trd2(f.baslangic) + " " + String(f.baslangic||"").slice(11,16)) +
         ' · ' + sureYaz(f.saat) + '</span></div>' +
         '<div class="kayit-alt"><span class="hint">' + esc(f.aciklama || "") + '</span>' +
         (yetki ? '<span class="kayit-dugme">' +
           (f.durum === "fabrikada" ? "" :
-            '<button class="btn ghost mini ar-fab" type="button" data-id="' + f.id + '">Fabrikaya</button>') +
+            '<button class="btn ghost mini ar-fab" type="button" data-id="' + f.id + '">Servise</button>') +
           '<button class="btn ghost mini ar-bitti" type="button" data-id="' + f.id + '">Giderildi</button>' +
         '</span>' : '') + '</div>' +
         (yetki ? '<div class="ar-kapat" data-ar-kapat="' + f.id + '" hidden>' +
@@ -5277,7 +5289,7 @@ function arizaDurum(id, durum, nezaman, hedef){
   return Promise.resolve(sb.rpc("fault_state", {p_fault:id, p_state:durum, p_when:nezaman || null})).then(function(r){
     if(r.error){ msg(m, hataTr(r.error.message), "err"); acikArizaCiz(); return false; }
     msg(m, durum === "fabrikada"
-      ? "Makine fabrikaya gönderildi olarak işaretlendi. Takip sürüyor."
+      ? "Makine servise gönderildi olarak işaretlendi. Takip sürüyor."
       : "Arıza kapatıldı" + (nezaman ? " (" + esc(trd2(nezaman) + " " + String(nezaman).slice(11, 16)) + ")" : "") +
         ". Değdiği vardiyaların arıza saati yeniden hesaplandı.", "ok");
     acikArizaYukle();
@@ -6547,6 +6559,8 @@ function stepProblems(n){
   if(n === 4){
     if(vbVar() && !$("#f-sayac").value && !DUZELT_ESKI_MOTOR) p.push("vardiya sonu motor saati");
     if(!HIC_CALISMADI && $("#f-fuel").value === "") p.push("mazot");
+    /* 106.7: bu soruyu artık yalnız sondör cevaplıyor (şefin yedek girişi kalktı); boş geçilmez */
+    if(kuleYakitSorulur() && !HIC_CALISMADI && !KY.cevap) p.push("araca yakıt verildi mi");
     /* 106.2: tablette kuyu iptalinin sebebi Vardiya notu'na yazılır; onsuz kayıt olmaz (sürüm 62 kuralı, yeri değişti) */
     if(kuleMi() && kuleIptalVar() && !($("#f-op-note") && $("#f-op-note").value.trim())) p.push("kuyu iptalinin sebebi (Vardiya notu)");
   }
@@ -8680,6 +8694,7 @@ function resetForm(){
 
 var YAKIT_KALAN = null;   /* sahadaki mazot bakiyesi; gelen yakıt hiç yazılmadıysa null (denetlenmez) */
 $("#btn-save-fuel").addEventListener("click", function(){
+  if(sefKisitli()){ msg($("#fuel-msg"), "Araca ve iş makinesine verilen yakıtı sondör tabletten yazar.", "err"); return; }
   var l = Number($("#y-liters").value), hedef = $("#y-hedef").value;
   if(!$("#y-project").value || !$("#y-date").value || !l || !hedef){
     msg($("#fuel-msg"), "Proje, tarih, litre ve kime verildiği zorunlu.", "err"); return; }
@@ -9513,7 +9528,7 @@ function sendItem(it, tenant){
         if(!it.payload.fabrika || !r.data || !r.data.id) return null;
         return Promise.resolve(sb.rpc("fault_state", {p_fault:r.data.id,
           p_state:"fabrikada", p_when:it.payload.started_at, p_note:null}))
-          .then(function(r2){ if(r2 && r2.error) throw new Error("Fabrika durumu yazılamadı: " + r2.error.message); });
+          .then(function(r2){ if(r2 && r2.error) throw new Error("Servis durumu yazılamadı: " + r2.error.message); });
       })
       .then(function(){ return obDel(it.id); });
   }
@@ -11182,7 +11197,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.6";
+var SURUM = "106.7";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -11480,7 +11495,7 @@ function kuleYakitKaydet(b){
     payload:{ client_uuid:uuid(), vehicle_id:a === "diger" ? null : a, litre:l, gun:$("#ky-gun").value, note:n || null, veren:(KS && KS.id) || null } }).then(function(){
     b.disabled = false; $("#ky-litre").value = ""; $("#ky-not").value = ""; $("#ky-arac").value = "";
     msg(m, "Kaydedildi: " + esc(ad) + " · " + tl(l) + " lt." + (navigator.onLine ? "" : " Bağlantı gelince gönderilecek."), "ok");
-    try{ KY.liste.push(ad + " " + tl(l) + " lt"); KY.cevap = "e"; kuleYakitCiz(); }catch(e9){}
+    try{ KY.liste.push(ad + " " + tl(l) + " lt"); KY.cevap = "e"; kuleYakitCiz(); refreshState(); }catch(e9){}
     if(navigator.onLine) setTimeout(kuleIslerYukle, 1200);
   }, function(e){ b.disabled = false; msg(m, hataTr((e && e.message) || String(e)), "err"); });
 }
@@ -11599,7 +11614,7 @@ function kuleDuzenKur(){
   var eski = $("#sayac-kutu"); if(eski) eski.remove();
   $("#f-sayac").setAttribute("data-req", "4");
   var yk = document.createElement("div"); yk.className = "field"; yk.id = "kule-yakit-alan";
-  yk.innerHTML = '<label>Araca ya da iş makinesine yakıt verildi mi?</label><div class="ks-sec" id="kule-yakit-sec"></div><div class="hint" id="kule-yakit-liste"></div>';
+  yk.innerHTML = '<label>Araca ya da iş makinesine yakıt verildi mi? <span class="req">*</span></label><div class="ks-sec" id="kule-yakit-sec"></div><div class="hint" id="kule-yakit-liste"></div>';
   var ff = $("#f-fuel").closest(".field"), sn = ff.nextElementSibling;
   if(sn && sn.classList.contains("hint")) ff = sn;                      /* mazot açıklaması alanıyla birlikte kalsın */
   ff.parentNode.insertBefore(yk, ff.nextSibling);
@@ -11858,6 +11873,7 @@ function kuleAdetKur(){
 }
 
 /* ---------- Vardiya sonu: "Araca yakıt verildi mi?" ---------- */
+function kuleYakitSorulur(){ return kuleMi() && !DUZELT && !nakliyeMi() && !!$("#kule-yakit-sec"); }
 function kuleYakitCiz(){
   var el = $("#kule-yakit-sec"); if(!el) return;
   var var_ = KY.liste.length > 0;
@@ -11868,7 +11884,7 @@ function kuleYakitCiz(){
 }
 document.addEventListener("click", function(e){
   var b = e.target.closest && e.target.closest('[data-ky="h"]'); if(!b) return;
-  KY.cevap = "h"; BANT_DOKUN[4] = true; kuleYakitCiz();
+  KY.cevap = "h"; BANT_DOKUN[4] = true; kuleYakitCiz(); try{ refreshState(); }catch(e2){}
 });
 
 /* ---------- Diğer işlemler (akışın altı) ---------- */
@@ -12294,7 +12310,7 @@ function taslakYaz(){
   if(TASLAK_YUKLENIYOR || DUZELT || ydzMi() || !$("#done-wrap").hidden) return;
   if(!taslakDolu()) return;
   var v = {zaman:Date.now(), alan:{}, runs:runs, ops:OPERASYONLAR, bek:BEKLEMELER, kul:KULLANILAN, kal:KALAN, olc:OLCUM,
-    isci:ISCI, sek:SONDOR_EK, sof:SOFOR, iy:[ILERLEME_YOK, IY_SEBEP, IY_NOT], hc:[HIC_CALISMADI, CALISMADI_TIP], chk:checksPayload(), kmz:KMZ_CEVAP,
+    isci:ISCI, sek:SONDOR_EK, sof:SOFOR, iy:[ILERLEME_YOK, IY_SEBEP, IY_NOT], hc:[HIC_CALISMADI, CALISMADI_TIP], chk:checksPayload(), kmz:KMZ_CEVAP, ky:KY,
     cd:CAP_DUS};
   TASLAK_ALAN.forEach(function(s){ var el = $(s); if(el) v.alan[s] = el.value; });
   try{ DEPO.setItem(taslakAnahtar(), JSON.stringify(v)); }catch(e){}
@@ -12332,6 +12348,7 @@ function taslakAc(){
     $("#f-well").value = a["#f-well"] || "";
     runs = t.runs || []; OPERASYONLAR = t.ops || []; BEKLEMELER = t.bek || []; KULLANILAN = t.kul || []; KALAN = t.kal || []; OLCUM = t.olc || [];
     ISCI = t.isci || []; SONDOR_EK = t.sek || []; SOFOR = t.sof || []; KMZ_CEVAP = t.kmz || ""; CAP_DUS = t.cd || null;
+    if(t.ky){ KY = {cevap:t.ky.cevap || "", liste:t.ky.liste || []}; try{ kuleYakitCiz(); }catch(e3){} }
     ILERLEME_YOK = !!(t.iy || [])[0]; IY_SEBEP = (t.iy || [])[1] || ""; IY_NOT = (t.iy || [])[2] || "";
     HIC_CALISMADI = !!(t.hc || [])[0]; CALISMADI_TIP = (t.hc || [])[1] || "mekanik";
     sondorListesiCiz(); formenListesiCiz(); isciCiz();
@@ -12373,9 +12390,7 @@ function teyitAc(){
   var f = makineninArizasi(), ar = "";
   if(f && totalM() > 0)
     ar = '<div class="msg warn" style="text-align:left;margin-top:12px">⚠ <b>' + esc(f.makine) + ' kulesinde açık arıza kayıtlı</b> (' +
-      esc(f.tip) + ', başlangıç ' + esc(trd2(f.baslangic)) + '). ' + (kuleMi()
-        ? 'Şefiniz kontrolde arızayı kapatınca bu vardiyadaki arıza saati düzelir.'
-        : 'Arıza giderildiyse Operasyon adımındaki “Devam eden arıza” kartından saatini girin; yoksa vardiyaya arıza saati de yazılır.') + '</div>';
+      esc(f.tip) + ', başlangıç ' + esc(trd2(f.baslangic)) + '). ' + 'Kaydedince arıza bu vardiyanın başında kapanır. Vardiyanın bir bölümünde sürdüyse Operasyon adımına Arıza yazın.' + '</div>';
   spAc("Kaydetmeden önce", '<div style="text-align:center;padding:10px 0 4px">' +
     '<div style="font-size:15px;opacity:.75">' + (bugunMu ? 'Bugün' : dunMu ? 'Dün' : '<b style="color:#b3261e">Bugün ya da dün değil</b>') + '</div>' +
     '<div style="font-size:26px;font-weight:800;margin:6px 0">' + Number(p[2]) + ' ' + AY[Number(p[1]) - 1] + ' ' + p[0] + ' · ' + GUN[gun.getDay()] + '</div>' +
@@ -12468,6 +12483,9 @@ function tarihSorunu(){
   var d = $("#f-date").value; if(!d) return "";
   if(d > todayStr()) return "Gelecek tarihli vardiya girilmez.";
   if(kuleMi() && !DUZELT && d < dunStr()) return "Tablette yalnız bugünün ve dünün vardiyası girilir. Daha eski vardiyayı şantiye şefi girer.";
+  /* 106.7: şef panelinden gelen eksik vardiyada kararı sunucu verir (araya giriş olabilir) */
+  if(sefKisitli() && !DUZELT && !(SEFP && SEFP.eksik) && d >= dunStr())
+    return "Bugünün ve dünün vardiyasını sondör tabletten girer. Buradan yalnız daha eski, girilmemiş vardiya girilir.";
   /* 99 · 286 C4: henüz başlamamış vardiya girilmez (Tayfun, 14 Aralık) */
   if(d === todayStr() && !DUZELT){
     var vd99 = slotBilgi($("#f-project").value, secilenSlot());

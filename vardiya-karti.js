@@ -97,6 +97,16 @@ function hedefIc(h, k){
         (h.ariza_gun ? ' · kulede ' + h.ariza_gun + ' gündür açık arıza var' : '') + '</small>'};
 }
 
+/* 106.7: değişim yazılmamış olsa da takılı matkap ve yaptığı metre görünür (unutulan değişim fark edilsin) */
+function matkapIc(e){
+  var l = (e.matkap || []).map(function(m){ return esc([m.cap, m.marka].filter(Boolean).join(" ")) + ' <b>' + (m.ne === "takildi" ? "takıldı" : "çıkarıldı") + '</b> · ' + sayi(m.metre) + ' m' + (m.ne === "cikarildi" && m.yapti != null ? ' <small>' + sayi(m.yapti) + ' m yaptı</small>' : ''); });
+  if(!l.length) l.push(bos("Değişim yazılmamış."));
+  if(e.takili){ var t = e.takili;
+    l.push('<span id="vn-takili">Takılı: <b>' + esc([t.cap, t.marka].filter(Boolean).join(" ") || "matkap") + '</b><br><small>' + (t.kuyu ? esc(t.kuyu) + " kuyusunda " : "") + sayi(t.metre) + ' m\'de takıldı (' + trd(t.gun).slice(0, 5) + ')' + (t.yapti != null ? ' · bu vardiya sonunda ' + sayi(t.yapti) + ' m yaptı' : '') + '</small></span>'); }
+  else if(e.takili === null) l.push(bos("Kulede takılı matkap görünmüyor."));
+  return l.join("<br>");
+}
+
 function ciz(a){
   stil();
   var k = a.k || {}, e = a.e || {}, gizle = a.gizle || {}, d = a.durum, gece = /gece/i.test(String(k.vardiya || "")), z = zaman(k), kn = kontrol(k), man = k.manevralar || [];
@@ -119,7 +129,7 @@ function ciz(a){
   if(kn.not) sol.push(kutu("Sondörün notu", "gri", esc(kn.not)));
   if(!gizle.mazot) sag.push(kutu("Mazot ve sayaç", "kay", '<b>' + (k.mazot != null ? sayi(k.mazot) + " lt" : "yazılmamış") + '</b><br>motor sayacı ' + (e.sayac != null ? (e.onceki_sayac != null ? tl(e.onceki_sayac, 1) + " → " : "") + tl(e.sayac, 1) : "yazılmamış") + (Number(k.motor_saat) > 0 ? ' <small>(' + tl(k.motor_saat, 1) + ' sa)</small>' : '')));
   if(!gizle.ekip) sag.push(kutu("Ekip", "kisi", (k.ekip || []).length ? k.ekip.map(function(p){ return esc(p.ad) + ' <small>' + esc(GOREV[p.gorev] || p.gorev || "") + '</small>'; }).join("<br>") : bos("Ekip yazılmamış.")));
-  if(!gizle.matkap) sag.push(kutu("Matkap", "kay", (e.matkap || []).length ? e.matkap.map(function(m){ return esc([m.cap, m.marka].filter(Boolean).join(" ")) + ' <b>' + (m.ne === "takildi" ? "takıldı" : "çıkarıldı") + '</b> · ' + sayi(m.metre) + ' m' + (m.ne === "cikarildi" && m.yapti != null ? ' <small>' + sayi(m.yapti) + ' m yaptı</small>' : ''); }).join("<br>") : bos("Bu gün matkap takılmadı, çıkarılmadı.")));
+  if(!gizle.matkap) sag.push(kutu("Matkap", "kay", matkapIc(e), a.matkapDugme || "", "vn-matkap"));
   if(!gizle.malzeme) sag.push(kutu("Malzeme", "kay", (k.malzeme || []).length ? k.malzeme.map(function(m){ return esc(m.ad) + ' ' + sayi(m.miktar) + ' ' + esc(m.birim || "") + (m.kuyuda_kaldi ? ' <small>kuyuda kaldı</small>' : '') + (m.listede_yok ? ' <small>(listede yok)</small>' : ''); }).join("<br>") : bos("Malzeme yazılmamış.")));
   if(!gizle.olcum) sag.push(kutu("Ölçüm", "gri", (k.gun_olcumleri || []).length ? k.gun_olcumleri.map(function(o){ return sayi(o.derinlik) + ' m · azimut ' + (o.azimut == null ? "—" : tl(o.azimut, 1) + "°") + (o.egim == null ? '' : ' · eğim ' + tl(o.egim, 1) + '°'); }).join("<br>") : bos("O gün ölçüm yok.")));
   h += '<div class="vn-izg"><div>' + sol.join("") + '</div><div>' + sag.join("") + '</div></div>' + (a.alt || "") + '</div>' +

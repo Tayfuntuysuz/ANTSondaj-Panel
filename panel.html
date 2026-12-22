@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.6">
+<link rel="stylesheet" href="app.css?v=106.7">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.6"></script>
+<script src="app-shell.js?v=106.7"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.6"></script>
-<script src="kart.js?v=106.6"></script>
+<script src="kart-duzenle.js?v=106.7"></script>
+<script src="kart.js?v=106.7"></script>
 <script>
 (function(){
 "use strict";
@@ -1356,7 +1356,7 @@ function kontrolVurgula(kart){
    KULE DURUMU KARTI (sürüm 82 · 193) — vardiyası olmayan kule
    ============================================================ */
 var ARIZA_TUR = {hidrolik:"Hidrolik", rotasyon:"Rotasyon", mekanik:"Mekanik", elektrik:"Elektrik", diger:"Diğer"};
-var ARIZA_DURUM = {acik:"Sahada, açık", fabrikada:"Fabrikada / serviste", giderildi:"Giderildi"};
+var ARIZA_DURUM = {acik:"Sahada, açık", fabrikada:"Serviste", giderildi:"Giderildi"};
 var KUYU_DUR = {planned:"planlandı", drilling:"deliniyor", completed:"bitti", cancelled:"iptal", suspended:"askıda"};
 /* Sürüm 100: zmn gerçek an (firmanın saati), zmnSaf saha saati (arıza; çevrilmez) */
 function zmn(t){ return SP.zamanYaz(t); }
@@ -1375,7 +1375,7 @@ function kuleKartiYukle(kutu, proje, kule){
         '<div class="kk-sat"><span>Durum</span><b>' + esc(ARIZA_DURUM[a.durum] || a.durum || "—") + '</b></div>' +
         '<div class="kk-sat"><span>Başladı</span><b>' + esc(zmnSaf(a.basladi)) + (a.bitti ? '' : ' · ' + (a.gun ? a.gun + ' gündür' : 'bugün')) + '</b></div>' +
         (a.bitti ? '<div class="kk-sat"><span>Giderildi</span><b>' + esc(zmnSaf(a.bitti)) + ' · ' + esc(a.sure || (a.gun + ' gün')) + ' sürdü</b></div>' : '') +
-        (a.fabrika ? '<div class="kk-sat"><span>Fabrikaya gitti</span><b>' + esc(zmnSaf(a.fabrika)) + '</b></div>' : '') +
+        (a.fabrika ? '<div class="kk-sat"><span>Servise gönderildi</span><b>' + esc(zmnSaf(a.fabrika)) + '</b></div>' : '') +
         '<div class="kk-sat"><span>Giren</span><b>' + esc(a.giren || "—") + '</b></div>' +
         '<div class="kk-not">' + (a.not ? '<span>Şefin notu</span>' + esc(a.not) : '<span>Şefin notu</span><i>Not yazılmamış.</i>') + '</div>' +
         (a.vardiya_gun ? '<button class="lnk" type="button" data-gun-git="' + esc(a.vardiya_gun) + '" data-kule-git="' + esc(kule) + '">Arızanın açıldığı vardiyayı aç (' + esc(trdG(a.vardiya_gun)) + ')</button>' : '') +
