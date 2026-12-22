@@ -40,7 +40,7 @@ function anYerel(s){
 var GOREV = {formen:"Formen", yardimci:"Yardımcı personel", sondor:"Sondör", sondor_yardimcisi:"Sondör yardımcısı",
   alt_eleman:"İşçi", sofor:"Şoför", santiye_sefi:"Şantiye şefi", ofis:"Merkez ofis",
   destek:"Destek", diger:"Diğer"};
-var BEKLEME_AD = {su:"Su temini", musteri:"İşveren kaynaklı", malzeme:"İşverenin malzemesi",
+var BEKLEME_AD = {su:"Su temini", musteri:"Yer teslimi / talimat", malzeme:"İşverenin malzemesi",
   hava:"Hava koşulları", yol:"Yol / erişim", diger:"Diğer", ariza:"Arıza",
   bekleme:"Bekleme", nakliye:"Nakliye", bakim:"Bakım"};
 /* 53. adımda `metraj` ve `manevra` eklendi: manevra_degistir() artık
@@ -89,9 +89,12 @@ var OP_AD = {delgi:"Delgi", muhafaza:"Muhafaza borusu", bekleme:"Bekleme",
   ariza:"Arıza", nakliye:"Nakliye", takim:"Takım çekme / indirme",
   temizlik:"Kuyu temizleme", kuyu_bitimi:"Kuyu bitimi",
   manevra:"Manevra", kuyu_hazirlik:"Kuyu hazırlık", bakim:"Bakım", diger:"Diğer"};
-var OP_SEBEP = {operasyonel:"operasyonel", operasyonel_degil:"operasyonel değil",
+var OP_SEBEP = {operasyonel:"yüklenici kaynaklı", operasyonel_degil:"operasyonel değil",
+  /* 106.5: yüklenici kaynaklı dört sebep (sabit); işveren / saha sebeplerinin adı Seçim listelerinden (BEKLEME_AD) */
+  yuk_ekip:"yüklenici kaynaklı · ekip / personel eksik", yuk_yakit:"yüklenici kaynaklı · yakıt bitti",
+  yuk_malzeme:"yüklenici kaynaklı · malzeme / takım bekleniyor", yuk_arac:"yüklenici kaynaklı · araç / servis bekleniyor",
   /* Sürüm 84 (189): operasyonel olmayan beklemenin sebebi — hakedişte ücretli beklemeyi bu belirler */
-  musteri:"işveren kaynaklı", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer sebep",
+  musteri:"yer teslimi / talimat", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer sebep",
   kuyu_sonu:"kuyu sonu", kuyu_iptali:"kuyu iptali"};
 /* Sürüm 73 · 143. dosya · Tayfun: "Her operasyonun karşısında zaman
    aralığı yazıyor, delgi hariç. Delginin de yazması gerekiyor."

@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.4">
+<link rel="stylesheet" href="app.css?v=106.5">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -442,6 +442,14 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 @media (max-width:1100px){.ek-izgara.acik{grid-template-columns:minmax(0,1fr)}.ek-kart{position:static;max-height:none}}
 @media (max-width:640px){.ek-alanlar,.iz-gorev{grid-template-columns:minmax(0,1fr)}.pk-ik{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .iva-gizli{margin:4px 0 10px;padding:8px 12px;border-radius:9px;background:var(--accent-soft);border-left:4px solid var(--accent);font-size:calc(var(--yazi, 14px) * 0.9);color:var(--ink)}
+/* 106.5 · listede olmayan malzemeler */
+#mz-lo-kart{border-left:4px solid #e0a32f}
+.mz-lo-sat{border-top:1px solid var(--line,#dde4ea);padding:10px 0}
+.mz-lo-sat:first-child{border-top:0}
+.mz-lo-ad{margin-bottom:6px}
+.mz-lo-dug,.mz-lo-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mz-lo-form{margin-top:8px;padding:8px 10px;border-radius:8px;background:#f6f8fa}
+.mz-lo-form label{display:flex;gap:6px;align-items:center}
 </style>
 </head>
 <body>
@@ -560,6 +568,11 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
       <span class="hint">Boş bırakılan değişmez · eski fiyat geçmişte kalır · tüketim o günün fiyatıyla maliyetlenir</span>
       <span class="ek-sag"><button class="btn gh" type="button" id="btn-mf-vazgec">Vazgeç</button><button class="btn" type="button" id="btn-mf-kaydet" data-fiyat="1">Fiyatları kaydet</button></span></div>
     <div id="mf-uyari"></div>
+    <!-- 106.5 (Tayfun, 21 Aralık: "b yolu olsun ve yöneticinin ekranında uyarı oluşsun"): sondörün "listede yok" diye
+         yazdığı malzemeler. Eşlenene kadar maliyete girmez. -->
+    <div class="card uyari-kart" id="mz-lo-kart" hidden><h3 style="margin-top:0" id="mz-lo-bas">Sahadan gelen, listede olmayan malzemeler</h3>
+      <div class="hint" style="margin-bottom:6px">Sondör tablette listede bulamadığı malzemeyi adıyla yazdı. Bunlar maliyete girmiyor: listeye yeni ekleyin ya da var olanla eşleyin. Eşlenince o vardiyaların maliyetine girer.</div>
+      <div id="mz-lo"></div><div id="mz-lo-msg"></div></div>
     <!-- Sürüm 103 · 294: şefin sayımında eksik çıkan malzeme (gelen − kullanılan > sayılan) -->
     <div class="card" id="mz-eksik-kart" hidden><h3 style="margin-top:0">Sahada eksik çıkan malzeme</h3>
       <div class="hint" style="margin-bottom:6px">Şefin son sayımına göre: sahaya gelen − vardiyalarda kullanılan miktardan az sayılan malzemeler. Sayım Şef paneli › Malzeme'de girilir.</div>
@@ -733,9 +746,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.4"></script>
-<script src="kuyu3d.js?v=106.4"></script>
-<script src="isveren-ayar.js?v=106.4"></script>
+<script src="app-shell.js?v=106.5"></script>
+<script src="kuyu3d.js?v=106.5"></script>
+<script src="isveren-ayar.js?v=106.5"></script>
 <script>
 (function(){
 "use strict";
@@ -1010,6 +1023,57 @@ function mzEksikYukle(){
         '</td><td class="num">' + tl(x.sayilan, 1) + '</td><td class="num"><b>' + tl(x.eksik, 1) + ' ' + esc(x.birim || "") + '</b></td></tr>'; }).join("") + '</tbody></table>';
   }, function(){});
 }
+/* 106.5 · sahadan gelen, listede olmayan malzemeler: listeye ekle / var olanla eşle */
+var MZ_LO = [], MZ_LO_AC = null, MZ_LO_AT = 0;
+function mzLoYukle(zorla){
+  if(!zorla && Date.now() - MZ_LO_AT < 10000){ mzLoCiz(); return Promise.resolve(); }
+  MZ_LO_AT = Date.now();
+  return Promise.resolve(sb.rpc("listede_olmayan_malzemeler")).then(function(r){
+    MZ_LO = (r && !r.error && Array.isArray(r.data)) ? r.data : []; mzLoCiz();
+  }, function(){ MZ_LO = []; mzLoCiz(); });
+}
+function mzLoCiz(){
+  var k = $("#mz-lo-kart"); if(!k) return;
+  k.hidden = !MZ_LO.length; if(!MZ_LO.length) return;
+  $("#mz-lo-bas").textContent = "Sahadan gelen, listede olmayan " + MZ_LO.length + " malzeme";
+  var mats = ((D && D.materials) || []).filter(function(m){ return m.is_active !== false; }).slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), "tr"); });
+  $("#mz-lo").innerHTML = MZ_LO.map(function(x, i){
+    var s = x.son || {}, ac = MZ_LO_AC && MZ_LO_AC.i === i ? MZ_LO_AC.tur : "";
+    var h = '<div class="mz-lo-sat" data-i="' + i + '"><div class="mz-lo-ad"><b>' + esc(x.ad) + '</b> · ' + tl(x.miktar, 2).replace(/,00$/, "") + ' ' + esc(x.birim || "") +
+      '<span class="hint"> · ' + esc([s.kule, s.santiye, s.gun ? trd(s.gun) : "", s.vardiya ? s.vardiya + ". vardiya" : ""].filter(Boolean).join(" · ")) + (x.satir > 1 ? ' · ' + x.satir + ' vardiyada' : '') + '</span></div>' +
+      '<div class="mz-lo-dug"><button type="button" class="btn sm" data-lo-ac="ekle">Listeye yeni ekle</button><button type="button" class="btn gh sm" data-lo-ac="esle">Var olanla eşle</button></div>';
+    if(ac === "ekle") h += '<div class="mz-lo-form"><label>Alış fiyatı (isteğe bağlı) <input type="number" min="0" step="0.01" class="mz-lo-fiyat" placeholder="' + esc(x.birim || "") + ' başına"></label>' +
+      '<button type="button" class="btn sm" data-lo-tamam="ekle">“' + esc(x.ad) + '” listeye eklensin</button><button type="button" class="btn gh sm" data-lo-ac="">Vazgeç</button></div>';
+    if(ac === "esle") h += '<div class="mz-lo-form"><label>Listedeki malzeme <select class="mz-lo-sec"><option value="">— seçin —</option>' +
+      mats.map(function(m){ return '<option value="' + esc(m.id) + '">' + esc(m.name) + ' (' + esc(m.unit || "") + ')</option>'; }).join("") + '</select></label>' +
+      '<button type="button" class="btn sm" data-lo-tamam="esle">Eşle</button><button type="button" class="btn gh sm" data-lo-ac="">Vazgeç</button></div>';
+    return h + '</div>';
+  }).join("");
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("#mz-lo [data-lo-ac]");
+  if(b){ var i = Number(b.closest(".mz-lo-sat").getAttribute("data-i")), tur = b.getAttribute("data-lo-ac"); MZ_LO_AC = tur ? {i:i, tur:tur} : null; msg($("#mz-lo-msg"), ""); mzLoCiz(); return; }
+  b = e.target.closest("#mz-lo [data-lo-tamam]"); if(!b) return;
+  var sat = b.closest(".mz-lo-sat"), x = MZ_LO[Number(sat.getAttribute("data-i"))]; if(!x) return;
+  var istek;
+  if(b.getAttribute("data-lo-tamam") === "ekle"){
+    var f = sat.querySelector(".mz-lo-fiyat").value, fy = f === "" ? null : Number(String(f).replace(",", "."));
+    if(fy !== null && !(fy >= 0)){ msg($("#mz-lo-msg"), "Fiyatı sayı olarak yazın.", "err"); return; }
+    istek = sb.rpc("listede_olmayan_malzeme_ekle", {p_ad:x.ad, p_birim:x.birim, p_fiyat:fy});
+  } else {
+    var m = sat.querySelector(".mz-lo-sec").value;
+    if(!m){ msg($("#mz-lo-msg"), "Eşlenecek malzemeyi seçin.", "err"); return; }
+    istek = sb.rpc("listede_olmayan_malzeme_esle", {p_ad:x.ad, p_birim:x.birim, p_material:m});
+  }
+  b.disabled = true;
+  Promise.resolve(istek).then(function(r){
+    if(r && r.error) throw r.error;
+    var d = (r && r.data) || {};
+    MZ_LO_AC = null;
+    msg($("#mz-lo-msg"), "“" + esc(x.ad) + "” → " + esc(d.malzeme || "") + " · " + (d.satir || 0) + " vardiya satırı eşlendi; maliyete girdi.", "ok");
+    return mzLoYukle(true).then(function(){ return yukle(); }).then(function(){ return malzemeFiyatYukle(); });
+  }).catch(function(e2){ b.disabled = false; hataYaz("#mz-lo-msg", e2); });
+});
 var BAKIM_AD = {gecti:["bad","Zamanı geçti"], yaklasti:["warn","Yaklaşıyor"], tamam:["ok","Tamam"], kayit_yok:["","Kayıt yok"]};
 function bakimYukle(){
   return Promise.resolve(sb.rpc("bakim_ozeti")).then(function(r){
@@ -1913,6 +1977,7 @@ function malzemeFiyatCiz(){
   msg($("#mf-uyari"), fiyatsiz && !MF_KIP ? "<b>Fiyatı girilmemiş " + fiyatsiz + " malzeme var.</b> Bunların tüketimi maliyette görünmez — “Fiyatları güncelle”." : "", "warn");
   $("#mf-bant").hidden = !MF_KIP; $("#mf-ust-dug").hidden = MF_KIP;
   try{ mzEksikYukle(); }catch(e){}
+  try{ mzLoYukle(); }catch(e){}
   if(MF_KIP && !$("#mf-tarih").value) $("#mf-tarih").value = bugun();
   var gr = {}, adlar = [];
   s.forEach(function(x){ var k = x.kategori || ""; if(!gr[k]){ gr[k] = []; adlar.push(k); } gr[k].push(x); });
@@ -2052,7 +2117,7 @@ var FE_DIGER = [["olcum","Kuyu ölçümü","adet"],["mobilizasyon","Mobilizasyon
                 ["egim_farki","Eğim fiyat farkı","metre"]];
 /* Sürüm 82 · 189: görünen adlar değişti, kayıtlı anahtarlar aynı.
    "Müşteri" → "İşveren kaynaklı" (programın her yerinde işveren deniyor). */
-var FE_SEBEP = [["musteri","İşveren kaynaklı","yer teslimi, kuyu yeri, onay / talimat, jeolog kararı"],
+var FE_SEBEP = [["musteri","Yer teslimi / talimat","kuyu yeri, onay, jeolog kararı"],
                 ["su","Su temini","su tankeri, su kaynağı"],
                 ["malzeme","İşverenin malzemesi","işverenin vermesi gereken malzeme / muhafaza"],
                 ["hava","Hava koşulları","yağış, kar, fırtına"],

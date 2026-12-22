@@ -992,6 +992,15 @@ body.kule .adim-ic .izgara3{gap:10px}
 #op-tur.izgara3{grid-template-columns:repeat(6,1fr)}
 /* 106.4 · çap düşümü sorusu (manevra alanında) ve eski düğmenin tablette gizlenmesi */
 body.kule #cap-dus-blok{display:none}
+/* 106.5 · bekleme: tek soru, üç bölüm, aynı boy düğmeler */
+.bk-grup{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 6px}
+.bk-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bk-izgara .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:52px;white-space:normal}
+.bk-izgara .chip small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
+body.kule .bk-izgara{gap:10px}
+body.kule .bk-izgara .chip{min-height:64px;font-size:17px}
+body.kule .bk-izgara .chip small{font-size:13px}
+@media (max-width:560px){.bk-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 106.4 · açık adımın başlığı kaydırırken üstte sabit (kule tableti, yedi adımın hepsi) */
 body.kule .adim-bant.acik > .adim-bas{position:sticky;top:var(--bar-h,56px);z-index:12;background:var(--kutu);
   border-radius:14px 14px 0 0;box-shadow:0 8px 12px -10px rgba(0,0,0,.55)}
@@ -1017,6 +1026,17 @@ body.kule.kmz-acik .kule-mlz-eski{display:none !important}
 .kmz-q input{border:0;border-radius:0;text-align:center;font-size:19px;font-weight:700;min-width:0;margin:0}
 .kmz-birim{color:var(--ink-2)}
 .kmz-sil{border:0;background:none;color:#b3261e;font-size:24px;font-weight:700;cursor:pointer;min-height:44px}
+.kmz-et{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;background:#EFE6F8;color:#5B2F91;font-size:11.5px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+.kmz-yok-ac{color:#5B2F91 !important;font-weight:800 !important;border-top:2px solid #d8c6ee !important}
+.kmz-yok{margin-top:10px;border:2px solid #b89be0;border-radius:12px;padding:12px 14px;background:#FAF6FE}
+.kmz-yok-bas{font-weight:800;color:#5B2F91;margin-bottom:6px}
+.kmz-yok label{display:block;font-weight:700;margin:10px 0 6px}
+.kmz-yok input#kmz-yok-ad{width:100%}
+.kmz-yok-q{max-width:220px}
+.kmz-birimler{display:flex;flex-wrap:wrap;gap:8px}
+.kmz-birim-dug{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:48px}
+.kmz-birim-dug[aria-pressed="true"]{border:2px solid var(--bitti);background:#EEF8F1;color:#123a22}
+.kmz-yok-dug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media (max-width:560px){.kmz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kmz-satir{grid-template-columns:minmax(0,1fr) 150px 44px 34px}}
 .cap-sor{border:2px solid var(--turuncu);border-radius:12px;padding:12px 14px;margin:10px 0;background:#FFF6EC;color:#3a2410}
 .cap-sor.tamam{border-color:var(--bitti);background:#EEF8F1;color:#123a22;display:flex;align-items:center;gap:12px}
@@ -1669,26 +1689,38 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
           <div class="field" id="op-cap-wrap" hidden><label for="op-cap">Muhafaza çapı</label>
             <select id="op-cap"><option value="">— seçin —</option>
               <option>PW</option><option>HW</option><option>NW</option></select></div>
-          <div class="field" id="op-bekleme-wrap" hidden><label>Bekleme türü</label>
-            <div class="secim" id="op-bekleme-tur">
+          <!-- 106.5 (Tayfun, 21 Aralık: "bekleme kısmında sanki biraz amatörlük var" → görseller → "evet"):
+               "Operasyonel / Operasyonel olmayan" sorusu kalktı; tek soru "Ne bekleniyor?". Üç bölüm: İşveren / saha
+               (Seçim listeleri › Bekleme sebepleri; fiyat listesinde ücretli olan bunlardan seçilir), firmanın kendisi
+               (yüklenici kaynaklı dört sabit sebep: yuk_ekip · yuk_yakit · yuk_malzeme · yuk_arac; hiçbiri ücretli değil),
+               Diğer (not zorunlu, operasyonun notuna yazılır). Eski `operasyonel` kayıtları "yüklenici kaynaklı" okunur. -->
+          <div class="field" id="op-bekleme-wrap" hidden>
+            <div class="secim" id="op-bekleme-tur" hidden>
               <button type="button" class="chip" data-bk="operasyonel" aria-pressed="false">Operasyonel</button>
               <button type="button" class="chip" data-bk="operasyonel_degil" aria-pressed="false">Operasyonel olmayan</button>
             </div>
           </div>
-          <!-- Sürüm 84 (189, 207): operasyonel olmayan beklemenin SEBEBİ.
-               Hakedişte ücretli beklemeyi bu sebep belirler (fiyat
-               listesindeki "ücretli bekleme sebepleri"). Kayıtta `sebep`
-               alanına bu anahtar yazılır. -->
-          <div class="field" id="op-bekleme-neden-wrap" hidden><label>Bekleme sebebi</label>
-            <div class="secim" id="op-bekleme-neden">
-              <button type="button" class="chip" data-bn="musteri" aria-pressed="false">İşveren kaynaklı</button>
+          <div class="field" id="op-bekleme-neden-wrap" hidden><label>Ne bekleniyor? <span class="req">*</span></label>
+            <div class="bk-grup">İşveren / saha</div>
+            <div class="secim bk-izgara" id="op-bekleme-neden">
+              <button type="button" class="chip" data-bn="musteri" aria-pressed="false">Yer teslimi / talimat<small>kuyu yeri, onay, jeolog kararı</small></button>
               <button type="button" class="chip" data-bn="su" aria-pressed="false">Su temini</button>
               <button type="button" class="chip" data-bn="malzeme" aria-pressed="false">İşverenin malzemesi</button>
               <button type="button" class="chip" data-bn="hava" aria-pressed="false">Hava koşulları</button>
               <button type="button" class="chip" data-bn="yol" aria-pressed="false">Yol / erişim</button>
-              <button type="button" class="chip" data-bn="diger" aria-pressed="false">Diğer</button>
             </div>
-            <div class="hint">Yer teslimi, kuyu yeri, onay ya da talimat bekleniyorsa “İşveren kaynaklı”.</div>
+            <div class="bk-grup" id="bk-grup-firma">Yüklenici</div>
+            <div class="secim bk-izgara" id="op-bekleme-firma">
+              <button type="button" class="chip" data-bn="yuk_ekip" aria-pressed="false">Ekip / personel eksik</button>
+              <button type="button" class="chip" data-bn="yuk_yakit" aria-pressed="false">Yakıt bitti</button>
+              <button type="button" class="chip" data-bn="yuk_malzeme" aria-pressed="false">Malzeme / takım bekleniyor</button>
+              <button type="button" class="chip" data-bn="yuk_arac" aria-pressed="false">Araç / servis bekleniyor<small>kepçe, tanker, nakil</small></button>
+            </div>
+            <div class="secim bk-izgara" id="op-bekleme-diger" style="margin-top:10px">
+              <button type="button" class="chip" data-bn="diger" aria-pressed="false">Diğer<small>kısaca yazın</small></button>
+            </div>
+            <div class="field" id="op-bk-not-wrap" hidden style="margin-top:10px"><label for="op-bk-not">Ne bekleniyor? Kısaca yazın <span class="req">*</span></label>
+              <input id="op-bk-not" type="text" maxlength="200" placeholder="örn. jeolog karot sandığını kontrol ediyor" autocomplete="off"></div>
           </div>
           <!-- Sürüm 106.2: sondör tabletinde arıza sebebi hazır düğmelerle (yazmadan). Seçilen ad operasyonun
                notuna yazılır; arıza kaydının notu da odur. Zorunlu değil (bugünkü kural). -->
@@ -2849,8 +2881,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.4"></script>
-<script src="kart-duzenle.js?v=106.4"></script>
+<script src="kart.js?v=106.5"></script>
+<script src="kart-duzenle.js?v=106.5"></script>
 <script>
 (function(){
 "use strict";
@@ -4981,9 +5013,12 @@ function beklemeSebepAdi(k){
   /* Sürüm 91 · 189: ad Seçim listeleri'nden */
   var x = bekSebepleri().filter(function(y){ return y.anahtar === k; })[0];
   if(x) return x.ad;
-  return ({su:"Su temini", musteri:"İşveren kaynaklı", malzeme:"İşverenin malzemesi",
-           hava:"Hava koşulları", yol:"Yol / erişim", diger:"Diğer"})[k] || k;
+  return ({su:"Su temini", musteri:"Yer teslimi / talimat", malzeme:"İşverenin malzemesi",
+           hava:"Hava koşulları", yol:"Yol / erişim", diger:"Diğer"})[k] || BK_YUK_AD[k] || k;
 }
+/* 106.5: yüklenici kaynaklı bekleme (sabit, ücretli değil). Raporda "Yüklenici kaynaklı · …" */
+var BK_YUK_AD = {operasyonel:"Yüklenici kaynaklı", yuk_ekip:"Yüklenici kaynaklı · ekip / personel eksik", yuk_yakit:"Yüklenici kaynaklı · yakıt bitti",
+                 yuk_malzeme:"Yüklenici kaynaklı · malzeme / takım bekleniyor", yuk_arac:"Yüklenici kaynaklı · araç / servis bekleniyor"};
 function bekSebepleri(){ try{ return JSON.parse(DEPO.getItem("sp_bek_sebep") || "[]"); }catch(e){ return []; } }
 /* Şefin formundaki sebep düğmeleri listeden çizilir; liste gelmezse eski altı düğme kalır. */
 function bekSebepYukle(){
@@ -4994,9 +5029,11 @@ function bekSebepYukle(){
   }, function(){ bekSebepCiz(); });
 }
 function bekSebepCiz(){
+  /* 106.5: Seçim listesindeki sebepler "İşveren / saha" bölümüne; "Diğer" ayrı düğmede (notu zorunlu) */
   var l = bekSebepleri(), el = $("#op-bekleme-neden"); if(!el || !l.length) return;
-  el.innerHTML = l.map(function(x){
-    return '<button type="button" class="chip" data-bn="' + esc(x.anahtar) + '" aria-pressed="' + (x.anahtar === OP_NEDEN) + '">' + esc(x.ad) + '</button>'; }).join("");
+  el.innerHTML = l.filter(function(x){ return x.anahtar !== "diger"; }).map(function(x){
+    return '<button type="button" class="chip" data-bn="' + esc(x.anahtar) + '" aria-pressed="' + (x.anahtar === OP_NEDEN) + '">' + esc(x.ad) +
+      (x.aciklama && kuleMi() ? '<small>' + esc(x.aciklama) + '</small>' : '') + '</button>'; }).join("");
 }
 function beklemeListeCiz(){
   var el = $("#bk-liste"); if(!el) return;
@@ -6042,13 +6079,16 @@ var OP_TUR = "delgi";     /* giriş kutusunda seçili tür */
 var OP_ARIZA = "";        /* 106.2: tablette seçilen arıza sebebi (düğme adı) */
 var OP_BEKLEME = "";      /* operasyonel | operasyonel_degil */
 var OP_NEDEN = "";        /* sürüm 84: operasyonel olmayan beklemenin sebebi (musteri, su, malzeme, hava, yol, diger) */
-var BK_NEDEN_AD = {musteri:"işveren kaynaklı", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer"};
+var BK_NEDEN_AD = {musteri:"yer teslimi / talimat", su:"su temini", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim", diger:"diğer"};
 function bkNedenCiz(){
   var w = $("#op-bekleme-neden-wrap"); if(!w) return;
-  var acik = !!(OP_ALAN[OP_TUR] || {}).bekleme && OP_BEKLEME === "operasyonel_degil";
-  if(!acik) OP_NEDEN = "";
+  var acik = !!(OP_ALAN[OP_TUR] || {}).bekleme;
+  if(!acik){ OP_NEDEN = ""; if($("#op-bk-not")) $("#op-bk-not").value = ""; }
   w.hidden = !acik;
-  $$("#op-bekleme-neden .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-bn") === OP_NEDEN ? "true" : "false"); });
+  /* firmanın kısa adı (başlıktaki gibi, "Tic. San. Ltd. Şti." kesilir); büyük harf İngilizce kuralla (ANATOLIA, ANATOLİA değil) */
+  var fa = $("#bk-grup-firma"); if(fa) fa.textContent = (firmaKisa((MASTER && MASTER.tenant && MASTER.tenant.name) || "") || "Yüklenici").toLocaleUpperCase("en-US");
+  $$("#op-bekleme-neden-wrap [data-bn]").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-bn") === OP_NEDEN ? "true" : "false"); });
+  if($("#op-bk-not-wrap")) $("#op-bk-not-wrap").hidden = OP_NEDEN !== "diger";
   $$("#op-bekleme-tur .chip").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-bk") === OP_BEKLEME ? "true" : "false"); });
 }
 
@@ -6116,7 +6156,7 @@ function opAlanCiz(){
   goster("#op-saat-wrap",     !!a.saat);
   goster("#op-muhafaza-wrap", !!a.metre);
   goster("#op-cap-wrap",      !!a.cap);
-  goster("#op-bekleme-wrap",  !!a.bekleme);
+  goster("#op-bekleme-wrap",  false);   /* 106.5: tür sorusu yok */
   goster("#op-kuyu-wrap",     !!a.kuyu);
   goster("#op-bakim-wrap",    !!a.bakim); bakimAlanCiz();
   if(OP_TUR !== "ariza") OP_ARIZA = "";
@@ -6280,7 +6320,7 @@ function opCiz(){
     var alt = [];
     if(o.bas && o.bit) alt.push(saatKisa(o.bas) + "–" + saatKisa(o.bit) + " (" + tl(o.saat,1) + " sa)");
     if(o.tur === "muhafaza") alt.push(tl(o.from_m) + " → " + tl(o.to_m) + " m · " + (o.cap || "—"));
-    if(o.tur === "bekleme")  alt.push(o.sebep === "operasyonel" ? "operasyonel" : "operasyonel olmayan" + (BK_NEDEN_AD[o.sebep] ? " · " + BK_NEDEN_AD[o.sebep] : ""));
+    if(o.tur === "bekleme")  alt.push(o.sebep === "operasyonel_degil" ? "operasyonel olmayan" : (BK_YUK_AD[o.sebep] || beklemeSebepAdi(o.sebep) || "sebep yok").toLocaleLowerCase("tr"));
     if(o.tur === "bakim") alt.push(o.sebep === "periyodik" ? "periyodik · " + (o.isler || []).join(", ") : "günlük bakım");
     if(o.tur === "delgi"){ var oz = delgiOzet(i); if(oz) alt.push(oz); }
     if(o.note && o.tur !== "bakim") alt.push(o.note);
@@ -6339,9 +6379,12 @@ function opEkle(){
   }
   if(a.cap){ o.cap = $("#op-cap").value; if(!o.cap) eks.push("çap"); }
   if(a.bekleme){
-    if(!OP_BEKLEME) eks.push("bekleme türü");
-    else if(OP_BEKLEME === "operasyonel_degil"){ o.sebep = OP_NEDEN; if(!OP_NEDEN) eks.push("bekleme sebebi"); }
-    else o.sebep = OP_BEKLEME;
+    /* 106.5: tek soru; "Diğer"de ne beklendiği yazılır, operasyonun notuna gider */
+    if(!OP_NEDEN) eks.push("ne beklendiği");
+    else {
+      o.sebep = OP_NEDEN;
+      if(OP_NEDEN === "diger"){ var bn = ($("#op-bk-not") ? $("#op-bk-not").value : "").trim(); if(!bn) eks.push("ne beklendiği (Diğer: kısaca yazın)"); else o.note = bn; }
+    }
   }
   if(a.kuyu){ o.sebep = (OP_TUR === "kuyu_sonu" || OP_TUR === "kuyu_iptali") ? OP_TUR : $("#op-kuyu-durum").value; }
   if(a.bakim){
@@ -6370,8 +6413,8 @@ function opEkle(){
      istediği "operasyon değiştir" davranışı bu — her eklemeden sonra
      şef bir sonraki türü seçiyor, art arda aynı türü eklemek için de
      tekrar basması yetiyor. */
-  OP_TUR = "delgi"; OP_BEKLEME = ""; OP_ARIZA = ""; OP_BAKIM = {per:false, isler:[]};
-  ["#op-bas","#op-bit","#op-from","#op-to","#op-cap"].forEach(function(id){
+  OP_TUR = "delgi"; OP_BEKLEME = ""; OP_NEDEN = ""; OP_ARIZA = ""; OP_BAKIM = {per:false, isler:[]};
+  ["#op-bas","#op-bit","#op-from","#op-to","#op-cap","#op-bk-not"].forEach(function(id){
     if($(id)) $(id).value = ""; });
   opTurCiz(); opAlanCiz(); opCiz(); kuyuBitimiYansit(); saatAkisiCiz();
   msg($("#op-msg"), opAdi(o) + " eklendi." + (o.tur === "kuyu_bitimi" ? " " + KUYU_BITTI_YAZI : ""), "ok");
@@ -6388,9 +6431,10 @@ $("#op-bekleme-tur").addEventListener("click", function(e){
     x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
   OP_NEDEN = ""; bkNedenCiz();
 });
-$("#op-bekleme-neden").addEventListener("click", function(e){
+$("#op-bekleme-neden-wrap").addEventListener("click", function(e){
   var b = e.target.closest("[data-bn]"); if(!b) return;
   OP_NEDEN = b.getAttribute("data-bn"); bkNedenCiz();
+  if(OP_NEDEN === "diger" && $("#op-bk-not")) setTimeout(function(){ try{ $("#op-bk-not").focus(); }catch(e2){} }, 0);
 });
 if($("#f-op-note")) $("#f-op-note").addEventListener("change", function(){ if(kuleMi()) refreshState(); });
 $("#op-ariza-neden").addEventListener("click", function(e){
@@ -7018,8 +7062,12 @@ function mkSatirYeni(cik){
    Veri yolu aynı: satırlar KULLANILAN'a yazılır (sabit kutular gizli, boş).
    Düzeltmede (mkVar yok) eski alanlar olduğu gibi (kilitli) görünür.
    ============================================================ */
-var KMZ_CEVAP = "", KMZ_ARA = false, KMZ_EL = null;
-function kmzSatirlar(){ return KULLANILAN.filter(function(r){ return r.material_id; }); }
+var KMZ_CEVAP = "", KMZ_ARA = false, KMZ_EL = null, KMZ_YOK = null;
+/* 106.5 · listede olmayan malzeme: satırda material_id yok, ad + birim (unit) var; yönetici Malzemeler sayfasında eşler */
+var KMZ_BIRIMLER = ["adet", "litre", "kg", "torba", "metre"];
+function kmzSatirlar(){ return KULLANILAN.filter(function(r){ return r.material_id || r.ad; }); }
+function kmzAd(r){ var m = r.material_id ? kmzMalz(r.material_id) : null; return m ? m.name : (r.ad || "malzeme"); }
+function kmzBirim(r){ var m = r.material_id ? kmzMalz(r.material_id) : null; return (m && m.unit) || r.unit || ""; }
 function kmzMalz(id){ return (malzemeler() || []).filter(function(x){ return x.id === id; })[0] || null; }
 function kmzSik(){
   return SABIT_ADLAR.map(function(ad){ return malzemeBul(ad); }).filter(Boolean);
@@ -7030,16 +7078,17 @@ function kmzEksik(){
   if(KMZ_CEVAP === "h") return [];
   var l = kmzSatirlar(), p = [];
   if(!l.length) p.push("kullanılan malzeme");
-  l.forEach(function(r){ var m = kmzMalz(r.material_id), q = Number(String(r.qty).replace(",", "."));
-    if(!(q > 0)) p.push((m ? m.name : "malzeme") + " miktarı");
-    else if(m && birimTamMi(m.unit) && Math.abs(q - Math.round(q)) > 1e-9) p.push((m ? m.name : "malzeme") + " tam sayı olmalı"); });
+  l.forEach(function(r){ var q = Number(String(r.qty).replace(",", "."));
+    if(!(q > 0)) p.push(kmzAd(r) + " miktarı");
+    else if(birimTamMi(kmzBirim(r)) && Math.abs(q - Math.round(q)) > 1e-9) p.push(kmzAd(r) + " tam sayı olmalı"); });
+  if(KMZ_YOK) p.push("listede olmayan malzeme yarım kaldı (Listeye ekle ya da Vazgeç)");
   return p;
 }
 function kmzOzet(){
   if(!mkVar()) return "";
   if(KMZ_CEVAP === "h") return "malzeme yok";
   if(KMZ_CEVAP !== "e") return "";
-  return kmzSatirlar().map(function(r){ var m = kmzMalz(r.material_id); return (m ? m.name : "malzeme") + " " + tl(Number(r.qty) || 0, birimTamMi(m && m.unit) ? 0 : 2); }).join(", ");
+  return kmzSatirlar().map(function(r){ return kmzAd(r) + " " + tl(Number(r.qty) || 0, birimTamMi(kmzBirim(r)) ? 0 : 2); }).join(", ");
 }
 function kmzCiz(){
   var el = KMZ_EL; if(!el) return;
@@ -7054,12 +7103,20 @@ function kmzCiz(){
       kmzSik().map(function(m){ var on = sec.indexOf(m.id) >= 0;
         return '<button type="button" class="kmz-dug" data-kmz-ekle="' + esc(m.id) + '" aria-pressed="' + on + '">' + (on ? "✓ " : "") + esc(m.name) + '<small>' + esc(m.unit || "") + '</small></button>'; }).join("") +
       '<button type="button" class="kmz-dug" id="kmz-ara-ac" aria-pressed="' + KMZ_ARA + '">Başka malzeme…<small>listeden ara</small></button></div>';
-    if(KMZ_ARA) h += '<div class="kmz-ara"><input id="kmz-q" type="search" placeholder="Malzeme adı yazın…" autocomplete="off" aria-label="Malzeme ara"><div id="kmz-liste"></div></div>';
+    if(KMZ_YOK){
+      h += '<div class="kmz-yok"><div class="kmz-yok-bas">Listede olmayan malzeme</div>' +
+        '<label for="kmz-yok-ad">Malzemenin adı <span class="req">*</span></label><input id="kmz-yok-ad" type="text" maxlength="80" autocomplete="off" value="' + esc(KMZ_YOK.ad) + '">' +
+        '<label>Miktar <span class="req">*</span></label><span class="kmz-q kmz-yok-q"><button type="button" data-kmz-yok-d="-1" aria-label="azalt">−</button>' +
+          '<input id="kmz-yok-q" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(String(KMZ_YOK.qty)) + '" aria-label="miktar"><button type="button" data-kmz-yok-d="1" aria-label="artır">+</button></span>' +
+        '<label>Birim <span class="req">*</span></label><div class="kmz-birimler">' + KMZ_BIRIMLER.map(function(b){
+          return '<button type="button" class="kmz-birim-dug" data-kmz-birim="' + b + '" aria-pressed="' + (KMZ_YOK.birim === b) + '">' + (KMZ_YOK.birim === b ? "✓ " : "") + b + '</button>'; }).join("") + '</div>' +
+        '<div class="kmz-yok-dug"><button type="button" class="btn" id="kmz-yok-ekle">Listeye ekle</button><button type="button" class="btn ghost" id="kmz-yok-vazgec">Vazgeç</button></div><div id="kmz-yok-msg"></div></div>';
+    } else if(KMZ_ARA) h += '<div class="kmz-ara"><input id="kmz-q" type="search" placeholder="Malzeme adı yazın…" autocomplete="off" aria-label="Malzeme ara"><div id="kmz-liste"></div></div>';
     var l = kmzSatirlar();
     if(l.length){
       h += '<div class="kmz-bas">Bu vardiyada kullanılan</div><div class="kmz-satirlar">' + l.map(function(r){
-        var m = kmzMalz(r.material_id), i = KULLANILAN.indexOf(r), tam = birimTamMi(m && m.unit);
-        return '<div class="kmz-satir"><span class="kmz-ad">' + esc(m ? m.name : "malzeme") + '</span>' +
+        var i = KULLANILAN.indexOf(r), ad = kmzAd(r), tam = birimTamMi(kmzBirim(r)), m = { name: ad, unit: kmzBirim(r) };
+        return '<div class="kmz-satir"><span class="kmz-ad">' + esc(ad) + (r.material_id ? '' : '<span class="kmz-et">LİSTEDE YOK</span>') + '</span>' +
           '<span class="kmz-q"><button type="button" data-kmz-art="' + i + '" data-d="-1" aria-label="azalt">−</button>' +
           '<input type="number" min="0" step="' + (tam ? 1 : 0.01) + '" inputmode="' + (tam ? "numeric" : "decimal") + '" data-kmz-q="' + i + '" value="' + esc(r.qty == null ? "" : String(r.qty)) + '" aria-label="' + esc(m ? m.name : "malzeme") + ' miktarı">' +
           '<button type="button" data-kmz-art="' + i + '" data-d="1" aria-label="artır">+</button></span>' +
@@ -7075,9 +7132,10 @@ function kmzListeCiz(){
   var q = ($("#kmz-q") ? $("#kmz-q").value : "").trim().toLocaleLowerCase("tr");
   var sec = kmzSatirlar().map(function(r){ return r.material_id; });
   var l = kullanilanMalzemeler().filter(function(m){ return sec.indexOf(m.id) < 0 && (!q || String(m.name || "").toLocaleLowerCase("tr").indexOf(q) >= 0); });
-  box.innerHTML = l.length ? l.slice(0, 40).map(function(m){
+  box.innerHTML = (l.length ? l.slice(0, 40).map(function(m){
       return '<button type="button" class="kmz-li" data-kmz-ekle="' + esc(m.id) + '">' + esc(m.name) + ' <small>· ' + esc(m.unit || "") + '</small></button>'; }).join("")
-    : '<div class="hint">Bu adla malzeme yok.</div>';
+    : '<div class="hint" style="padding:10px 12px">Bu adla malzeme yok.</div>') +
+    '<button type="button" class="kmz-li kmz-yok-ac" id="kmz-yok-ac">＋ Listede yok — kendim yazacağım</button>';
 }
 function kmzEkle(id){
   if(kmzSatirlar().some(function(r){ return r.material_id === id; })) return;
@@ -7094,7 +7152,21 @@ function kmzKur(){
       if(KMZ_CEVAP === "h"){ KULLANILAN = []; KMZ_ARA = false; }
       kmzDegisti(); return; }
     if((b = e.target.closest("[data-kmz-ekle]"))){ kmzEkle(b.getAttribute("data-kmz-ekle")); kmzDegisti(); return; }
-    if(e.target.closest("#kmz-ara-ac")){ KMZ_ARA = !KMZ_ARA; kmzCiz(); if(KMZ_ARA && $("#kmz-q")) $("#kmz-q").focus(); return; }
+    if(e.target.closest("#kmz-ara-ac")){ KMZ_ARA = !KMZ_ARA; KMZ_YOK = null; kmzCiz(); if(KMZ_ARA && $("#kmz-q")) $("#kmz-q").focus(); return; }
+    if(e.target.closest("#kmz-yok-ac")){ KMZ_YOK = {ad:($("#kmz-q") ? $("#kmz-q").value.trim() : ""), qty:1, birim:""}; kmzDegisti(); if($("#kmz-yok-ad")) $("#kmz-yok-ad").focus(); return; }
+    if((b = e.target.closest("[data-kmz-birim]")) && KMZ_YOK){ KMZ_YOK.birim = b.getAttribute("data-kmz-birim"); kmzCiz(); return; }
+    if((b = e.target.closest("[data-kmz-yok-d]")) && KMZ_YOK){
+      var n0 = Number(String(KMZ_YOK.qty).replace(",", ".")) || 0; KMZ_YOK.qty = String(Math.max(0, Math.round((n0 + Number(b.getAttribute("data-kmz-yok-d"))) * 100) / 100)); kmzCiz(); return; }
+    if(e.target.closest("#kmz-yok-vazgec")){ KMZ_YOK = null; kmzDegisti(); return; }
+    if(e.target.closest("#kmz-yok-ekle") && KMZ_YOK){
+      var ad = String(KMZ_YOK.ad || "").trim(), q = Number(String(KMZ_YOK.qty).replace(",", "."));
+      var ek = []; if(!ad) ek.push("adı"); if(!(q > 0)) ek.push("miktarı"); if(!KMZ_YOK.birim) ek.push("birimi");
+      if(ek.length){ msg($("#kmz-yok-msg"), "Malzemenin " + ek.join(", ") + " yazılmadı.", "err"); return; }
+      var tr_ = ad.toLocaleLowerCase("tr");
+      var var_ = (malzemeler() || []).filter(function(m){ return String(m.name || "").toLocaleLowerCase("tr") === tr_; })[0];
+      if(var_){ msg($("#kmz-yok-msg"), "“" + esc(var_.name) + "” listede var; aramadan seçin.", "err"); return; }
+      if(kmzSatirlar().some(function(r){ return !r.material_id && String(r.ad).toLocaleLowerCase("tr") === tr_ && r.unit === KMZ_YOK.birim; })){ msg($("#kmz-yok-msg"), "Bu malzeme listede zaten yazılı.", "err"); return; }
+      KULLANILAN.push({material_id:"", ad:ad, unit:KMZ_YOK.birim, qty:String(q)}); KMZ_YOK = null; KMZ_ARA = false; kmzDegisti(); return; }
     if((b = e.target.closest("[data-kmz-sil]"))){ KULLANILAN.splice(Number(b.getAttribute("data-kmz-sil")), 1); kmzDegisti(); return; }
     if((b = e.target.closest("[data-kmz-art]"))){
       var r = KULLANILAN[Number(b.getAttribute("data-kmz-art"))]; if(!r) return;
@@ -7103,6 +7175,8 @@ function kmzKur(){
   });
   KMZ_EL.addEventListener("input", function(e){
     if(e.target.id === "kmz-q"){ kmzListeCiz(); return; }
+    if(e.target.id === "kmz-yok-ad" && KMZ_YOK){ KMZ_YOK.ad = e.target.value; return; }
+    if(e.target.id === "kmz-yok-q" && KMZ_YOK){ KMZ_YOK.qty = e.target.value; return; }
     var q = e.target.closest("[data-kmz-q]"); if(!q) return;
     var r = KULLANILAN[Number(q.getAttribute("data-kmz-q"))]; if(r) r.qty = q.value;
     MK.dokun = true; mkCiz(false); try{ refreshState(); }catch(e2){}
@@ -7502,9 +7576,9 @@ function ozetKartCiz(){
     HIC_CALISMADI ? ozetSatir("Durum", "Bu vardiyada hiç çalışmadı") : ""
   ]);
 
-  var mal = KULLANILAN.filter(function(r){ return r.material_id && Number(r.qty) > 0; })
+  var mal = KULLANILAN.filter(function(r){ return (r.material_id || r.ad) && Number(r.qty) > 0; })
     .concat(sabitSatirlar())
-    .map(function(r){ return ozetMalzemeAdi(r.material_id) + " " + tl(r.qty); });
+    .map(function(r){ return r.material_id ? ozetMalzemeAdi(r.material_id) + " " + tl(r.qty) : r.ad + " " + tl(r.qty, birimTamMi(r.unit) ? 0 : 2) + " " + (r.unit || "") + " (listede yok)"; });
   if(tb && mkVar() && !mkEksik().length && (MK.cevap || HIC_CALISMADI)) h += ozetGrup("mk", "Matkap ve malzeme", [
     MK.cevap ? '<div id="oz-matkap">' + ozetSatir("Matkap", mkOzet()) + '</div>' : "",
     ozetSatir("Malzeme", mal.length ? mal.join(", ") : "kullanılmadı")]);
@@ -8358,7 +8432,7 @@ $("#btn-save-shift").addEventListener("click", function(){
     /* 101. dosya · sabit satırlar (kimyasal · hidrolik yağ · karot kasası)
        serbest satırlarla aynı dizide gidiyor; sunucu tarafı değişmedi. */
     used: (DUZELT && !malzemeDuzeltMi()) ? []
-            : KULLANILAN.filter(function(r){ return r.material_id && Number(r.qty) > 0; })
+            : KULLANILAN.filter(function(r){ return (r.material_id || (kuleMi() && r.ad && r.unit)) && Number(r.qty) > 0; })
                         .concat(sabitSatirlar()),
     /* Yönetici düzeltmesi: satırlar eklenmez, DEĞİŞTİRİLİR (boş liste
        "hepsi silindi" demektir). */
@@ -8540,7 +8614,7 @@ function resetForm(){
   $("#f-to").value = ""; $("#f-fuel").value = ""; $("#f-note").value = "";
   $("#f-paper").value = ""; $("#f-end").value = "";
   $("#f-check-note").value = "";
-  KULLANILAN = []; KALAN = []; OLCUM = []; ISCI = []; SONDOR_EK = []; SOFOR = []; KMZ_CEVAP = ""; KMZ_ARA = false;
+  KULLANILAN = []; KALAN = []; OLCUM = []; ISCI = []; SONDOR_EK = []; SOFOR = []; KMZ_CEVAP = ""; KMZ_ARA = false; KMZ_YOK = null;
   ["#f-kimyasal", "#f-kimyasal-qty", "#f-yag", "#f-kasa"].forEach(function(id){
     if($(id)) $(id).value = ""; });
   OPERASYONLAR = []; OP_TUR = "delgi"; OP_BEKLEME = "";
@@ -9365,7 +9439,7 @@ function sendItem(it, tenant){
              fonksiyonla değiştirilir, fark ize düşer. */
           if(it.usedDegistir){
             return Promise.resolve(sb.rpc("vardiya_malzeme_degistir", {p_shift:sid,
-                p_rows:(it.used || []).map(function(u){ return {material_id:u.material_id, qty:Number(u.qty)}; })}))
+                p_rows:(it.used || []).filter(function(u){ return u.material_id; }).map(function(u){ return {material_id:u.material_id, qty:Number(u.qty)}; })}))
               .then(function(mr){
                 if(mr && mr.error && /vardiya_malzeme_degistir|schema cache|does not exist/i.test(mr.error.message || ""))
                   throw new Error("Malzeme düzeltmesi için merkezde 76. adımın (092-…) kurulu olması gerekiyor.");
@@ -9379,8 +9453,11 @@ function sendItem(it, tenant){
             .then(bak("Malzeme okunamadı")).then(function(er){
               if(er && er.data && er.data.length) return null;
               return sb.from("shift_materials").insert(it.used.map(function(u){
-                return {tenant_id:tenant, shift_id:sid, material_id:u.material_id,
-                        qty:Number(u.qty), lost_in_hole:false}; }))
+                /* 106.5: listede olmayan malzeme ad + birimle gider (yönetici sonra eşler) */
+                var r = {tenant_id:tenant, shift_id:sid, material_id:u.material_id || null,
+                        qty:Number(u.qty), lost_in_hole:false};
+                if(!u.material_id){ r.ad = u.ad; r.unit = u.unit; }
+                return r; }))
                 .then(bak("Kullanılan malzeme kaydedilemedi"));
             });
         }).then(function(){
@@ -11088,7 +11165,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.4";
+var SURUM = "106.5";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
