@@ -996,10 +996,8 @@ body.kule #cap-dus-blok{display:none}
 .bk-grup{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 6px}
 .bk-izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bk-izgara .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:52px;white-space:normal}
-.bk-izgara .chip small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
 body.kule .bk-izgara{gap:10px}
 body.kule .bk-izgara .chip{min-height:64px;font-size:17px}
-body.kule .bk-izgara .chip small{font-size:13px}
 @media (max-width:560px){.bk-izgara{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 106.4 · açık adımın başlığı kaydırırken üstte sabit (kule tableti, yedi adımın hepsi) */
 body.kule .adim-bant.acik > .adim-bas{position:sticky;top:var(--bar-h,56px);z-index:12;background:var(--kutu);
@@ -1047,7 +1045,6 @@ body.kule.kmz-acik .kule-mlz-eski{display:none !important}
 .cap-sor .cs-dug{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #op-tur .chip{grid-column:span 2}
 #op-tur .chip[data-op="takim"],#op-tur .chip[data-op="temizlik"],#op-tur .chip.op-kuyu{grid-column:span 3}
-body.kule #checks.izgara3{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.kule #btn-check-all{background:var(--good);border-color:var(--good);color:#fff}
 body.kule .readout .k{font-size:14.5px;color:var(--ink-2);letter-spacing:.02em;text-transform:none;font-weight:600}
 body.kule .readout.uc .v{font-size:28px}
@@ -1074,6 +1071,27 @@ body.kule .metin-dugme{font-size:17px}
 .ks-b.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .ks-b.on b::before{content:"✓ ";color:var(--accent-ink)}
 .ks-b.ek{border-style:dashed;align-items:center;color:var(--accent-ink)}
+/* 106.6 · simetri kuralı (Tayfun, 22 Aralık: "bütün kartlarda simetrik olması düzgün gözükmesi önemli"):
+   düğme grubunda sütun sayısı düğme sayısı kadardır, en çok 5; fazlası eşit satırlara bölünür (6→3+3, 8→4+4, 9→3×3, 10→5+5).
+   Gruptaki düğmeler aynı boyda; ✓ yazının solunda. Kişi listeleri (.ks-kisi) bunun dışında: kişi sayısı değişir. Sınaması: gercek-simetri.mjs */
+@media (min-width:640px){
+body.kule #op-bakim-isler,body.kule .kmz-birimler{display:grid}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(1):last-child),body.kule #checks:has(> :nth-child(1):last-child),body.kule #op-tur:has(> :nth-child(1):last-child),body.kule .bk-izgara:has(> :nth-child(1):last-child),body.kule #op-bakim-isler:has(> :nth-child(1):last-child),body.kule .kmz-birimler:has(> :nth-child(1):last-child),body.kule .kmz-grid:has(> :nth-child(1):last-child){display:grid;grid-template-columns:repeat(1,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(2):last-child),body.kule #checks:has(> :nth-child(2):last-child),body.kule #op-tur:has(> :nth-child(2):last-child),body.kule .bk-izgara:has(> :nth-child(2):last-child),body.kule #op-bakim-isler:has(> :nth-child(2):last-child),body.kule .kmz-birimler:has(> :nth-child(2):last-child),body.kule .kmz-grid:has(> :nth-child(2):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(3):last-child),body.kule #checks:has(> :nth-child(3):last-child),body.kule #op-tur:has(> :nth-child(3):last-child),body.kule .bk-izgara:has(> :nth-child(3):last-child),body.kule #op-bakim-isler:has(> :nth-child(3):last-child),body.kule .kmz-birimler:has(> :nth-child(3):last-child),body.kule .kmz-grid:has(> :nth-child(3):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(4):last-child),body.kule #checks:has(> :nth-child(4):last-child),body.kule #op-tur:has(> :nth-child(4):last-child),body.kule .bk-izgara:has(> :nth-child(4):last-child),body.kule #op-bakim-isler:has(> :nth-child(4):last-child),body.kule .kmz-birimler:has(> :nth-child(4):last-child),body.kule .kmz-grid:has(> :nth-child(4):last-child){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(5):last-child),body.kule #checks:has(> :nth-child(5):last-child),body.kule #op-tur:has(> :nth-child(5):last-child),body.kule .bk-izgara:has(> :nth-child(5):last-child),body.kule #op-bakim-isler:has(> :nth-child(5):last-child),body.kule .kmz-birimler:has(> :nth-child(5):last-child),body.kule .kmz-grid:has(> :nth-child(5):last-child){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(6):last-child),body.kule #checks:has(> :nth-child(6):last-child),body.kule #op-tur:has(> :nth-child(6):last-child),body.kule .bk-izgara:has(> :nth-child(6):last-child),body.kule #op-bakim-isler:has(> :nth-child(6):last-child),body.kule .kmz-birimler:has(> :nth-child(6):last-child),body.kule .kmz-grid:has(> :nth-child(6):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(7):last-child),body.kule #checks:has(> :nth-child(7):last-child),body.kule #op-tur:has(> :nth-child(7):last-child),body.kule .bk-izgara:has(> :nth-child(7):last-child),body.kule #op-bakim-isler:has(> :nth-child(7):last-child),body.kule .kmz-birimler:has(> :nth-child(7):last-child),body.kule .kmz-grid:has(> :nth-child(7):last-child){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(8):last-child),body.kule #checks:has(> :nth-child(8):last-child),body.kule #op-tur:has(> :nth-child(8):last-child),body.kule .bk-izgara:has(> :nth-child(8):last-child),body.kule #op-bakim-isler:has(> :nth-child(8):last-child),body.kule .kmz-birimler:has(> :nth-child(8):last-child),body.kule .kmz-grid:has(> :nth-child(8):last-child){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(9):last-child),body.kule #checks:has(> :nth-child(9):last-child),body.kule #op-tur:has(> :nth-child(9):last-child),body.kule .bk-izgara:has(> :nth-child(9):last-child),body.kule #op-bakim-isler:has(> :nth-child(9):last-child),body.kule .kmz-birimler:has(> :nth-child(9):last-child),body.kule .kmz-grid:has(> :nth-child(9):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(10):last-child),body.kule #checks:has(> :nth-child(10):last-child),body.kule #op-tur:has(> :nth-child(10):last-child),body.kule .bk-izgara:has(> :nth-child(10):last-child),body.kule #op-bakim-isler:has(> :nth-child(10):last-child),body.kule .kmz-birimler:has(> :nth-child(10):last-child),body.kule .kmz-grid:has(> :nth-child(10):last-child){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr}
+body.kule .ks-sec:not(.ks-kisi):has(> :nth-child(12):last-child),body.kule #checks:has(> :nth-child(12):last-child),body.kule #op-tur:has(> :nth-child(12):last-child),body.kule .bk-izgara:has(> :nth-child(12):last-child),body.kule #op-bakim-isler:has(> :nth-child(12):last-child),body.kule .kmz-birimler:has(> :nth-child(12):last-child),body.kule .kmz-grid:has(> :nth-child(12):last-child){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr}
+}
+body.kule #op-tur .chip,body.kule #op-tur .chip[data-op="takim"],body.kule #op-tur .chip[data-op="temizlik"],body.kule #op-tur .chip.op-kuyu{grid-column:auto;padding:8px;line-height:1.25}
+body.kule .bk-izgara .chip{flex-direction:row;gap:7px;min-height:72px;padding:8px 12px;line-height:1.3}
+body.kule #op-bakim-isler .chip{justify-content:center;text-align:center;margin:0}
+body.kule #checks .chip{padding:8px 12px;line-height:1.3}
 .ks-b[disabled]{cursor:default}
 .ks-b:not(.on)[disabled]{opacity:.55}
 #kule-yakit-alan{margin-top:18px}
@@ -1703,7 +1721,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
           <div class="field" id="op-bekleme-neden-wrap" hidden><label>Ne bekleniyor? <span class="req">*</span></label>
             <div class="bk-grup">İşveren / saha</div>
             <div class="secim bk-izgara" id="op-bekleme-neden">
-              <button type="button" class="chip" data-bn="musteri" aria-pressed="false">Yer teslimi / talimat<small>kuyu yeri, onay, jeolog kararı</small></button>
+              <button type="button" class="chip" data-bn="musteri" aria-pressed="false">Yer teslimi / talimat</button>
               <button type="button" class="chip" data-bn="su" aria-pressed="false">Su temini</button>
               <button type="button" class="chip" data-bn="malzeme" aria-pressed="false">İşverenin malzemesi</button>
               <button type="button" class="chip" data-bn="hava" aria-pressed="false">Hava koşulları</button>
@@ -1714,10 +1732,10 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
               <button type="button" class="chip" data-bn="yuk_ekip" aria-pressed="false">Ekip / personel eksik</button>
               <button type="button" class="chip" data-bn="yuk_yakit" aria-pressed="false">Yakıt bitti</button>
               <button type="button" class="chip" data-bn="yuk_malzeme" aria-pressed="false">Malzeme / takım bekleniyor</button>
-              <button type="button" class="chip" data-bn="yuk_arac" aria-pressed="false">Araç / servis bekleniyor<small>kepçe, tanker, nakil</small></button>
+              <button type="button" class="chip" data-bn="yuk_arac" aria-pressed="false">Araç / servis bekleniyor</button>
             </div>
             <div class="secim bk-izgara" id="op-bekleme-diger" style="margin-top:10px">
-              <button type="button" class="chip" data-bn="diger" aria-pressed="false">Diğer<small>kısaca yazın</small></button>
+              <button type="button" class="chip" data-bn="diger" aria-pressed="false">Diğer</button>
             </div>
             <div class="field" id="op-bk-not-wrap" hidden style="margin-top:10px"><label for="op-bk-not">Ne bekleniyor? Kısaca yazın <span class="req">*</span></label>
               <input id="op-bk-not" type="text" maxlength="200" placeholder="örn. jeolog karot sandığını kontrol ediyor" autocomplete="off"></div>
@@ -2881,8 +2899,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.5"></script>
-<script src="kart-duzenle.js?v=106.5"></script>
+<script src="kart.js?v=106.6"></script>
+<script src="kart-duzenle.js?v=106.6"></script>
 <script>
 (function(){
 "use strict";
@@ -5032,8 +5050,7 @@ function bekSebepCiz(){
   /* 106.5: Seçim listesindeki sebepler "İşveren / saha" bölümüne; "Diğer" ayrı düğmede (notu zorunlu) */
   var l = bekSebepleri(), el = $("#op-bekleme-neden"); if(!el || !l.length) return;
   el.innerHTML = l.filter(function(x){ return x.anahtar !== "diger"; }).map(function(x){
-    return '<button type="button" class="chip" data-bn="' + esc(x.anahtar) + '" aria-pressed="' + (x.anahtar === OP_NEDEN) + '">' + esc(x.ad) +
-      (x.aciklama && kuleMi() ? '<small>' + esc(x.aciklama) + '</small>' : '') + '</button>'; }).join("");
+    return '<button type="button" class="chip" data-bn="' + esc(x.anahtar) + '" aria-pressed="' + (x.anahtar === OP_NEDEN) + '">' + esc(x.ad) + '</button>'; }).join("");
 }
 function beklemeListeCiz(){
   var el = $("#bk-liste"); if(!el) return;
@@ -11165,7 +11182,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.5";
+var SURUM = "106.6";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -11639,7 +11656,7 @@ function kuleBantOzet(n){
   }
   return p.join(" · ");
 }
-var KULE_IPUCU = {1:"Gün · vardiya · kuyu", 2:"Sondör ve yardımcılar", 3:"Delgi, bekleme, arıza: ne yapıldıysa", 4:"Motor saati · mazot · verilen yakıt · malzeme", 5:"Son kontrol"};
+var KULE_IPUCU = {1:"Gün · vardiya · kuyu", 2:"Sondör ve yardımcılar", 3:"Delgi, bekleme, arıza: ne yapıldıysa", 4:"Motor saati · mazot · verilen yakıt", 5:"Son kontrol"};
 
 /* ---------- 1. adım: gün, vardiya, kuyu düğmeleri ---------- */
 function ksDugme(tur, deger, ad, alt, secili, kilitli){
