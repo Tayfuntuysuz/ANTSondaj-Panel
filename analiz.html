@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.9">
+<link rel="stylesheet" href="app.css?v=106.10">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.9"></script>
-<script src="kart.js?v=106.9"></script>
-<script src="kuyu3d.js?v=106.9"></script>
+<script src="app-shell.js?v=106.10"></script>
+<script src="kart.js?v=106.10"></script>
+<script src="kuyu3d.js?v=106.10"></script>
 <script>
 (function(){
 "use strict";
@@ -706,7 +706,7 @@ function haTakvim(l){
       s += '<path d="M' + tx + ' ' + (y - 1) + ' l7 7 l-7 7 l-7 -7z" fill="' + renk + '" stroke="var(--card,#fff)" stroke-width="2"/>';
       if(h.tahmin > son) s += '<text x="' + (tx + 9) + '" y="' + (y + 11) + '" font-size="13" fill="' + renk + '">→</text>'; }
     s += '<text x="' + (1100 - 120) + '" y="' + (y + 10) + '" font-size="12.5" font-weight="600" fill="' + renk + '">' +
-      (h.durum === "hizsiz" ? "hız yok" : h.durum === "gecti" ? "⚠ tarih geçti" : gecik > 0 ? "⚠ " + gecik + " gün geç" : "✓ " + (gecik === 0 ? "tam gününde" : -gecik + " gün erken")) + '</text></g>';
+      (h.durum === "hizsiz" ? "hız yok" : h.durum === "gecti" ? "⚠ tarih geçti" : gecik > 120 ? "⚠ 120+ gün geç" : gecik > 0 ? "⚠ " + gecik + " gün geç" : "✓ " + (gecik === 0 ? "tam gününde" : -gecik + " gün erken")) + '</text></g>';
   });
   s += '<line x1="' + X(bugun) + '" x2="' + X(bugun) + '" y1="' + (top - 6) + '" y2="' + (top + acik.length * RH) + '" stroke="' + HC.bugun + '" stroke-width="2"/><text x="' + (X(bugun) + 4) + '" y="' + (top + acik.length * RH + 15) + '" font-size="11" font-weight="700" fill="' + HC.bugun + '">bugün</text></svg>';
   var geri = acik.filter(function(h){ return h.durum === "geride" || h.durum === "gecti"; }).length, hzs = acik.filter(function(h){ return h.durum === "hizsiz"; }).length;
@@ -829,7 +829,10 @@ function haKule(l){
   if(!k.length) return "";
   if(window.VKART && VKART.hedefKaydet) VKART.hedefKaydet(k);
   k.sort(function(a, b){ return (Number(b.enaz) / Math.max(Number(b.hiz) || .1, .1)) - (Number(a.enaz) / Math.max(Number(a.hiz) || .1, .1)); });
-  var vmax = Math.max.apply(null, k.map(function(h){ return Math.max(Number(h.enaz), Number(h.hiz || 0)); })) * 1.1 || 1, x0 = 250, W = 640, RH = 46, X = function(v){ return x0 + v / vmax * W; };
+  /* 106.10: gereken hız kulenin hızının üç katını aşıyorsa (hedef tarihi dibinde, kule günlerdir durmuş) çubuk ölçeği o değere göre açılmaz,
+     yüzde de yazılmaz ("%10750 artmalı" çıkıyordu) */
+  var hTav = Math.max(Math.max.apply(null, k.map(function(h){ return Number(h.hiz || 0); })), 10) * 3;
+  var vmax = Math.max.apply(null, k.map(function(h){ return Math.max(Math.min(Number(h.enaz), hTav), Number(h.hiz || 0)); })) * 1.1 || 1, x0 = 250, W = 640, RH = 46, X = function(v){ return x0 + Math.min(v, vmax) / vmax * W; };
   var s = '<svg class="ha-svg" viewBox="0 0 1100 ' + (k.length * RH + 30) + '">';
   [0, .25, .5, .75, 1].forEach(function(f){ s += '<line x1="' + X(vmax * f) + '" x2="' + X(vmax * f) + '" y1="0" y2="' + (k.length * RH) + '" stroke="currentColor" stroke-opacity=".08"/><text x="' + X(vmax * f) + '" y="' + (k.length * RH + 16) + '" font-size="11" text-anchor="middle" fill="currentColor" fill-opacity=".55">' + haT(vmax * f, 0) + ' m/gün</text>'; });
   k.forEach(function(h, i){ var y = i * RH + 8, hiz = Number(h.hiz || 0), az = hiz < Number(h.enaz);
@@ -839,7 +842,7 @@ function haKule(l){
     s += '<rect x="' + x0 + '" y="' + y + '" width="' + Math.max(3, X(hiz) - x0) + '" height="10" rx="3" fill="' + (az ? HC.risk : HC.ok) + '"/>';
     s += '<rect x="' + x0 + '" y="' + (y + 13) + '" width="' + (X(h.enaz) - x0) + '" height="8" rx="3" fill="currentColor" fill-opacity=".28"/>';
     s += '<text x="' + (x0 + W + 20) + '" y="' + (y + 14) + '" font-size="12.5" font-weight="600" fill="' + (az ? HC.risk : HC.ok) + '">' +
-      (az ? (hiz ? '⚠ %' + Math.round((Number(h.enaz) / hiz - 1) * 100) + ' artmalı' : '⚠ son 7 günde delgi yok')
+      (az ? (hiz ? (Number(h.enaz) > 3 * Math.max(hiz, 10) || Number(h.enaz) / hiz > 3 ? '⚠ hedef bu hızla yetişmez' : '⚠ %' + Math.max(1, Math.round((Number(h.enaz) / hiz - 1) * 100)) + ' artmalı') : '⚠ son 7 günde delgi yok')
           : hiz >= 2 * Number(h.enaz) ? '✓ rahat (gerekenin ' + haT(hiz / Number(h.enaz), 0) + ' katı)' : '✓ %' + Math.round((hiz / Number(h.enaz) - 1) * 100) + ' fazlası var') + '</text></g>'; });
   s += '</svg>';
   var yavas = k.filter(function(h){ return Number(h.hiz || 0) < Number(h.enaz); }).length;
