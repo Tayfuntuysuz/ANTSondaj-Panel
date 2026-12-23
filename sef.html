@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.8">
+<link rel="stylesheet" href="app.css?v=106.9">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -64,7 +64,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 .sf-tamam{background:var(--good-soft);color:#14573b;border-radius:11px;padding:14px;font-size:15px;text-align:center;font-weight:600}
 .sf-p{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .sf-p.bek{background:#fbe3bd;color:#5a3a00} .sf-p.ok{background:#d3efe1;color:#0f4d33} .sf-p.son{background:#d6eef7;color:#0b4d64}
-.sf-p.yok{background:#fae6e3;color:#8f2d23} .sf-p.n{background:#e3ebf1;color:#3d5868}
+.sf-p.yok{background:#fae6e3;color:#8f2d23} .sf-p.n{background:#e3ebf1;color:#3d5868} .sf-p.arz{background:#f3dedc;color:#8f2f27}
+/* 106.9: arızadaki kule bandı ve "Arızada" kartı */
+.sf-sat.sf-arz{background:#fdf1ef;border-color:#efc9c4} .sf-sat.sf-arz.sec{border-color:var(--turuncu);box-shadow:inset 4px 0 0 var(--turuncu)} .sf-sat.sf-arz .d{color:#6b3a35} .sf-sat.sf-arz .d b{font-size:14px}
+.sf-arzb{margin-top:10px}.sf-arzb>div{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.sf-arzb span{color:var(--ink-2);flex:none}.sf-arzb b{text-align:end;font-weight:600}
 .sf-kart{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .sf-kbas{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap} .sf-kbas>div:first-child{flex:1;min-width:220px}
 .sf-kbas h3{font-size:23px;display:flex;gap:10px;align-items:center;flex-wrap:wrap} .sf-kbas h3 .sf-p{font-family:'IBM Plex Sans',sans-serif} .sf-kbas small{display:block;color:var(--ink-2);font-size:14px;margin-top:3px}
@@ -169,10 +172,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.8"></script>
-<script src="kuyu3d.js?v=106.8"></script>
-<script src="kart-duzenle.js?v=106.8"></script>
-<script src="vardiya-karti.js?v=106.8"></script>
+<script src="app-shell.js?v=106.9"></script>
+<script src="kuyu3d.js?v=106.9"></script>
+<script src="kart-duzenle.js?v=106.9"></script>
+<script src="vardiya-karti.js?v=106.9"></script>
 <script>
 (function(){
 "use strict";
@@ -236,7 +239,7 @@ function gunCubugu(){
    Sürüm 106.6 · 323: panel kontrol bekleyen bütün vardiyalarla açılır (en eski üstte, ilki açık); gün gün bakmak ikinci görünüm.
    ============================================================ */
 var DURUM = {bekliyor:["bek","Kontrol bekliyor"], onaylandi:["ok","Onaylandı ✓"], geri:["son","Sondörde"], yaziliyor:["son","Sondör yazıyor"],
-             girilmedi:["yok","Girilmedi"], calismadi:["n","Çalışmadı"], baslamadi:["n","Başlamadı"]};
+             girilmedi:["yok","Girilmedi"], calismadi:["n","Çalışmadı"], baslamadi:["n","Başlamadı"], arizada:["arz","Arızada"]};
 var NEDEN = ["Mazot", "Metre", "Saatler", "Ekip", "Motor saati", "Matkap", "Malzeme"];      /* geri gönderme sebepleri (Tayfun, 20 Aralık) */
 var SOR = null;      /* onaylanan vardiyada kuyu sonu varsa: {id, k, r} — cevap verilene kadar kart ekranda kalır */
 function sebepAd(k){ var s = ((D.G && D.G.sebepler) || []).filter(function(x){ return x.anahtar === k; })[0]; return s ? s.ad : (k || ""); }
@@ -250,6 +253,13 @@ function girilmeyenler(){ return secililer(D.B && D.B.girilmeyen); }
 /* Sürüm 106.7 · 328: bugünün ve dünün vardiyasını sondör girer; şef dünden eskisini (ya da kulenin sonraki vardiyası girilmişse araya) tamamlar.
    sef_girer SQL 148 ile gelir; yoksa eski davranış. */
 function sefGirer(r){ return r.sef_girer !== false; }
+/* Sürüm 106.9 (Tayfun, 23 Aralık): vardiyanın tamamı bir arızanın içindeyse şeften vardiya beklenmez; satır "Girilmedi" değil "Arızada"dır.
+   arizada SQL 150 ile gelir; yoksa eski davranış (her vardiya "Girilmedi"). slotVar: sunucu vardiya bazında "kule çalışmadı" yazabiliyor mu. */
+function arizadaMi(r){ return !!r && !r.id && r.durum === "girilmedi" && !!r.arizada; }
+function gorDurum(r){ return arizadaMi(r) ? "arizada" : r.durum; }
+function slotVar(){ return ((D.G && D.G.satirlar) || []).concat((D.B && D.B.girilmeyen) || []).some(function(x){ return !x.id && ("arizada" in x); }); }
+function arizaTurAd(k){ var t = ARIZA_TIP.filter(function(x){ return x[0] === k; })[0]; return t ? t[1] : (k || "Arıza"); }
+function arizaOzet(a){ return [arizaTurAd(a.tur) + (a.not ? " · " + a.not : ""), arizaKisa(a.baslangic) + "'den beri", a.bitis ? "giderildi " + arizaKisa(a.bitis) : (a.serviste ? "serviste · " : "") + sureAcik(a.saat) + " açık"].join(" · "); }
 /* ekrandaki satırlar (seçim ve kart bunların içinden bulur) */
 function gorunenler(){
   if(!bekModu()) return satirlar();
@@ -297,6 +307,12 @@ function bekleyenCiz(){
     h += satirHtml(r, cok); });
   if(!l.length && !SOR) h = '<div class="sf-tamam">Kontrol bekleyen vardiya yok ✓</div>';
   D.girAcik = D.girAcik || {};
+  /* 106.9: tamamı arızanın içindeki vardiyalar iş olarak sorulmaz; kule (arıza) başına tek bant, basınca en son vardiyanın kartı açılır */
+  var arz = {}, arzSira = []; g.filter(arizadaMi).forEach(function(r){ var k = r.makine + ":" + r.arizada.id; if(!arz[k]){ arz[k] = []; arzSira.push(k); } arz[k].push(r); });
+  g = g.filter(function(r){ return !arizadaMi(r); });
+  arzSira.forEach(function(k){ var rs = arz[k], sn = rs[rs.length - 1], a = sn.arizada, secili = rs.some(function(r){ return satirAnahtar(r) === D.sec; });
+    h += '<button type="button" class="sf-sat sf-arz' + (secili ? " sec" : "") + '" data-sat="' + esc(satirAnahtar(secili ? rs.filter(function(r){ return satirAnahtar(r) === D.sec; })[0] : sn)) + '" data-arz="' + esc(k) + '"><div class="u"><b>' + esc(sn.kule) + ' arızada</b><span class="sf-p arz">' + (a.serviste ? "Serviste" : "Arızada") + '</span></div>' +
+      '<div class="d">' + esc(arizaOzet(a)) + (cok ? " · " + esc(santiyeAd(sn.proje).replace(/ Şantiyesi$/, "")) : "") + '</div><div class="d"><b>' + rs.length + ' vardiya arızanın içinde:</b> sizden vardiya beklenmiyor.</div></button>'; });
   [["sef", "Sizin tamamlayacağınız", g.filter(sefGirer), !l.length && g.filter(sefGirer).length <= 10], ["son", "Sondörden beklenen", g.filter(function(r){ return !sefGirer(r); }), false]].forEach(function(o){
     if(!o[2].length) return;
     var acik = D.girAcik[o[0]] != null ? D.girAcik[o[0]] : o[3];
@@ -308,7 +324,7 @@ function bekleyenCiz(){
 function gunCiz(){
   var kok = $("#sf"), l = satirlar(), say = {bekliyor:0, onaylandi:0, sondorde:0, girilmedi:0};
   l.forEach(function(r){ if(r.durum === "bekliyor") say.bekliyor++; else if(r.durum === "onaylandi") say.onaylandi++;
-    else if(r.durum === "geri" || r.durum === "yaziliyor") say.sondorde++; else if(r.durum === "girilmedi") say.girilmedi++; });
+    else if(r.durum === "geri" || r.durum === "yaziliyor") say.sondorde++; else if(r.durum === "girilmedi" && !arizadaMi(r)) say.girilmedi++; });
   var cok = seciliSantiyeler().length > 1, slotlar = {};
   l.forEach(function(r){ (slotlar[r.slot] = slotlar[r.slot] || []).push(r); });
   var liste = Object.keys(slotlar).sort().map(function(sl){
@@ -317,7 +333,7 @@ function gunCiz(){
     var h = '<div class="sf-bas"><span>' + esc(sp0 ? sp0.ad + " · " + sp0.bas + "–" + sp0.bit : "Vardiya " + sl) + '</span><span>' + rs.length + ' kayıt</span></div>';
     var gr = {}; rs.forEach(function(r){ (gr[r.proje] = gr[r.proje] || []).push(r); });
     return h + seciliSantiyeler().filter(function(s){ return gr[s.id]; }).map(function(s){
-      var g = gr[s.id], bek = g.filter(function(r){ return r.durum === "bekliyor"; }).length, yok = g.filter(function(r){ return r.durum === "girilmedi"; }).length;
+      var g = gr[s.id], bek = g.filter(function(r){ return r.durum === "bekliyor"; }).length, yok = g.filter(function(r){ return r.durum === "girilmedi" && !arizadaMi(r); }).length;
       return (cok ? '<div class="sf-grp"><b>' + esc(s.ad) + ' <small>· ' + (s.ilce ? esc(s.ilce) + " · " : "") + s.kule + ' kule</small></b>' +
           ((bek || yok) ? '<span>' + [bek ? bek + " bekliyor" : "", yok ? yok + " girilmedi" : ""].filter(Boolean).join(" · ") + '</span>' : '<span class="tm">bekleyen yok</span>') + '</div>' : '') +
         g.map(function(r){ return satirHtml(r); }).join("");
@@ -335,7 +351,7 @@ function gunCiz(){
 function girenYazi(x){ return x.benim === undefined || x.benim ? "Siz girdiniz" : (x.giren ? x.giren + " girdi" : "Ofisten girildi"); }
 /* gunlu: bekleyenler listesinde satır gününü değil vardiyasını (gün başlıkta), girilmeyende gününü de yazar */
 function satirHtml(r, cok){
-  var d = DURUM[r.durum] || ["n", r.durum], a = satirAnahtar(r), alt = "", ek = "", bk = bekModu();
+  var d = DURUM[gorDurum(r)] || ["n", r.durum], a = satirAnahtar(r), alt = "", ek = "", bk = bekModu();
   if(r.id){
     alt = [bk ? r.slot_ad : "", bk && cok ? santiyeAd(r.proje).replace(/ Şantiyesi$/, "") : "", r.kendi ? girenYazi(r) : (r.sondor || ""), r.manevra ? r.manevra + " manevra" : "", sayi(r.metre) + " m", r.mazot != null ? "mazot " + sayi(r.mazot) + " lt" : ""].filter(Boolean).join(" · ");
     if(r.durum === "geri") alt = (r.sondor || "") + ' · geri gönderdiniz: "' + (r.sef_not || "") + '"';
@@ -344,6 +360,7 @@ function satirHtml(r, cok){
     var hd = r.kuyu ? hedefBul(r.proje, r.kuyu) : null;
     if(hd && hd.durum === "geride") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedefin altında · günde ' + tl(hd.hiz, 1) + ' m, gereken ' + tl(hd.enaz, 1) + ' m</div>';
     else if(hd && hd.durum === "gecti") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedef tarihi geçti (' + trd(hd.hedef) + ')</div>';
+  } else if(arizadaMi(r)){ alt = (bk ? [gunAdi(r.gun), r.slot_ad].filter(Boolean).join(" · ") + " · " : "") + "Arıza: " + arizaTurAd(r.arizada.tur) + " · " + (r.arizada.bitis ? "giderildi" : sureAcik(r.arizada.saat) + " açık") + " · vardiya beklenmiyor";
   } else if(r.durum === "girilmedi"){ alt = (bk ? [D.B.bugun === r.gun ? "Bugün" : gunKay(D.B.bugun, -1) === r.gun ? "Dün" : gunAdi(r.gun), r.slot_ad, cok ? santiyeAd(r.proje).replace(/ Şantiyesi$/, "") : ""].filter(Boolean).join(" · ") : sefGirer(r) ? "Sondör göndermedi; siz tamamlayın" : "Sondörden bekleniyor") + (r.ariza ? " · kule arızalı" : "");
   } else if(r.durum === "calismadi"){ alt = "Kule çalışmadı: " + sebepAd(r.calismadi && r.calismadi.sebep) + (r.calismadi && r.calismadi.not ? " · " + r.calismadi.not : "");
   } else alt = "Vardiya henüz başlamadı";
@@ -369,10 +386,21 @@ function bosKart(r){
   var sp0 = null; santiyeler().some(function(s){ return s.id === r.proje && (s.slotlar || []).some(function(x){ if(x.slot === r.slot){ sp0 = x; return true; } return false; }); });
   /* kule o gün başka vardiyada çalıştıysa "kule çalışmadı" yazılamaz (kayıt bütün gün içindir) */
   var calisti = r.calisti != null ? r.calisti : ((D.G && D.G.satirlar) || []).some(function(x){ return x.id && x.makine === r.makine; });
-  var d = DURUM[r.durum], h = '<div class="sf-kart">' + GERI_DUGME + '<div class="sf-kbas"><div><h3>' + esc(r.kule) + ' <span class="sf-p ' + d[0] + '">' + d[1] + '</span></h3>' +
+  var d = DURUM[gorDurum(r)], sv = slotVar(), h = '<div class="sf-kart">' + GERI_DUGME + '<div class="sf-kbas"><div><h3>' + esc(r.kule) + ' <span class="sf-p ' + d[0] + '">' + d[1] + '</span></h3>' +
     '<small>' + esc([sp0 ? sp0.ad : "", gunAdi(satirGun(r)), santiyeAd(r.proje)].filter(Boolean).join(" · ")) + '</small></div></div>';
   if(r.durum === "baslamadi") h += '<div class="sf-bos">Bu vardiya henüz başlamadı.</div>';
-  else {
+  else if(arizadaMi(r)){
+    /* 106.9: tamamı arızanın içindeki vardiya. Yapılacak iş yok; arıza Makine'den yönetilir. Kule yine de iş yaptıysa (nakliye gibi) vardiya girilebilir. */
+    var az = r.arizada, vs = sp0 && sp0.bas && sp0.bit ? (function(){ var a = sp0.bas.split(":"), b = sp0.bit.split(":"), x = (Number(b[0]) * 60 + Number(b[1])) - (Number(a[0]) * 60 + Number(a[1])); return (x <= 0 ? x + 1440 : x) / 60; })() : null;
+    var sat2 = function(k, v2){ return '<div><span>' + k + '</span><b>' + v2 + '</b></div>'; };
+    if(r.kilit) h += '<div class="sf-uy">Bu ay kapatılmış; kayıt eklenemez.</div>';
+    h += '<div class="v" id="sf-arz-ne">Bu vardiyanın tamamı ' + (az.bitis ? "bir arızanın" : "açık arızanın") + ' içinde. <b>Vardiya beklenmiyor.</b></div><div class="sf-arzb">' +
+      sat2("Arıza", esc(arizaTurAd(az.tur)) + (az.not ? " · " + esc(az.not) : "")) + sat2("Başlangıç", esc(arizaKisa(az.baslangic)) + (az.kuyu ? " · " + esc(az.kuyu) : "")) +
+      (az.bitis ? sat2("Giderildi", esc(arizaKisa(az.bitis))) : sat2("Süre", esc(sureAcik(az.saat)) + " açık" + (az.serviste ? " · serviste" : ""))) + (vs ? sat2("Bu vardiyada arıza", esc(sure(vs))) : "") + '</div>' +
+      '<div class="sf-dug" style="margin-top:12px"><button type="button" class="sf-b ana" data-k="ariza-ac">Arızayı aç</button>' +
+      (!r.kilit && sefGirer(r) ? '<button type="button" class="sf-b" data-k="eksik">Bu vardiyada iş yapıldı: vardiya gir</button>' : '') + '</div>' +
+      (!r.kilit && !sefGirer(r) ? '<div class="sf-alt-not" style="margin-top:10px">Kule bu vardiyada iş yaptıysa (nakliye gibi) sondör vardiyayı tabletten girer.</div>' : '');
+  } else {
     if(r.kilit) h += '<div class="sf-uy">Bu ay kapatılmış; kayıt eklenemez.</div>';
     if(r.durum === "calismadi") h += '<div class="sf-kutu"><div class="et">Kule çalışmadı</div><div class="v"><b>' + esc(sebepAd(r.calismadi.sebep)) + '</b>' + (r.calismadi.not ? '<br><small>' + esc(r.calismadi.not) + '</small>' : '') + '</div></div>';
     else if(sefGirer(r) || r.ariza) h += '<div class="v">' + (sefGirer(r) ? 'Sondör bu vardiyayı göndermedi.' : '') + (r.ariza ? ' Bu vardiyanın saatlerinde kule arızalı görünüyor.' : '') + '</div>';
@@ -381,11 +409,16 @@ function bosKart(r){
         gunAdi(gunKay(satirGun(r), 2)) + ' gününe kadar girilmezse vardiyayı siz tamamlarsınız.</small></div></div>';
     if(!r.kilit && sefGirer(r)) giris.push('<div class="sf-kutu"><h4>Vardiyayı siz tamamlayın</h4><div class="v"><small>Sondör zamanında girmedi. Kule, gün ve vardiya dolu gelir.</small></div>' +
         '<div class="sf-dug" style="margin-top:12px"><button type="button" class="sf-b ana" data-k="eksik">Eksik vardiyayı gir</button></div></div>');
-    if(!r.kilit && (cm || sefGirer(r))) giris.push(calisti ? '<div class="sf-kutu"><h4>Kule çalışmadı</h4><div class="v"><small>Bu kule aynı gün öbür vardiyada çalışmış; "çalışmadı" bütün gün için yazıldığından burada yazılamaz.</small></div></div>' :
-      '<div class="sf-kutu"><h4>' + (cm ? "Kaydı düzeltin" : "Kule çalışmadı") + '</h4><div class="sf-frm"><div class="tam"><label for="sf-kc-sebep">Sebep</label><select id="sf-kc-sebep"><option value="">— seçin —</option>' +
+    /* 106.9: "kule çalışmadı" vardiya bazında da yazılır (SQL 150). Kule aynı gün öbür vardiyada çalıştıysa yalnız bu vardiya için;
+       gün boşsa bütün gün ya da yalnız bu vardiya. SQL 150 yoksa eskisi gibi yalnız bütün gün. */
+    var kcSlot = cm ? (r.calismadi.slot != null) : calisti, kcAd = sp0 ? sp0.ad : "bu vardiya";
+    if(!r.kilit && (cm || sefGirer(r))) giris.push(calisti && !sv && !cm ? '<div class="sf-kutu"><h4>Kule çalışmadı</h4><div class="v"><small>Bu kule aynı gün öbür vardiyada çalışmış; "çalışmadı" bütün gün için yazıldığından burada yazılamaz.</small></div></div>' :
+      '<div class="sf-kutu"><h4>' + (cm ? "Kaydı düzeltin" : kcSlot ? "Bu vardiyada kule çalışmadı" : "Kule çalışmadı") + '</h4><div class="sf-frm">' +
+        (sv && !cm && !calisti ? '<div class="tam"><label for="sf-kc-kapsam">Hangi vardiya</label><select id="sf-kc-kapsam"><option value="">Bütün gün</option><option value="slot">Yalnız ' + esc(kcAd) + ' vardiyası</option></select></div>' : '') +
+        '<div class="tam"><label for="sf-kc-sebep">Sebep</label><select id="sf-kc-sebep"><option value="">— seçin —</option>' +
         ((D.G && D.G.sebepler) || []).map(function(x){ return '<option value="' + esc(x.anahtar) + '"' + (r.calismadi && r.calismadi.sebep === x.anahtar ? " selected" : "") + '>' + esc(x.ad) + '</option>'; }).join("") +
         '</select></div><div class="tam"><label for="sf-kc-not">Not</label><input id="sf-kc-not" type="text" value="' + esc((r.calismadi && r.calismadi.not) || "") + '"></div></div>' +
-        '<div class="sf-alt-not" style="margin-top:8px">Kayıt o günün bütün vardiyaları için geçerlidir.</div>' +
+        '<div class="sf-alt-not" id="sf-kc-kapsam-not" style="margin-top:8px">' + (kcSlot ? "Kayıt yalnız " + esc(kcAd) + " vardiyası için geçerlidir." + (calisti && !cm ? " Kule aynı gün öbür vardiyada çalışmış." : "") : "Kayıt o günün bütün vardiyaları için geçerlidir.") + '</div>' +
         '<div class="sf-dug" style="margin-top:12px"><button type="button" class="sf-b ana" data-k="calismadi">' + (cm ? "Düzeltmeyi kaydet" : "Kaydet") + '</button>' + (cm ? '<button type="button" class="sf-b" data-k="calismadi-sil">Kaydı kaldır</button>' : '') + '</div><div id="sf-kc-msg"></div></div>');
     if(giris.length) h += giris.length > 1 ? '<div class="sf-ikili">' + giris.map(function(x){ return '<div>' + x + '</div>'; }).join("") + '</div>' : giris[0];
   }
@@ -525,21 +558,34 @@ function sonrakineGec(sn){
   D.sec = sn ? satirAnahtar(sn) : (genis ? D.sec : null); if(bekModu() && !sn) D.sec = null;
   kontrolCiz(); if(sn && !genis) $("#sf-iki").classList.add("kart-acik");
 }
+document.addEventListener("change", function(e){ if(!e.target || e.target.id !== "sf-kc-kapsam") return; var n = $("#sf-kc-kapsam-not"), o = e.target.options[1];
+  if(n) n.textContent = e.target.value === "slot" ? "Kayıt y" + o.textContent.slice(1) + " için geçerlidir." : "Kayıt o günün bütün vardiyaları için geçerlidir."; });
+/* 106.9: "kule çalışmadı" kaydının kapsamı. Yazılı kayıtta kendi kapsamı; kule o gün öbür vardiyada çalıştıysa yalnız bu vardiya;
+   değilse formdaki seçim. p_slot yalnız sunucu biliyorsa (SQL 150) gönderilir. */
+function kcParam(sat, sebep, not){
+  var p = {p_makine:sat.makine, p_gun:satirGun(sat), p_sebep:sebep, p_not:not};
+  if(!slotVar()) return p;
+  var cm = sat.durum === "calismadi" && sat.calismadi, ks = $("#sf-kc-kapsam");
+  var calisti = sat.calisti != null ? sat.calisti : ((D.G && D.G.satirlar) || []).some(function(x){ return x.id && x.makine === sat.makine; });
+  p.p_slot = cm ? (sat.calismadi.slot != null ? sat.calismadi.slot : null) : (calisti || (ks && ks.value === "slot")) ? sat.slot : null;
+  return p;
+}
 function kartIslem(ne, b){
   var m = $("#sf-k-msg"), r = KART && KART.r, sat = seciliSatir();
   if(ne === "liste"){ $("#sf-iki").classList.remove("kart-acik"); return; }
+  if(ne === "ariza-ac"){ if(sat){ MK.sec = sat.makine; } location.hash = "makine"; return; }
   if(ne === "eksik"){ location.href = "index.html?eksik=1&p=" + sat.proje + "&m=" + sat.makine + "&gun=" + satirGun(sat) + "&slot=" + sat.slot + "&k=" + encodeURIComponent(sat.kule || ""); return; }
   if(ne === "calismadi"){
     var sb2 = $("#sf-kc-sebep").value; if(!sb2){ msg($("#sf-kc-msg"), "Sebep seçin.", "err"); return; }
     b.disabled = true;
-    rpc("kule_calismadi_yaz", {p_makine:sat.makine, p_gun:satirGun(sat), p_sebep:sb2, p_not:$("#sf-kc-not").value || null}).then(function(){ return gunYukle(); }).then(kontrolCiz,
+    rpc("kule_calismadi_yaz", kcParam(sat, sb2, $("#sf-kc-not").value || null)).then(function(){ return gunYukle(); }).then(function(){ kontrolCiz(); bildir("Kule çalışmadı kaydedildi ✓"); },
       function(e){ b.disabled = false; msg($("#sf-kc-msg"), hata(e), "err"); });
     return;
   }
   if(ne === "calismadi-sil"){
     if(!b.dataset.emin){ b.dataset.emin = "1"; b.textContent = "Emin misiniz? Kaldır"; return; }
     b.disabled = true;
-    rpc("kule_calismadi_yaz", {p_makine:sat.makine, p_gun:satirGun(sat), p_sebep:null, p_not:null}).then(function(){ return gunYukle(); }).then(function(){ kontrolCiz(); bildir("Kayıt kaldırıldı ✓"); },
+    rpc("kule_calismadi_yaz", kcParam(sat, null, null)).then(function(){ return gunYukle(); }).then(function(){ kontrolCiz(); bildir("Kayıt kaldırıldı ✓"); },
       function(e){ b.disabled = false; msg($("#sf-kc-msg"), hata(e), "err"); });
     return;
   }

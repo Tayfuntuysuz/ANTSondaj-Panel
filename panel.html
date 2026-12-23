@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.8">
+<link rel="stylesheet" href="app.css?v=106.9">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.8"></script>
+<script src="app-shell.js?v=106.9"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.8"></script>
-<script src="kart.js?v=106.8"></script>
+<script src="kart-duzenle.js?v=106.9"></script>
+<script src="kart.js?v=106.9"></script>
 <script>
 (function(){
 "use strict";
@@ -1385,9 +1385,17 @@ function kuleKartiYukle(kutu, proje, kule){
         '<div class="hint kk-sebep-not">Sebebi şantiye şefi panelinden “Çalışmayan kuleler” ile yazar.</div></div>';
       /* Sürüm 91 · 193 · 4: şefin yazdığı "çalışmadı" sebebi */
       Promise.resolve(sb.rpc("kule_calismadi_liste", {p_gun:GUN_VERI.gun})).then(function(x){
-        var k = ((x && x.data && x.data.kuleler) || []).filter(function(y){ return y.kule === kule && y.kayit; })[0];
-        var el = kutu.querySelector(".kk-sebep"); if(!k || !el) return;
-        el.innerHTML = '<span>Şefin yazdığı sebep</span><b>' + esc(k.kayit.sebep) + '</b>' + (k.kayit.not ? ' · ' + esc(k.kayit.not) : '') +
+        var hepsi = (x && x.data && x.data.kuleler) || [], k = hepsi.filter(function(y){ return y.kule === kule && y.kayit; })[0];
+        var el = kutu.querySelector(".kk-sebep");
+        /* 106.9 (SQL 150): kayıt vardiya bazında da olabilir (kule o gün öbür vardiyada çalışmış ya da yalnız bir vardiya için yazılmış) */
+        var ks = (hepsi.filter(function(y){ return y.kule === kule; })[0] || {}).slotlar || [], sk = ks.filter(function(s){ return s.kayit; });
+        /* şef sebebin anahtarını (ekip, hava…), tablet adını yazar: ikisi de adıyla gösterilir */
+        var sAd = function(a){ var q = ((x && x.data && x.data.sebepler) || []).filter(function(z){ return z.anahtar === a; })[0]; return q ? q.ad : a; };
+        if(!k && sk.length && el){
+          el.innerHTML = '<span>Çalışmadığı vardiya</span>' + sk.map(function(s){ return '<b>' + esc(s.ad) + ' · ' + esc(sAd(s.kayit.sebep)) + '</b>' + (s.kayit.not ? ' · ' + esc(s.kayit.not) : ''); }).join('<br>');
+          var n2 = kutu.querySelector(".kk-sebep-not"); if(n2) n2.hidden = true; return; }
+        if(!k || !el) return;
+        el.innerHTML = '<span>Şefin yazdığı sebep</span><b>' + esc(sAd(k.kayit.sebep)) + '</b>' + (k.kayit.not ? ' · ' + esc(k.kayit.not) : '') +
           '<small style="display:block;opacity:.7">' + esc(k.kayit.kim || "") + (k.kayit.zaman ? ' · ' + esc(zmn(k.kayit.zaman)) : '') + '</small>';
         var n = kutu.querySelector(".kk-sebep-not"); if(n) n.hidden = true;
       }, function(){});
