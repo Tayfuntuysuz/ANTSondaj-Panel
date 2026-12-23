@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.7";
+var SURUM = "106.8";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -1350,6 +1350,13 @@ function kuleKart(k){
 }
 
 /* Kuyu kesiti. p = well_profile() çıktısı */
+/* 106.8 · 317: devralınan kuyuda panele girmeden önce delinen bölüm (açılış derinliği); kayıtlı çaplar ondan önce başlıyorsa yok */
+function panelOncesi(p){
+  var a = Number(p && p.acilis) || 0; if(!(a > 0)) return 0;
+  var c = ((p && p.caplar) || []).filter(function(g){ return (Number(g.son) || 0) > (Number(g.bas) || 0); });
+  var ilk = c.length ? Math.min.apply(null, c.map(function(g){ return Number(g.bas) || 0; })) : a;
+  return ilk > 0.005 ? Math.min(a, ilk) : 0;
+}
 function kuyuKesiti(p){
   var plan = Number(p.planlanan) || Number(p.derinlik) || 100;
   var simdi = Number(p.derinlik) || 0;
@@ -1370,6 +1377,13 @@ function kuyuKesiti(p){
   s += '<rect x="'+X+'" y="'+UST+'" width="'+GEN+'" height="'+H+'" fill="#f0f4f7" ' +
        'stroke="#dbe5ea" stroke-width="1" rx="2"/>';
 
+  var po = panelOncesi(p);
+  if(po > 0){
+    s += '<defs><pattern id="kk-tara" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfd8df"/><line x1="0" y1="0" x2="0" y2="7" stroke="#8fa3b3" stroke-width="2.2"/></pattern></defs>' +
+         '<rect id="kk-oncesi" x="'+X+'" y="'+m2p(0)+'" width="'+GEN+'" height="'+(m2p(po)-m2p(0))+'" fill="url(#kk-tara)" stroke="#8fa3b3"/>' +
+         '<text x="'+(X+GEN+14)+'" y="'+((m2p(0)+m2p(po))/2)+'" font-size="10.5" font-weight="700" fill="#48606f">Panel öncesi</text>' +
+         '<text x="'+(X+GEN+14)+'" y="'+((m2p(0)+m2p(po))/2+13)+'" font-size="10" fill="#6b7f8c">0–'+tl(po, Math.abs(po-Math.round(po)) < 0.005 ? 0 : 1)+' m · çap kaydı yok</text>';
+  }
   (p.caplar||[]).forEach(function(g){
     var b = Number(g.bas)||0, so = Number(g.son)||0;
     if(so <= b) return;
@@ -1524,7 +1538,7 @@ var API = {
   $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
-  kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, aktiviteSeridi:aktiviteSeridi,
+  kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,
   AKT_AD:AKT_AD, AKT_RENK:AKT_RENK, CAP_RENK:CAP_RENK, antet:antet, onayDili:onayDili
 };
 return API;

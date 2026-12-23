@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.7">
+<link rel="stylesheet" href="app.css?v=106.8">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -24,6 +24,15 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .card{border:0;box-shadow:none;padding:0 0 10px;page-break-inside:avoid}
   section[data-p]{page-break-before:auto}
 }
+/* 106.8 · simetri: yedi kutu geniş ekranda tek sıra (yedinci alta düşüp yalnız kalıyordu); dar ekranda 4 + 3, sonuncu iki sütun kaplar.
+   Rakam küçüldü: kutunun köşesindeki "i" düğmesinin altına giriyordu. */
+#tiles{grid-template-columns:repeat(7,minmax(0,1fr))}
+#tiles .tile{padding:12px 12px 11px;min-width:0}
+#tiles .tile .v{font-size:24px;white-space:nowrap}
+#tiles .tile{position:relative} #tiles .tile .sp-bilgi-kap{position:static}   /* "i" kutunun köşesine */
+#tiles .tile .k{padding-inline-end:20px}
+@media (max-width:1279px){ #tiles{grid-template-columns:repeat(4,minmax(0,1fr))} #tiles .tile:last-child{grid-column:span 2} }
+@media (max-width:700px){ #tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .gd-alt{font-size:12px;margin-top:1px}
 #gider-tablo td:nth-child(2),#gider-tablo td:nth-child(3),#gider-tablo th:nth-child(2),#gider-tablo th:nth-child(3){text-align:start}
 #gider-tablo .kat-sec{max-width:230px}
@@ -305,7 +314,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.7"></script>
+<script src="app-shell.js?v=106.8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -689,6 +698,8 @@ function bars(el, rows, key, lbl, fmt){
       ((Number(r[key])||0)/max*100)+'%"></i></span><span class="val">'+fmt(r[key])+'</span></div>'; }).join("");
 }
 
+/* 106.8 · yazı birliği: tablolarda tarih öbür sayfalardaki gibi gün.ay.yıl (önce 2026-12-22 yazıyordu) */
+function trGun(x){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(x||"")); return m ? m[3]+"."+m[2]+"."+m[1] : (x==null?"":x); }
 function render(){
   var o=DATA.ozet||{};
   /* Sürüm 104 · 301: nakit / banka / KDV kutuları kalktı; gider kaynağına göre ayrılır */
@@ -707,7 +718,7 @@ function render(){
      satır panelin yazdığıdır: türü değişmez, silinmez (kaynağı düzeltilince kendisi düzelir). */
   var oto = function(r){ return r.kaynak === "kullanim"; };
   $("#gider-tablo").innerHTML = tblHtml([
-    ["Tarih", function(r){ return r.tarih; }],
+    ["Tarih", function(r){ return trGun(r.tarih); }],
     ["Gider türü", function(r){
       if(oto(r)) return esc(r.kategori);
       if(KAT_AC === r.id) return '<select class="kat-sec" data-kat-sec="'+r.id+'"><option value="">— gider türü seçin —</option>'+
@@ -729,7 +740,7 @@ function render(){
 
   $("#fatura-tablo").innerHTML = tblHtml([
     ["No", function(r){ return esc(r.no||"—"); }],
-    ["Tarih", function(r){ return r.tarih; }],
+    ["Tarih", function(r){ return trGun(r.tarih); }],
     ["Proje", function(r){ return esc(r.proje||"—"); }],
     ["Net", function(r){ return '<span class="num">'+money(r.net)+'</span>'; }],
     ["KDV", function(r){ return '<span class="num">'+money(r.kdv)+'</span>'; }],
@@ -748,7 +759,7 @@ function render(){
         money(Number(f.tutar)-Number(f.tahsil))+'</option>'; }).join("");
 
   $("#tahsilat-tablo").innerHTML = tblHtml([
-    ["Tarih", function(r){ return r.tarih; }],
+    ["Tarih", function(r){ return trGun(r.tarih); }],
     ["Proje", function(r){ return esc(r.proje||"—"); }],
     ["Yöntem", function(r){ return YONTEM[r.yontem]||r.yontem; }],
     ["Tür", function(r){ return esc(r.tur); }],
@@ -759,7 +770,7 @@ function render(){
      '<td>Toplam</td><td colspan="5"></td><td class="num">'+money(o.tahsilat)+'</td>');
 
   $("#vadeli-tablo").innerHTML = tblHtml([
-    ["Vade", function(r){ return r.tarih; }],
+    ["Vade", function(r){ return trGun(r.tarih); }],
     ["Belge", function(r){ return esc(r.no||"—"); }],
     ["Yöntem", function(r){ return YONTEM[r.yontem]||r.yontem; }],
     ["Tutar", function(r){ return '<span class="num">'+money(r.tutar)+'</span>'; }]
@@ -1098,7 +1109,7 @@ function preview(){
   var rows=parsed();
   $("#b-info").textContent = rows.length+" satır okundu";
   $("#b-preview").innerHTML = tblHtml([
-    ["Tarih", function(r){ return r.tarih; }],
+    ["Tarih", function(r){ return trGun(r.tarih); }],
     ["Açıklama", function(r){ return esc(r.aciklama).slice(0,90); }],
     ["Tutar", function(r){ return '<span class="num" style="color:'+(r.tutar<0?"var(--bad)":"var(--good)")+'">'+tl(r.tutar)+'</span>'; }]
   ], rows.slice(0,12), "Kolonları eşleştirin.");

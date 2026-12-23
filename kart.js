@@ -54,9 +54,14 @@ var KUYU_DURUM = {kuyu_sonu:"Kuyu sonu", kuyu_iptali:"Kuyu iptali"};
 
 /* Bir bölüm: içi boşsa HİÇ çıkmıyor. "ARIZA —" satırı ekranda yer
    kaplamasın; panelin başka yerlerindeki kuralla aynı. */
+/* 106.8 · vardiya kartı her panelde aynı görünsün (Tayfun, 22 Aralık; kararlar 323): bölümler şef panelindeki
+   yeni kart gibi kutu içinde, başlığı konuya göre tonlu (iş mavi · kayıt kum · kişi yeşil · hedef mor · öbürleri gri).
+   Yalnız görünüm: sınıf adları, bölüm sırası ve içerik aynı. Koyu eski saha ekranında (index.html) eski görünüm kalır. */
+var TON = {"Manevra":"is", "Operasyonlar":"is", "İlerleme":"is", "Arıza":"is", "Bekleme":"is", "Motor":"is",
+  "Mazot":"kay", "Malzeme":"kay", "O günün giderleri":"kay", "Kuyu durumu":"kay", "Ekip":"kisi"};
 function bolum(baslik, ic){
   if(!ic) return "";
-  return '<div class="vk-bol"><div class="vk-bas">' + esc(baslik) + '</div>' +
+  return '<div class="vk-bol" data-ton="' + (TON[baslik] || "gri") + '"><div class="vk-bas">' + esc(baslik) + '</div>' +
          '<div class="vk-ic">' + ic + '</div></div>';
 }
 function satirlar(liste){ return liste.filter(Boolean).join(""); }
@@ -346,7 +351,7 @@ function ciz(d){
   var koy = function(baslik, ic){
     if(!ic) return;
     sira++;
-    var h = bolum(baslik, ic).replace('<div class="vk-bol">', '<div class="vk-bol" style="order:' + sira + '">');
+    var h = bolum(baslik, ic).replace('<div class="vk-bol"', '<div class="vk-bol" style="order:' + sira + '"');
     (SOL[baslik] ? sol : sag).push(h);
   };
   koy("Ekip", ekip);
@@ -495,7 +500,33 @@ function stil(){
     ".vk-ozet span{margin-right:16px;white-space:nowrap;opacity:.85}" +
     ".vk-ozet span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}" +
     ".vk-ozet .d::before{background:var(--cubuk,#5f7f9b)}.vk-ozet .r::before{background:var(--bad,#b3261e)}" +
-    ".vk-ozet .g::before{background:var(--cubuk-soluk,#a9bccb)}";
+    ".vk-ozet .g::before{background:var(--cubuk-soluk,#a9bccb)}" +
+    /* ---- 106.8 · yeni görünüm (şef panelindeki kartla aynı dil; vardiya-karti.js) ---- */
+    ".vk-yeni .vk-kart{font-size:14.5px;line-height:1.5}" +
+    ".vk-yeni .vk-ust.vk-serit,.vk-yeni .vk-ust.vk-serit.vk-c{border:0;border-radius:12px;background:#e6eef4;padding:12px 16px;margin:0 0 10px}" +
+    ".vk-yeni .vk-vr{background:#f6d58a;color:#4a3108;font-size:13px;letter-spacing:.05em;padding:7px 13px}" +
+    ".vk-yeni .vk-c .vk-vr{background:#1b3550;color:#e6f0f8}" +
+    ".vk-yeni .vk-ad b{font-size:20px;line-height:1.2}.vk-yeni .vk-ad small{font-size:13.5px;opacity:1;color:var(--ink-2,#48606f)}" +
+    ".vk-yeni .vk-serit .vk-metraj{font-family:'Barlow Condensed',sans-serif;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}" +
+    /* baş satır tek satırda kalsın: yer daralınca kimlik bölümü kısalır (alt yazı … ile kesilir), ⋯ alta düşmez; 260 px'in altında (telefon) yine sarar */
+    "@container (min-width:560px){.vk-yeni .vk-serit .vk-kim{flex:1 1 150px;min-width:0}.vk-yeni .vk-serit .vk-ad{min-width:0}" +
+    ".vk-yeni .vk-serit .vk-ad small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}" +
+    ".vk-yeni .vk-ozet{border-bottom:0;padding:2px 2px 10px}" +
+    ".vk-yeni .vk-bol,.vk-yeni .vk-bol:last-of-type,.vk-yeni .vk-iki .vk-bol:last-of-type{padding:0;border:1px solid var(--line,#d6e1ea);border-radius:11px;overflow:hidden;background:var(--card,#fff);margin:0 0 10px}" +
+    ".vk-yeni .vk-bas{opacity:1;margin:0;padding:7px 12px;min-height:34px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;" +
+      "background:#e9eef2;color:#3d5868;border-bottom:1px solid #d6e1ea}" +
+    ".vk-yeni .vk-bas small{letter-spacing:0;text-transform:none;font-weight:500;font-size:12.5px}" +
+    ".vk-yeni .vk-bol[data-ton=is] .vk-bas{background:#e1ecf6;border-color:#cfdeec;color:#2d5270}" +
+    ".vk-yeni .vk-bol[data-ton=kay] .vk-bas{background:#f6ebd6;border-color:#eadcc0;color:#6b4e1c}" +
+    ".vk-yeni .vk-bol[data-ton=kisi] .vk-bas{background:#dff0e5;border-color:#cbe4d4;color:#2a5a3c}" +
+    ".vk-yeni .vk-bol[data-ton=hedef] .vk-bas{background:#ebe6f6;border-color:#dbd3ee;color:#4d3f78}" +
+    ".vk-yeni .vk-ic{padding:9px 12px 10px}" +
+    ".vk-yeni .vk-tbl th{opacity:1;color:var(--ink-3,#6b7f8c);font-weight:500;font-size:12.5px;text-transform:none;letter-spacing:0}" +
+    ".vk-yeni .vk-tbl td{padding:5px 6px 5px 0;border-top:1px solid var(--line,#e3ebf1)}" +
+    ".vk-yeni .vk-alt{opacity:1;color:var(--ink-3,#6b7f8c);font-size:13px;margin-top:2px}" +
+    "@container (min-width:720px){.vk-yeni .vk-iki{gap:0 12px}}";
+  /* koyu eski saha ekranı (index.html) dışındaki her sayfada yeni görünüm */
+  if(!document.getElementById("scr-app")) document.documentElement.classList.add("vk-yeni");
   document.head.appendChild(s);
 }
 
@@ -680,7 +711,7 @@ function hedefDurumu(sb, id, hedef){
     var sol = hedef.querySelector(".vk-sol"); if(!sol) return;
     hipStil();
     var eski = sol.querySelector(".kh-bol"); if(eski) eski.remove();
-    sol.insertAdjacentHTML("beforeend", '<div class="vk-bol kh-bol" style="order:99"><div class="vk-bas">Kuyu ve hedef <small>· bugün itibarıyla</small></div>' +
+    sol.insertAdjacentHTML("beforeend", '<div class="vk-bol kh-bol" data-ton="hedef" style="order:99"><div class="vk-bas">Kuyu ve hedef <small>· bugün itibarıyla</small></div>' +
       '<div class="vk-ic">' + hedefBolum(h) + '</div></div>');
   }, function(){});
 }
@@ -693,6 +724,8 @@ function hipStil(){
     ".kh-s.risk{color:#c2412d}.kh-s.not{color:inherit;opacity:.75}" +
     ".kh-bol{background:rgba(20,112,143,.07);border-radius:10px;padding:10px 12px !important;margin-top:8px;border-bottom:0 !important}" +
     ".kh-bol .vk-bas small{font-weight:500;text-transform:none;letter-spacing:0;opacity:.7}" +
+    /* 106.8: yeni görünümde hedef kutusu öbür kutularla aynı çerçevede */
+    ".vk-yeni .kh-bol{background:var(--card,#fff);border-radius:11px;padding:0 !important;margin:0 0 10px;border:1px solid var(--line,#d6e1ea) !important}" +
     ".kh-sat{display:flex;justify-content:space-between;gap:8px;font-size:13px}" +
     ".kh-bar{height:7px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden;margin:5px 0 10px}.kh-bar i{display:block;height:100%;background:#5a7a96;border-radius:4px}" +
     ".kh-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12.5px}" +

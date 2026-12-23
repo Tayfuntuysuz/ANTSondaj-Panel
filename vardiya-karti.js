@@ -32,6 +32,24 @@ var KUYU_DURUM = {kuyu_sonu:"Kuyu sonu", kuyu_iptali:"Kuyu iptali"};
 var HEDEF = {geride:["yok","Hedefin altında"], yetisir:["ok","Hedefte"], gecti:["yok","Hedef tarihi geçti"], tamam:["ok","Derinliğe ulaşıldı"], hizsiz:["n","Hız henüz belli değil"], plansiz:["n","Planlanan derinlik yok"]};
 
 function dk(s){ var m = /^(\d{1,2}):(\d{2})/.exec(String(s || "")); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+/* 106.8 · d: "N düzeltme" yazmakla kalmaz, neyin değiştiğini de söyler (kart.js · izIc ile aynı kural) */
+var DEGISEN = {tarih:"Tarih", vardiya:"Vardiya", mazot:"Mazot", matkap:"Matkap", form_no:"Form no", kuyu:"Kuyu", kuyu_durumu:"Kuyu durumu", metraj:"Metraj", manevra:"Manevra",
+  motor_sayac:"Motor sayacı", kule:"Kule", malzeme:"Malzeme", kaldirildi:"Kayıt", not:"Not", sondor:"Sondör", kontrol:"Ön kontrol"};
+function degerYaz(x){ return x == null || x === "" ? "—" : Array.isArray(x) ? x.length + " satır" : typeof x === "object" ? "değişti" : String(x); }
+function duzeltmeIc(k){
+  return (k.duzeltmeler || []).map(function(x){
+    var deg = x.degisenler || {};
+    var l = Object.keys(deg).map(function(a){ var v = deg[a] || {};
+      if(a === "sebep") return "";
+      if(a === "manevra" || a === "operasyon") return (a === "manevra" ? "Manevra" : "Operasyonlar") + ": " + (v.eski || []).length + " satır → " + (v.yeni || []).length + " satır";
+      if(a === "metraj") return "Metraj: " + tl(v.eski) + " m → " + tl(v.yeni) + " m";
+      if(a === "ekip"){ var es = v.eski || [], ye = v.yeni || [], c = es.filter(function(q){ return ye.indexOf(q) < 0; }), g = ye.filter(function(q){ return es.indexOf(q) < 0; });
+        return "Ekip: " + [c.length ? "çıkan " + esc(c.join(", ")) : "", g.length ? "giren " + esc(g.join(", ")) : ""].filter(Boolean).join(" · "); }
+      if(a === "zincir") return "Önceki vardiyanın düzeltmesiyle metreler " + (Number(v.yeni) > 0 ? "+" : "") + tl(v.yeni) + " m kaydı";
+      return esc(DEGISEN[a] || a) + ": " + esc(degerYaz(v.eski)) + " → " + esc(degerYaz(v.yeni)); }).filter(Boolean);
+    if(deg.sebep) l.push("Sebep: " + esc(typeof deg.sebep === "object" ? degerYaz(deg.sebep.yeni) : deg.sebep));
+    return '<li><small>' + esc(window.SP && SP.zamanYaz ? SP.zamanYaz(x.ne_zaman) : trd(x.ne_zaman)) + (x.kim ? ' · ' + esc(x.kim) : '') + '</small>' + (l.length ? '<span>' + l.join(" · ") + '</span>' : '') + '</li>'; }).join("");
+}
 /* Delginin kendi saati yok; manevralardan çıkar (kart.js · delgiAraliklari ile aynı kural). Bir delgi satırına, kendinden önceki saatli işin
    bitişi ile sonraki saatli işin başlangıcı arasındaki manevralar yazılır. Gece vardiyasında saatler vardiyanın ilk saatine göre sıralanır. */
 function delgiSaatleri(k){
@@ -132,7 +150,8 @@ function ciz(a){
   if(!gizle.matkap) sag.push(kutu("Matkap", "kay", matkapIc(e), a.matkapDugme || "", "vn-matkap"));
   if(!gizle.malzeme) sag.push(kutu("Malzeme", "kay", (k.malzeme || []).length ? k.malzeme.map(function(m){ return esc(m.ad) + ' ' + sayi(m.miktar) + ' ' + esc(m.birim || "") + (m.kuyuda_kaldi ? ' <small>kuyuda kaldı</small>' : '') + (m.listede_yok ? ' <small>(listede yok)</small>' : ''); }).join("<br>") : bos("Malzeme yazılmamış.")));
   if(!gizle.olcum) sag.push(kutu("Ölçüm", "gri", (k.gun_olcumleri || []).length ? k.gun_olcumleri.map(function(o){ return sayi(o.derinlik) + ' m · azimut ' + (o.azimut == null ? "—" : tl(o.azimut, 1) + "°") + (o.egim == null ? '' : ' · eğim ' + tl(o.egim, 1) + '°'); }).join("<br>") : bos("O gün ölçüm yok.")));
-  h += '<div class="vn-izg"><div>' + sol.join("") + '</div><div>' + sag.join("") + '</div></div>' + (a.alt || "") + '</div>' +
+  h += '<div class="vn-izg"><div>' + sol.join("") + '</div><div>' + sag.join("") + '</div></div>' + (a.alt || "") +
+    ((k.duzeltmeler || []).length && !gizle.duzeltme ? '<div class="vn-kutu vn-gri" id="vn-duzeltme"><h4>Düzeltmeler<em>' + k.duzeltmeler.length + ' kez</em></h4><div class="vn-ic"><ul class="vn-dz">' + duzeltmeIc(k) + '</ul></div></div>' : '') + '</div>' +
     '<footer class="vn-son"><span>Girildi ' + esc(window.SP && SP.zamanYaz ? SP.zamanYaz(k.girildi) : trd(k.girildi)) + ' · ' + ((k.duzeltmeler || []).length ? k.duzeltmeler.length + " düzeltme" : "düzeltilmedi") + '</span>' + (k.fis_no ? '<span>form ' + esc(k.fis_no) + '</span>' : '') + '</footer></div>';
   return h;
 }
@@ -168,6 +187,7 @@ function stil(){
     ".vn-t td{text-align:start;white-space:nowrap;border:0;border-top:1px solid var(--line);padding:6px 5px 6px 0;vertical-align:top;font-variant-numeric:tabular-nums}.vn-t td.r,.vn-t th.r{text-align:end;padding-inline-end:0;padding-inline-start:6px;white-space:nowrap}.vn-t tr:hover td{background:transparent}.vn-op tr:first-child td{border-top:0;padding-top:0}.vn-t td:nth-child(3):not(.r),.vn-op td:nth-child(2){white-space:normal}.vn-op td:first-child{white-space:nowrap;width:1%;padding-inline-end:12px}" +
     ".vn-op small{line-height:1.35;display:inline-block}.vn-op .t-ariza b{color:var(--bad)}.vn-op .t-bekleme b{color:var(--warn)}" +
     ".vn-uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vn-uc span{display:block;font-size:13px;color:var(--ink-3)}.vn-uc b{font-size:19px;font-variant-numeric:tabular-nums}.vn-uc .kotu{color:var(--bad)}.vn-uc .iyi{color:var(--good)}.vn-alt-s{display:block;margin-top:6px}" +
+    ".vn-dz{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.vn-dz li{display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);gap:2px 14px;align-items:baseline}.vn-dz li span{font-size:14px}" +
     ".vn-son{display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;padding:10px 18px 12px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}" +
     "@media (max-width:640px){.vn-izg{grid-template-columns:minmax(0,1fr)}.vn-bas{grid-template-columns:auto 1fr;padding:12px 14px}.vn-ad{grid-column:1/-1;grid-row:2}.vn-govde{padding:12px 14px}.vn-dug{flex-wrap:wrap}.vn-dug>div{flex-basis:100%;max-width:none}.vn-dug button{font-size:14.5px;padding:4px 6px}}";
   document.head.appendChild(s);

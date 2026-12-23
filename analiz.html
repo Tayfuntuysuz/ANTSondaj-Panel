@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.7">
+<link rel="stylesheet" href="app.css?v=106.8">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.7"></script>
-<script src="kart.js?v=106.7"></script>
-<script src="kuyu3d.js?v=106.7"></script>
+<script src="app-shell.js?v=106.8"></script>
+<script src="kart.js?v=106.8"></script>
+<script src="kuyu3d.js?v=106.8"></script>
 <script>
 (function(){
 "use strict";
@@ -2056,7 +2056,7 @@ function kuyular(kok){
   var baslik = {hepsi:'Bu dönemin kuyuları', delgi:'Delgideki kuyular', bitti:'Bu dönemde tamamlanan kuyular', iptal:'Bu dönemde iptal edilen kuyular', kapat:'Kapatılmamış kuyular'}[KF];
   h += '<div class="an-iz">';
   K3.liste = gos.map(function(k){ return k.id; });
-  h += kart('Kuyu listesi' + k3Dugme("k3-liste-ac", "3D görünüm", "Bu listedeki kuyuları 3D göster"), baslik + ': ' + gos.length + (KF === "hepsi" ? ' · ' + say.delgi + ' delgide, ' + say.bitti + ' tamamlandı' + (say.iptal ? ', ' + say.iptal + ' iptal' : '') + (say.kapat ? ', ' + say.kapat + ' kapatılmamış' : '') : ''),
+  h += kart('Kuyu listesi', baslik + ': ' + gos.length + (KF === "hepsi" ? ' · ' + say.delgi + ' delgide, ' + say.bitti + ' tamamlandı' + (say.iptal ? ', ' + say.iptal + ' iptal' : '') + (say.kapat ? ', ' + say.kapat + ' kapatılmamış' : '') : ''),
     gos.length ? '<div class="scroll an-tablo"><table class="kl"><thead><tr><th>Kuyu</th><th>Kule</th><th>Durum</th><th style="min-width:180px">Derinlik / plan</th>' +
       '<th>Başlangıç → son vardiya</th><th class="num">Vardiya</th><th class="num">m / vardiya</th><th>Tahmini bitiş</th></tr></thead><tbody>' +
       gos.map(function(k, i){ var e = etiket(k), x = drm(k), pl = Number(k.plan) || 0, de = Number(k.derinlik) || 0, enb = Math.max(pl, de) || 1;
@@ -2080,7 +2080,7 @@ function kuyular(kok){
     {tam:true, id:"kart-kesit", ek:'kesit, çap geçişleri ve matkap zinciri'});
   h += '</div>';
   kok.innerHTML = h;
-  $("#k3-liste-ac").addEventListener("click", function(){ k3Ac(kok, null); });
+  /* 106.8 · 317 (Tayfun, 19 Aralık): "Kuyu listesi" yanındaki "3D görünüm" düğmesi kalktı; 3D, kesitteki "3D'de gör" ile açılır */
   $("#k3-kesit-ac").addEventListener("click", function(){ k3Ac(kok, $("#k-sec").value || null); });
   if(K3.ilk){ K3.ilk = false; setTimeout(function(){ k3Ac(kok, null); }, 0); }
   tumuBagla(kok);
@@ -2197,6 +2197,8 @@ function kuyuCiz(kaydir){
     if(r.error || !r.data){ $("#k-cizim").innerHTML = '<div class="hint">Kesit okunamadı.</div>'; return; }
     var p = r.data;
     $("#k-cizim").innerHTML = SP.kuyuKesiti(p);
+    /* 106.8 · 317: devralınan kuyuda panel öncesi delinen bölüm tabloda ayrı satır (çap kaydı yok); pay toplam derinliğe göre */
+    var po = SP.panelOncesi ? SP.panelOncesi(p) : 0, capSat = (po ? [{cap:"Panel öncesi", bas:0, son:po, metre:po, gun:"—", oncesi:true}] : []).concat(p.caplar || []);
     setTimeout(hedefKesit, 0);
     haKesit(id);   /* sürüm 95.1 · Hedefe kalan metre */
     $("#k-dolu").style.minHeight = ""; if(kaydir) setTimeout(git, 30);
@@ -2206,14 +2208,14 @@ function kuyuCiz(kaydir){
         kutu("Ölçüm", (p.olcumler || []).length) + '</div>' + '<div id="k-hedef"></div>' +
       (oran == null ? '' : '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)"><span>İlerleme</span><span class="num"><b>%' + tl(oran, 1) + '</b></span></div><div class="ilerle"><i style="width:' + oran + '%"></i></div>') +
       '<div style="margin-top:12px">' + SP.tablo([
-        ["Çap", function(x){ return '<span class="pill">' + esc(x.cap) + '</span>'; }],
+        ["Çap", function(x){ return x.oncesi ? '<span class="pill" id="k-oncesi" style="background:repeating-linear-gradient(45deg,#cfd8df 0 4px,#aebdc9 4px 6px);color:#2f4756">Panel öncesi</span>' : '<span class="pill">' + esc(x.cap) + '</span>'; }],
         ["Başlangıç", function(x){ return '<span class="num">' + tl(x.bas) + '</span>'; }],
         ["Bitiş", function(x){ return '<span class="num">' + tl(x.son) + '</span>'; }],
         ["Metre", function(x){ return '<span class="num"><b>' + tl(x.metre) + '</b></span>'; }],
-        ["Pay", function(x){ var top = (p.caplar || []).reduce(function(a, c){ return a + (Number(c.metre) || 0); }, 0);
+        ["Pay", function(x){ var top = capSat.reduce(function(a, c){ return a + (Number(c.metre) || 0); }, 0);
           return '<span class="num">' + (top ? '%' + tl(Number(x.metre) / top * 100, 0) : '—') + '</span>'; }],
         ["Gün", function(x){ return x.gun; }]
-      ], p.caplar, "Manevra kaydı yok.") + '</div>';
+      ], capSat, "Manevra kaydı yok.") + '</div>';
   });
 }
 function matkapZinciri(id){

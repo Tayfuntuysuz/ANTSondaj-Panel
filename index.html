@@ -1364,6 +1364,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
   <main id="scr-kule" hidden>
     <div class="center kule-giris">
       <div class="kule-bas"><b id="kg-kule">Kule tableti</b><span id="kg-santiye"></span></div>
+      <button class="btn ghost" id="kg-vazgec" type="button" hidden>‹ Vazgeç</button>
       <h2 id="kg-soru" style="font-size:20px;margin:0">Vardiyayı kim giriyor?</h2>
       <!-- Sürüm 91.1 · 239: kule bir şantiyede değilse vardiya girilmez -->
       <div id="kg-bosta" class="kg-kutu" hidden></div>
@@ -2901,8 +2902,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.7"></script>
-<script src="kart-duzenle.js?v=106.7"></script>
+<script src="kart.js?v=106.8"></script>
+<script src="kart-duzenle.js?v=106.8"></script>
 <script>
 (function(){
 "use strict";
@@ -7505,6 +7506,7 @@ function personTam(id){
   var p = (MASTER && MASTER.personnel || []).filter(function(x){ return x.id === id; })[0];
   return p ? p.full_name : "";
 }
+function ozetMalzemeBirim(id){ var m = (malzemeler() || []).filter(function(x){ return x.id === id; })[0]; return m && m.unit ? " " + m.unit : ""; }
 function ozetMalzemeAdi(id){
   var m = (malzemeler() || []).filter(function(x){ return x.id === id; })[0];
   return m ? m.name : "malzeme";
@@ -7568,7 +7570,8 @@ function ozetKartCiz(){
   var sondor = secimAdi("#f-driller1");
   var yard = ISCI.filter(Boolean).map(personTam).filter(Boolean);
   h += ozetGrup(2, "Ekip", [
-    ozetSatir("Formen", secimAdi("#f-formen") || "—"),
+    /* 106.8: tablette formen seçilmediyse boş "Formen —" satırı çıkmaz */
+    (tb && !secimAdi("#f-formen")) ? "" : ozetSatir("Formen", secimAdi("#f-formen") || "—"),
     ozetSatir("Sondör", [sondor].concat(SONDOR_EK.map(personTam).filter(Boolean))
                                .filter(Boolean).join(", ") || "—"),
     ozetSatir("Yardımcı personel", yard.length ? yard.join(", ") : "—"),
@@ -7609,14 +7612,15 @@ function ozetKartCiz(){
 
   var mal = KULLANILAN.filter(function(r){ return (r.material_id || r.ad) && Number(r.qty) > 0; })
     .concat(sabitSatirlar())
-    .map(function(r){ return r.material_id ? ozetMalzemeAdi(r.material_id) + " " + tl(r.qty) : r.ad + " " + tl(r.qty, birimTamMi(r.unit) ? 0 : 2) + " " + (r.unit || "") + " (listede yok)"; });
+    .map(function(r){ return r.material_id ? ozetMalzemeAdi(r.material_id) + " " + tl(r.qty, Number(r.qty) % 1 ? 2 : 0) + ozetMalzemeBirim(r.material_id) : r.ad + " " + tl(r.qty, birimTamMi(r.unit) ? 0 : 2) + " " + (r.unit || "") + " (listede yok)"; });
   if(tb && mkVar() && !mkEksik().length && (MK.cevap || HIC_CALISMADI)) h += ozetGrup("mk", "Matkap ve malzeme", [
     MK.cevap ? '<div id="oz-matkap">' + ozetSatir("Matkap", mkOzet()) + '</div>' : "",
     ozetSatir("Malzeme", mal.length ? mal.join(", ") : "kullanılmadı")]);
   h += ozetGrup(4, tb ? "Vardiya sonu" : "Malzeme", [
     tb ? ozetSatir("Motor saati", ($("#f-sayac").value !== "" ? tl($("#f-sayac").value, 1) : "—")) : "",
     ozetSatir("Mazot", $("#f-fuel").value === "" ? "girilmedi" : $("#f-fuel").value + " lt"),
-    tb ? ozetSatir("Verilen yakıt", KY.liste.length ? KY.liste.join(" · ") : (KY.cevap === "h" ? "verilmedi" : "yazılmadı")) : "",
+    /* 106.8: düzeltmede sorulmaz (verilen yakıt vardiyaya bağlı değil; şef Gider › Yakıt'tan düzeltir) */
+    tb && !DUZELT ? ozetSatir("Verilen yakıt", KY.liste.length ? KY.liste.join(" · ") : (KY.cevap === "h" ? "verilmedi" : "yazılmadı")) : "",
     (mal.length && !(tb && mkVar())) ? ozetSatir("Malzeme", mal.join(", ")) : "",
     $("#f-note").value.trim() ? ozetSatir(tb ? "Malzeme açıklaması" : "Açıklama", $("#f-note").value.trim()) : "",
     (tb && $("#f-op-note") && $("#f-op-note").value.trim()) ? ozetSatir("Vardiya notu", $("#f-op-note").value.trim()) : ""
@@ -7718,6 +7722,7 @@ function malzemeKilit(){
 }
 function duzeltSeridi(){
   var el = $("#duzelt-serit");
+  var kya = $("#kule-yakit-alan"); if(kya) kya.hidden = !!DUZELT;
   if(!DUZELT){ el.hidden = true; el.innerHTML = ""; duzeltYanTemizle(); DUZELT_KAYIT = null; duzeltKuyuCikar();
                document.body.classList.remove("ydz-malzeme"); return; }
   el.hidden = false;
@@ -7889,6 +7894,8 @@ function vardiyaDuzelt(sat, satirEl){
         $("#f-note").value = notMetni;
         $("#f-check-note").value = "";
       }
+      /* 106.8: kule tabletinde malzeme açıklaması kutusu yok (106.4); not "Vardiya notu"na döner */
+      if(kuleMi() && $("#f-op-note")){ $("#f-op-note").value = $("#f-note").value; $("#f-note").value = ""; }
 
       /* ---- A1 · vardiya öncesi kontrol listesi
          Kayıttaki nesne {madde: true/false}. Maddeyi METNİNDEN
@@ -8569,7 +8576,7 @@ $("#btn-save-shift").addEventListener("click", function(){
     if(cdw){ cdw.drop_depth = CAP_DUS.depth; cdw.drop_diameter = CAP_DUS.yeni; try{ DEPO.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
   }
   CAP_DUS = null; CAP_SOR_RED = "";
-  taslakSil();     /* sürüm 91: kaydedilen vardiyanın taslağı kalmaz */
+  TASLAK_KAPALI = true; taslakSil();     /* sürüm 91: kaydedilen vardiyanın taslağı kalmaz · 106.8: 0,6 sn sonra yeniden de yazılmaz */
   enqueue(item).then(function(){
     return durusKuyrugu.reduce(function(ch, q){
       return ch.then(function(){ return enqueue(q); });
@@ -8639,6 +8646,7 @@ function showDone(wellCode, metraj, fuel, date, slot){
   loadRecent();
 }
 function resetForm(){
+  TASLAK_KAPALI = false;
   runs = []; IKINCI_BAS_DK = 0; YER = null; YER_ANAHTAR = ""; CAP_DUS = null; CAP_SOR_RED = "";
   setTimeout(function(){ try{ malzemeKilit(); }catch(e){} }, 0);
   if($("#f-yer")){ $("#f-yer").hidden = true; $("#f-yer").innerHTML = ""; }
@@ -11197,7 +11205,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.7";
+var SURUM = "106.8";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -11948,6 +11956,7 @@ function kuleGirisCiz(){
     '<p>Kule şantiyeye varınca yönetici işaretler; tablet o şantiyeye kendiliğinden geçer. O zamana kadar vardiya girilmez.</p>' +
     '<button class="btn" type="button" data-kg-yenile>Listeyi yenile</button>';
   $("#kg-kisiler").hidden = bos; $("#kg-yok").hidden = bos; $("#kg-soru").hidden = bos;
+  var vz = $("#kg-vazgec"); if(vz){ vz.hidden = !KS; if(KS) vz.textContent = "‹ Vazgeç · " + (KS.ad || "") + " olarak devam et"; }
   if(bos){ $("#kg-pin").hidden = true; $("#kg-yok-bilgi").hidden = true; }
   var l = k.sondorler || [];
   $("#kg-kisiler").innerHTML = l.length ? l.map(function(x){
@@ -11964,8 +11973,17 @@ function kgDene(){
   if(KG.pin.length !== 4 || !KG.kisi) return;
   var kisi = KG.kisi, pin = KG.pin, ad = KG.ad;
   function girdi(){
+    /* 106.8 · f: "Sondör değiştir" oturumu hemen kapatmaz; önceki sondörün yarım formu ancak BAŞKA biri girince bırakılır
+       (kendi yarım kaydı olarak saklanır, 98 · 284 B7). Aynı kişi yeniden girerse formu olduğu gibi durur. */
+    if(KS && KS.id !== kisi){
+      try{ taslakYaz(); }catch(e2){}
+      if(DUZELT){ DUZELT = null; duzeltSeridi(); }
+      ksYaz(null);
+      try{ resetForm(); $("#f-driller1").value = ""; $("#f-fuel").value = ""; if($("#f-sayac-bas")) $("#f-sayac-bas").value = ""; }catch(e3){ console.warn(e3); }
+      msg($("#shift-msg"), "");
+    }
     ksYaz({id:kisi, ad:ad, at:Date.now()});
-    show("scr-app"); kuleKimCiz(); kuleSeritBak();
+    show("scr-app"); $("#tabs").hidden = false; kuleKimCiz(); kuleSeritBak();
     kuleSondorDoldur(); tarihSinir(); taslakKartCiz();
   }
   if(!navigator.onLine || !sb){
@@ -12016,12 +12034,9 @@ document.addEventListener("click", function(e){
     kgNokta(); return;
   }
   if(e.target.closest("#kule-degis")){
-    /* 98 · 284 B7: önceki sondörün yarım formu yeni girene kalmaz; kendi yarım kaydı olarak saklanır */
-    try{ taslakYaz(); }catch(e2){}
-    if(DUZELT){ DUZELT = null; duzeltSeridi(); }
-    ksYaz(null);
-    try{ resetForm(); $("#f-driller1").value = ""; $("#f-fuel").value = ""; if($("#f-sayac-bas")) $("#f-sayac-bas").value = ""; }catch(e3){ console.warn(e3); }
-    msg($("#shift-msg"), ""); kuleGirisAc(); return; }
+    /* 106.8 · f: oturum burada kapanmaz; seçim ekranında "Vazgeç" var. Değişim, yeni sondör PIN'ini girince olur (kgDene › girdi). */
+    kuleGirisAc(); return; }
+  if(e.target.closest("#kg-vazgec")){ if(KS){ show("scr-app"); $("#tabs").hidden = false; kuleKimCiz(); } return; }
   /* Sürüm 91.1 · 239: "Adım listede yok" ve "Listeyi yenile" */
   if(e.target.closest("#kg-yok")){ $("#kg-yok-bilgi").hidden = !$("#kg-yok-bilgi").hidden; return; }
   if((b = e.target.closest("[data-kg-yenile]"))){
@@ -12301,13 +12316,13 @@ window.addEventListener("online", sahaBak);
    ============================================================ */
 var TASLAK_ALAN = ["#f-project","#f-date","#f-shift","#f-machine","#f-well","#f-fuel","#f-note","#f-op-note","#f-check-note",
   "#f-sayac","#f-sayac-bas","#f-end","#f-driller1","#f-formen","#f-kimyasal","#f-kimyasal-qty","#f-yag","#f-kasa"];
-var TASLAK_ZAMAN = null, TASLAK_YUKLENIYOR = false;
+var TASLAK_ZAMAN = null, TASLAK_YUKLENIYOR = false, TASLAK_KAPALI = false;   /* 106.8: kaydedilen vardiyanın taslağı yeniden yazılmaz (form sıfırlanana kadar) */
 function taslakAnahtar(){ return "sp_taslak_" + (((MASTER && MASTER.profile) || {}).user_id || "") + (kuleMi() && KS ? "_" + KS.id : ""); }
 function taslakOku(){ try{ return JSON.parse(DEPO.getItem(taslakAnahtar()) || "null"); }catch(e){ return null; } }
-function taslakSil(){ try{ DEPO.removeItem(taslakAnahtar()); }catch(e){} taslakKartCiz(); }
+function taslakSil(){ clearTimeout(TASLAK_ZAMAN); try{ DEPO.removeItem(taslakAnahtar()); }catch(e){} taslakKartCiz(); }
 function taslakDolu(){ return runs.length || OPERASYONLAR.length || BEKLEMELER.length || KULLANILAN.length || ($("#f-fuel").value !== "") || $("#f-sayac").value !== ""; }
 function taslakYaz(){
-  if(TASLAK_YUKLENIYOR || DUZELT || ydzMi() || !$("#done-wrap").hidden) return;
+  if(TASLAK_YUKLENIYOR || TASLAK_KAPALI || DUZELT || ydzMi() || !$("#done-wrap").hidden) return;
   if(!taslakDolu()) return;
   var v = {zaman:Date.now(), alan:{}, runs:runs, ops:OPERASYONLAR, bek:BEKLEMELER, kul:KULLANILAN, kal:KALAN, olc:OLCUM,
     isci:ISCI, sek:SONDOR_EK, sof:SOFOR, iy:[ILERLEME_YOK, IY_SEBEP, IY_NOT], hc:[HIC_CALISMADI, CALISMADI_TIP], chk:checksPayload(), kmz:KMZ_CEVAP, ky:KY,
@@ -12336,7 +12351,7 @@ function taslakKartCiz(){
 }
 function taslakAc(){
   var t = taslakOku(); if(!t) return;
-  TASLAK_YUKLENIYOR = true;
+  TASLAK_YUKLENIYOR = true; TASLAK_KAPALI = false;
   try{
     var a = t.alan || {};
     $("#f-project").value = a["#f-project"] || $("#f-project").value; fillVardiya(); fillMachines();
