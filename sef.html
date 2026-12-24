@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.11">
+<link rel="stylesheet" href="app.css?v=106.12">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -172,10 +172,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.11"></script>
-<script src="kuyu3d.js?v=106.11"></script>
-<script src="kart-duzenle.js?v=106.11"></script>
-<script src="vardiya-karti.js?v=106.11"></script>
+<script src="app-shell.js?v=106.12"></script>
+<script src="kuyu3d.js?v=106.12"></script>
+<script src="kart-duzenle.js?v=106.12"></script>
+<script src="vardiya-karti.js?v=106.12"></script>
 <script>
 (function(){
 "use strict";
@@ -266,6 +266,8 @@ function gorunenler(){
   var l = bekleyenler(); if(SOR && !l.some(function(r){ return r.id === SOR.id; })) l = [SOR.r].concat(l);
   return l.concat(girilmeyenler());
 }
+/* 106.12: uçuk "günde en az" (son hızın, en az 10 m'nin, üç katından fazla) rakam olarak yazılmaz */
+function hedefUcuk(h){ return !!h && h.enaz != null && (h.durum === "geride" || h.durum === "hizsiz") && Number(h.enaz) > 3 * Math.max(Number(h.hiz) || 0, 10); }
 /* Sürüm 102 · 295/6: kuyu hedefleri (hedef bitiş, günde en az, son 7 günün hızı). Sunucu sürüm 95'ten beri hazır; okunamazsa panel hedefsiz çalışır. */
 var HEDEF_DURUM = {geride:["yok","Hedefin altında"], yetisir:["ok","Hedefte"], gecti:["yok","Hedef tarihi geçti"], tamam:["ok","Derinliğe ulaşıldı"], hizsiz:["n","Hız henüz belli değil"], plansiz:["n","Planlanan derinlik yok"]};
 function hedefYukle(){ return rpc("kuyu_hedef_durum", {p_project:null}).then(function(h){ D.H = (h && h.kuyular) || []; }, function(){ D.H = D.H || []; }); }
@@ -358,7 +360,7 @@ function satirHtml(r, cok){
     var uy = (r.uyari || []).slice(); if(r.cakisma) uy.unshift("Aynı kule aynı vardiya: " + r.cakisma);
     if(uy.length) ek = '<div class="w">⚠ ' + esc(uy[0]) + (uy.length > 1 ? " (+" + (uy.length - 1) + ")" : "") + '</div>';
     var hd = r.kuyu ? hedefBul(r.proje, r.kuyu) : null;
-    if(hd && hd.durum === "geride") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedefin altında · günde ' + tl(hd.hiz, 1) + ' m, gereken ' + tl(hd.enaz, 1) + ' m</div>';
+    if(hd && hd.durum === "geride") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedefin altında · günde ' + tl(hd.hiz, 1) + ' m, ' + (hedefUcuk(hd) ? 'hedef bu hızla yetişmez' : 'gereken ' + tl(hd.enaz, 1) + ' m') + '</div>';
     else if(hd && hd.durum === "gecti") ek += '<div class="w hd" style="color:var(--bad)">▼ Hedef tarihi geçti (' + trd(hd.hedef) + ')</div>';
   } else if(arizadaMi(r)){ alt = (bk ? [gunAdi(r.gun), r.slot_ad].filter(Boolean).join(" · ") + " · " : "") + "Arıza: " + arizaTurAd(r.arizada.tur) + " · " + (r.arizada.bitis ? "giderildi" : sureAcik(r.arizada.saat) + " açık") + " · vardiya beklenmiyor";
   } else if(r.durum === "girilmedi"){ alt = (bk ? [D.B.bugun === r.gun ? "Bugün" : gunKay(D.B.bugun, -1) === r.gun ? "Dün" : gunAdi(r.gun), r.slot_ad, cok ? santiyeAd(r.proje).replace(/ Şantiyesi$/, "") : ""].filter(Boolean).join(" · ") : sefGirer(r) ? "Sondör göndermedi; siz tamamlayın" : "Sondörden bekleniyor") + (r.ariza ? " · kule arızalı" : "");
@@ -1267,7 +1269,7 @@ function ozetGrafik(){
   var slotAd = {}; seciliSantiyeler().forEach(function(s){ (s.slotlar || []).forEach(function(x){ if(!slotAd[x.slot]) slotAd[x.slot] = x.ad; }); });
   /* hedef çizgisi: yalnız içinde bulunulan ayda; hedefli açık kuyuların "günde en az"larının toplamı */
   var ids = {}; santiyeKimlikleri().forEach(function(k){ ids[k] = 1; });
-  var gereken = 0; if(OZ.ay === ayBasi(bugun())) (D.H || []).forEach(function(h){ if(ids[h.project_id] && h.enaz != null && (h.durum === "geride" || h.durum === "yetisir" || h.durum === "hizsiz")) gereken += Number(h.enaz); });
+  var gereken = 0; if(OZ.ay === ayBasi(bugun())) (D.H || []).forEach(function(h){ if(ids[h.project_id] && h.enaz != null && !hedefUcuk(h) && (h.durum === "geride" || h.durum === "yetisir" || h.durum === "hizsiz")) gereken += Number(h.enaz); });   /* 106.12: yetişmeyecek kuyunun uçuk rakamı toplamı şişirmez */
   OZ.gereken = gereken;
   var enCok = Math.max.apply(null, gunler.map(function(d){ return d.t; }).concat([gereken, 1]));
   var adim = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].filter(function(a){ return enCok / a <= 4.2; })[0] || 2000, maks = Math.ceil(enCok * 1.08 / adim) * adim;
@@ -1303,7 +1305,7 @@ function ozetDikkat(T){
   var ids = {}, l = [], kl = kuleler(); santiyeKimlikleri().forEach(function(k){ ids[k] = 1; });
   var dk = function(renk, bas, alt, git, hash){ return '<button type="button" class="sf-dk" data-is="oz-git" data-h="' + hash + '"><i style="background:' + renk + '"></i><span><b>' + bas + '</b><small>' + alt + '</small></span><em>' + git + ' ›</em></button>'; };
   var geri = (D.H || []).filter(function(h){ return ids[h.project_id] && (h.durum === "geride" || h.durum === "gecti"); });
-  if(geri.length) l.push(dk("#b8453a", geri.length + " kuyu hedefin altında", esc(geri.slice(0, 2).map(function(h){ return h.kod + (h.durum === "gecti" ? " · hedef tarihi geçti" : " · günde " + tl(h.hiz, 1) + " m, gereken " + tl(h.enaz, 1) + " m"); }).join(" · ")) + (geri.length > 2 ? " (+" + (geri.length - 2) + ")" : ""), "Kuyular", "kuyular"));
+  if(geri.length) l.push(dk("#b8453a", geri.length + " kuyu hedefin altında", esc(geri.slice(0, 2).map(function(h){ return h.kod + (h.durum === "gecti" ? " · hedef tarihi geçti" : " · günde " + tl(h.hiz, 1) + " m, " + (hedefUcuk(h) ? "bu hızla yetişmez" : "gereken " + tl(h.enaz, 1) + " m")); }).join(" · ")) + (geri.length > 2 ? " (+" + (geri.length - 2) + ")" : ""), "Kuyular", "kuyular"));
   var ar = OZ.ariza.filter(function(f){ return kl.some(function(m){ return m.id === f.makine_id; }); });
   if(ar.length) l.push(dk("#b8453a", ar.length + " açık arıza", esc(ar.slice(0, 2).map(function(f){ return (f.makine || (kl.filter(function(m){ return m.id === f.makine_id; })[0] || {}).code || "") + " · " + sureAcik(f.saat) + " açık"; }).join(" · ")) + (ar.length > 2 ? " (+" + (ar.length - 2) + ")" : ""), "Makine", "makine"));
   var gecen = kl.filter(function(m){ return bakimBilgi(m.id).gecti; });
@@ -1330,7 +1332,7 @@ function ozetCiz(){
       (pl ? '<span class="sf-cub" style="width:56px"><i style="width:' + Math.min(100, Math.round(cd / pl * 100)) + '%"></i></span>' : '') + sayi(cd) + (pl ? ' / ' + sayi(pl) : '') + ' m</td>' +
       '<td class="r">' + (ka ? sayi(ka.metre) + " m" : "—") + '</td>' +
       '<td>' + (h ? trd(h.hedef) + ' <small>· ' + (kg > 0 ? kg + " gün" : "geçti") + '</small>' : (acik ? '<small>hedef girilmemiş</small>' : '')) + '</td>' +
-      '<td class="r">' + (h && h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</td>' +
+      '<td class="r">' + (h && hedefUcuk(h) ? '<b style="color:var(--bad)">yetişmez</b>' : h && h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</td>' +
       '<td class="r">' + (h && h.hiz != null ? (h.durum === "geride" ? '<b style="color:var(--bad)">' + tl(h.hiz, 1) + ' m</b>' : tl(h.hiz, 1) + " m") : "—") + '</td>' +
       '<td>' + (!acik ? '<span class="sf-p ' + du[0] + '">' + esc(du[1]) + '</span>' : hd ? '<span class="sf-p ' + hd[0] + '">' + hd[1] + '</span>' : '<span class="sf-p n">Hedef yok</span>') + '</td></tr>'; });
   kuleSat.sort(function(a, b){ return Number(b.k.metre) - Number(a.k.metre); });

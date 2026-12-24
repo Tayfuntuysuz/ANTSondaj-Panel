@@ -108,8 +108,11 @@ function operasyonIc(k, sebepAd){
 function hedefIc(h, k){
   if(!h || !h.hedef) return {ic:bos("Bu kuyuya hedef bitiş tarihi girilmemiş."), ek:""};
   var d = HEDEF[h.durum] || ["n", h.durum], kg = Number(h.kalan_gun);
+  /* 106.12: uçuk "günde en az" rakamı yazılmaz (kart.js hedefUcuk ile aynı eşik) */
+  var ucuk = h.enaz != null && (h.durum === "geride" || h.durum === "hizsiz") && Number(h.enaz) > 3 * Math.max(Number(h.hiz) || 0, 10);
+  if(ucuk) d = ["yok", "Bu hızla yetişmez"];
   return {ek:'<span class="vn-p ' + d[0] + '">' + esc(d[1]) + '</span>',
-    ic:'<div class="vn-uc"><div><span>Günde en az</span><b>' + (h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</b></div><div><span>Son 7 gün</span><b class="' + (h.durum === "geride" ? "kotu" : h.durum === "yetisir" ? "iyi" : "") + '">' + (h.hiz != null ? tl(h.hiz, 1) + " m" : "—") +
+    ic:'<div class="vn-uc"><div><span>Günde en az</span><b' + (ucuk ? ' class="kotu"' : '') + '>' + (ucuk ? "yetişmez" : h.enaz != null ? tl(h.enaz, 1) + " m" : "—") + '</b></div><div><span>Son 7 gün</span><b class="' + (h.durum === "geride" ? "kotu" : h.durum === "yetisir" ? "iyi" : "") + '">' + (h.hiz != null ? tl(h.hiz, 1) + " m" : "—") +
         '</b></div><div><span>Bu vardiya</span><b>' + sayi(h.vardiya_m) + ' m</b></div></div>' +
       '<small class="vn-alt-s">Hedef bitiş ' + trd(h.hedef) + ' · ' + (kg > 0 ? kg + " gün kaldı" : "tarih geçti") + (h.planlanan != null ? ' · kalan ' + sayi(h.kalan) + ' m' : '') + (h.hiz_kaynak === "ortalama" ? ' · hız kuyunun ortalamasından' : '') +
         (h.ariza_gun ? ' · kulede ' + h.ariza_gun + ' gündür açık arıza var' : '') + '</small>'};

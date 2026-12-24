@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.11";
+var SURUM = "106.12";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -741,10 +741,13 @@ function ustAraclarKur(){
        · yapılacaklar iş bitene kadar listede kalır ama okunduktan sonra sayılmaz (yenisi gelince yeniden sayılır)
        Yapılacakların "görüldü" bilgisi bu tarayıcıda, kullanıcı başına tutulur (merkezde ayrı kaydı yok). */
     var zilAnahtar = "sp_zil_gorulen_" + String(erisim.eposta || erisim.kullanici || "x");
-    var zilKod = function(x){ return [x.tur, x.baslik, x.ayrinti, x.hedef].join("|"); };
+    var zilKod = function(x){ return (x.tur === "belge" ? [x.tur, x.baslik, x.hedef] : [x.tur, x.baslik, x.ayrinti, x.hedef]).join("|"); };   /* belgede "N gün kaldı" her gün değişir; yeniden sayılmasın */
     var gorulen = {}; try{ (JSON.parse(localStorage.getItem(zilAnahtar) || "[]") || []).forEach(function(k){ gorulen[k] = 1; }); }catch(e0){}
+    /* 106.12 (SQL 153): yapılacakların "görüldü" bilgisi sunucuda (her satırda yeni, toplamda is_yeni). 153 kurulu değilse
+       eskisi gibi bu tarayıcıda tutulur. */
+    var sunucuIs = ("is_yeni" in r.data);
     if(yeniBicim){
-      isler.forEach(function(x){ x.yeni = !gorulen[zilKod(x)]; });
+      if(!sunucuIs) isler.forEach(function(x){ x.yeni = !gorulen[zilKod(x)]; });
       haber = haber.filter(function(x){ return x.yeni; });
       l = isler.concat(haber);
       sayi = isler.filter(function(x){ return x.yeni; }).length + haber.length;
@@ -801,8 +804,9 @@ function ustAraclarKur(){
         dugme.setAttribute("aria-label", "Uyarılar" + (kalan ? ": " + kalan : "")); };
       if(ac && yeniBicim && !islerGoruldu){
         islerGoruldu = true;
-        try{ localStorage.setItem(zilAnahtar, JSON.stringify(isler.map(zilKod).slice(0, 300))); }catch(e1){}
-        if(gorulduMu) sayiYaz();
+        if(!sunucuIs){ try{ localStorage.setItem(zilAnahtar, JSON.stringify(isler.map(zilKod).slice(0, 300))); }catch(e1){} }
+        /* sunucuda: aşağıdaki uyarilar_goruldu o an listedeki yapılacakları da görüldü yazar; haber yokken de çağrılır */
+        if(gorulduMu){ if(sunucuIs) sb.rpc("uyarilar_goruldu").then(function(g){ if(!g.error) sayiYaz(); }); else sayiYaz(); }
       }
       if(ac && yeniBicim && !gorulduMu){
         gorulduMu = true;

@@ -652,6 +652,9 @@ function kalanGunYazi(h){
   if(n === 1) return "bugün son gün";
   return n + " gün kaldı";
 }
+/* 106.12: "günde en az" uçuksa (son hızın, en az 10 m'nin, üç katından fazla) rakam yazılmaz: "bu hızla yetişmez".
+   Aynı eşik 106.10'da Analizler ve Dikkat şeridine konmuştu (sunucuda gunluk_dikkat). */
+function hedefUcuk(h){ return !!h && h.enaz != null && (h.durum === "geride" || h.durum === "hizsiz") && Number(h.enaz) > 3 * Math.max(Number(h.hiz) || 0, 10); }
 /* üstüne gelince çıkan yorum */
 function hedefIpucu(h, o){
   o = o || {};
@@ -661,6 +664,9 @@ function hedefIpucu(h, o){
   if(h.durum === "gecti") return '<span class="t risk">⚠ Hedef tarihi geçti</span>' + ilk + ' geçti; kalan <b>' + t1(h.kalan) + ' m</b>. Yeni hedef tarihini yönetici girer (Analizler › Kuyular).';
   var bas = (Number(h.kalan_gun) === 1 ? 'Hedef bugün (' + ilk + ')' : ilk + '\'e <b>' + h.kalan_gun + ' gün</b> ' + (h.durum === "geride" ? 'kaldı' : 'var')) +
             '; kalan <b>' + t1(h.kalan) + ' m</b> için günde <b>en az ' + t1(h.enaz) + ' m</b> ';
+  if(hedefUcuk(h)) return '<span class="t risk">⚠ Hedef bu hızla yetişmez</span>' + (Number(h.kalan_gun) === 1 ? 'Hedef bugün (' + ilk + ')' : ilk + '\'e <b>' + h.kalan_gun + ' gün</b> kaldı') +
+    '; kalan <b>' + t1(h.kalan) + ' m</b>.' + (h.hiz != null ? ' ' + hizY + ' <b>' + t1(h.hiz) + ' m/gün</b>.' : '') + ' Hedef tarihi gözden geçirilmeli (Analizler › Kuyular).' +
+    (h.ariza_gun ? '<br>Kule <b>' + h.ariza_gun + ' gündür arızada</b>.' : '');
   if(h.durum === "hizsiz") return '<span class="t">Hedef ' + ilk + '</span>' + bas + 'gerekiyor. Hız henüz hesaplanamıyor (en az iki gün delgi gerekir).';
   if(h.durum === "yetisir") return '<span class="t ok">✓ Hedef tarihe yetişiyor</span>' + bas + 'yeter. ' + hizY + ' <b>' + t1(h.hiz) + ' m/gün</b>' +
     (o.tahminYok || !h.tahmin ? '.' : ' → bu hızla ~' + gg(h.tahmin) + '\'de biter.');
@@ -677,6 +683,7 @@ function hedefKisa(h, o){
   if(h.durum === "tamam") yz = "✓ planlanan derinlik";
   else if(h.durum === "gecti") yz = "geçti · kalan " + t1(h.kalan) + " m ⚠";
   else if(h.durum === "plansiz") yz = "plan yok";
+  else if(hedefUcuk(h)) yz = "bu hızla yetişmez · " + t1(h.kalan) + " m kaldı ⚠";
   else yz = "günde en az " + t1(h.enaz) + " m" + (c === "risk" ? " ⚠" : "");
   /* o.tarihsiz: tarih yanında ayrıca yazılıyor (Analizler) */
   if(!(o && o.tarihsiz)) yz = "hedef " + gg(h.hedef) + (h.durum === "gecti" ? " " : " · ") + yz;
@@ -695,11 +702,12 @@ function hedefBolum(h){
   var c = hedefSinif(h), sonuc = {yetisir:'<span class="ok">✓ hedef tarihe yetişir</span>', geride:'<span class="risk">⚠ hız artırılmalı</span>',
     gecti:'<span class="risk">⚠ hedef tarihi geçti</span>', tamam:'<span class="ok">✓ planlanan derinliğe ulaşıldı</span>',
     hizsiz:'hız henüz hesaplanamıyor', plansiz:'planlanan derinlik yok'}[h.durum] || '';
-  var enaz = h.enaz != null ? t1(h.enaz) + ' m' : (h.durum === "tamam" ? '—' : h.durum === "gecti" ? t1(h.kalan) + ' m kaldı' : '—');
+  var ucuk = hedefUcuk(h); if(ucuk) sonuc = '<span class="risk">⚠ hedef bu hızla yetişmez</span>';
+  var enaz = ucuk ? 'yetişmez' : h.enaz != null ? t1(h.enaz) + ' m' : (h.durum === "tamam" ? '—' : h.durum === "gecti" ? t1(h.kalan) + ' m kaldı' : '—');
   return ust +
     '<div class="kh-uc">' +
       '<div><span>Hedef bitiş</span><b>' + trd(h.hedef) + '</b><small>' + kalanGunYazi(h) + '</small></div>' +
-      '<div class="kh-enaz ' + c + '" data-hw="' + esc(h.well_id) + '" tabindex="0"><span>Günde en az</span><b>' + enaz + '</b></div>' +
+      '<div class="kh-enaz ' + (ucuk ? 'risk' : c) + '" data-hw="' + esc(h.well_id) + '" tabindex="0"><span>Günde en az</span><b>' + enaz + '</b></div>' +
       '<div><span>' + (h.hiz_kaynak === "ortalama" ? 'Kuyu ortalaması' : 'Son 7 gün') + '</span><b>' + (h.hiz != null ? t1(h.hiz) + ' m/gün' : '—') + '</b>' +
         '<small>' + (h.tahmin && h.durum !== "tamam" ? 'bu hızla ~' + gg(h.tahmin) : '&nbsp;') + '</small></div>' +
     '</div>' +
