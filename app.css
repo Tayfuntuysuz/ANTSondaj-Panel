@@ -385,7 +385,7 @@ td select{text-align:start}
 
 /* ---------- yazdırma ---------- */
 @media print{
-  .sp-side,.sp-top,.no-print,.btn,.sel{display:none!important}
+  .sp-side,.sp-top,.sp-serit,.no-print,.btn,.sel{display:none!important}   /* 106.11: sekme şeridi de (hakediş PDF'inin üstünde çıkıyordu) */
   .sp-shell{display:block}
   .sp-icerik{padding:0;max-width:none}
   body{background:#fff;font-size:11.5px}

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.10";
+var SURUM = "106.11";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -173,9 +173,11 @@ var SAYFALAR = [
                  cift:"hakedis", bas:1, sekme:"Hazırla"},
   {k:"hakedisler", yetki:"hakedis", d:"hakedisler.html", ad:"Hakedişler", i:"fatura", g:"Finans", modul:"finans",
                  cift:"hakedis", sekme:"Hakedişler"},
-  {k:"fatura",   yetki:"muhasebe", d:"harcamalar.html?bolum=fatura",   ad:"Faturalar",   i:"fatura", g:"Finans", modul:"finans",
+  /* 106.11 (Tayfun, 24 Aralık: "onları kaldıracağız faturalar tahsilatlar … çek senet muhasebenin kendi tutması gereken şeyler"):
+     Faturalar ve Tahsilatlar sekmeleri kalktı. Fatura no ve tahsilat Hakedişler sayfasında, hakedişin üstünde. Eski adresler oraya gider. */
+  {k:"fatura",   yetki:"muhasebe", d:"harcamalar.html?bolum=fatura",   ad:"Faturalar",   i:"fatura", g:"Finans", modul:"finans", yok:1,
                  cift:"hakedis", sekme:"Faturalar"},
-  {k:"tahsilat", yetki:"muhasebe", d:"harcamalar.html?bolum=tahsilat", ad:"Tahsilatlar", i:"para",   g:"Finans", modul:"finans",
+  {k:"tahsilat", yetki:"muhasebe", d:"harcamalar.html?bolum=tahsilat", ad:"Tahsilatlar", i:"para",   g:"Finans", modul:"finans", yok:1,
                  cift:"hakedis", sekme:"Tahsilatlar"},
   {k:"cek",      yetki:"muhasebe", d:"harcamalar.html?bolum=cek",      ad:"Çek / senet",  i:"para",   g:"Finans", modul:"finans", yok:1,
                  cift:"hakedis", sekme:"Çek / senet"},
@@ -733,6 +735,20 @@ function ustAraclarKur(){
     var isler = l.filter(function(x){ return x.grup !== "haber"; });
     var haber = l.filter(function(x){ return x.grup === "haber"; });
     var sayi = yeniBicim ? Number(r.data.sayi || 0) : l.length;
+    /* 106.11 (Tayfun, 24 Aralık: "zildeki uyarıya tıklayıp okuduktan sonra uyarılar kaybolsun"; önerim kabul edildi):
+       · zil açılınca görülen her şey okunmuş sayılır, sayı kalkar
+       · okunmuş haber sonraki açılışta listede olmaz
+       · yapılacaklar iş bitene kadar listede kalır ama okunduktan sonra sayılmaz (yenisi gelince yeniden sayılır)
+       Yapılacakların "görüldü" bilgisi bu tarayıcıda, kullanıcı başına tutulur (merkezde ayrı kaydı yok). */
+    var zilAnahtar = "sp_zil_gorulen_" + String(erisim.eposta || erisim.kullanici || "x");
+    var zilKod = function(x){ return [x.tur, x.baslik, x.ayrinti, x.hedef].join("|"); };
+    var gorulen = {}; try{ (JSON.parse(localStorage.getItem(zilAnahtar) || "[]") || []).forEach(function(k){ gorulen[k] = 1; }); }catch(e0){}
+    if(yeniBicim){
+      isler.forEach(function(x){ x.yeni = !gorulen[zilKod(x)]; });
+      haber = haber.filter(function(x){ return x.yeni; });
+      l = isler.concat(haber);
+      sayi = isler.filter(function(x){ return x.yeni; }).length + haber.length;
+    }
     var satir = function(x){
       return '<a class="us' + (x.yeni ? ' yeni' : '') + '" href="' + esc(x.hedef || "panel.html") + '"><span class="ut ' + esc(x.tur) + '">' +
         esc(UST_TUR[x.tur] || x.tur) + '</span><span class="ub">' + esc(x.baslik || "") +
@@ -772,23 +788,25 @@ function ustAraclarKur(){
       else zb.insertAdjacentHTML("beforeend", '<b id="ust-zil-n">' + mesajN + '</b>');
       zb.setAttribute("aria-label", "Uyarılar: " + $("#ust-zil-n").textContent);
     });
-    var gorulduMu = !haber.some(function(x){ return x.yeni; });
+    var gorulduMu = !haber.some(function(x){ return x.yeni; }), islerGoruldu = !isler.some(function(x){ return x.yeni; });
     $("#ust-zil").addEventListener("click", function(e){
       e.stopPropagation();
       var u = $("#ust-uyari"), ac = u.hidden; kapat(); u.hidden = !ac;
       this.setAttribute("aria-expanded", ac ? "true" : "false");
       /* Açıldı: haberler görüldü. Sayı yapılacaklara iner; listedeki
          "yeni" işareti bu açılışta kalır ki neyin yeni olduğu okunsun. */
+      var dugme = this, sayiYaz = function(){
+        var n = $("#ust-zil-n"), kalan = mesajN;      /* okunmamış mesaj, mesaj açılana kadar sayılır */
+        if(n){ if(kalan) n.textContent = kalan; else n.remove(); }
+        dugme.setAttribute("aria-label", "Uyarılar" + (kalan ? ": " + kalan : "")); };
+      if(ac && yeniBicim && !islerGoruldu){
+        islerGoruldu = true;
+        try{ localStorage.setItem(zilAnahtar, JSON.stringify(isler.map(zilKod).slice(0, 300))); }catch(e1){}
+        if(gorulduMu) sayiYaz();
+      }
       if(ac && yeniBicim && !gorulduMu){
         gorulduMu = true;
-        var dugme = this;
-        sb.rpc("uyarilar_goruldu").then(function(g){
-          if(g.error) return;
-          var n = $("#ust-zil-n");
-          var kalan = isler.length + mesajN;
-          if(n){ if(kalan) n.textContent = kalan; else n.remove(); }
-          dugme.setAttribute("aria-label", "Uyarılar" + (kalan ? ": " + kalan : ""));
-        });
+        sb.rpc("uyarilar_goruldu").then(function(g){ if(g.error) return; sayiYaz(); });
       }
     });
   });

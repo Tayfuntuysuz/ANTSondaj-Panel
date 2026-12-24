@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.10">
+<link rel="stylesheet" href="app.css?v=106.11">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 86 (212) — sayfa baştan düzenlendi
@@ -99,18 +99,27 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .hk-t td .soluk,.hk-t td.soluk{color:var(--ink-3)}
 .hk-t td .duz{color:var(--warn);font-weight:600}
 .hk-t td.is{white-space:nowrap;text-align:right;width:1%}
-.hk-t tr.top td{font-weight:700;border-top:2px solid var(--ink);background:var(--card)}
+.hk-t tr.top td{font-weight:700;border-top:2px solid var(--ink);background:var(--card)}   /* tonu aşağıda (106.11) */
 .hk-t tr.ara td{font-weight:600;color:var(--ink-2)}
 .hk-t tr.fiyatsiz td{background:var(--bad-soft)}
 .hk-t tr.bolum td{background:var(--card-2);font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding:6px 14px}
-/* kuyu satırı: tıklanır, açılır */
-.hk-t tr.kuyu td{background:var(--card);font-weight:600;cursor:pointer;user-select:none}
-.hk-t tr.kuyu:hover td{background:var(--card-2)}
-.hk-t tr.kuyu.acik td{background:var(--card-2)}
-.hk-t tr.kuyu td:first-child::before{content:"›";display:inline-block;width:16px;color:var(--ink-3);transition:transform .12s;font-weight:400}
-.hk-t tr.kuyu.acik td:first-child::before{transform:rotate(90deg)}
+/* kuyu satırı: tıklanır, açılır.
+   106.11 (Tayfun, 24 Aralık: "2 numara orta başlık … arka plan başlık, içerik beyaz"): kuyu satırı iki ton koyu, kalem satırları beyaz,
+   toplam kuyu satırıyla aynı tonda. Tutar sütunu kartın sağ kenarında (boş işlem sütunu yer tutmaz). */
+.hk-t{--hk-ton:color-mix(in srgb, var(--serit) 52%, var(--card));--hk-ton-2:color-mix(in srgb, var(--serit) 68%, var(--card))}
+.hk-t th{background:color-mix(in srgb, var(--serit) 26%, var(--card));color:var(--ink-2)}
+.hk-t tr.kuyu td{background:var(--hk-ton);font-weight:700;cursor:pointer;user-select:none;border-top:1px solid color-mix(in srgb, var(--serit) 80%, var(--card))}
+.hk-t tr.kuyu:hover td{background:var(--hk-ton-2)}
+.hk-t tr.kuyu.acik td{background:var(--hk-ton)}
+.hk-t tr.sat:not(.fiyatsiz) td{background:var(--card)}
+.hk-t tr.sat td{border-top-color:var(--line-soft)}
+.hk-t tr.top td{background:var(--hk-ton)}
+.hk-t th.is,.hk-t td.is:empty{padding:0;width:0}
+.hk-dilim{color:var(--ink-3);font-size:calc(var(--yazi, 14px) * 0.893);margin-inline-start:6px}
+.hk-t tr.kuyu td:first-child::before{content:"▸";display:inline-block;width:20px;color:var(--ink-2);transition:transform .12s;font-weight:400;font-size:calc(var(--yazi, 14px) * 0.93)}
+.hk-t tr.kuyu.acik td:first-child::before{content:"▾"}
 .hk-t tr.kuyu td .m{font-weight:400;color:var(--ink-3);margin-inline-start:8px}
-.hk-t tr.sat td:first-child{padding-inline-start:30px}
+.hk-t tr.sat td:first-child{padding-inline-start:34px}
 .hk-kalem{border:0;background:none;color:var(--accent-ink);cursor:pointer;font-size:calc(var(--yazi, 14px) * 1.071);padding:2px 6px;border-radius:6px}
 .hk-kalem:hover{background:var(--card-2)}
 .hk-p{display:inline-block;padding:1px 8px;border-radius:999px;font-size:calc(var(--yazi, 14px) * 0.786);font-weight:600;background:var(--bad);color:#fff;margin-inline-start:6px;white-space:nowrap}
@@ -181,10 +190,21 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .sp-icerik{padding:0!important;max-width:none!important;margin:0!important}
   #scr-main > *:not(#hk-dokum){display:none!important}
   #hk-dokum{display:block!important}
-  body{background:#fff!important}
+  html,body{background:#fff!important}
   .dk tr{page-break-inside:avoid}
-  @page{size:A4;margin:14mm 12mm}
+  .dk tbody.kg{break-inside:avoid;page-break-inside:avoid}
+  .dk .imza{break-inside:avoid;page-break-inside:avoid}
+  .dk table.dk-sarma > tbody > tr{page-break-inside:auto;break-inside:auto}
+  .sp-serit{display:none!important}
+  @page{size:A4;margin:0}
 }
+/* 106.11 · döküm: sarmalayan tablo (kenar boşluğu), son satırın alt çizgisi, imza satırları */
+.dk table.dk-sarma{width:100%;border-collapse:collapse}
+.dk table.dk-sarma > thead > tr > td,.dk table.dk-sarma > tfoot > tr > td,.dk table.dk-sarma > tbody > tr > td{border:0!important;padding:0;background:#fff!important}
+.dk .dk-ust{height:13mm}.dk .dk-alt{height:12mm}.dk .dk-ic{padding:0 12mm}
+.dk .dk-ic tbody tr:last-child td{border-bottom:1px solid #999}      /* app.css son satırın alt çizgisini kaldırıyor */
+.dk .dk-ic .bilgi tbody tr:last-child td{border-bottom:0}
+.dk .imza .ia{display:block;text-align:left;font-weight:400;color:#444;border-bottom:1px dotted #999;margin-top:16px;padding-bottom:2px;font-size:10px}
 /* sürüm 90 · 233: kesmeden önce onaysız vardiya penceresi, revize satırı */
 .hk-pen{flex-basis:100%;border:2px solid var(--warn, #c9701a);border-radius:12px;background:color-mix(in srgb, var(--warn, #c9701a) 8%, var(--card));padding:12px 14px}
 .hk-pen b{display:block;margin-bottom:4px}.hk-pen span{display:block;color:var(--ink-2)}
@@ -220,7 +240,7 @@ tr.hk-el td{background:color-mix(in srgb, var(--warn, #c9701a) 7%, var(--card))}
       <select id="hk-grup" class="sel" aria-label="Fiyat grubu" hidden></select>
       <div class="hk-ay"><button type="button" id="hk-once" aria-label="Önceki ay">‹</button><b id="hk-ay-ad"></b><button type="button" id="hk-sonra" aria-label="Sonraki ay">›</button></div>
       <span class="bos"></span>
-      <a href="hakedisler.html" id="hk-defter">Hakedişler defteri →</a>
+      <a href="hakedisler.html" id="hk-defter">Kesilen hakedişler →</a>
     </div>
 
     <div id="hk-msg" role="status"></div>
@@ -230,8 +250,8 @@ tr.hk-el td{background:color-mix(in srgb, var(--warn, #c9701a) 7%, var(--card))}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.10"></script>
-<script src="hakedis-sablon.js?v=106.10"></script>
+<script src="app-shell.js?v=106.11"></script>
+<script src="hakedis-sablon.js?v=106.11"></script>
 <script>
 (function(){
 "use strict";
@@ -244,6 +264,8 @@ function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c
 function msg(el, t, k){ el.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
 function tl(x, n){ return Number(x || 0).toLocaleString("tr-TR", {minimumFractionDigits:n == null ? 2 : n, maximumFractionDigits:n == null ? 2 : n}); }
 function mik(x){ return Number(x || 0).toLocaleString("tr-TR", {minimumFractionDigits:0, maximumFractionDigits:2}); }
+/* 106.11: miktar sütununda metre hep en az bir ondalıkla ("280" ile "84,6" alt alta durmasın); adet ve saat olduğu gibi */
+function mikB(x, birim){ return birim === "metre" || birim === "m" ? Number(x || 0).toLocaleString("tr-TR", {minimumFractionDigits:1, maximumFractionDigits:2}) : mik(x); }
 function trG(d){ if(!d) return ""; var p = String(d).slice(0, 10).split("-"); return p[2] + "." + p[1] + "." + p[0]; }
 function trZ(z){ if(!z) return ""; var d = new Date(z); return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 var AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -331,7 +353,7 @@ function ozetSatirlar(){
     return (CAP_SIRA[a.cap] || 9) - (CAP_SIRA[c.cap] || 9) || Number(a.bas || 0) - Number(c.bas || 0) || String(a.etiket || "").localeCompare(String(c.etiket || ""), "tr");
   });
 }
-function aralik(s){ return s.m_bas != null && s.m_bit != null ? mik(s.m_bas) + " – " + mik(s.m_bit) : ""; }
+function aralik(s){ return s.m_bas != null && s.m_bit != null ? mikB(s.m_bas, "m") + " – " + mikB(s.m_bit, "m") : ""; }
 
 /* ---------- kesmeden önce bakılacaklar ---------- */
 function uyarilar(){
@@ -371,7 +393,7 @@ function ozetTablosu(){
   l.forEach(function(x){
     var yok = x.birim_fiyat == null;
     if(yok && !bolum){ bolum = true; h += '<tr class="bolum"><td colspan="5">Fiyatı olmayanlar · 0 TL sayılıyor</td></tr>'; }
-    h += '<tr class="' + (yok ? "fiyatsiz" : "") + '"><td>' + esc(kalemDuz(x)) + '</td><td class="n soluk">' + x.kuyuSay + '</td><td class="n">' + mik(x.miktar) + ' ' + birimAd(x.birim) + '</td>' +
+    h += '<tr class="' + (yok ? "fiyatsiz" : "") + '"><td>' + esc(kalemDuz(x)) + '</td><td class="n soluk">' + x.kuyuSay + '</td><td class="n">' + mikB(x.miktar, x.birim) + ' ' + birimAd(x.birim) + '</td>' +
       '<td class="n">' + (yok ? (yaz ? '<a class="hk-fg" href="' + fiyatAdres() + '">Fiyat gir →</a>' : '<span class="soluk">fiyat yok</span>') : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>';
   });
   if(ek.length) h += '<tr><td>Ek kalemler ve ek işler <span class="soluk">· ' + ek.length + ' satır, aşağıda</span></td><td></td><td></td><td></td><td class="n">' + tl(topla(ek, "tutar")) + '</td></tr>';
@@ -385,12 +407,13 @@ function satirTr(s, yaz){
   var acik = ACIK && ACIK.tur === "duzelt" && ACIK.anahtar === s.anahtar, yok = fiyatsiz(s);
   var ad = s.tur === "sondaj" ? "Delgi " + esc(s.cap || "") : esc(s.etiket || TUR_AD[s.tur] || s.tur);
   var alt = [];
-  if(s.tur === "sondaj" && !yok) alt.push(dilimAd(s) + (dilimAd(s).indexOf("bütün") < 0 ? " dilimi" : ""));
+  /* 106.11: dilim adı alt satırda değil kalemin yanında (satır kısalır) */
+  var dilim = s.tur === "sondaj" && !yok ? ' <span class="hk-dilim">' + dilimAd(s) + (dilimAd(s).indexOf("bütün") < 0 ? " dilimi" : "") + '</span>' : '';
   if(s.aciklama) alt.push((duz ? '<span class="duz">Elle değiştirildi</span> · ' : '') + esc(s.aciklama));
   var h = '<tr class="sat' + (yok ? " fiyatsiz" : "") + '" data-anahtar="' + esc(s.anahtar || "") + '" data-id="' + esc(s.satir_id || "") + '">' +
-    '<td>' + ad + (yok ? ' <span class="hk-p">fiyat yok</span>' : '') + (alt.length ? '<small>' + alt.join(" · ") + '</small>' : '') + '</td>' +
+    '<td>' + ad + dilim + (yok ? ' <span class="hk-p">fiyat yok</span>' : '') + (alt.length ? '<small>' + alt.join(" · ") + '</small>' : '') + '</td>' +
     '<td class="n soluk">' + aralik(s) + '</td>' +
-    '<td class="n">' + mik(s.miktar) + ' ' + birimAd(s.birim) + (duz && s.hesap_miktar != null && Number(s.hesap_miktar) !== Number(s.miktar) ? '<small>hesap: ' + mik(s.hesap_miktar) + '</small>' : '') + '</td>' +
+    '<td class="n">' + mikB(s.miktar, s.birim) + ' ' + birimAd(s.birim) + (duz && s.hesap_miktar != null && Number(s.hesap_miktar) !== Number(s.miktar) ? '<small>hesap: ' + mik(s.hesap_miktar) + '</small>' : '') + '</td>' +
     '<td class="n">' + (yok ? "—" : tl(s.birim_fiyat)) + (duz && s.hesap_fiyat != null && Number(s.hesap_fiyat) !== Number(s.birim_fiyat) ? '<small>sözleşme: ' + tl(s.hesap_fiyat) + '</small>' : '') + '</td>' +
     '<td class="n">' + tl(s.tutar) + '</td>' +
     '<td class="is">' + (yaz && yok ? '<a class="hk-fg" href="' + fiyatAdres() + '">Fiyat gir →</a> ' : '') +
@@ -439,15 +462,15 @@ function kuyuGruplari(onceki){
 function kuyuTablosu(yaz, onceki){
   var gl = kuyuGruplari(onceki), on = onceki ? 'o:' : '';
   if(!gl.length) return '<div class="hk-bos">Bu ay hakedişe giren kayıt yok.</div>';
-  var h = '<div class="hk-kay"><table class="hk-t genis" id="' + (onceki ? 'hk-onceki' : 'hk-kuyular') + '"><thead><tr><th>Kuyu · kalem</th><th class="n">M\'den – m\'ye</th><th class="n">Miktar</th><th class="n">Birim fiyat</th><th class="n">Tutar (' + para() + ')</th><th></th></tr></thead><tbody>';
+  var h = '<div class="hk-kay"><table class="hk-t genis" id="' + (onceki ? 'hk-onceki' : 'hk-kuyular') + '"><thead><tr><th>Kuyu · kalem</th><th class="n">M\'den – m\'ye</th><th class="n">Miktar</th><th class="n">Birim fiyat</th><th class="n">Tutar (' + para() + ')</th><th class="is"></th></tr></thead><tbody>';
   gl.forEach(function(g){
     var ac = !!KUYU_ACIK[on + g.kod] || (ACIK && ACIK.tur === "duzelt" && g.satir.some(function(s){ return s.anahtar === ACIK.anahtar; }));
     h += '<tr class="kuyu' + (ac ? " acik" : "") + '" data-kuyu="' + esc(on + g.kod) + '" tabindex="0" role="button" aria-expanded="' + ac + '"><td>' + esc(g.kod) +
       (g.yok ? ' <span class="hk-p">' + g.yok + ' kalemin fiyatı yok</span>' : '') + (g.duz ? ' <span class="hk-p uy">' + g.duz + ' düzeltme</span>' : '') + '</td>' +
-      '<td class="n"><span class="m">' + (g.bas != null ? mik(g.bas) + " – " + mik(g.bit) : "") + '</span></td><td class="n">' + mik(g.metre) + ' m</td><td></td><td class="n">' + tl(g.tutar) + '</td><td></td></tr>';
+      '<td class="n"><span class="m">' + (g.bas != null ? mikB(g.bas, "m") + " – " + mikB(g.bit, "m") : "") + '</span></td><td class="n">' + mikB(g.metre, "m") + ' m</td><td></td><td class="n">' + tl(g.tutar) + '</td><td class="is"></td></tr>';
     if(ac) g.satir.forEach(function(s){ h += satirTr(s, yaz); });
   });
-  h += '<tr class="top"><td>' + gl.length + ' kuyu</td><td></td><td class="n">' + mik(gl.reduce(function(a, g){ return a + g.metre; }, 0)) + ' m</td><td></td><td class="n">' + tl(gl.reduce(function(a, g){ return a + g.tutar; }, 0)) + '</td><td></td></tr>';
+  h += '<tr class="top"><td>' + gl.length + ' kuyu</td><td></td><td class="n">' + mikB(gl.reduce(function(a, g){ return a + g.metre; }, 0), "m") + ' m</td><td></td><td class="n">' + tl(gl.reduce(function(a, g){ return a + g.tutar; }, 0)) + '</td><td class="is"></td></tr>';
   return h + '</tbody></table></div>';
 }
 
@@ -541,14 +564,19 @@ function icmalSatirlar(){
   var i = D.icmal, o = i.onceki_d || {}, var_o = Number(o.adet) > 0, hs = hesapSatirlar(), ek = ekSatirlar();
   var r = [];
   r.push({ad:"Delgi metrajı", o:mik(o.metre) + " m", b:mik(i.metre) + " m", t:mik(Number(o.metre || 0) + Number(i.metre || 0)) + " m", sinif:"soluk"});
-  r.push({ad:"Sözleşme kalemleri", alt:1, o:"", b:tl(topla(hs, "tutar")), t:""});
-  if(ek.length) r.push({ad:"Ek kalemler ve ek işler", alt:1, o:"", b:tl(topla(ek, "tutar")), t:""});
-  var ip = iptalSatirlar(); if(ip.length && topla(ip, "tutar") > 0) r.push({ad:"İptal edilen kuyulardan ücretlendirilen", alt:1, o:"", b:tl(topla(ip, "tutar")), t:""});
-  r.push({ad:"Hakediş tutarı (KDV hariç)", o:tl(o.ara), b:tl(i.ara) + " " + para(), t:tl(Number(o.ara || 0) + Number(i.ara || 0)), di:"ara", sinif:"ara"});
+  /* 106.11: kırılım yalnız birden fazla bileşen varsa (tek satırlık "Sözleşme kalemleri" hakediş tutarının aynısıydı, iki yanı boş duruyordu) */
+  var ip = iptalSatirlar(), ipVar = ip.length && topla(ip, "tutar") > 0;
+  if(ek.length || ipVar){
+    r.push({ad:"Sözleşme kalemleri", alt:1, o:"", b:tl(topla(hs, "tutar")), t:""});
+    if(ek.length) r.push({ad:"Ek kalemler ve ek işler", alt:1, o:"", b:tl(topla(ek, "tutar")), t:""});
+    if(ipVar) r.push({ad:"İptal edilen kuyulardan ücretlendirilen", alt:1, o:"", b:tl(topla(ip, "tutar")), t:""});
+  }
+  /* 106.11: para birimi üç sütunda da (yalnız "Bu hakediş"te yazıyordu) */
+  r.push({ad:"Hakediş tutarı (KDV hariç)", o:tl(o.ara) + " " + para(), b:tl(i.ara) + " " + para(), t:tl(Number(o.ara || 0) + Number(i.ara || 0)) + " " + para(), di:"ara", sinif:"ara"});
   r.push({ad:"KDV (%" + mik(i.kdv_orani) + ")", o:tl(o.kdv), b:tl(i.kdv), t:tl(Number(o.kdv || 0) + Number(i.kdv || 0)), di:"kdv"});
   if(Number(i.tevkifat_tutar) > 0 || Number(o.tevkifat) > 0) r.push({ad:"KDV tevkifatı (" + (i.tevkifat || "") + ")", o:"− " + tl(o.tevkifat), b:"− " + tl(i.tevkifat_tutar), t:"− " + tl(Number(o.tevkifat || 0) + Number(i.tevkifat_tutar || 0)), di:"tevkifat"});
   if(Number(i.kesinti) > 0 || Number(o.kesinti) > 0) r.push({ad:"Kesintiler", o:"− " + tl(o.kesinti), b:"− " + tl(i.kesinti), t:"− " + tl(Number(o.kesinti || 0) + Number(i.kesinti || 0)), di:Number(i.kesinti) > 0 ? "kesinti" : ""});
-  r.push({ad:"Net ödenecek", o:tl(o.net), b:tl(i.net) + " " + para(), t:tl(Number(o.net || 0) + Number(i.net || 0)), di:"net", sinif:"ana"});
+  r.push({ad:"Net ödenecek", o:tl(o.net) + " " + para(), b:tl(i.net) + " " + para(), t:tl(Number(o.net || 0) + Number(i.net || 0)) + " " + para(), di:"net", sinif:"ana"});
   return {satir:r, onceki:var_o, adet:Number(o.adet) || 0};
 }
 function icmalTablosu(){
@@ -620,7 +648,7 @@ function cubuk(){
       (SABLON ? '<button type="button" class="btn gh" data-is="excel-sablon" title="İşverenin hakediş şablonuyla">Excel · ' + esc(SABLON.ad) + '</button>' : '') + '<span class="bos"></span>' +
       '<span class="net">Net ödenecek<b>' + tl(D.icmal.net) + ' ' + para() + '</b></span>';
     if(kes){
-      h += '<a class="btn gh" href="hakedisler.html?ac=' + esc(D.id) + '">Defterde aç (fatura, tahsilat)</a>';
+      h += '<a class="btn gh" href="hakedisler.html?ac=' + esc(D.id) + '">Fatura ve tahsilat →</a>';
       if(D.yazabilir) h += '<button type="button" class="btn teh" data-is="geri-ac">Geri al…</button>';
     } else if(D.yazabilir){
       var olmaz = !u.ay_bitti ? "Ay bitmeden kesilmez" : !u.kilit ? "Önce ayı kapatın (Ay kapanışı)" : !u.liste ? "Fiyat listesi yok" : !(Number(D.icmal.ara) > 0) ? "Tutarı olan satır yok" : "";
@@ -654,7 +682,7 @@ function dokum(){
   h += '</tbody></table>';
   /* kalem özeti */
   h += '<h4>Yapılan iş · kalem özeti</h4><table><thead><tr><th>Kalem</th><th class="n">Miktar</th><th>Birim</th><th class="n">Birim fiyat</th><th class="n">Tutar</th></tr></thead><tbody>';
-  ozetSatirlar().forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + (x.birim_fiyat == null ? ' (fiyat yok)' : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
+  ozetSatirlar().forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + (x.birim_fiyat == null ? ' (fiyat yok)' : '') + '</td><td class="n">' + mikB(x.miktar, x.birim) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
   var ipd = iptalSatirlar();
   if(ipd.length){ h += '<tr class="kuyu"><td colspan="5">İptal edilen kuyular (işveren iptal etti)</td></tr>';
     ipd.forEach(function(x){ h += '<tr><td>' + esc(x.kuyu || "") + ' — ' + mik(x.hesap_miktar != null ? x.hesap_miktar : x.miktar) + ' m delindi' + (revizeMi(x) ? ' · elle değiştirildi: ' + esc(x.aciklama || "") : ' · ödenmez') + '</td><td class="n">' + mik(x.miktar) + '</td><td>m</td><td class="n">' + tl(x.birim_fiyat) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; }); }
@@ -663,18 +691,24 @@ function dokum(){
   ek.forEach(function(x){ h += '<tr><td>' + esc(x.etiket) + (x.kuyu ? ' · ' + esc(x.kuyu) : '') + (x.aciklama ? ' — ' + esc(x.aciklama) : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + tl(x.birim_fiyat) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
   h += '<tr class="top"><td colspan="4">TOPLAM (KDV hariç)</td><td class="n">' + tl(i.ara) + '</td></tr></tbody></table>';
   /* kuyu bazında */
-  h += '<h4>Kuyu bazında döküm</h4><table><thead><tr><th>Kalem</th><th class="n">M\'den</th><th class="n">M\'ye</th><th class="n">Miktar</th><th>Birim</th><th class="n">Birim fiyat</th><th class="n">Tutar</th></tr></thead><tbody>';
+  h += '<h4>Kuyu bazında döküm</h4><table><thead><tr><th>Kalem</th><th class="n">M\'den</th><th class="n">M\'ye</th><th class="n">Miktar</th><th>Birim</th><th class="n">Birim fiyat</th><th class="n">Tutar</th></tr></thead>';
+  /* 106.11: her kuyu kendi satır grubunda; sayfa sonunda kuyu ortadan bölünmez (sığmıyorsa sonraki sayfaya geçer) */
   kuyuGruplari().forEach(function(g){
-    h += '<tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mik(g.metre) + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
-    g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + (x.birim_fiyat == null ? ' (fiyat yok)' : '') + (revizeMi(x) ? ' · elle değiştirildi: ' + esc(x.aciklama || "") : '') + '</td><td class="n">' + (x.m_bas != null ? mik(x.m_bas) : '') + '</td><td class="n">' + (x.m_bit != null ? mik(x.m_bit) : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
+    h += '<tbody class="kg"><tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mikB(g.metre, "m") + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
+    g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + (x.birim_fiyat == null ? ' (fiyat yok)' : '') + (revizeMi(x) ? ' · elle değiştirildi: ' + esc(x.aciklama || "") : '') + '</td><td class="n">' + (x.m_bas != null ? mikB(x.m_bas, "m") : '') + '</td><td class="n">' + (x.m_bit != null ? mikB(x.m_bit, "m") : '') + '</td><td class="n">' + mikB(x.miktar, x.birim) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; });
+    h += '</tbody>';
   });
   var og = kuyuGruplari(true);
-  if(og.length){ h += '<tr class="kuyu"><td colspan="7">Önceki aylardan onaylanan vardiyalar</td></tr>';
-    og.forEach(function(g){ h += '<tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mik(g.metre) + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
-      g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + '</td><td class="n">' + (x.m_bas != null ? mik(x.m_bas) : '') + '</td><td class="n">' + (x.m_bit != null ? mik(x.m_bit) : '') + '</td><td class="n">' + mik(x.miktar) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; }); }); }
-  h += '</tbody></table>';
-  h += '<div class="imza"><div>Yüklenici<br><b>' + esc(s.unvan || "") + '</b></div><div>İşveren<br><b>' + esc(p.isveren || "") + '</b></div></div>';
-  $("#hk-dokum").innerHTML = h;
+  if(og.length){ h += '<tbody><tr class="kuyu"><td colspan="7">Önceki aylardan onaylanan vardiyalar</td></tr></tbody>';
+    og.forEach(function(g){ h += '<tbody class="kg"><tr class="kuyu"><td colspan="3">' + esc(g.kod) + '</td><td class="n">' + mikB(g.metre, "m") + '</td><td>m</td><td></td><td class="n">' + tl(g.tutar) + '</td></tr>';
+      g.satir.forEach(function(x){ h += '<tr><td>' + esc(kalemDuz(x)) + '</td><td class="n">' + (x.m_bas != null ? mikB(x.m_bas, "m") : '') + '</td><td class="n">' + (x.m_bit != null ? mikB(x.m_bit, "m") : '') + '</td><td class="n">' + mikB(x.miktar, x.birim) + '</td><td>' + birimAd(x.birim) + '</td><td class="n">' + (x.birim_fiyat == null ? "—" : tl(x.birim_fiyat)) + '</td><td class="n">' + tl(x.tutar) + '</td></tr>'; }); h += '</tbody>'; }); }
+  h += '</table>';
+  var imzaAlt = '<span class="ia">Ad Soyad</span><span class="ia">Tarih</span><span class="ia">İmza</span>';
+  h += '<div class="imza"><div>Yüklenici<br><b>' + esc(s.unvan || "") + '</b>' + imzaAlt + '</div><div>İşveren<br><b>' + esc(p.isveren || "") + '</b>' + imzaAlt + '</div></div>';
+  /* 106.11: kenar boşluğu sayfanın değil sarmalayan tablonun (her sayfada yinelenen baş ve son satırı). @page boşluğu 0 olunca
+     tarayıcı kendi üst/alt yazısını (tarih, sayfa adı, adres) basamaz. */
+  $("#hk-dokum").innerHTML = '<table class="dk-sarma"><thead><tr><td><div class="dk-ust"></div></td></tr></thead><tfoot><tr><td><div class="dk-alt"></div></td></tr></tfoot>' +
+    '<tbody><tr><td><div class="dk-ic">' + h + '</div></td></tr></tbody></table>';
 }
 /* Sürüm 91 · 154: hakedişi işverenin Excel şablonuna doldurur (alan kodları hakedis-sablon.js'te) */
 function sablonVeri(){
@@ -829,7 +863,13 @@ document.addEventListener("click", function(e){
       ACIK = null; yukle();
     }); return;
   }
-  if(is === "yazdir"){ dokum(); setTimeout(function(){ window.print(); }, 60); return; }
+  if(is === "yazdir"){ dokum();
+    /* 106.11: "PDF olarak kaydet" dosya adını sayfa başlığından alır: "Hakediş Ardeşen Şantiyesi 2026-11 No 3" (eskiden "Collarlog · Hakediş hazırla") */
+    var eskiBaslik = document.title, pr = D.proje || {};
+    document.title = ("Hakediş " + (pr.ad || "") + (D.grup ? " " + D.grup : "") + " " + Y + "-" + ("0" + (M + 1)).slice(-2) + (D.no ? " No " + D.no : "") + (D.durum === "taslak" ? " TASLAK" : "")).replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim();
+    var geri = function(){ document.title = eskiBaslik; window.removeEventListener("afterprint", geri); };
+    window.addEventListener("afterprint", geri);
+    setTimeout(function(){ window.print(); }, 60); return; }
   if(is === "excel"){ excel(); return; }
   if(is === "excel-sablon"){ excelSablon(b); return; }
 });

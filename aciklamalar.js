@@ -82,7 +82,7 @@ window.ACIKLAMA = {
       ["Tahsil edilen", "Bu hakedişler için alınan ödemelerin toplamı; aradaki fark açık alacaktır."],
       ["Fatura", "Hakedişe kesilen faturanın numarası ve tarihi."],
       ["Tahsilat", "Bu hakediş için alınan ödemeler / hakediş net tutarı."],
-      ["Hakedişe bağlanmamış tahsilatlar", "Tahsilatlar sekmesinde girilip hangi hakedişe ait olduğu yazılmamış tahsilatlar. Bağlanınca hakedişin tahsil edileni ve kalan alacak düzelir; tahsilat kalandan büyükse artanı ayrı satır olarak bağsız kalır."]
+      ["Hakedişe bağlanmamış tahsilatlar", "Hangi hakedişe ait olduğu yazılmamış eski tahsilat kayıtları. Bağlanınca hakedişin tahsil edileni ve kalan alacak düzelir; tahsilat kalandan büyükse artanı ayrı satır olarak bağsız kalır."]
     ]
   },
   maaslar: {
