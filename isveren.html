@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.12">
+<link rel="stylesheet" href="app.css?v=106.13">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -711,9 +711,9 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.12"></script>
-<script src="kuyu3d.js?v=106.12"></script>
-<script src="kart-duzenle.js?v=106.12"></script>
+<script src="app-shell.js?v=106.13"></script>
+<script src="kuyu3d.js?v=106.13"></script>
+<script src="kart-duzenle.js?v=106.13"></script>
 <script>
 (function(){
 "use strict";
@@ -2165,7 +2165,7 @@ function bugunTarih(){ return (KUYULAR&&KUYULAR.bugun)||(GENEL&&GENEL.bugun)||is
 function bostaGun(k){ return k.son_vardiya ? Math.round((new Date(bugunTarih())-new Date(k.son_vardiya))/864e5) : 0; }
 function kuyuCiz(D){
   var k=D.kuyu||{}, el=$("#ky-detay"), h='';
-  h+='<div class="ky-ust"><h3 id="ky-ad">'+esc(k.kod)+(k.makine?' · '+esc(k.makine):'')+'</h3>'+ky3Dugme("ky3-kesit-ac", t("k3Gor"))+
+  h+='<div class="ky-ust"><h3 id="ky-ad">'+esc(k.kod)+(k.makine?' · '+esc(k.makine):'')+'</h3>'+(k.durum==="cancelled"?'':ky3Dugme("ky3-kesit-ac", t("k3Gor")))+   /* 106.13: iptal kuyu 3D sahnede yok */
      '<span class="ky-pill '+esc(k.durum)+'">'+(S("KDURUM")[k.durum]||k.durum)+'</span></div>';
   if(k.durum==="drilling" && acik("tahmin")){
     if(k.tahmin) h+='<div class="ky-tahmin-kutu" id="ky-tahmin"><span class="etk">'+t("tahminiBitis")+'</span><b class="num">'+trd(k.tahmin)+'</b>'+
@@ -2175,7 +2175,7 @@ function kuyuCiz(D){
         ? t("tYokVardiya",{v:k.vardiya, n:k.eksik_vardiya, gn:Math.ceil(10/(k.gunluk_vardiya||2))})
         : k.tahmin_yok==="plan" ? t("tYokPlan") : t("tYokMetre"))+'</div>';
   }
-  if(!Number(k.derinlik) && !k.vardiya){ el.innerHTML=h+'<div class="ky-bos">'+t("baslamadi")+'</div>'; return; }
+  if(!Number(k.derinlik) && !k.vardiya){ el.innerHTML=h+'<div class="ky-bos">'+t(k.durum==="cancelled"?"kuyuIptal":"baslamadi")+'</div>'; return; }
   var b=[[t("planlanan"), k.planlanan?tl(k.planlanan,0)+" m":"—"],[t("delinen"), tl(k.derinlik,0)+" m"]]
     .concat(acik("ortalama")?[[t("ortHiz"), k.hiz!=null?tl(k.hiz,1)+"<small>"+t("mVardiya")+"</small>":"—"]]:[])
     .concat([[t("baslama"), trd(k.baslama)]]);
@@ -2186,7 +2186,7 @@ function kuyuCiz(D){
   if(k.durum==="completed"){
     var gs=(k.bitis&&k.baslama)?Math.round((new Date(k.bitis)-new Date(k.baslama))/864e5)+1:null;
     b.push([t("bitis"), trd(k.bitis)]); b.push([t("sure"), gs!=null?gs+" "+t("gunK"):"—"]);
-  } else b.push([t("kalan"), k.kalan!=null?tl(k.kalan,0)+" m":"—"]);
+  } else if(k.durum!=="cancelled") b.push([t("kalan"), k.kalan!=null?tl(k.kalan,0)+" m":"—"]);
   h+='<div class="ky-bilgi num">'+b.map(function(x){ return '<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'; }).join("")+'</div>';
   if(Number(k.planlanan)>0){
     var yz=Math.min(100, Number(k.derinlik)/Number(k.planlanan)*100);

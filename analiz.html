@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.12">
+<link rel="stylesheet" href="app.css?v=106.13">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.12"></script>
-<script src="kart.js?v=106.12"></script>
-<script src="kuyu3d.js?v=106.12"></script>
+<script src="app-shell.js?v=106.13"></script>
+<script src="kart.js?v=106.13"></script>
+<script src="kuyu3d.js?v=106.13"></script>
 <script>
 (function(){
 "use strict";
@@ -1253,8 +1253,9 @@ var DG_KURAL = {
     if(s.length) m.push(dgM('o', 'En kârlı: ' + dgB(esc(s[0].proje)) + ' · %' + tl(s[0].marj_yuzde, 1) + ' marj.'));
     if(dus.length) m.push(dgM('r', dgB(dus.length + ' projede') + ' marj %10’un altında: ' + dus.slice(0, 4).map(function(r){ return esc(r.proje); }).join(', ') + '.'));
     if(tah.length) m.push(dgM('i', tah.length + ' projenin geliri hakediş kesilmediği için tahmin (metre × fiyat listesi).'));
+    var fy = k.pr.filter(function(r){ return r.fiyat_yok; }); if(fy.length) m.push(dgM('i', dgB(fy.length + ' projede') + ' fiyat girilmedi, marj hesaplanmadı: ' + fy.slice(0, 4).map(function(r){ return esc(r.proje); }).join(', ') + '.'));
     if(dus.length) n.push('Düşük marjlı projelerde metre başı maliyet ile birim fiyat karşılaştırılmalı; fiyat farkı / ek iş talebi ya da maliyet düşürme konuşulmalı.');
-    return {ozet:(k.sec ? esc(k.sec) : k.pr.length + ' proje') + ': brüt marj ' + dgB(tlm(k.x.marj || 0)) + (k.x.marj_yuzde != null ? ' (%' + tl(k.x.marj_yuzde, 1) + ')' : '') + (dus.length ? ' · <span class="kotu">' + dus.length + ' projede marj %10’un altında</span>.' : '.'), maddeler:m, oneriler:n};
+    return {ozet:(k.sec ? esc(k.sec) : k.pr.length + ' proje') + ': ' + (k.x.fiyat_yok ? 'fiyat girilmedi, marj hesaplanmadı' : 'brüt marj ' + dgB(tlm(k.x.marj || 0))) + (k.x.marj_yuzde != null ? ' (%' + tl(k.x.marj_yuzde, 1) + ')' : '') + (dus.length ? ' · <span class="kotu">' + dus.length + ' projede marj %10’un altında</span>.' : '.'), maddeler:m, oneriler:n};
   },
   "Cironun projelere dağılımı": function(){
     var k = dgKar(); if(!k) return null; var pr = k.pr.filter(function(r){ return Number(r.gelir) > 0; }); if(!pr.length) return null;
@@ -1273,11 +1274,11 @@ var DG_KURAL = {
   },
   "Gelir ve maliyet": function(){
     var k = dgKar(); if(!k || !k.pr.length) return null;
-    var zar = k.pr.filter(function(r){ return Number(r.maliyet) > Number(r.gelir); }), m = [], n = [];
+    var zar = k.pr.filter(function(r){ return !r.fiyat_yok && Number(r.maliyet) > Number(r.gelir); }), m = [], n = [];
     zar.forEach(function(r){ m.push(dgM('r', dgB(esc(r.proje)) + ': maliyet gelirin %' + dgYuz(r.maliyet, r.gelir || 1) + '’i.')); });
-    var gelirYok = k.pr.filter(function(r){ return !Number(r.gelir) && Number(r.maliyet) > 0; }); if(gelirYok.length){ m.push(dgM('r', gelirYok.length + ' projede gelir hesaplanamadı (fiyat listesi yok).')); n.push('Fiyat listesi olmayan projelere Tanımlar › Projeler › Fiyatlar’dan fiyat girilmeli.'); }
-    if(!zar.length) m.push(dgM('o', 'Bütün projelerde gelir maliyeti karşılıyor.'));
-    return {ozet:zar.length ? '<span class="kotu">' + zar.length + ' projede maliyet geliri aşıyor</span>.' : 'Bütün projelerde gelir maliyetin üstünde.', maddeler:m, oneriler:n};
+    var gelirYok = k.pr.filter(function(r){ return r.fiyat_yok || (!Number(r.gelir) && Number(r.maliyet) > 0); }); if(gelirYok.length){ m.push(dgM('r', gelirYok.length + ' projede gelir hesaplanamadı (fiyat listesi yok).')); n.push('Fiyat listesi olmayan projelere Tanımlar › Projeler › Fiyatlar’dan fiyat girilmeli.'); }
+    if(!zar.length && gelirYok.length < k.pr.length) m.push(dgM('o', (gelirYok.length ? 'Fiyatı girilmiş bütün' : 'Bütün') + ' projelerde gelir maliyeti karşılıyor.'));
+    return {ozet:zar.length ? '<span class="kotu">' + zar.length + ' projede maliyet geliri aşıyor</span>.' : gelirYok.length ? gelirYok.length + ' projede fiyat girilmedi' + (gelirYok.length < k.pr.length ? '; öbürlerinde gelir maliyetin üstünde.' : '.') : 'Bütün projelerde gelir maliyetin üstünde.', maddeler:m, oneriler:n};
   },
   "Brüt marj oranı": function(){
     var k = dgKar(); if(!k) return null; var mr = k.pr.filter(function(r){ return r.marj_yuzde != null; }); if(!mr.length) return null;
@@ -1296,11 +1297,15 @@ var DG_KURAL = {
   },
   "Aylık gelir ve maliyet": function(){
     var ay = ((KAR && KAR.d && KAR.d.aylik) || []).filter(function(a){ return Number(a.gelir) || Number(a.maliyet); }); if(!ay.length) return null;
-    var zar = ay.filter(function(a){ return Number(a.maliyet) > Number(a.gelir); }), m = [], n = [], tah = ay.filter(function(a){ return a.kaynak !== 'kesilmis'; });
-    var en = ay.slice().sort(function(a, b){ return (b.gelir - b.maliyet) - (a.gelir - a.maliyet); })[0];
-    m.push(dgM('o', 'En kârlı ay ' + AYLAR[en.ay - 1] + ': marj ' + tlm(en.gelir - en.maliyet) + '.'));
+    var fyAy = ay.filter(function(a){ return a.fiyat_yok; }); ay = ay.filter(function(a){ return !a.fiyat_yok; });
+    if(!ay.length) return {ozet:'Fiyat girilmediği için aylık marj hesaplanmadı.', maddeler:[], oneriler:['Fiyatlar Tanımlar › Projeler › Fiyatlar’dan girilmeli.']};
+    var aM = function(a){ return a.marj != null ? Number(a.marj) : a.gelir - a.maliyet; };
+    var zar = ay.filter(function(a){ return aM(a) < 0; }), m = [], n = [], tah = ay.filter(function(a){ return a.kaynak !== 'kesilmis'; });
+    var en = ay.slice().sort(function(a, b){ return aM(b) - aM(a); })[0];
+    m.push(dgM('o', 'En kârlı ay ' + AYLAR[en.ay - 1] + ': marj ' + tlm(aM(en)) + '.'));
+    if(fyAy.length) m.push(dgM('i', dgB(fyAy.length + ' ayda') + ' fiyat girilmediği için marj hesaplanmadı.'));
     if(zar.length) m.push(dgM('r', dgB(zar.length + ' ayda') + ' maliyet geliri aştı: ' + zar.map(function(a){ return AYLAR[a.ay - 1]; }).join(', ') + '.'));
-    if(ay.length >= 2){ var s = ay[ay.length - 1], o = ay[ay.length - 2], ms = Number(s.gelir) ? (s.gelir - s.maliyet) / s.gelir * 100 : null, mo = Number(o.gelir) ? (o.gelir - o.maliyet) / o.gelir * 100 : null;
+    if(ay.length >= 2){ var s = ay[ay.length - 1], o = ay[ay.length - 2], ms = Number(s.gelir) ? aM(s) / s.gelir * 100 : null, mo = Number(o.gelir) ? aM(o) / o.gelir * 100 : null;
       if(ms != null && mo != null) m.push(dgM(ms < mo - 5 ? 'r' : 'i', AYLAR[s.ay - 1] + ' marjı %' + tl(ms, 1) + ' (' + AYLAR[o.ay - 1] + ' %' + tl(mo, 1) + ').')); }
     if(tah.length) m.push(dgM('i', tah.length + ' ayın geliri hakediş kesilmediği için tahmin.'));
     if(zar.length) n.push('Zararlı aylarda metraj düşük mü (arıza, taşıma) yoksa maliyet mi yüksek — Üretim ve Maliyet sekmeleriyle aynı aya bakılmalı.');
@@ -1308,7 +1313,7 @@ var DG_KURAL = {
   },
   "İşveren bazında kârlılık": function(){
     var isv = ((KAR && KAR.d && KAR.d.isverenler) || []).filter(function(r){ return r.birim_fiyat != null && r.metre_maliyet != null; }); if(!isv.length) return null;
-    var s = isv.map(function(r){ return {ad:r.isveren, k:Number(r.birim_fiyat) - Number(r.metre_maliyet), r:r}; }).sort(function(a, b){ return b.k - a.k; }), m = [], n = [];
+    var s = isv.map(function(r){ return {ad:r.isveren, k:Number(r.birim_fiyat) - Number(r.fiyatli_metre_maliyet == null ? r.metre_maliyet : r.fiyatli_metre_maliyet), r:r}; }).sort(function(a, b){ return b.k - a.k; }), m = [], n = [];
     m.push(dgM('o', 'Metre başına en kârlı işveren: ' + dgB(esc(s[0].ad)) + ' · ' + tlm(s[0].k) + '/m.'));
     if(s.length > 1) m.push(dgM(s[s.length - 1].k < 0 ? 'r' : 'i', 'En az kârlı: ' + dgB(esc(s[s.length - 1].ad)) + ' · ' + tlm(s[s.length - 1].k) + '/m.'));
     if(s.some(function(x){ return x.k < 0; })) n.push('Metre başına zarar eden işverenle birim fiyat yeniden konuşulmalı ya da o işte maliyet düşürülmeli.');
@@ -2338,6 +2343,25 @@ function giderAnalizi(){
    kartın üstünde hangisinin gösterildiği yazar. Şantiye seçiliyse
    kutular o projenin satırından, tablolar o projeye süzülür. */
 var KAR = null;
+/* 106.13 (Tayfun, 26 Aralık: "fiyat girilmemişler zarar gözükmesin, fiyat girilmediği belirtilsin"): sunucu fiyatı girilmemiş projeyi
+   fiyat_yok ile işaretler (SQL 155). O projede marj yoktur; toplam ve işveren marjı yalnız fiyatı girilmiş projelerden hesaplanır.
+   Maliyetler olduğu gibi kalır. İşaret yoksa (eski SQL) hiçbir şey değişmez. */
+function karFiyat(d){
+  d = d || {};
+  (d.projeler || []).forEach(function(r){ if(r.fiyat_yok){ r.marj = null; r.marj_yuzde = null; r.birim_fiyat = null; } });
+  [d.toplam].concat(d.isverenler || []).forEach(function(x){
+    if(!x || !Number(x.fiyatsiz_proje)) return;
+    var g = Number(x.gelir || 0), m = Number(x.maliyet || 0) - Number(x.fiyatsiz_maliyet || 0), mt = Number(x.metraj || 0) - Number(x.fiyatsiz_metraj || 0);
+    x.fiyat_yok = !g && mt <= 0;
+    x.marj = x.fiyat_yok ? null : g - m; x.marj_yuzde = g > 0 ? (g - m) / g * 100 : null;
+    x.birim_fiyat = mt > 0 ? g / mt : null; x.fiyatli_metre_maliyet = mt > 0 ? m / mt : null; });
+  /* ay ay: geliri olmayan ayda yalnız fiyatsız projeler çalışmışsa "Fiyat girilmedi"; öbür aylarda marj fiyatı girilmiş projelerden */
+  (d.aylik || []).forEach(function(a){ var f = Number(a.fiyatsiz_maliyet) || 0; a.fiyat_yok = f > 0 && !Number(a.gelir); a.marj = a.fiyat_yok ? null : Number(a.gelir || 0) - Number(a.maliyet || 0) + f; });
+  return d;
+}
+var FIYAT_YOK = '<span class="pill warn fiyat-yok" title="Fiyat listesi Tanımlar › Projeler › Fiyatlar’dan girilir; girilince gelir ve marj hesaplanır">Fiyat girilmedi</span>';
+function karFiyatsizNot(x){ var n = Number(x && x.fiyatsiz_proje) || 0;
+  return n ? n + ' projenin fiyatı girilmedi; ' + tlm(x.fiyatsiz_maliyet || 0) + ' maliyeti marja katılmadı' : ''; }
 function karDonem(){
   var d = donem(), b = new Date();
   if(/^\d{4}-\d{2}$/.test(d.k)) return {y:Number(d.k.slice(0, 4)), m:Number(d.k.slice(5, 7)), ad:AYLAR[Number(d.k.slice(5, 7)) - 1] + ' ' + d.k.slice(0, 4), tam:true};
@@ -2353,7 +2377,7 @@ function karlilik(kok){
     sb.rpc("company_overview", {p_year:kd.y, p_month:kd.m}).then(function(r){
       if(sira !== SIRA || SEKME !== "karlilik") { CIZILDI.karlilik = false; return; }
       if(r.error){ kok.innerHTML = '<div class="an-g">' + bos("Kârlılık okunamadı: " + r.error.message) + '</div>'; CIZILDI.karlilik = false; return; }
-      KAR = {anahtar:anahtar, d:r.data}; karCiz(kok, kd);
+      KAR = {anahtar:anahtar, d:karFiyat(r.data)}; karCiz(kok, kd);
     });
     return;
   }
@@ -2376,11 +2400,11 @@ function yuzde1(v){ return v == null ? '—' : (v < 0 ? '−' : '') + '%' + tl(M
 function ikiCubuk(satir, bosYazi){
   if(!satir.length) return bos(bosYazi);
   var enb = Math.max.apply(null, satir.map(function(x){ return Math.max(Number(x.a) || 0, Number(x.b) || 0); }).concat([1]));
-  return '<div class="yat">' + satir.map(function(x){ var marj = Number(x.a || 0) - Number(x.b || 0);
+  return '<div class="yat">' + satir.map(function(x){ var marj = x.marj != null ? Number(x.marj) : Number(x.a || 0) - Number(x.b || 0);   /* x.yok: fiyatı girilmemiş proje */
     return '<div class="ad" title="' + esc(x.ad) + '">' + esc(x.ad) + (x.alt ? '<small>' + esc(x.alt) + '</small>' : '') + '</div>' +
       '<div style="display:grid;gap:3px"><div class="cb" title="gelir ' + tlm(x.a) + '"><i style="width:' + (Number(x.a || 0) / enb * 100) + '%"></i></div>' +
       '<div class="cb" title="maliyet ' + tlm(x.b) + '"><i class="v" style="width:' + (Number(x.b || 0) / enb * 100) + '%"></i></div></div>' +
-      '<div class="de"><b>' + tlm(x.a) + '</b><br><small class="' + (marj >= 0 ? 'iyi' : 'kotu') + '">' + (marj >= 0 ? 'marj ' : 'zarar ') + tlm(Math.abs(marj)) + '</small></div>'; }).join("") + '</div>';
+      (x.yok ? '<div class="de">' + FIYAT_YOK + '<br><small>maliyet ' + tlm(x.b) + '</small></div>' : '<div class="de"><b>' + tlm(x.a) + '</b><br><small class="' + (marj >= 0 ? 'iyi' : 'kotu') + '">' + (marj >= 0 ? 'marj ' : 'zarar ') + tlm(Math.abs(marj)) + '</small></div>'); }).join("") + '</div>';
 }
 /* Sürüm 84 (145): ciro ve kâr payı halkaları. Tayfun: "Cironun % kaçını hangi
    proje, kârın % kaçını hangi projeler oluşturuyor, yuvarlak grafiklerde
@@ -2409,13 +2433,15 @@ function karCiz(kok, kd){
   if(sec) pr = pr.filter(function(p){ return p.proje === sec; });
   var x = sec ? (tek || {}) : t;
   var marjY = x.marj_yuzde, gelir = Number(x.gelir || 0), metraj = Number(x.metraj || 0);
-  var mGelir = x.birim_fiyat, mMal = x.metre_maliyet, mKar = (mGelir == null || mMal == null) ? null : Number(mGelir) - Number(mMal);
+  var mGelir = x.birim_fiyat, mMal = x.fiyatli_metre_maliyet == null ? x.metre_maliyet : x.fiyatli_metre_maliyet, mKar = (mGelir == null || mMal == null) ? null : Number(mGelir) - Number(mMal);
   var h = '';
   if(!kd.tam) h += '<div class="msg" style="margin-bottom:12px">Kârlılık ay ya da yıl olarak hesaplanır — seçilen dönem yerine <b>' + esc(kd.ad) + '</b> gösteriliyor.</div>';
-  if(!gelir) h += '<div class="msg warn" style="margin-bottom:12px">Gelir hesaplanamadı: ' + (sec ? 'bu projenin' : 'projelerin') + ' fiyat listesi girilmemiş olabilir.</div>';
+  if(x.fiyat_yok) h += '<div class="msg warn" id="kar-fiyat-yok" style="margin-bottom:12px"><b>Fiyat girilmedi.</b> ' + (sec ? 'Bu projenin' : 'Projelerin') + ' fiyat listesi yok ya da bu dönemde delinen metrelere uymuyor; gelir ve marj hesaplanmadı. Fiyat Tanımlar › Projeler › Fiyatlar’dan girilir.</div>';
+  else if(karFiyatsizNot(x)) h += '<div class="msg warn" id="kar-fiyat-yok" style="margin-bottom:12px"><b>' + tl0(x.fiyatsiz_proje) + ' projede fiyat girilmedi:</b> ' + pr.filter(function(r){ return r.fiyat_yok; }).map(function(r){ return esc(r.proje); }).join(', ') + '. Bu projelerin ' + tlm(x.fiyatsiz_maliyet || 0) + ' maliyeti toplam maliyette durur, marja katılmaz. Fiyat Tanımlar › Projeler › Fiyatlar’dan girilir.</div>';
+  else if(!gelir) h += '<div class="msg warn" style="margin-bottom:12px">Gelir hesaplanamadı: ' + (sec ? 'bu projenin' : 'projelerin') + ' fiyat listesi girilmemiş olabilir.</div>';
   h += '<div class="an-kutular">' +
-    kutu("Brüt marj", tlm(x.marj || 0), (marjY == null ? '—' : '<span class="' + (marjY >= 10 ? 'iyi' : 'kotu') + '">%' + tl(marjY, 1) + '</span> marj') + ' · ' + esc(kd.ad), true) +
-    kutu("Hakediş geliri", tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje') + karKaynakYazi(x)) +
+    kutu("Brüt marj", x.fiyat_yok ? '—' : tlm(x.marj || 0), x.fiyat_yok ? 'fiyat girilmedi · ' + esc(kd.ad) : (marjY == null ? '—' : '<span class="' + (marjY >= 10 ? 'iyi' : 'kotu') + '">%' + tl(marjY, 1) + '</span> marj') + ' · ' + esc(kd.ad), true) +
+    kutu("Hakediş geliri", x.fiyat_yok ? '—' : tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje') + (x.fiyat_yok ? '' : karKaynakYazi(x))) +
     kutu("Toplam maliyet", tlm(x.maliyet || 0), 'işçilik ' + tlm(x.iscilik || 0) + ' · merkez ' + tlm((sec ? x.merkez_pay : x.merkez) || 0), false, "Kâr · toplam maliyet") +
     kutu("Metre başı kâr", mKar == null ? '—' : tlm(mKar) + '<small> /m</small>', (mGelir == null ? '' : 'gelir ' + tlm(mGelir) + ' − maliyet ' + tlm(mMal) + ' /m')) + '</div>';
   h += '<div class="an-iz">';
@@ -2427,12 +2453,12 @@ function karCiz(kok, kd){
       pr.map(function(r){ return '<tr><td><b>' + esc(r.proje) + '</b></td><td>' + esc(r.isveren || '—') + '</td>' +
         '<td class="num">' + tl0(r.metraj) + ' m</td>' +
         '<td class="num">' + (r.birim_fiyat == null ? '—' : tlm(r.birim_fiyat)) + '</td><td class="num">' + (r.metre_maliyet == null ? '—' : tlm(r.metre_maliyet)) + '</td>' +
-        '<td class="num">' + tlm(r.gelir) + karKaynakPill(r) + '</td><td class="num">' + tlm(r.maliyet) + '</td>' +
-        '<td class="num"><b>' + tlm(r.marj) + '</b>' + (r.marj_yuzde == null ? '' : ' <span class="pill ' + marjSinif(r.marj_yuzde) + '">' + yuzde1(r.marj_yuzde) + '</span>') + '</td></tr>'; }).join("") +
+        '<td class="num">' + (r.fiyat_yok ? '—' : tlm(r.gelir) + karKaynakPill(r)) + '</td><td class="num">' + tlm(r.maliyet) + '</td>' +
+        '<td class="num">' + (r.fiyat_yok ? FIYAT_YOK : '<b>' + tlm(r.marj) + '</b>') + (r.marj_yuzde == null ? '' : ' <span class="pill ' + marjSinif(r.marj_yuzde) + '">' + yuzde1(r.marj_yuzde) + '</span>') + '</td></tr>'; }).join("") +
       '</tbody>' + (!sec && pr.length > 1 ? '<tfoot><tr><td>Toplam</td><td></td><td class="num">' + tl0(t.metraj) + ' m</td>' +
         '<td class="num">' + (t.birim_fiyat == null ? '—' : tlm(t.birim_fiyat)) + '</td><td class="num">' + (t.metre_maliyet == null ? '—' : tlm(t.metre_maliyet)) + '</td>' +
         '<td class="num">' + tlm(t.gelir) + '</td>' +
-        '<td class="num">' + tlm(t.maliyet) + '</td><td class="num"><b>' + tlm(t.marj) + '</b></td></tr></tfoot>' : '') + '</table></div>',
+        '<td class="num">' + tlm(t.maliyet) + '</td><td class="num"><b>' + (t.fiyat_yok ? '—' : tlm(t.marj)) + '</b>' + (Number(t.fiyatsiz_proje) && !t.fiyat_yok ? '<br><small>fiyatı girilenler</small>' : '') + '</td></tr></tfoot>' : '') + '</table></div>',
     {tam:true});
   if(!sec && pr.length){
     var renk = {}; pr.map(function(r){ return r.proje; }).sort(function(x, y){ return String(x).localeCompare(String(y), "tr"); }).forEach(function(ad, i){ renk[ad] = HALKA_RENK[i % HALKA_RENK.length]; });
@@ -2445,7 +2471,7 @@ function karCiz(kok, kd){
       '<div id="an-halka-kar">' + halka(karda.map(function(r){ return {ad:r.proje, v:Number(r.marj)}; }), renk, tlm(kTop), "kârdaki projeler", "Bu dönemde kârda proje yok.") +
       (zarar.length ? '<div class="an-zarar">' + zarar.map(function(r){ return '<div>Zararda: <b>' + esc(r.proje) + '</b> · −' + tlm(Math.abs(Number(r.marj))) + '</div>'; }).join("") + '</div>' : '') + '</div>');
   }
-  h += kart("Gelir ve maliyet", '', ikiCubuk(pr.map(function(r){ return {ad:r.proje, alt:r.isveren || '', a:r.gelir, b:r.maliyet}; }), "Bu dönemde proje verisi yok."),
+  h += kart("Gelir ve maliyet", '', ikiCubuk(pr.map(function(r){ return {ad:r.proje, alt:r.isveren || '', a:r.gelir, b:r.maliyet, yok:r.fiyat_yok}; }), "Bu dönemde proje verisi yok."),
     {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet'});
   var mr = pr.filter(function(r){ return r.marj_yuzde != null; }).sort(function(a, b){ return b.marj_yuzde - a.marj_yuzde; });
   h += kart("Brüt marj oranı", mr.length ? 'En kârlı ' + esc(mr[0].proje) + ' (%' + tl(mr[0].marj_yuzde, 1) + ')' : '',
@@ -2460,8 +2486,8 @@ function karCiz(kok, kd){
   h += kart("Maliyet kırılımı", mkL.length ? esc(mkL[0][0]) + ' maliyetin ' + yuzde(mkL[0][1] / (mkTop || 1) * 100) + '’i' : '',
     yatay(mkL.map(function(v){ return {ad:v[0], deger:v[1], de:'<b>' + tlm(v[1]) + '</b> <small>' + yuzde(v[1] / (mkTop || 1) * 100) + '</small>'}; }), {bos:"Maliyet kaydı yok."}));
   var ay = (d.aylik || []).filter(function(a){ return Number(a.gelir) || Number(a.maliyet); });
-  h += kart("Aylık gelir ve maliyet", sec ? 'Şirket geneli · ' + kd.y : (kd.m ? 'Yıl içindeki seyir · ' + kd.y : ''),
-    ikiCubuk(ay.map(function(a){ return {ad:AYLAR[a.ay - 1], alt:tl0(a.metraj) + ' m' + (a.kaynak === "kesilmis" ? ' · kesilmiş' : a.kaynak === "karma" ? ' · kısmen kesilmiş' : ' · tahmin'), a:a.gelir, b:a.maliyet}; }), "Bu yıl için veri yok."), {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet · gelir kesilmiş ayda hakedişten, öbürlerinde tahmin'});
+  h += kart("Aylık gelir ve maliyet", sec ? 'Şirket geneli · ' + kd.y : (kd.m ? 'Yıl içindeki seyir · ' + kd.y : '') + (ay.some(function(a){ return Number(a.fiyatsiz_maliyet) > 0; }) ? '<small> · marj fiyatı girilmiş projelerden</small>' : ''),
+    ikiCubuk(ay.map(function(a){ return {ad:AYLAR[a.ay - 1], alt:tl0(a.metraj) + ' m' + (a.kaynak === "kesilmis" ? ' · kesilmiş' : a.kaynak === "karma" ? ' · kısmen kesilmiş' : ' · tahmin'), a:a.gelir, b:a.maliyet, marj:a.marj, yok:a.fiyat_yok}; }), "Bu yıl için veri yok."), {ek:'<span class="lj d"></span>gelir<span class="lj s"></span>maliyet · gelir kesilmiş ayda hakedişten, öbürlerinde tahmin'});
   var isv = d.isverenler || [];
   if(sec && tek) isv = isv.filter(function(r){ return r.isveren === tek.isveren; });
   h += kart("İşveren bazında kârlılık", isv.length > 1 ? isv.length + ' işveren' : '',
@@ -2470,11 +2496,11 @@ function karCiz(kok, kd){
       ['<span class="num">Metraj</span>', function(r){ return '<span class="num">' + tl0(r.metraj) + ' m</span>'; }],
       ['<span class="num">Ort. birim fiyat</span>', function(r){ return '<span class="num">' + (r.birim_fiyat == null ? '—' : tlm(r.birim_fiyat)) + '</span>'; }],
       ['<span class="num">₺ / m maliyet</span>', function(r){ return '<span class="num">' + (r.metre_maliyet == null ? '—' : tlm(r.metre_maliyet)) + '</span>'; }],
-      ['<span class="num">₺ / m kâr</span>', function(r){ var k = (r.birim_fiyat == null || r.metre_maliyet == null) ? null : Number(r.birim_fiyat) - Number(r.metre_maliyet);
+      ['<span class="num">₺ / m kâr</span>', function(r){ var mm = r.fiyatli_metre_maliyet == null ? r.metre_maliyet : r.fiyatli_metre_maliyet, k = (r.birim_fiyat == null || mm == null) ? null : Number(r.birim_fiyat) - Number(mm);
           return '<span class="num"><b class="' + (k == null ? '' : k >= 0 ? 'iyi' : 'kotu') + '">' + (k == null ? '—' : tlm(k)) + '</b></span>'; }],
       ['<span class="num">Gelir</span>', function(r){ return '<span class="num">' + tlm(r.gelir) + '</span>'; }],
       ['<span class="num">Maliyet</span>', function(r){ return '<span class="num">' + tlm(r.maliyet) + '</span>'; }],
-      ['<span class="num">Marj</span>', function(r){ return '<span class="num">' + (r.marj_yuzde == null ? '—' : '%' + tl(r.marj_yuzde, 1)) + '</span>'; }]
+      ['<span class="num">Marj</span>', function(r){ return '<span class="num">' + (r.fiyat_yok ? FIYAT_YOK : r.marj_yuzde == null ? '—' : '%' + tl(r.marj_yuzde, 1)) + '</span>'; }]
     ], isv, "Bu dönemde işveren verisi yok.", 10), {tam:true});
   if(!kd.m){
     var pa = d.proje_aylik || [];
