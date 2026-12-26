@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.13">
+<link rel="stylesheet" href="app.css?v=106.14">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -97,7 +97,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .ks-sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
 .ks-bar{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:4px}
 .ks-not{font-size:12px;color:var(--ink-3);margin-top:8px}
-@media (max-width:640px){ .ky-alt.ks-duzen{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:640px){ .ky-alt.ks-duzen{grid-template-columns:minmax(0,1fr)}
+  /* 106.14: "Panelden önce delinen" satırı 390 px'te sayfayı taşırıyordu */
+  .ks-t{font-size:12.5px} .ks-t th{letter-spacing:.02em;padding:0 3px 6px} .ks-t td{padding:8px 3px} .ks-t td:first-child{white-space:normal} }
 /* Sürüm 105.1 · 307: kesitin 0 metresi sağdaki çap tablosunun üst kenarıyla aynı hizada (çizim 24 px yukarı, tablo 6 px aşağı: ikisi başlığın 6 px altında buluşur) */
 @media (min-width:641px){ .ky-alt.ks-duzen #ky-kesit .ks-svg{margin-top:-24px;overflow:visible;display:block} .ky-alt.ks-duzen #ks-tablo{margin-top:6px} }
 .an-kutu{margin-bottom:14px}
@@ -330,6 +332,7 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 .ky-pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .ky-pill.drilling{background:var(--accent-soft);color:var(--accent-ink)}
 .ky-pill.completed{background:var(--good-soft);color:var(--good)}
+.ky-pill.ara{background:var(--line-soft);color:var(--warn)}
 .ky-pill.planned{background:var(--line-soft);color:var(--ink-2)}
 .ky-detay h3{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin:0}
 .ky-tahmin-kutu{border:1px solid #E8731A;border-radius:11px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:12px}
@@ -711,9 +714,9 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.13"></script>
-<script src="kuyu3d.js?v=106.13"></script>
-<script src="kart-duzenle.js?v=106.13"></script>
+<script src="app-shell.js?v=106.14"></script>
+<script src="kuyu3d.js?v=106.14"></script>
+<script src="kart-duzenle.js?v=106.14"></script>
 <script>
 (function(){
 "use strict";
@@ -747,7 +750,7 @@ var T={
   acSure:"Çalışma saatleri · son 7 gün", sDelgi:"Delgi", sAriza:"Arıza", sBekleme:"Bekleme", sDiger:"Nakliye, muhafaza, diğer",
   acSureYok:"Son 7 günde saat kaydı yok.", acDevamBas:"Devam eden kuyular", acDevamYok:"Son iki haftada delgi yapılan kuyu yok.",
   duruyor:"duruyor", metrajYok:"metraj yok", vardiyaYokGun:"vardiya yok", ayrintilar:"Ayrıntılı ortalamalar ve duruşlar",
-  kyHepsi:"Hepsi", kyG_drilling:"Devam eden", kyG_planned:"Başlamadı", kyG_completed:"Teslim", kyG_cancelled:"İptal", kyS_drilling:"Devam", kyS_planned:"Başlamadı", kyS_completed:"Teslim", kyS_cancelled:"İptal", kyOnaysiz:"onaylı vardiya yok", kyVardiyaYok:"{g} gündür vardiya yok",
+  kyHepsi:"Hepsi", kyG_drilling:"Devam eden", kyG_ara:"Ara verildi", kyS_ara:"Ara verildi", delToplam:"Toplam delinen", planOran:"Planı girilmiş {n} kuyuda {d} / {p} m · %{y}", planOranKisa:"Plana oran ({n} kuyu)", kyG_planned:"Başlamadı", kyG_completed:"Teslim", kyG_cancelled:"İptal", kyS_drilling:"Devam", kyS_planned:"Başlamadı", kyS_completed:"Teslim", kyS_cancelled:"İptal", kyOnaysiz:"onaylı vardiya yok", kyVardiyaYok:"{g} gündür vardiya yok",
   ksOncesi:"Panel öncesi", ksOncesiNot:"Panel öncesi bölüm, kuyunun panele girmeden önce delinen kısmıdır; çap kaydı yoktur.",
   kuyuAra:"Kuyu ara…", aramaBos:"Aramaya uyan kuyu yok.", tamamlandi:"%{y} tamamlandı", capK:"Çap", olcumK:"Ölçüm", adet:"adet",
   oGun:"O gün delinen", nVardiya:"{n} vardiya", sonrakiGun:"Sonraki gün", gunKapali:"Bu günün vardiyaları henüz onaylanmadı ya da kayıt yok.",
@@ -820,7 +823,7 @@ var T={
   acSure:"Working hours · last 7 days", sDelgi:"Drilling", sAriza:"Breakdown", sBekleme:"Standby", sDiger:"Rig move, casing, other",
   acSureYok:"No hours recorded in the last 7 days.", acDevamBas:"Holes in progress", acDevamYok:"No hole drilled in the last two weeks.",
   duruyor:"stopped", metrajYok:"no metres", vardiyaYokGun:"no shift", ayrintilar:"Detailed averages and downtime",
-  kyHepsi:"All", kyG_drilling:"In progress", kyG_planned:"Not started", kyG_completed:"Completed", kyG_cancelled:"Cancelled", kyS_drilling:"Active", kyS_planned:"Not started", kyS_completed:"Done", kyS_cancelled:"Cancelled", kyOnaysiz:"no approved shift", kyVardiyaYok:"no shift for {g} days",
+  kyHepsi:"All", kyG_drilling:"In progress", kyG_ara:"Paused", kyS_ara:"Paused", delToplam:"Total drilled", planOran:"{d} / {p} m in the {n} holes with a plan · {y}%", planOranKisa:"Of plan ({n} holes)", kyG_planned:"Not started", kyG_completed:"Completed", kyG_cancelled:"Cancelled", kyS_drilling:"Active", kyS_planned:"Not started", kyS_completed:"Done", kyS_cancelled:"Cancelled", kyOnaysiz:"no approved shift", kyVardiyaYok:"no shift for {g} days",
   ksOncesi:"Before panel", ksOncesiNot:"The part drilled before the hole was entered into the panel; no size record.",
   kuyuAra:"Search holes…", aramaBos:"No hole matches the search.", tamamlandi:"{y}% complete", capK:"Size", olcumK:"Surveys", adet:"",
   oGun:"Drilled that day", nVardiya:"{n} shifts", sonrakiGun:"Next day", gunKapali:"Shifts for this day are not approved yet, or there is no record.",
@@ -876,7 +879,7 @@ var T={
 };
 var SOZ={
  tr:{VARD:{gunduz:"Gündüz", gece:"Gece"},
-     KDURUM:{planned:"Başlamadı", drilling:"Devam", completed:"Teslim", cancelled:"İptal"},
+     KDURUM:{planned:"Başlamadı", drilling:"Devam", ara:"Ara verildi", completed:"Teslim", cancelled:"İptal"},
      PROGRAM:{arama:"Maden arama", planlama:"Maden planlama"},
      DTUR:{ariza:"Arıza", bekleme:"Bekleme", tasima:"Nakliye", nakliye:"Nakliye", bakim:"Bakım", ilerleme_yok:"İlerleme yok"},
      DSEBEP:{hidrolik:"hidrolik", rotasyon:"rotasyon", mekanik:"mekanik", elektrik:"elektrik", diger:"diğer",
@@ -886,7 +889,7 @@ var SOZ={
      AYTAM:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
      GUN:["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"]},
  en:{VARD:{gunduz:"Day", gece:"Night"},
-     KDURUM:{planned:"Not started", drilling:"In progress", completed:"Completed", cancelled:"Cancelled"},
+     KDURUM:{planned:"Not started", drilling:"In progress", ara:"Paused", completed:"Completed", cancelled:"Cancelled"},
      PROGRAM:{arama:"Exploration", planlama:"Mine planning"},
      DTUR:{ariza:"Breakdown", bekleme:"Standby", tasima:"Rig move", nakliye:"Rig move", bakim:"Maintenance", ilerleme_yok:"No progress"},
      DSEBEP:{hidrolik:"hydraulic", rotasyon:"rotation", mekanik:"mechanical", elektrik:"electrical", diger:"other",
@@ -1856,16 +1859,19 @@ function ilerlemeCiz(){
     return;
   }
   var L=kuyuSirali().filter(function(k){ return k.durum!=="cancelled"; });
-  var tes=L.filter(function(k){ return k.durum==="completed"; }).length, dev=L.filter(function(k){ return k.durum==="drilling"; }).length;
+  var tes=L.filter(function(k){ return k.durum==="completed"; }).length, dev=L.filter(function(k){ return kuyuGrup(k)==="drilling"; }).length;
   var der=L.reduce(function(a,k){ return a+(Number(k.derinlik)||0); },0), pl=L.reduce(function(a,k){ return a+(Number(k.planlanan)||0); },0);
+  /* 106.14: planı girilmemiş kuyunun metresi plana bölünmez ("%631" çıkıyordu); oran yalnız planı girilmiş kuyulardan */
+  var PL=L.filter(function(k){ return Number(k.planlanan)>0; }), plDer=PL.reduce(function(a,k){ return a+(Number(k.derinlik)||0); },0), hepsiPlanli=PL.length===L.length;
   var h='<div class="ac-kutular" id="il-kutular">'+
     acKutu("ana", t("acTeslim"), tes+'<small>/ '+L.length+'</small>', "", "il-teslim")+
     acKutu("", t("ilDevam"), String(dev), "", "il-devam")+
-    acKutu("", t("delPlan"), tl(der,0)+'<small>'+(pl?'/ '+tl(pl,0)+' m':'m')+'</small>', pl?'%'+tl(der/pl*100,0):"", "il-metre")+'</div>';
+    acKutu("", t(pl&&hepsiPlanli?"delPlan":"delToplam"), tl(der,0)+'<small>'+(pl&&hepsiPlanli?'/ '+tl(pl,0)+' m':'m')+'</small>',
+      !pl?"":hepsiPlanli?'%'+tl(der/pl*100,0):t("planOran",{n:PL.length, d:tl(plDer,0), p:tl(pl,0), y:tl(plDer/pl*100,0)}), "il-metre")+'</div>';
   h+='<div class="ac-kart" id="il-liste"><div class="ac-bas"><span>'+t("aIlerleme")+'</span></div>'+(L.length?L.map(function(k){
       var p=Number(k.planlanan)||0, d=Number(k.derinlik)||0, y=p?Math.min(100,d/p*100):(k.durum==="completed"?100:0);
       return '<button type="button" class="il-sat" data-k="'+k.id+'"><span><b>'+esc(k.kod)+'</b>'+(k.makine?' <small class="hint">'+esc(k.makine)+'</small>':'')+'</span>'+
-        '<span><span class="ky-pill '+esc(k.durum)+'">'+(S("KDURUM")[k.durum]||k.durum)+'</span></span>'+
+        '<span><span class="ky-pill '+esc(kuyuGrup(k))+'">'+(S("KDURUM")[kuyuGrup(k)]||k.durum)+'</span></span>'+
         '<span class="ibar"><i class="'+(k.durum==="completed"?'tam':'')+'" style="width:'+y+'%"></i></span>'+
         '<span class="n num">'+tl(d,0)+' <em>/ '+(p?tl(p,0)+' m':'—')+'</em></span></button>'; }).join("")
     : '<div class="hint">'+t("kuyuYok")+'</div>')+'</div>';
@@ -1957,10 +1963,10 @@ function icD(){
   var h='<div class="ic-bas"><div><div class="buyuk num">'+(ort?tl(dd.gunluk,1)+'<small>'+t("mGun")+'</small>':tl(dd.toplam,0)+'<small>m</small>')+'</div>'+
     '<div class="acik">'+t(ort?"dAcik":"dAcikSade")+'</div></div></div>';
   if(!gn.length){ el.innerHTML=h+'<div class="hint">'+t("vardiyaYok")+'</div>'; return; }
-  var plan=Number(dd.plan)||0, son=Number(gn[gn.length-1].birikimli)||0;
+  var plan=Number(dd.plan)||0, pk=dd.plan_kuyu||{}, son=Number(gn[gn.length-1].birikimli)||0;
   h+='<div>'+egriSvg(gn, plan)+'</div>'+lejant([[RENK.ac,t("birikimli")]].concat(plan?[[RENK.plan,t("plan")+" ("+tl(plan,0)+" m)"]]:[]))+
     altRakam([[t("toplam"), tl(dd.toplam,0)+" m"]].concat(ort?[[t("gunlukOrt"), tl(dd.gunluk,1)],[t("mVardiya"), tl(dd.vardiya_ort,1)]]:[])
-      .concat([plan?[t("plana"), "%"+tl(son/plan*100,0)]:[t("gun"), String(dd.gun)]]));
+      .concat([plan?[t("plana"), "%"+tl(son/plan*100,0)]:pk.kuyu?[t("planOranKisa",{n:pk.kuyu}), "%"+tl(Number(pk.delinen)/Number(pk.planlanan)*100,0)]:[t("gun"), String(dd.gun)]]));
   el.innerHTML=h;
 }
 
@@ -2099,9 +2105,17 @@ function bitisHucre(k){
 /* 106.8 · 317 (Tayfun, 19 Aralık): liste gruplu. Devam eden (son vardiyası en yeni üstte) · Başlamadı · Teslim (son teslim edilen üstte) · İptal.
    İşverenin gördüğü veride metresi ve vardiyası olmayan kuyu, durumu "devam" olsa da "Başlamadı" grubundadır (onaylı vardiyası yok). */
 var KSUZ="";
-function kuyuGrup(k){ return k.durum==="completed"?"completed":k.durum==="cancelled"?"cancelled":(k.durum==="planned"||(!Number(k.derinlik)&&!k.son_vardiya))?"planned":"drilling"; }
+function kuyuGrup(k){ return k.durum==="completed"?"completed":k.durum==="cancelled"?"cancelled":(k.durum==="planned"||(!Number(k.derinlik)&&!k.son_vardiya))?"planned":araVerildi(k)?"ara":"drilling"; }
+/* 106.14: "devam eden" her ekranda aynı: şantiyenin son vardiya gününden geriye iki haftada vardiyası olan kuyu (açılıştaki liste ve
+   sunucudaki sayı da böyle, SQL 156). Durumu "deliniyor" kalmış ama iki haftadır dokunulmayan kuyu "Ara verildi" grubundadır. */
+function araVerildi(k){
+  if(k.durum!=="drilling") return false;
+  if(!k.son_vardiya) return true;
+  var son=((KUYULAR||{}).kuyular||[]).reduce(function(a,x){ return String(x.son_vardiya||"")>a?String(x.son_vardiya):a; }, "") || String(k.son_vardiya);
+  return Math.round((new Date(son)-new Date(k.son_vardiya))/864e5)>13;
+}
 function kuyuSirali(){
-  var s={drilling:0, planned:1, completed:2, cancelled:3};
+  var s={drilling:0, ara:1, planned:2, completed:3, cancelled:4};
   return ((KUYULAR||{}).kuyular||[]).slice().sort(function(a,b){
     var x=s[kuyuGrup(a)]-s[kuyuGrup(b)];
     if(x) return x;
@@ -2114,7 +2128,7 @@ function kuyuSirali(){
 function kuyuSagBilgi(k){
   if(k.durum==="completed") return trd(k.bitis);
   if(kuyuGrup(k)==="planned") return k.durum==="drilling" ? t("kyOnaysiz") : esc(k.makine||"");
-  if(kuyuGrup(k)==="drilling" && bostaGun(k)>2) return '<span class="ky-yok">'+t("kyVardiyaYok",{g:bostaGun(k)})+'</span>';
+  if(k.son_vardiya && k.durum==="drilling" && bostaGun(k)>2) return '<span class="ky-yok">'+t("kyVardiyaYok",{g:bostaGun(k)})+'</span>';
   if(acik("tahmin") && k.tahmin) return '<span class="ky-tahmin">~ '+trd(k.tahmin)+'</span>';
   return esc(k.makine||"");
 }
@@ -2126,7 +2140,7 @@ function kuyuListe(){
   var say={}; L.forEach(function(k){ var g=kuyuGrup(k); say[g]=(say[g]||0)+1; });
   if(KSUZ && !say[KSUZ]) KSUZ="";
   var sz=$("#ky-suz");
-  if(sz){ sz.innerHTML=[["", t("kyHepsi"), L.length]].concat(["drilling","planned","completed","cancelled"].filter(function(g){ return say[g]; }).map(function(g){ return [g, t("kyS_"+g), say[g]]; }))
+  if(sz){ sz.innerHTML=[["", t("kyHepsi"), L.length]].concat(["drilling","ara","planned","completed","cancelled"].filter(function(g){ return say[g]; }).map(function(g){ return [g, t("kyS_"+g), say[g]]; }))
       .map(function(x){ return '<button type="button" data-g="'+x[0]+'"'+(KSUZ===x[0]?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+x[1]+' <em>'+x[2]+'</em></button>'; }).join("");
     sz.style.setProperty("--n", sz.children.length);
     $$("#ky-suz button").forEach(function(b){ b.onclick=function(){ KSUZ=b.dataset.g; kuyuListe(); }; }); }
@@ -2166,7 +2180,7 @@ function bostaGun(k){ return k.son_vardiya ? Math.round((new Date(bugunTarih())-
 function kuyuCiz(D){
   var k=D.kuyu||{}, el=$("#ky-detay"), h='';
   h+='<div class="ky-ust"><h3 id="ky-ad">'+esc(k.kod)+(k.makine?' · '+esc(k.makine):'')+'</h3>'+(k.durum==="cancelled"?'':ky3Dugme("ky3-kesit-ac", t("k3Gor")))+   /* 106.13: iptal kuyu 3D sahnede yok */
-     '<span class="ky-pill '+esc(k.durum)+'">'+(S("KDURUM")[k.durum]||k.durum)+'</span></div>';
+     '<span class="ky-pill '+esc(kuyuGrup(k))+'">'+(S("KDURUM")[kuyuGrup(k)]||k.durum)+'</span></div>';
   if(k.durum==="drilling" && acik("tahmin")){
     if(k.tahmin) h+='<div class="ky-tahmin-kutu" id="ky-tahmin"><span class="etk">'+t("tahminiBitis")+'</span><b class="num">'+trd(k.tahmin)+'</b>'+
         '<span>'+(k.hiz!=null?t("tahminAcik",{h:tl(k.hiz*k.gunluk_vardiya,1), g:k.kalan_gun}):t("tahminSade"))+'</span></div>'+
@@ -2502,7 +2516,7 @@ function raporCiz(a, R, U, K, G){
     tbl([[t("kuyu"),function(k){return '<b>'+esc(k.kod)+'</b>';}],[t("makine"),function(k){return esc(k.makine||"—");}],
          [t("planlanan"),function(k){return '<span class="num">'+(k.planlanan?tl(k.planlanan,0):'—')+'</span>';}],
          [t("delinen"),function(k){return '<span class="num">'+tl(k.derinlik,0)+'</span>';}],
-         [t("durum"),function(k){return S("KDURUM")[k.durum]||k.durum;}],
+         [t("durum"),function(k){return S("KDURUM")[kuyuGrup(k)]||k.durum;}],
          [t(acik("tahmin")?"bitisTahmin":"bitis"),function(k){return bitisHucre(k);}]], ky, "—");
   if(acik("durus")) h+='<h4 id="rp-durus-bas">'+t("rpDurus")+'</h4>';
   if(!acik("durus")){ /* duruş bölümü yok */ }

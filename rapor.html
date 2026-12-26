@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.13">
+<link rel="stylesheet" href="app.css?v=106.14">
 <style>
 /* Sayfa düzeyi: önizleme çerçevesi ve BASKIDA kabuğun gizlenmesi.
    Raporun kendi stili aşağıdaki <template>'te, gölge kökün içinde. */
@@ -99,6 +99,11 @@ th:first-child{text-align:left}
 td{padding:4px 6px;border:1px solid var(--line-soft);text-align:right;white-space:nowrap}
 td:first-child{text-align:left;color:var(--ink-2)}
 tfoot td{font-weight:600;background:var(--accent-soft)}
+.cizelge th{white-space:normal;line-height:1.25;vertical-align:bottom}
+.cizelge th,.cizelge td{padding-left:4px;padding-right:4px}
+.cizelge td:last-child{white-space:normal}
+/* çok sondörlü makinede adlar dikey: sütun rakam kadar dar kalır, yazı okunur ölçekte sığar */
+.cizelge.dik th:not(:first-child):not(:nth-last-child(-n+4)){writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:left;padding:4px 3px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 /* TELEFON: sayfa A4 icin tasarlandi, telefonda OKUNMASI hedef degil —
    bozuk gorunmemesi hedef (38. dosya, 6. bulgu; Tayfun'un (a) secimi).
@@ -181,7 +186,7 @@ tfoot td{font-weight:600;background:var(--accent-soft)}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.13"></script>
+<script src="app-shell.js?v=106.14"></script>
 <script>
 (function(){
 "use strict";
@@ -237,6 +242,20 @@ window.addEventListener("resize", olcekle);
      (Hanönü Nisan: %77) ve sınırdaki bölümler tek kâğıda sığıyor.
    Chrome'un yaptığı taklit ediliyor: taşan genişlikte yeniden diz, o
    genişliği kâğıda oranla, yükseklikleri o oranla say. */
+/* 106.14: kâğıttan geniş tablo (metraj çizelgesi: her sondöre bir sütun) kendi genişliğine göre küçültülür; Chrome bütün raporu
+   küçültmek zorunda kalmaz. Önce sondör adları iki satıra bölünür (.cizelge), sığmazsa ölçek. */
+function sigdir(){
+  Array.prototype.forEach.call(OUT.querySelectorAll(".page .tablo-kaydir"), function(k){
+    var t = k.querySelector("table"); if(!t) return;
+    t.style.zoom = "";
+    /* küçük yazıda harf genişliği tam oranla küçülmez; sığana kadar en çok dört kez ölçülür */
+    for(var i = 0, o = 1; i < 4; i++){
+      var g = t.getBoundingClientRect().width, y = k.getBoundingClientRect().width;
+      if(!y || g <= y + .5) break;
+      o = Math.floor(o * y / g * 1000 - 2) / 1000; t.style.zoom = String(o);
+    }
+  });
+}
 function kagitSayisi(){
   var A4Y = 297 * 96 / 25.4, A4G = 210 * 96 / 25.4;
   var sayfalar = Array.prototype.slice.call(OUT.querySelectorAll(".page"));
@@ -405,6 +424,7 @@ var WSTAT={drilling:"Devam",completed:"Bitti",cancelled:"İptal",planned:"Planl�
 var PROG={arama:"Maden arama",planlama:"Maden planlama"};
 var GOREV={formen:"Formen", yardimci:"Yardımcı personel", santiye_sefi:"Ş. şefi",sondor:"Sondör",sondor_yardimcisi:"Sondör yrd.",alt_eleman:"Alt eleman",sofor:"Şoför",ofis:"Merkez ofis",destek:"Destek",diger:"Diğer"};
 
+function gunTR(t){ var x = /^(\d{4})-(\d\d)-(\d\d)/.exec(t || ""); return x ? x[3] + "." + x[2] + "." + x[1] : (t || "—"); }
 function render(d, c, prim, y, m){
   var P = [];
   var ayad = AYLAR[m-1] + "-" + y;
@@ -458,8 +478,8 @@ function render(d, c, prim, y, m){
     tbl([["Kuyu",function(r){return esc(r.code);}],
          ["Program",function(r){return PROG[r.program]||"—";}],
          ["Makine",function(r){return esc(r.makine||"—");}],
-         ["Başlangıç",function(r){return r.baslangic||"—";}],
-         ["Bitiş",function(r){return r.bitis||"—";}],
+         ["Başlangıç",function(r){return gunTR(r.baslangic);}],
+         ["Bitiş",function(r){return gunTR(r.bitis);}],
          ["Eğim",function(r){return r.dip==null?"—":tl(r.dip,0)+"°";}],
          ["Ölçüm",function(r){return r.olcum;}],
          ["PQ",function(r){return Number(r.pq)?tl(r.pq):"—";}],
@@ -470,7 +490,7 @@ function render(d, c, prim, y, m){
     '<div style="margin-top:14px"><h3>Biten kuyular</h3>' +
     tbl([["Kuyu",function(r){return esc(r.code);}],["Makine",function(r){return esc(r.makine||"—");}],
          ["Program",function(r){return PROG[r.program]||"—";}],
-         ["Derinlik",function(r){return tl(r.derinlik)+" m";}],["Bitiş",function(r){return r.bitis;}]],
+         ["Derinlik",function(r){return tl(r.derinlik)+" m";}],["Bitiş",function(r){return gunTR(r.bitis);}]],
         c.biten_kuyular||[],
         (c.biten_kuyular||[]).length ? '<td>Toplam</td><td colspan="2"></td><td>'+
           tl((c.biten_kuyular||[]).reduce(function(s,x){return s+Number(x.derinlik);},0))+' m</td><td></td>' : null) +
@@ -481,17 +501,17 @@ function render(d, c, prim, y, m){
     var sondorler = [];
     (mg.gunler||[]).forEach(function(g){ Object.keys(g.sondorler||{}).forEach(function(k){
       if(sondorler.indexOf(k) === -1) sondorler.push(k); }); });
-    var cols = [["Tarih", function(r){ return r.tarih; }]];
+    var cols = [["Tarih", function(r){ return gunTR(r.tarih); }]];
     sondorler.forEach(function(sn){ cols.push([sn, function(r){
       var v = r.sondorler && r.sondorler[sn]; return v ? tl(v) : "—"; }]); });
     cols.push(["Günlük", function(r){ return "<b>"+tl(r.gunluk)+"</b>"; }]);
     cols.push(["Kuyu derinliği", function(r){ return tl(r.derinlik); }]);
     cols.push(["Çap", function(r){ return esc(r.cap||""); }]);
-    cols.push(["Kuyu", function(r){ return esc(r.kuyu||""); }]);
+    cols.push(["Kuyu", function(r){ return String(r.kuyu||"").split(", ").map(function(k){ return '<span style="white-space:nowrap">'+esc(k)+'</span>'; }).join(", "); }]);
     var toplamlar = '<td>Toplam</td>' + sondorler.map(function(sn){
       var t = (mg.gunler||[]).reduce(function(s,g){ return s + Number((g.sondorler||{})[sn]||0); },0);
       return '<td>'+tl(t)+'</td>'; }).join("") + '<td>'+tl(mg.toplam)+'</td><td colspan="3"></td>';
-    P.push('<div class="page">'+antet(ayad)+'<h2>'+esc(mg.makine)+' metraj çizelgesi</h2><div class="sub">'+ayad+'</div>' +
+    P.push('<div class="page cizelge'+(sondorler.length > 9 ? ' dik' : '')+'">'+antet(ayad)+'<h2>'+esc(mg.makine)+' metraj çizelgesi</h2><div class="sub">'+ayad+'</div>' +
       tbl(cols, mg.gunler||[], toplamlar) + '</div>');
   });
 
@@ -547,7 +567,7 @@ function render(d, c, prim, y, m){
          ["Marka",function(r){return esc(r.marka);}],["Kuyu",function(r){return esc(r.kuyu||"—");}],
          ["Giriş",function(r){return tl(r.giris);}],["Çıkış",function(r){return tl(r.cikis);}],
          ["Metre",function(r){return "<b>"+tl(r.metre)+"</b>";}],
-         ["Tarih",function(r){return r.tarih;}],["Durum",function(r){return DURUM[r.durum]||r.durum;}]],
+         ["Tarih",function(r){return gunTR(r.tarih);}],["Durum",function(r){return DURUM[r.durum]||r.durum;}]],
         d.matkap||[],
         (d.matkap||[]).length ? '<td colspan="6">Toplam</td><td>'+
           tl((d.matkap||[]).reduce(function(s,x){return s+Number(x.metre||0);},0))+'</td><td colspan="2"></td>' : null) +
@@ -567,7 +587,7 @@ function render(d, c, prim, y, m){
 
   Object.keys(gruplar).forEach(function(gr){
     P.push('<div class="page">'+antet(ayad)+'<h2>'+esc(gr)+' yakıt kayıtları</h2><div class="sub">'+ayad+'</div>' +
-      tbl([["Tarih",function(r){return r.tarih;}],["Litre",function(r){return tl(r.litre);}],
+      tbl([["Tarih",function(r){return gunTR(r.tarih);}],["Litre",function(r){return tl(r.litre);}],
            ["Cins",function(r){return esc(r.cins);}],["Araç",function(r){return esc(r.arac||"—");}],
            ["Alan kişi",function(r){return esc(r.alan||"—");}],["Tutar",function(r){return money(r.tutar);}]],
           gruplar[gr],
@@ -577,6 +597,7 @@ function render(d, c, prim, y, m){
   });
 
   OUT.innerHTML = P.join("");
+  sigdir();
   /* Önizleme başlığı: hangi rapor, kaç sayfa. İndirme düğmesi ancak
      şimdi açılıyor — önizlenmemiş rapor indirilmiyor. */
   var sel = $("#f-project");

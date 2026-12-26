@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.13">
+<link rel="stylesheet" href="app.css?v=106.14">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.13"></script>
+<script src="app-shell.js?v=106.14"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.13"></script>
-<script src="kart.js?v=106.13"></script>
+<script src="kart-duzenle.js?v=106.14"></script>
+<script src="kart.js?v=106.14"></script>
 <script>
 (function(){
 "use strict";
@@ -1437,6 +1437,8 @@ var OB = null, OB_P = {};   /* 94.2 · şantiye seçilince o şantiyenin listesi
 function obMsg(t, k){ var e = $("#ob-msg"); if(e) e.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
 function onayBekleyenSay(){
   var b = $("#go-onayb"); if(!b || !sb) return;
+  /* 106.14: listeyi yalnız ofis görür; şefin ekranı yetkisi olmayan sorguyu hiç göndermez */
+  if(SP.erisim && SP.erisim.rol && !/^(manager|tenant_admin|owner|platform_admin|platform|accountant)$/.test(SP.erisim.rol)){ b.hidden = true; return; }
   sb.rpc("onay_bekleyenler", {p_proje:null, p_ay:null}).then(function(r){
     if(r.error){ b.hidden = true; return; }
     OB = r.data || {}; OB_P = {}; b.hidden = false;
