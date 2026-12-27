@@ -152,6 +152,30 @@ function metreYaz(kutu){
     if(m != null && m > 0) top += m; });
   var t = kutu.querySelector(".vkd-top"); if(t) t.textContent = "Toplam " + tl(top) + " m";
 }
+/* 106.16: yasak olmayan ama şüpheli olanlar; kaydetmeden önce bir kez sorulur */
+function dkk(t){ var p = String(t || "").split(":"); return p.length < 2 ? null : Number(p[0]) * 60 + Number(p[1]); }
+function suphe(b, veri, V){
+  if(b !== "manevra" && b !== "operasyon") return [];
+  var u = [], bs = V.baslik || {}, sl = (V.slotlar || []).filter(function(s){ return String(s.slot) === String(bs.shift_slot); })[0] || {}, v0 = dkk(sl.bas), v1 = dkk(sl.bit), l = [];
+  var sure = v0 != null && v1 != null ? ((v1 - v0 + 1440) % 1440 || 1440) : null;
+  var ekle = function(ad, bas, bit){ var x = dkk(bas), y = dkk(bit); if(x == null || y == null) return;
+    var a = v0 == null ? x : (x - v0 + 1440) % 1440, z = v0 == null ? y : (y - v0 + 1440) % 1440; if(z <= a) z += 1440; l.push({ad:ad, yz:bas + "–" + bit, a:a, z:z, yeni:true}); return l[l.length - 1]; };
+  if(b === "manevra"){
+    var son = null;
+    veri.runs.forEach(function(r, i){
+      if(son != null && r.from_m > son + 0.005) u.push("Arada boşluk var: " + tl(son) + " m'den " + tl(r.from_m) + " m'ye " + tl(r.from_m - son) + " m hiçbir manevrada yok; hakedişe girmez.");
+      son = r.to_m; ekle((i + 1) + ". manevra", r.bas_saat, r.bit_saat); });
+    (V.ops || []).forEach(function(o){ if(o.tur !== "delgi"){ var x = ekle(opAd(o.tur), o.bas, o.bit); if(x) x.yeni = false; } });
+  } else {
+    veri.ops.forEach(function(o, i){ if(o.tur !== "delgi") ekle((i + 1) + ". satır (" + opAd(o.tur) + ")", o.bas, o.bit); });
+    (V.runs || []).forEach(function(r, i){ var x = ekle((i + 1) + ". manevra", r.bas_saat, r.bit_saat); if(x) x.yeni = false; });
+  }
+  l.forEach(function(x, i){
+    if(x.yeni && sure != null && x.z > sure) u.push(x.ad + " " + x.yz + ", vardiya saatinin (" + sl.bas + "–" + sl.bit + ") dışında.");
+    l.slice(i + 1).forEach(function(y){ if((x.yeni || y.yeni) && x.a < y.z && y.a < x.z) u.push("Saatler üst üste: " + x.ad + " " + x.yz + " ile " + y.ad + " " + y.yz + "."); }); });
+  return u;
+}
+function opAd(t){ return (OP_TUR.filter(function(x){ return x[0] === t; })[0] || [0, t])[1]; }
 /* Editördeki değerleri sunucunun beklediği biçime çevirir; eksik varsa Error atar. */
 function oku(b, kutu){
   var q = function(s){ return kutu.querySelector(s); }, hepsi = function(s){ return Array.prototype.slice.call(kutu.querySelectorAll(s)); };
@@ -388,7 +412,7 @@ function kapat(D){
   var bol = k.closest(".vk-bol");
   if(bol && bol.classList.contains("vkd-yeni")) bol.remove();
   else if(bol){ var ic = bol.querySelector(".vk-ic"); ic.innerHTML = D.eskiIc || ""; ic.classList.remove("vkd-duz"); }
-  D.acik = null; D.bekleyen = null;
+  D.acik = null; D.bekleyen = null; D.ustune = false; D.supheOk = null;
 }
 function ac(D, b){
   if(D.acik) kapat(D);
@@ -417,6 +441,8 @@ function ac(D, b){
 function mesaj(D, t, k){ var m = D.hedef.querySelector(".vkd-ed .vkd-msg"); if(m) m.innerHTML = t ? '<div class="vkd-m ' + (k || "") + '">' + t + '</div>' : ""; }
 function gonder(D, b, veri, sebep, kaydir, dugme){
   var V = D.V;
+  /* 106.16: kart açıldığındaki hâlin özeti; bölüm bu arada değiştiyse sunucu yazmaz, haber verir */
+  if(!D.ustune && V.imzalar && V.imzalar[b]) veri._imza = V.imzalar[b]; else delete veri._imza;
   var cagir = function(){
     return Promise.resolve(D.sb.rpc("vardiya_yonetici_duzelt", {p_shift:D.id, p_bolum:b, p_veri:veri, p_sebep:sebep, p_kaydir:kaydir}));
   };
@@ -430,6 +456,13 @@ function gonder(D, b, veri, sebep, kaydir, dugme){
     if(dugme) dugme.disabled = false;
     if(r.error){ mesaj(D, esc(String(r.error.message || r.error).replace(/^AY_KAPALI:\s*/, "")), "kotu"); return; }
     var s = r.data || {};
+    if(s.durum === "degismis"){
+      mesaj(D, 'Siz bu kartı açtıktan sonra bu bölüm değişti' + (s.kim ? ': <b>' + esc(s.kim) + '</b>' + (s.zaman ? ' · ' + esc(zmn(s.zaman)) : '') : '') + '. Sizinki henüz kaydedilmedi.' +
+        '<div class="vkd-zb"><button type="button" class="btn sm" data-vkd="guncel">Yeni hâlini göster</button>' +
+        '<button type="button" class="btn ghost sm" data-vkd="ustune">Yine de benimkini kaydet</button></div>', "soru");
+      D.bekleyen = {b:b, veri:veri, sebep:sebep, kaydir:kaydir};
+      return;
+    }
     if(s.durum === "zincir"){
       var d = s.yeni_bitis - s.eski_bitis;
       mesaj(D, 'Aynı kuyudaki sonraki vardiya (' + esc(trd(s.sonraki.gun)) + ' · ' + (/gece/i.test(s.sonraki.vardiya) ? 'gece' : 'gündüz') + ') <b>' + tl(s.sonraki.bas) +
@@ -475,8 +508,13 @@ document.addEventListener("click", function(e){
     var b = ed.dataset.b, veri, sebep = ed.querySelector(".vkd-sebep").value.trim();
     try{ veri = oku(b, ed); }catch(h){ mesaj(D, esc(h.message), "kotu"); return; }
     if(!sebep){ mesaj(D, "Düzeltmenin sebebini yazın (iz kaydına geçer).", "kotu"); ed.querySelector(".vkd-sebep").focus(); return; }
+    var sp = suphe(b, veri, D.V), sm = sp.join("|");
+    if(sp.length && D.supheOk !== sm){ D.supheOk = sm;
+      mesaj(D, sp.slice(0, 6).map(esc).join("<br>") + '<br><b>Doğruysa yeniden “Kaydet”e basın.</b>', "soru"); el.disabled = true; setTimeout(function(){ el.disabled = false; }, 700); return; }
     mesaj(D, "Kaydediliyor…"); gonder(D, b, veri, sebep, null, el); return;
   }
+  if(ne === "guncel"){ yenidenCiz(D, ""); return; }
+  if(ne === "ustune"){ var g = D.bekleyen; if(!g) return; D.ustune = true; mesaj(D, "Kaydediliyor…"); gonder(D, g.b, g.veri, g.sebep, g.kaydir, el); return; }
   if(ne === "zincir"){ var p = D.bekleyen; if(!p) return; mesaj(D, "Kaydediliyor…"); gonder(D, p.b, p.veri, p.sebep, el.dataset.k === "1", el); return; }
   if(ne === "sefe-sor"){ sefeSor(D, el); return; }
   if(ne === "goruldu"){ var gn = D.hedef.querySelector(".vkd-gornot"); gonderKisa(D, "goruldu", {not: gn ? gn.value.trim() : ""}, el); return; }

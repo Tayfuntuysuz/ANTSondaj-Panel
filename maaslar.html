@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -96,7 +96,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
 <script>
 (function(){
 "use strict";
@@ -156,6 +156,7 @@ function ciz(){
   });
   $("#tablo").innerHTML = l.length ? h + '</tbody></table>' : '<div class="hint" style="padding:16px">Süzgece uyan kimse yok.</div>';
 }
+function zamSifirla(){ var b = $("#btn-zam"); b.dataset.sordu = ""; b.textContent = "Zammı uygula"; }
 function zamOzet(){
   var p = Number(String($("#z-pct").value).replace(",", ".")) || 0, k = $("#z-kind").value;
   var l = ROWS.filter(function(r){ return r.amount != null && (!k || r.kind === k); });
@@ -198,6 +199,11 @@ document.addEventListener("click", function(e){
     if(!(tutar > 0)){ msg($("#d-msg"), "Net ücreti yazın.", "err"); $("#d-tutar").focus(); return; }
     if(kt !== "" && !(Number(kt) >= 1 && Number(kt) <= 5)){ msg($("#d-msg"), "Katsayı 1 ile 5 arasında olmalı (boşsa şirket ayarı).", "err"); return; }
     if(!tarih){ msg($("#d-msg"), "Geçerlilik tarihini seçin.", "err"); return; }
+    /* 106.16: yanlış yıl reddedilir; fazla sıfır ve geçmiş ay sorulur */
+    if(tarih < "2015-01-01"){ msg($("#d-msg"), "Geçerlilik tarihi yanlış görünüyor; yılı kontrol edin.", "err"); return; }
+    var esk = ROWS.filter(function(x){ return x.personnel_id === k.dataset.kaydet; })[0] || {}, gunluk = $("#d-tur").value === "gunluk";
+    if(!SP.emin(k, $("#d-msg"), [tutar >= (gunluk ? 25000 : 500000) || (Number(esk.amount) > 0 && esk.wage_type === $("#d-tur").value && tutar >= 3 * Number(esk.amount)) ? "Ücret çok yüksek görünüyor: " + SP.money(tutar) + (gunluk ? " (günlük)." : " (aylık).") : "",
+      tarih < bugun.slice(0, 8) + "01" ? "Tarih geçmiş bir ayda (" + trd(tarih) + "): o tarihten sonraki ayların maaşı, kapanmış aylar dahil, bu ücretle yeniden hesaplanır." : ""])) return;
     k.disabled = true; msg($("#d-msg"), "Kaydediliyor…");
     sb.rpc("set_wage", {p_person:k.dataset.kaydet, p_type:$("#d-tur").value, p_amount:tutar, p_from:tarih, p_factor:kt === "" ? null : Number(kt), p_note:null}).then(function(r){
       if(r.error){ k.disabled = false; msg($("#d-msg"), esc(r.error.message), "err"); return; }
@@ -207,23 +213,41 @@ document.addEventListener("click", function(e){
     return;
   }
   if(e.target.id === "btn-zam-ac"){ $("#zam").hidden = !$("#zam").hidden; if(!$("#z-date").value) $("#z-date").value = ayBasi(); zamOzet(); return; }
-  if(e.target.id === "btn-zam-kapat"){ $("#zam").hidden = true; return; }
+  if(e.target.id === "btn-zam-kapat"){ $("#zam").hidden = true; zamSifirla(); msg($("#zam-msg"), ""); return; }
   if(e.target.id === "btn-excel"){ excel(); return; }
   if(e.target.id === "btn-zam"){
     var p = Number(String($("#z-pct").value).replace(",", ".")), dt = $("#z-date").value, kd = $("#z-kind").value;
     if(!p){ msg($("#zam-msg"), "Yüzdeyi yazın.", "err"); return; }
     if(!dt){ msg($("#zam-msg"), "Geçerlilik tarihini seçin.", "err"); return; }
-    var b = e.target; b.disabled = true; msg($("#zam-msg"), "Uygulanıyor…");
+    var b = e.target, imza = [p, dt, kd].join("|");
+    if(p <= -100){ msg($("#zam-msg"), "Yüzde −100'den büyük olmalı.", "err"); return; }
+    /* 106.15: zam önce sorulur; aynı tarihe daha önce ücret yazılmışsa üst üste bineceği söylenir */
+    if(b.dataset.sordu !== imza){
+      b.disabled = true; msg($("#zam-msg"), "Hesaplanıyor…");
+      sb.rpc("wage_table", {p_date:dt}).then(function(r){ return r; }, function(x){ return {error:{message:String(x && x.message || x)}}; }).then(function(r){
+        if(r.error){ b.disabled = false; msg($("#zam-msg"), esc(r.error.message), "err"); return; }
+        var l = (r.data || []).filter(function(x){ return x.amount != null && (!kd || x.kind === kd); });
+        var ayni = l.filter(function(x){ return String(x.valid_from || "").slice(0, 10) === dt; }).length;
+        b.dataset.sordu = imza; b.textContent = "Evet, uygula";
+        msg($("#zam-msg"), "<b>" + l.length + " kişiye " + trd(dt) + "'den geçerli %" + String(Math.abs(p)).replace(".", ",") + (p < 0 ? " indirim" : " zam") + " yazılacak. Emin misiniz?</b>" +
+          (ayni ? " <b style=\"color:var(--bad)\">Bu kişilerin " + ayni + " tanesine aynı tarihe zaten ücret yazılmış; oran o ücretin üstüne biner.</b>" : "") +
+          (p < 0 ? " <b style=\"color:var(--bad)\">Ücretler düşecek.</b>" : p > 100 ? " <b style=\"color:var(--bad)\">Ücretler iki katından fazla olacak.</b>" : ""), "warn");
+        setTimeout(function(){ b.disabled = false; }, 600);
+      });
+      return;
+    }
+    zamSifirla(); b.disabled = true; msg($("#zam-msg"), "Uygulanıyor…");
     sb.rpc("raise_wages", {p_percent:p, p_from:dt, p_kind:kd || null}).then(function(r){
       b.disabled = false;
       if(r.error){ msg($("#zam-msg"), esc(r.error.message), "err"); return; }
-      $("#zam").hidden = true; yukle().then(function(){ msg($("#m-msg"), r.data + " kişiye %" + p + " zam — " + trd(dt) + "'den geçerli.", "ok"); });
+      $("#zam").hidden = true; msg($("#zam-msg"), ""); yukle().then(function(){ msg($("#m-msg"), r.data + " kişiye %" + p + " zam — " + trd(dt) + "'den geçerli.", "ok"); });
     });
     return;
   }
   if(e.target.closest("#k-yok")){ $("#t-durum").value = "yok"; ciz(); }
 });
 ["#t-santiye", "#t-gorev", "#t-durum"].forEach(function(k){ $(k).addEventListener("change", ciz); }); $("#t-ara").addEventListener("input", ciz);
+["#z-pct", "#z-kind", "#z-date"].forEach(function(k){ $(k).addEventListener("input", function(){ if($("#btn-zam").dataset.sordu){ zamSifirla(); msg($("#zam-msg"), ""); } }); });
 ["#z-pct", "#z-kind"].forEach(function(k){ $(k).addEventListener("input", zamOzet); $(k).addEventListener("change", zamOzet); });
 SP.boot({sayfa:"maaslar", baslik:"Maaş tablosu", hazir:function(er, izin){
   sb = SP.sb;

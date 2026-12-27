@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.14"></script>
-<script src="kart.js?v=106.14"></script>
+<script src="kart-duzenle.js?v=106.17"></script>
+<script src="kart.js?v=106.17"></script>
 <script>
 (function(){
 "use strict";
@@ -643,7 +643,8 @@ function bildirimleriYukle(){
       var kapali = (x.kilit === "kapali" || x.kilit === "kesin");
       var durum = kapali
         ? '<span class="pill bad">' + (x.kilit === "kesin" ? "Ay kesin kapalı" : "Bu ay kapalı") + '</span>'
-        : '<span class="pill good">Ay açık — şef yeniden denesin</span>';
+        : /kapal[ıi]|kilit/i.test(x.reason || "") ? '<span class="pill good">Ay açık — şef yeniden denesin</span>'
+        : '<span class="pill warn">Kayıt tablette bekliyor</span>';   /* 106.17: sebep ay kilidi değilse ay söylenmez */
       return '<div class="q-satir" data-bid="' + esc(x.id) + '">' +
         '<div class="ist-ust">' +
           '<span><b>' + esc(x.santiye) + '</b> · ' + esc(x.title) +
@@ -1600,7 +1601,7 @@ function rozetYaz(n){
 }
 var DK_TUR = {ariza:"Arıza", kontrol:"Ön kontrol", sessiz:"Vardiya yok", sef:"Şef kontrolü", calismadi:"Çalışmadı", cakisma:"Saat çakışması", itiraz:"İşveren itirazı", hedef:"Hedef"};
 var VARD_AD2 = {gunduz:"gündüz", gece:"gece"};
-function dkYer(x){ return [String(x.saha || "").replace(/ Şantiyesi$/, ""), x.kule, x.vardiya ? (VARD_AD2[x.vardiya] || x.vardiya) : ""].filter(Boolean).join(" · "); }
+function dkYer(x){ return [String(x.saha || "").replace(/ Şantiyesi$/, ""), x.kule, x.vardiya ? (x.tur === "kontrol" && x.gun ? trd(x.gun).slice(0, 5) + " " : "") + (VARD_AD2[x.vardiya] || x.vardiya) : ""].filter(Boolean).join(" · "); }
 function dkDuz(x){ return (DK_TUR[x.tur] || x.tur) + " — " + dkYer(x) + " — " + (x.metin || ""); }
 function dkPop(r){
   var l = (DIKKAT && DIKKAT.liste) || []; if(!l.length) return;

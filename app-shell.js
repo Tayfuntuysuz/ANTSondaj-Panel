@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.14";
+var SURUM = "106.17";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -59,6 +59,14 @@ function money(n){
 }
 function iso(d){ d=d||new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 function trd(s){ if(!s) return "—"; var p=String(s).slice(0,10).split("-"); return p[2]+"."+p[1]+"."+p[0]; }
+/* 106.16: şüpheli değer bir kez daha sorulur. Şüphe yoksa (metin boş) ya da aynı uyarıdan sonra yeniden basıldıysa true döner. */
+function emin(b, el, metin){
+  metin = (Array.isArray(metin) ? metin : [metin]).filter(Boolean).join(" ");
+  if(!metin || b.dataset.eminMi === metin){ b.dataset.eminMi = ""; return true; }
+  b.dataset.eminMi = metin; msg(el, metin + " Doğruysa “" + esc(b.textContent.trim()) + "” düğmesine yeniden basın.", "warn");
+  b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700);   /* çift basış onay sayılmaz */
+  return false;
+}
 function msg(el,t,k){ if(!el) return; el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
 function bashrf(ad){
   /* 94.2 · "Kamuran (Acacia)" → "KA" (eskisi "K(" yazıyordu): harfle başlamayan parça atlanır */
@@ -1557,7 +1565,7 @@ var API = {
      aynı mı" diye soruyor; sabit sayı yazılırsa her pakette sınama
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
-  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, bashrf:bashrf,
+  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,

@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -746,9 +746,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
-<script src="kuyu3d.js?v=106.14"></script>
-<script src="isveren-ayar.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
+<script src="kuyu3d.js?v=106.17"></script>
+<script src="isveren-ayar.js?v=106.17"></script>
 <script>
 (function(){
 "use strict";
@@ -827,7 +827,9 @@ SP.boot({ sayfa: KIP === "bilgi" ? "sirketbilgi" : KIP === "sirket" ? "tanimlar"
     FIYAT_FE = FiyatEditor($("#f-editor"));
     /* Sürüm 82 · 190: delgi dilimlerinde hata varken Kaydet kapalı */
     $("#f-editor").addEventListener("fe-hata", function(e){ var kb = $("#btn-fiyat-kaydet");
-      if(kb){ kb.disabled = !!e.detail.hata; kb.title = e.detail.hata ? "Önce delgi dilimlerindeki hatayı düzeltin" : ""; } });
+      if(kb){ kb.disabled = !!e.detail.hata; kb.title = e.detail.hata ? "Önce delgi dilimlerindeki hatayı düzeltin" : ""; }
+      /* 106.17: sebep düğmenin altında da yazar */
+      msg($("#fiyat-msg"), e.detail.hata ? "Kaydedilemez: 1 · Delgi metrajı, " + esc(e.detail.hata) : "", "err"); });
     kuyuEkle();
     yukle();
     agacYukle().then(function(){ sihirbazSifirla(null); fiyatIsDoldur();
@@ -2018,6 +2020,8 @@ $("#btn-mf-kaydet").addEventListener("click", function(){
   });
   if(!isler.length){ msg($("#mf-msg"), "Hiçbir fiyat değişmedi.", "err"); return; }
   if(isler.some(function(x){ return x.p.p_fiyat != null && x.p.p_fiyat < 0; })){ msg($("#mf-msg"), "Fiyat eksi olamaz.", "err"); return; }
+  var mfB = isler.filter(function(x){ return x.p.p_fiyat >= 1000000; })[0];
+  if(!SP.emin(b, $("#mf-msg"), mfB ? "Çok yüksek fiyat: " + esc(mfB.ad) + " " + SP.money(mfB.p.p_fiyat) + "." : "")) return;   /* 106.16 */
   b.disabled = true; msg($("#mf-msg"), "Kaydediliyor…");
   var hata = null, sira = Promise.resolve();
   isler.forEach(function(x){ sira = sira.then(function(){ if(hata) return;
@@ -2090,6 +2094,8 @@ $("#btn-matkap-kaydet").addEventListener("click", function(){
   });
   if(!isler.length){ msg($("#mt-msg"), "Yeni fiyat yazılmadı.", "err"); return; }
   if(isler.some(function(x){ return x.p_fiyat < 0; })){ msg($("#mt-msg"), "Fiyat eksi olamaz.", "err"); return; }
+  var mtB = isler.filter(function(x){ return x.p_fiyat >= 5000000; })[0];
+  if(!SP.emin(btn, $("#mt-msg"), mtB ? "Çok yüksek fiyat: " + esc(mtB.p_cap) + " " + SP.money(mtB.p_fiyat) + "." : "")) return;   /* 106.16 */
   btn.disabled = true; msg($("#mt-msg"), "Kaydediliyor…");
   var hata = null, sira = Promise.resolve();
   isler.forEach(function(x){ sira = sira.then(function(){ if(hata) return;
@@ -2180,6 +2186,18 @@ function FiyatEditor(kok){
          başlar). Kayıtlı listede boşluk varsa araya fiyatsız dilim konur ki
          zincir kayıtlı sınırları kaydırmasın. */
       var sirali = sira.map(function(a){ return dil[a]; }).sort(function(a, b){ return a.bas - b.bas; }), z = [], son = 0;
+      /* 106.17: çapların dilimleri farklıysa (HQ 0–500, PQ 0–200–500) bütün sınırlardan bölünür; her çap kendi fiyatını korur */
+      if(sirali.some(function(x, i){ return i && (sirali[i - 1].bit === "" || Number(sirali[i - 1].bit) > x.bas); })){
+        var uc = function(x){ return x.bit === "" ? Infinity : Number(x.bit); }, sn = {};
+        sirali.forEach(function(x){ sn[x.bas] = 1; sn[uc(x)] = 1; });
+        sn = Object.keys(sn).map(Number).sort(function(a, b){ return a - b; });
+        var kay = sirali; sirali = [];
+        for(var q = 0; q < sn.length - 1; q++){
+          var pr = {bas:sn[q], bit:sn[q + 1] === Infinity ? "" : sn[q + 1], f:{}};
+          kay.forEach(function(x){ if(x.bas <= sn[q] && uc(x) >= sn[q + 1]) Object.keys(x.f).forEach(function(c){ if(x.f[c] !== "") pr.f[c] = x.f[c]; }); });
+          sirali.push(pr);
+        }
+      }
       sirali.forEach(function(x){
         if(x.bas > son) z.push({bas:son, bit:x.bas, f:{}});
         z.push(x); son = x.bit === "" ? Infinity : Math.max(son, Number(x.bit));
@@ -2404,6 +2422,11 @@ function FiyatEditor(kok){
     return {gecerli:S.gecerli, para:S.para, bekleme:{ucretli:S.bek.ucretli, ucretsiz_saat:n(S.bek.ucretsiz),
             ucretsiz_gun:n(S.bek.gun), gun_tavan:n(S.bek.tavan), sebep_kurallari:S.bek.kural}, kalemler:k};
   }
+  /* 106.16: fazla sıfır; metre ve saat fiyatı 100.000, öbür kalemler 10.000.000 ve üstünde bir kez daha sorulur */
+  function supheli(){
+    var l = veri().kalemler.filter(function(k){ return k.fiyat != null && k.fiyat >= (k.birim === "metre" || k.birim === "saat" ? 100000 : 10000000); });
+    return l.length ? "Çok yüksek fiyat: " + l.slice(0, 3).map(function(k){ return esc(k.etiket) + " " + tl(k.fiyat, 2); }).join(", ") + (l.length > 3 ? " ve " + (l.length - 3) + " kalem daha" : "") + "." : "";
+  }
   var KILIT = false;
   function kilit(b){ KILIT = !!b;
     kok.querySelectorAll("input, select, button").forEach(function(x){ x.disabled = KILIT; });
@@ -2414,7 +2437,7 @@ function FiyatEditor(kok){
     ml.hidden = true; var cb = kok.querySelector(".fe-cekle"); if(cb) cb.setAttribute("aria-expanded", "false");
   });
   FE_ORNEK.push(function(){ if(S && kok.querySelector(".fe-sebt")){ oku(); ciz(); } });
-  return {yukle:yukle, sorun:sorun, veri:veri, kilit:kilit, hata:function(){ return HATA; },
+  return {yukle:yukle, sorun:sorun, supheli:supheli, veri:veri, kilit:kilit, hata:function(){ return HATA; },
           tarih:function(t){ if(S){ oku(); S.gecerli = t; ciz(); } }};
 }
 
@@ -2738,16 +2761,20 @@ function pzKuyuForm(x){
     '<div class="hint" style="margin-top:6px">Eğim yataydan aşağı doğru derecedir (dik kuyu 90). ' + (yeni ? "Koordinat boş bırakılabilir; sonradan yazılır." : "Boş bırakılan koordinat silinir; plan boş bırakılırsa değişmez.") + '</div>' +
     '<div class="satir" style="margin-top:10px;justify-content:flex-end"><button class="btn gh" type="button" id="pzk-vazgec">Vazgeç</button><button class="btn" type="button" id="pzk-kaydet" data-id="' + (x.id || "") + '">Kaydet</button></div><div id="pzk-msg"></div></div>';
 }
+/* 106.16: 3.000 m ve üstü plan bir kez daha sorulur */
+function planCok(l){ var c = l.map(function(x){ return Number(String(x == null ? "" : x).replace(",", ".")); }).filter(function(x){ return x >= 3000; });
+  return c.length ? "Planlanan derinlik çok yüksek: " + c.map(function(x){ return tl(x, 0) + " m"; }).join(", ") + "." : ""; }
 function pzKuyuKaydet(id){
   var al = function(q){ var e = $("#" + q); return e ? e.value.trim() : ""; }, b = $("#pzk-kaydet"), m = $("#pzk-msg");
   var konum = {egim:al("pzk-egim"), azimut:al("pzk-az"), dogu:al("pzk-dogu"), kuzey:al("pzk-kuzey"), kot:al("pzk-kot")}, soz;
+  if(!SP.emin(b, m, planCok([al("pzk-plan")]))) return;
   b.disabled = true; msg(m, "Kaydediliyor…");
   if(id){ konum.planlanan = al("pzk-plan"); soz = Promise.resolve(sb.rpc("kuyu_konum_yaz", {p_well:id, p:konum})); }
   else {
     var kod = al("pzk-kod"), sayi = function(t){ return t === "" ? null : Number(t.replace(",", ".")); };
     if(!kod){ b.disabled = false; msg(m, "Kuyu adı zorunlu.", "err"); return; }
     if(isNaN(sayi(konum.egim)) || isNaN(sayi(konum.azimut)) || isNaN(sayi(al("pzk-plan")))){ b.disabled = false; msg(m, "Plan, eğim ve azimut sayı olmalı.", "err"); return; }
-    soz = Promise.resolve(sb.rpc("create_well3", {p_project:PZ.id, p_code:kod, p_dip:sayi(konum.egim) == null ? 90 : sayi(konum.egim), p_azimuth:sayi(konum.azimut), p_program:null, p_planned:sayi(al("pzk-plan"))})).then(function(r){
+    soz = Promise.resolve(/* 106.15: var olan kuyunun adı yazılırsa o kuyu değişmez, "zaten var" denir */ sb.rpc("create_well4", {p_project:PZ.id, p_code:kod, p_dip:sayi(konum.egim) == null ? 90 : sayi(konum.egim), p_azimuth:sayi(konum.azimut), p_dip_yon:"asagi", p_planned:sayi(al("pzk-plan"))})).then(function(r){
       if(r.error) return r;
       var yid = r.data && (r.data.id || r.data), kon = {dogu:konum.dogu, kuzey:konum.kuzey, kot:konum.kot};
       if(!(kon.dogu || kon.kuzey || kon.kot) || typeof yid !== "string") return r;
@@ -2926,6 +2953,8 @@ document.addEventListener("click", function(e){
       PT.d = r.data; PT.duz = null; ptCiz(); msg($("#pt-msg"), "Prim tablosu kaydedildi.", "ok"); }); };
   if(b.hasAttribute("data-pt-kaydet")){ ptOku(); var z = PT.duz;
     if(!z.id && !z.ay){ msg($("#pt-msg"), "Geçerli olduğu ayı seçin.", "err"); return; }
+    var ptB = Math.max.apply(null, z.satirlar.reduce(function(l, x){ return l.concat([Number(x.sondor) || 0, Number(x.isci) || 0, Number(x.sef) || 0]); }, [0]));
+    if(!SP.emin(b, $("#pt-msg"), ptB >= 500000 ? "Prim tutarı çok yüksek: " + SP.money(ptB) + "." : "")) return;   /* 106.16 */
     cagir("prim_tablosu_kaydet", {p_proje:PT.proje, p_id:z.id, p_gecerli:z.id ? null : z.ay + "-01", p_kademeler:z.satirlar, p_gun_payda:z.payda, p_not:z.not || null}); return; }
   if(b.dataset.ptSil){ if(!confirm("Bu prim tablosu silinsin mi?")) return; cagir("prim_tablosu_sil", {p_id:b.dataset.ptSil}); return; }
 });
@@ -2980,7 +3009,7 @@ function isFormHtml(o, x){ x = x || {};
       alan(o + '-no', 'Sözleşme no', x.sozlesme_no) + alan(o + '-tarih', 'Sözleşme tarihi', x.sozlesme_tarihi, 'date') + '</div>' +
     '<div class="satir">' + alan(o + '-bas', 'Başlangıç', x.baslangic, 'date') + alan(o + '-bit', 'Bitiş', x.bitis, 'date') +
       alan(o + '-tutar', 'Sözleşme tutarı', x.tutar, 'number', ' step="0.01" min="0" data-para') + '</div>' +
-    '<div class="satir">' + alan(o + '-kdv', 'KDV %', x.kdv == null ? 20 : x.kdv, 'number', ' step="1" min="0"') +
+    '<div class="satir">' + alan(o + '-kdv', 'KDV %', x.kdv == null ? 20 : x.kdv, 'number', ' step="1" min="0" max="100"') +
       secim(o + '-tev', 'Tevkifat', TEVKIFAT, x.tevkifat || "") +
       alan(o + '-tgun', 'Taahhüt (gün)', x.taahhut_gun, 'number', ' min="0"') +
       alan(o + '-tmetre', 'Taahhüt (metre)', x.taahhut_metre, 'number', ' min="0"') + '</div>' +
@@ -2994,6 +3023,7 @@ function isFormOku(o){
 function isFormSorun(x){
   if(!x.ad) return "Proje adı zorunlu.";
   if(x.baslangic && x.bitis && x.bitis < x.baslangic) return "Sözleşme bitişi başlangıçtan önce olamaz.";
+  if(x.kdv !== "" && x.kdv != null && !(Number(x.kdv) >= 0 && Number(x.kdv) <= 100)) return "KDV oranı 0 ile 100 arasında olmalı.";   /* 106.16 */
   return null;
 }
 var VARSAYILAN = {
@@ -3227,6 +3257,7 @@ function adimSorun(n){
 $("#btn-ileri").addEventListener("click", function(){
   var s = adimSorun(ADIM);
   if(s){ msg($("#msg"), "Eksik: " + esc(s), "err"); window.scrollTo(0,0); return; }
+  if(!SP.emin(this, $("#msg"), ADIM === 3 && !$("#y-fiyat-sonra").checked ? YENI_FE.supheli() : ADIM === 5 ? planCok(KUYULAR.filter(function(k){ return k.kod.trim(); }).map(function(k){ return k.planlanan; })) : "")){ window.scrollTo(0,0); return; }
   msg($("#msg"), "");
   ADIM = Math.min(8, ADIM + 1); adimCiz(); window.scrollTo(0,0);
 });
@@ -3622,6 +3653,7 @@ $("#btn-fiyat-kaydet").addEventListener("click", function(){
   var s = FIYAT_FE.sorun();
   if(s){ msg($("#fiyat-msg"), esc(s), "err"); return; }
   var f = FIYAT_FE.veri(), btn = this;
+  if(!SP.emin(btn, $("#fiyat-msg"), FIYAT_FE.supheli())) return;
   var ayni = FIYAT_D && FIYAT_D.liste && FIYAT_D.liste.gecerli === f.gecerli;
   btn.disabled = true; msg($("#fiyat-msg"), "Kaydediliyor…");
   sb.rpc("fiyat_listesi_kaydet", {p_is:id, p_gecerli:f.gecerli, p_para:f.para, p_bekleme:f.bekleme,

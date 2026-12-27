@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -313,7 +313,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -852,12 +852,21 @@ $("#btn-exp").addEventListener("click", function(){
   var cat=$("#e-cat").value, amt=Number($("#e-amount").value);
   if(!cat){ msg($("#e-msg"), "Gider türünü seçin.", "err"); return; }
   if(!amt || !$("#e-date").value){ msg($("#e-msg"), "Tarih ve tutar zorunlu.", "err"); return; }
+  /* 106.15: eksi tutar, yanlış yıl ve ileri tarih kaydedilmez; çok büyük tutar bir kez daha sorulur */
+  var gun=$("#e-date").value, b=this;
+  if(!(amt > 0)){ msg($("#e-msg"), "Tutar sıfırdan büyük olmalı.", "err"); return; }
+  if(gun > iso(new Date())){ msg($("#e-msg"), "Gelecek tarihli gider yazılmaz.", "err"); return; }
+  if(gun < "2015-01-01"){ msg($("#e-msg"), "Gider tarihi yanlış görünüyor; yılı kontrol edin.", "err"); return; }
+  if(amt >= 5000000 && b.dataset.sordu !== String(amt)){ b.dataset.sordu = String(amt); msg($("#e-msg"), "Tutar çok büyük: "+money(amt)+". Doğruysa yeniden “Gideri kaydet”e basın.", "warn");
+    b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700); return; }
+  b.dataset.sordu = ""; b.disabled = true;
   /* Sürüm 104 · 301: tutar olduğu gibi gider yazılır (KDV ayrıştırılmaz); ödeme yolu sorulmaz */
   sb.rpc("add_expense2", {
     p_date:$("#e-date").value, p_category:cat, p_amount:amt, p_method:"banka",
     p_project:$("#e-proj").value||null, p_vat_rate:0,
     p_supplier:null, p_doc_no:null, p_bank_account:null, p_desc:$("#e-desc").value||null, p_source:"el"
-  }).then(function(r){
+  }).then(function(r){ return r; }, function(e){ return {error:{message:String(e && e.message || e)}}; }).then(function(r){
+    b.disabled = false;
     if(r.error){ msg($("#e-msg"), esc(r.error.message), "err"); return; }
     ["#e-amount","#e-desc"].forEach(function(s){ $(s).value=""; });
     msg($("#e-msg"), "Gider kaydedildi.", "ok"); load();
@@ -901,9 +910,13 @@ $("#btn-sg-vazgec").addEventListener("click", function(){ sabitFormu(null); msg(
 $("#btn-sg").addEventListener("click", function(){
   if(!$("#sg-cat").value){ msg($("#sg-msg"), "Gider türünü seçin.", "err"); return; }
   if(!(Number($("#sg-tutar").value) > 0)){ msg($("#sg-msg"), "Aylık tutarı yazın.", "err"); return; }
+  var ilk = $("#sg-bas").value, b = this;
+  if(ilk && ilk < "2015-01"){ msg($("#sg-msg"), "İlk ay yanlış görünüyor; yılı kontrol edin.", "err"); return; }
+  b.disabled = true;      /* 106.15: çift basışta iki kayıt açılmasın */
   sb.rpc("sabit_gider_kaydet", {p:{id:SABIT_DUZ, category_id:$("#sg-cat").value, project_id:$("#sg-proj").value||null,
       tutar:Number($("#sg-tutar").value), bas_ay:$("#sg-bas").value?$("#sg-bas").value+"-01":null,
-      bit_ay:$("#sg-bit").value?$("#sg-bit").value+"-01":null, aciklama:$("#sg-not").value||null}}).then(function(r){
+      bit_ay:$("#sg-bit").value?$("#sg-bit").value+"-01":null, aciklama:$("#sg-not").value||null}}).then(function(r){ return r; }, function(e){ return {error:{message:String(e && e.message || e)}}; }).then(function(r){
+    b.disabled = false;
     if(r.error){ msg($("#sg-msg"), esc(r.error.message), "err"); return; }
     msg($("#sg-msg"), (SABIT_DUZ ? "Sabit gider düzeltildi" : "Sabit gider tanımlandı")+"; "+(r.data.ay||0)+" ayın gideri yazıldı.", "ok");
     sabitFormu(null); sabitYukle(); load();

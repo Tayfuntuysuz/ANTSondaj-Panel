@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 <style>
 /* ============================================================
    HAKEDİŞLER (defter) · sürüm 84 (207)
@@ -44,7 +44,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 .hd-a.fatura{background:var(--accent-soft, #e3eef5);color:var(--accent-ink)}
 .hd-a.kismi{background:var(--warn-soft);color:var(--warn)}
 .hd-a.tahsil{background:var(--good-soft);color:var(--good)}
-.hd-ic{padding:14px 16px 16px;background:var(--card-2);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.hd-ic{white-space:normal;padding:14px 16px 16px;background:var(--card-2);border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
 .hd-ic h4{margin:0 0 8px;font-size:calc(var(--yazi, 14px) * 0.786);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
 .hd-ic .sira{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .hd-ic input,.hd-ic select{min-width:0}.hd-ic input.kisa{width:140px}.hd-ic input.uzun{flex:1;min-width:150px}
@@ -87,7 +87,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
 <script>
 (function(){
 "use strict";
@@ -209,7 +209,12 @@ function cagir(ad, arg, el, kutu){
 }
 document.addEventListener("click", function(e){
   var t = e.target, x;
-  if((x = t.closest("[data-tsil]"))){ cagir("hakedis_tahsilat_sil", {p_tahsilat:x.dataset.tsil}, x, "#th-msg"); return; }
+  if((x = t.closest("[data-tsil]"))){
+    /* 106.15: tek dokunuşta silinmez */
+    if(x.dataset.emin !== "1"){ x.dataset.emin = "1"; x.textContent = "Silinsin mi?"; x.style.width = "auto"; x.disabled = true;
+      setTimeout(function(){ x.disabled = false; }, 600);
+      setTimeout(function(){ if(x.isConnected){ x.dataset.emin = ""; x.textContent = "×"; x.style.width = ""; } }, 5000); return; }
+    cagir("hakedis_tahsilat_sil", {p_tahsilat:x.dataset.tsil}, x, "#th-msg"); return; }
   var b = t.closest("[data-is]");
   if(b){
     var is = b.dataset.is;
@@ -222,6 +227,10 @@ document.addEventListener("click", function(e){
     if(is === "tahsilat"){
       var tu = Number(String($("#th-tutar").value).trim());
       if(!(tu > 0) || !$("#th-tarih").value){ msg($("#th-msg"), "Tarih ve tutar zorunlu.", "err"); return; }
+      /* 106.16: tahsilat tarihi */
+      var tt = $("#th-tarih").value, vade = ["cek", "senet"].indexOf($("#th-yontem").value) >= 0, hs = ((D && D.satirlar) || []).filter(function(y){ return y.id === ACIK; })[0] || {};
+      if(tt > bugun() && !vade){ msg($("#th-msg"), "Gelecek tarihli tahsilat yazılmaz.", "err"); return; }
+      if(!SP.emin(b, $("#th-msg"), tt > bugun() ? "Tarih ileride: " + trG(tt) + " (vade günü)." : hs.ay && tt < String(hs.ay).slice(0, 10) ? "Tahsilat tarihi " + trG(tt) + ", hakediş ayından önce." : "")) return;
       cagir("hakedis_tahsilat_ekle", {p_id:ACIK, p_tarih:$("#th-tarih").value, p_tutar:tu, p_yontem:$("#th-yontem").value, p_not:$("#th-not").value.trim() || null}, b, "#th-msg"); return;
     }
     if(is === "geri-ac"){ GERI = true; ciz(); var g = $("#hd-geri-sebep"); if(g) g.focus(); return; }

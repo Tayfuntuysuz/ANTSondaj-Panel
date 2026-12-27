@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.14">
+<link rel="stylesheet" href="app.css?v=106.17">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -714,9 +714,9 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.14"></script>
-<script src="kuyu3d.js?v=106.14"></script>
-<script src="kart-duzenle.js?v=106.14"></script>
+<script src="app-shell.js?v=106.17"></script>
+<script src="kuyu3d.js?v=106.17"></script>
+<script src="kart-duzenle.js?v=106.17"></script>
 <script>
 (function(){
 "use strict";
@@ -741,7 +741,7 @@ var T={
   tGun:"Günlük rapor", tRapor:"PDF rapor", tarih:"Tarih", getir:"Getir", oncekiGun:"Önceki gün", yazdir:"Yazdır / PDF",
   yukleniyor:"Yükleniyor…", sahaYok:"Hesabınıza tanımlı saha bulunmuyor.", canli:"Sahada çalışıyor",
   sonVardiya:"Son vardiya", vardiyaYok:"Henüz vardiya kaydı yok.",
-  onayliDamga:"Yüklenici {t} dahil verileri onayladı", grafPo:"0–{m} m panelden önce delindi · eksen {e} m'den başlıyor",
+  onayliDamga:"Yalnız yüklenicinin onayladığı vardiyalar", grafPo:"0–{m} m panelden önce delindi · eksen {e} m'den başlıyor",
   gDelinen:"Güncel delinen metre", gTeslim:"Teslim edilen kuyular",
   grpOrt:"Delgi ortalamaları", grpDurus:"Duruşlar", grpToplam:"Delgi",
   acToplam:"Toplam delinen", acBeri:"{t} tarihinden beri", acTeslim:"Teslim edilen kuyu", acDevam:"{n} kuyu devam ediyor",
@@ -814,7 +814,7 @@ var T={
   tGun:"Daily report", tRapor:"PDF report", tarih:"Date", getir:"Show", oncekiGun:"Previous day", yazdir:"Print / PDF",
   yukleniyor:"Loading…", sahaYok:"No site is assigned to your account.", canli:"Drilling now",
   sonVardiya:"Last shift", vardiyaYok:"No shifts recorded yet.",
-  onayliDamga:"Contractor approved data through {t}", grafPo:"0–{m} m drilled before the panel · axis starts at {e} m",
+  onayliDamga:"Contractor-approved shifts only", grafPo:"0–{m} m drilled before the panel · axis starts at {e} m",
   gDelinen:"Metres drilled to date", gTeslim:"Holes completed",
   grpOrt:"Drilling averages", grpDurus:"Downtime", grpToplam:"Drilling",
   acToplam:"Total drilled", acBeri:"since {t}", acTeslim:"Holes completed", acDevam:"{n} holes in progress",
@@ -883,7 +883,9 @@ var SOZ={
      PROGRAM:{arama:"Maden arama", planlama:"Maden planlama"},
      DTUR:{ariza:"Arıza", bekleme:"Bekleme", tasima:"Nakliye", nakliye:"Nakliye", bakim:"Bakım", ilerleme_yok:"İlerleme yok"},
      DSEBEP:{hidrolik:"hidrolik", rotasyon:"rotasyon", mekanik:"mekanik", elektrik:"elektrik", diger:"diğer",
-       su:"su", musteri:"işveren kaynaklı", malzeme:"malzeme / parça", hava:"hava", yol:"yol",
+       su:"su temini", musteri:"yer teslimi / talimat", malzeme:"işverenin malzemesi", hava:"hava koşulları", yol:"yol / erişim",
+       yuk_ekip:"yüklenici · ekip eksik", yuk_yakit:"yüklenici · yakıt bitti", yuk_malzeme:"yüklenici · malzeme / takım", yuk_arac:"yüklenici · araç / servis",
+       operasyonel:"yüklenici kaynaklı", operasyonel_degil:"diğer", kuyu_sonu:"kuyu sonu", kuyu_iptali:"kuyu iptali",
        olcum:"ölçüm", takim:"takım", muhafaza:"muhafaza", temizleme:"temizleme"},
      AY:["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"],
      AYTAM:["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
@@ -893,7 +895,9 @@ var SOZ={
      PROGRAM:{arama:"Exploration", planlama:"Mine planning"},
      DTUR:{ariza:"Breakdown", bekleme:"Standby", tasima:"Rig move", nakliye:"Rig move", bakim:"Maintenance", ilerleme_yok:"No progress"},
      DSEBEP:{hidrolik:"hydraulic", rotasyon:"rotation", mekanik:"mechanical", elektrik:"electrical", diger:"other",
-       su:"water", musteri:"client", malzeme:"materials / parts", hava:"weather", yol:"road",
+       su:"water supply", musteri:"site handover / instruction", malzeme:"client's materials", hava:"weather", yol:"road / access",
+       yuk_ekip:"contractor · crew", yuk_yakit:"contractor · fuel", yuk_malzeme:"contractor · materials / tooling", yuk_arac:"contractor · vehicle / service",
+       operasyonel:"contractor", operasyonel_degil:"other", kuyu_sonu:"end of hole", kuyu_iptali:"hole abandoned",
        olcum:"survey", takim:"tooling", muhafaza:"casing", temizleme:"cleaning"},
      AY:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
      AYTAM:["January","February","March","April","May","June","July","August","September","October","November","December"],
@@ -1783,7 +1787,7 @@ function genelCiz(){
       t("sonVardiya")+' '+trd(sv.tarih)+' '+(S("VARD")[sv.vardiya]||"")+
       /* Sürüm 70: işveren yalnız yöneticinin onayladığı vardiyaları görür;
          ekrandaki her rakam bu tarihe kadar olan onaylı veridir. */
-      ' <span class="onay-damga" id="onay-damga">✓ '+t("onayliDamga",{t:trd(sv.tarih)})+'</span>';
+      ' <span class="onay-damga" id="onay-damga">✓ '+t("onayliDamga")+'</span>';
   } else $("#p-alt").textContent=t("vardiyaYok");
 
   if(ACILIS){ $("#ozet").innerHTML=""; $("#ozet").hidden=true; acilisCiz(); }
