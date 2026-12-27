@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.20">
+<link rel="stylesheet" href="app.css?v=106.21">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.20"></script>
-<script src="kart.js?v=106.20"></script>
-<script src="kuyu3d.js?v=106.20"></script>
+<script src="app-shell.js?v=106.21"></script>
+<script src="kart.js?v=106.21"></script>
+<script src="kuyu3d.js?v=106.21"></script>
 <script>
 (function(){
 "use strict";
@@ -582,11 +582,11 @@ var BILGI = {
   "Tamamlanan kuyular": ["Dönemde biten kuyuların özeti.", "Başlangıç = ilk vardiya, Süre = başlangıçtan bitişe takvim günü, m/vardiya = kayıtlı vardiyaların deldiği metre ÷ o vardiyaların sayısı (kuyunun açılış derinliği sayılmaz).", "Plana göre: planlanandan fazla (+) ya da eksik (−) delinen metre. Satıra basınca kesit açılır."],
   "Kuyu kesiti": ["Seçilen kuyunun çap geçişleri, derinliği ve matkap zinciri.", "Manevra kayıtları ve matkap girişleri.", "Zincirde kırmızı satır: matkabın giriş metresi bir öncekinin çıkışıyla tutmuyor — kayıt hatası olabilir."],
   /* Maliyet */
-  "Toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı.", "Gelirle kıyas Kârlılık sekmesinde."],
+  "Toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (puantaj × ücret + prim) + merkez ofis payı.", "Gelirle kıyas Kârlılık sekmesinde."],
   "Metre başı maliyet": ["Bir metre delmenin ortalama maliyeti.", "Toplam maliyet ÷ delinen metre.", "Şantiyeler arası kıyasta zemin ve çap farkını unutmayın. Birim fiyatın altında kalmalı."],
   "Mazot": ["Metre başına yakılan mazot.", "Kulelere yazılan litre ÷ metre.", "Ani artış kaçak, arıza ya da yanlış kayıt olabilir."],
   "En büyük kalem": ["Maliyetin en büyük parçası.", "Gider kalemlerinin toplamları.", ""],
-  "Maliyet dağılımı": ["Maliyetin kalemlere dağılımı.", "Harcama kategorileri + mazot + işçilik + merkez payı.", "Malzeme, matkap ve kiralama kullanım kaydından; öbür giderler Harcamalar sayfasından gelir."],
+  "Maliyet dağılımı": ["Maliyetin kalemlere dağılımı.", "Harcama kategorileri + mazot + işçilik (ücret + prim) + merkez payı.", "Malzeme, matkap ve kiralama kullanım kaydından; öbür giderler Harcamalar sayfasından gelir."],
   /* sürüm 92: gider analizi (eskiden Muhasebe › Özet) */
   "Gider grupları": ["Dönemin harcamaları gider gruplarına göre (şirket geneli).", "Harcama girişindeki kategorinin bağlı olduğu grup; KDV dahil.", "Grup ve kategori listesi Ayarlar › Seçim listeleri'nde."],
   "En yüksek kategoriler": ["Dönemde en çok harcanan kategoriler (şirket geneli).", "Kategori başına harcama toplamı; KDV dahil.", ""],
@@ -610,7 +610,7 @@ var BILGI = {
   /* Kârlılık */
   "Brüt marj": ["Gelirden maliyet düşüldükten sonra kalan.", "Hakediş geliri − toplam maliyet; oran = marj ÷ gelir.", "%30 üstü iyi, %10 altı zayıf kabul edilir (sektöre göre değişir)."],
   "Hakediş geliri": ["Dönemde yapılan işin fiyat listesine göre değeri.", "Her manevra çap ve derinlik kademesindeki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular girmez.", "Fiyat listesi girilmemiş projede gelir sıfır görünür."],
-  "Kâr · toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik + merkez ofis payı.", ""],
+  "Kâr · toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (ücret + prim) + merkez ofis payı.", "Kapanmış ayda kesinleşen prim, açık ayda bugüne kadarki prim hesabı sayılır."],
   "Metre başı kâr": ["Bir metreden kalan kâr.", "Metre başı gelir − metre başı maliyet.", ""],
   "Proje bazında kârlılık": ["Proje proje gelir, maliyet ve marj.", "Gelir fiyat listesinden; maliyet mazot + harcama + işçilik + merkez payı.", "Marj %30 üstü yeşil, %10–30 turuncu, %10 altı kırmızı."],
   "Gelir ve maliyet": ["Her projenin geliri ve maliyeti yan yana.", "Proje bazında kârlılık tablosundan.", ""],
@@ -1491,7 +1491,7 @@ function dipYaz(){
     ekip: "Sondör karnesi manevrayı yapan sondöre yazılır; iptal edilen kuyular hariç. Giriş gecikmesi: vardiyanın bitişinden kaydın girilmesine kadar geçen süre.",
     kuyular: "Şantiyedeki kuyular döneme bakmadan bütün kuyulardır; liste seçilen dönemin kuyularını gösterir: delgide olanlar, dönemde tamamlanan ya da iptal edilenler, 30 günden uzun süredir vardiyası olmayan (kapatılmamış) açık kuyular. Tahmini bitiş son 7 günün hızıyla.",
     karlilik: "Hakedişi kesilmiş ayda gelir, kesilen hakedişin tutarıdır (KDV hariç, düzeltme ve ek işler dahil, kesintiler düşülmüş); kesilmemiş ayda tahmindir. Tahmin projenin fiyat listesinden hesaplanır: her manevranın çapı ve derinlik kademesi karşılığındaki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular gelire girmez. Maliyet; mazot, işçilik (puantaj × ücret), nakit/banka harcamaları ve merkez ofis payıdır (kule-gün oranında). Kârlılık ay ya da yıl olarak hesaplanır.",
-    maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
+    maliyet: "Maliyet = mazot + harcamalar + işçilik (puantaj × ücret + prim) + merkez ofis payı — Kârlılık'la aynı hesap. Ay bölünürse merkez payı gününe göre bölünür.",
     matkap: "Matkap ömrü o dönemde takılı ya da çıkmış matkapların bu kullanımdaki metresi. Malzeme değeri tüketim × alış fiyatı (Tanımlar › Personel ve ekipman › Malzeme); maliyete kullanım kaydından gider olarak girer, burada ikinci kez eklenmez."
   };
   $("#dip").textContent = t[SEKME] || "";
@@ -2442,7 +2442,7 @@ function karCiz(kok, kd){
   h += '<div class="an-kutular">' +
     kutu("Brüt marj", x.fiyat_yok ? '—' : tlm(x.marj || 0), x.fiyat_yok ? 'fiyat girilmedi · ' + esc(kd.ad) : (marjY == null ? '—' : '<span class="' + (marjY >= 10 ? 'iyi' : 'kotu') + '">%' + tl(marjY, 1) + '</span> marj') + ' · ' + esc(kd.ad), true) +
     kutu("Hakediş geliri", x.fiyat_yok ? '—' : tlm(gelir), tl0(metraj) + ' m · ' + (sec ? esc(sec) : tl0(t.proje_sayisi) + ' proje') + (x.fiyat_yok ? '' : karKaynakYazi(x))) +
-    kutu("Toplam maliyet", tlm(x.maliyet || 0), 'işçilik ' + tlm(x.iscilik || 0) + ' · merkez ' + tlm((sec ? x.merkez_pay : x.merkez) || 0), false, "Kâr · toplam maliyet") +
+    kutu("Toplam maliyet", tlm(x.maliyet || 0), 'işçilik ' + tlm(x.iscilik || 0) + (Number(x.prim) > 0 ? ' (' + tlm(x.prim) + ' prim dahil)' : '') + ' · merkez ' + tlm((sec ? x.merkez_pay : x.merkez) || 0), false, "Kâr · toplam maliyet") +
     kutu("Metre başı kâr", mKar == null ? '—' : tlm(mKar) + '<small> /m</small>', (mGelir == null ? '' : 'gelir ' + tlm(mGelir) + ' − maliyet ' + tlm(mMal) + ' /m')) + '</div>';
   h += '<div class="an-iz">';
   var marjSinif = function(p){ return p == null ? '' : (p >= 30 ? 'good' : (p >= 10 ? 'warn' : 'bad')); };

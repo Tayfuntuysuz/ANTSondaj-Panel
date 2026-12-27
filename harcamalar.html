@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.20">
+<link rel="stylesheet" href="app.css?v=106.21">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -76,7 +76,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
            hesaplanır; buraya yalnız öbür giderler yazılır. Banka, KDV, fiş no, tedarikçi kalktı. -->
       <div class="card" id="gider-kart">
         <h3>Gider girişi</h3>
-        <div class="note" id="gider-not">Malzeme, matkap, mazot ve kiralama buraya yazılmaz; sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır. Personelin maaşı, avansı ve SGK'sı da yazılmaz; işçilik maliyeti puantajdan hesaplanır. Buraya yemek, konaklama, nakliye, tamir gibi öbür giderler yazılır.</div>
+        <div class="note" id="gider-not">Malzeme, matkap, mazot ve kiralama buraya yazılmaz; sondörün girdiği kullanımdan ve tanımlı fiyatlardan kendiliğinden hesaplanır. Personelin maaşı, avansı ve SGK'sı da yazılmaz; işçilik maliyeti puantajdan, prim de prim tablosundan hesaplanır. Buraya yemek, konaklama, nakliye, tamir gibi öbür giderler yazılır.</div>
         <div class="grid">
           <div class="field"><label>Tarih</label><input id="e-date" type="date"></div>
           <div class="field" style="grid-column:span 2"><label>Gider türü</label><select id="e-cat"></select></div>
@@ -313,7 +313,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.20"></script>
+<script src="app-shell.js?v=106.21"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -634,12 +634,17 @@ function katSecenekleri(sel, tarih, bos){
     var og=document.createElement("optgroup"); og.label=g;
     groups[g].forEach(function(c){
       var o=document.createElement("option"); o.value=c.id;
-      o.textContent=c.name; o.dataset.proj=c.proje_gerekli?"1":"0";
+      o.textContent=c.name; o.dataset.proj=c.proje_gerekli?"1":"0"; o.dataset.kod=c.code;
       og.appendChild(o);
     });
     sel.appendChild(og);
   });
   if(eski && sel.querySelector('option[value="'+eski+'"]')) sel.value = eski;
+}
+/* 106.21: prim tablosundaki prim maliyete kendiliğinden eklenir; elle de yazılırsa iki kez sayılır */
+function primGider(sel){
+  var o = $(sel).selectedOptions[0];
+  return o && o.dataset.kod === "P06" ? "Prim tablosundaki prim maliyete kendiliğinden eklenir; buraya da yazılırsa iki kez sayılır. Buraya yalnız fazla mesaiyi ya da tabloda olmayan primi yazın." : "";
 }
 function fillCats(){
   katSecenekleri($("#e-cat"), $("#e-date").value, "— gider türü seçin —");
@@ -859,6 +864,7 @@ $("#btn-exp").addEventListener("click", function(){
   if(gun < "2015-01-01"){ msg($("#e-msg"), "Gider tarihi yanlış görünüyor; yılı kontrol edin.", "err"); return; }
   if(amt >= 5000000 && b.dataset.sordu !== String(amt)){ b.dataset.sordu = String(amt); msg($("#e-msg"), "Tutar çok büyük: "+money(amt)+". Doğruysa yeniden “Gideri kaydet”e basın.", "warn");
     b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700); return; }
+  if(!SP.emin(b, $("#e-msg"), primGider("#e-cat"))) return;
   b.dataset.sordu = ""; b.disabled = true;
   /* Sürüm 104 · 301: tutar olduğu gibi gider yazılır (KDV ayrıştırılmaz); ödeme yolu sorulmaz */
   sb.rpc("add_expense2", {
@@ -912,6 +918,7 @@ $("#btn-sg").addEventListener("click", function(){
   if(!(Number($("#sg-tutar").value) > 0)){ msg($("#sg-msg"), "Aylık tutarı yazın.", "err"); return; }
   var ilk = $("#sg-bas").value, b = this;
   if(ilk && ilk < "2015-01"){ msg($("#sg-msg"), "İlk ay yanlış görünüyor; yılı kontrol edin.", "err"); return; }
+  if(!SP.emin(b, $("#sg-msg"), primGider("#sg-cat"))) return;
   b.disabled = true;      /* 106.15: çift basışta iki kayıt açılmasın */
   sb.rpc("sabit_gider_kaydet", {p:{id:SABIT_DUZ, category_id:$("#sg-cat").value, project_id:$("#sg-proj").value||null,
       tutar:Number($("#sg-tutar").value), bas_ay:$("#sg-bas").value?$("#sg-bas").value+"-01":null,
