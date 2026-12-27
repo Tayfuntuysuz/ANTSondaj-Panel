@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.18";
+var SURUM = "106.19";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -328,6 +328,7 @@ function kabukKur(){
             'aria-label="Ayarlar"><span class="av" id="sp-av"></span>' +
           '<span><span class="ad" id="sp-ad"></span><br>' +
           '<span class="rol" id="sp-rol2"></span></span></button>' +
+          '<button class="sp-cik" id="sp-cik" type="button">Çıkış</button>' +   /* 106.19: her panelde, tek basış */
         '</div>' +
       '</div>' +
     '</div>';
@@ -338,6 +339,7 @@ function kabukKur(){
          $(".sp-main", s).appendChild(d); }
   $("#sp-icerik").classList.add("sp-icerik");
   $("#sp-kisi").addEventListener("click", function(){ location.href = "ayarlar.html"; });
+  $("#sp-cik").addEventListener("click", function(){ cik(this); });
   return s;
 }
 
@@ -430,7 +432,7 @@ function girisEkrani(hata){
     if(s.sso && s.zorunlu){ ssoGiris(e, true); return; }
     sb.auth.signInWithPassword({email:e, password:p}).then(function(r){
       if(r.error){ msg($("#gr-msg"), esc(r.error.message), "err"); return; }
-      OTURUM = (r.data && r.data.user) || {email:e};
+      OTURUM = (r.data && r.data.user) || {email:e}; YENI_GIRIS = true;
       yetkiAl();
     }).catch(function(x){ msg($("#gr-msg"), esc(String(x && x.message || x)), "err"); });
     });
@@ -487,23 +489,38 @@ function oturumSatiri(){
          (rol ? ' · ' + rol : '') +
          (erisim.firma ? ' · ' + esc(erisim.firma) : '') + '</div>';
 }
+/* 106.19: çıkış tek yerde. Yalnız bu tarayıcının oturumu kapanır (aynı hesabın öbür cihazları açık kalır);
+   sonra ortak giriş ekranına gidilir, giren hesap kendi paneline götürülür. */
+function cik(b){
+  if(b){ b.disabled = true; b.textContent = "Çıkılıyor…"; }
+  var git = function(){ location.href = AYAR && AYAR.platform ? "collarlog-yonetim.html" : "index.html"; };
+  if(!sb){ git(); return; }
+  API._cikiyor = true; Promise.resolve(sb.auth.signOut({scope:"local"})).then(git, git);
+}
+/* 106.19: rolün kendi paneli */
+function evSayfa(){
+  var r = erisim && erisim.rol;
+  if(r === "rig_device") return "index.html";
+  if(r === "site_chief") return "sef.html";
+  if(r === "accountant" && (erisim.sayfalar || {}).muhasebe) return "harcamalar.html";
+  if(erisim && erisim.isveren) return "isveren.html";
+  return ilkSayfa();
+}
+var YENI_GIRIS = false;
 function uyariEkrani(baslik, metin, cikisla){
   temizle();
-  var hedef = ilkSayfa();
+  var hedef = evSayfa();
   tamEkran('<div class="sp-orta"><h2>'+esc(baslik)+'</h2>' +
     '<div class="msg err">'+metin+'</div>' +
     oturumSatiri() +
-    '<button class="btn gh" onclick="location.href=\''+hedef+'\'">Başlangıç sayfası</button>' +
+    '<button class="btn gh" onclick="location.href=\''+hedef+'\'">Kendi panelime git</button>' +
     (cikisla === false ? '' :
       '<button class="btn gh" id="sp-cikis-uyari" type="button" style="margin-top:8px">' +
       'Çıkış yap ve başka hesapla gir</button>') +
     '</div>');
   var c = document.getElementById("sp-cikis-uyari");
   if(c) c.addEventListener("click", function(){
-    c.disabled = true; c.textContent = "Çıkılıyor…";
-    if(!sb){ location.reload(); return; }
-    API._cikiyor = true; Promise.resolve(sb.auth.signOut()).then(function(){ location.reload(); })
-      .catch(function(){ location.reload(); });
+    cik(c);
   });
 }
 
@@ -635,6 +652,9 @@ function menuKur(){
   $("#sp-menu").innerHTML = '<div class="sp-cek-bas"><b>Menü</b>' +   /* logo yan barda tek (marka kuralı) */
     '<button type="button" class="sp-cek-kapat" id="sp-cek-kapat" aria-label="Menüyü kapat">✕</button></div>' +
     (html || '<div class="sp-grp"><div class="lbl">Menü boş</div></div>');
+  /* 106.19: telefonda çıkış menünün sonunda */
+  var mc = document.createElement("button"); mc.type = "button"; mc.className = "sp-cik-menu"; mc.textContent = "Çıkış yap";
+  mc.addEventListener("click", function(){ cik(mc); }); $("#sp-menu").appendChild(mc);
   cekmeceKur();
   /* Eylem satirlari: sayfaya gitmiyor, islev cagiriyor. Dinleyici
      menuye BIR KERE takiliyor — menuKur yeniden cagrildiginda
@@ -1079,6 +1099,11 @@ function yetkiAl(){
         return;
       }
     }
+    /* 106.19: yeni giren hesap, önceki hesabın panelinde duvara çarpmaz; kendi paneline gider */
+    if(YENI_GIRIS && (!izin || erisim.rol === "site_chief") && AYAR.anaSayfa !== "sef" && !AYAR.platform){
+      var ev = evSayfa(); YENI_GIRIS = false;
+      if(location.pathname.split("/").pop() !== ev.split(/[?#]/)[0]){ location.replace(ev); return; }
+    }
     if(!izin){
       uyariEkrani("Bu sayfaya erişiminiz yok",
         "<b>"+esc(erisim.rol_adi||"")+"</b> rolü bu sayfayı görüntüleyemiyor. " +
@@ -1122,7 +1147,7 @@ function ayriSekme(){
   try{ return window.sessionStorage.getItem("sp_ayri") === "1"; }catch(e){ return false; }
 }
 function ayriSekmeAc(){
-  var yol = location.pathname.replace(/[^\/]*$/, "") + "panel.html?ayri=1";
+  var yol = location.pathname.replace(/[^\/]*$/, "") + "index.html?ayri=1";   /* 106.19: ortak giriş; hesap kendi paneline gider */
   window.open(yol, "_blank", "noopener");
 }
 /* Sürüm 103 · 295 (8): ayrı oturumlu sekmelerin hepsi oturumu aynı adla saklıyor; giriş
@@ -1580,7 +1605,7 @@ var API = {
      aynı mı" diye soruyor; sabit sayı yazılırsa her pakette sınama
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
-  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, denli:denli, bashrf:bashrf,
+  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, cik:cik, denli:denli, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,

@@ -1389,6 +1389,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
         <button class="btn" type="button" data-kg-yenile>Listeyi yenile</button>
       </div>
       <p class="hint" style="margin-top:18px">PIN'i şantiye şefi ya da yönetici verir. Unuttuysanız şefinize söyleyin.</p>
+      <button class="btn ghost sm" id="kg-cikis" type="button" style="margin-top:14px">Tabletten çıkış yap</button>
+      <div id="kg-cikis-msg"></div>
     </div>
   </main>
 
@@ -2909,8 +2911,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.18"></script>
-<script src="kart-duzenle.js?v=106.18"></script>
+<script src="kart.js?v=106.19"></script>
+<script src="kart-duzenle.js?v=106.19"></script>
 <script>
 (function(){
 "use strict";
@@ -3264,7 +3266,8 @@ function kapiKontrol(){
   if(!r || SAHA_ROLLERI[r]) return true;
   if(YDUZ && YON_ROLLERI[r]) return true;
   var ad = rolAdi((MASTER && MASTER.profile) || {});
-  var ev = ROL_EV[r];
+  /* 106.19: işverenin kullanıcısı da kendi paneline gider */
+  var ev = ROL_EV[r] || ((MASTER.profile || {}).employer_id ? "isveren.html" : "");
   if(ev){
     $("#kapi-metin").textContent = ad + " hesabı saha giriş ekranını kullanmaz — " +
       "kendi panelinize götürülüyorsunuz.";
@@ -3376,11 +3379,21 @@ $("#kur-bagla").addEventListener("click", function(){
 });
 /* Çıkış düğmesi Bekleyen sekmesindeydi; sekme kalktı, çıkış
    Ayarlar ekranındaki "Çıkış" düğmesine taşındı (79. dosya). */
+/* 106.19: tablette çıkış iki basış; yeniden kurmak için yönetici ya da şef gerekir */
+$("#kg-cikis").addEventListener("click", function(){
+  var b = this;
+  if(b.dataset.emin !== "1"){ b.dataset.emin = "1"; b.textContent = "Evet, çıkış yap";
+    msg($("#kg-cikis-msg"), "Tablet bu kuleden ayrılır; sondör giremez. Yeniden kurmak için yönetici ya da şantiye şefi gerekir. Gönderilmemiş kayıtlar tablette kalır.", "warn");
+    b.disabled = true; setTimeout(function(){ b.disabled = false; }, 500);
+    setTimeout(function(){ b.dataset.emin = ""; b.textContent = "Tabletten çıkış yap"; msg($("#kg-cikis-msg"), ""); }, 8000); return; }
+  if(!sb){ location.reload(); return; }
+  Promise.resolve(sb.auth.signOut({scope:"local"})).then(function(){ location.reload(); }, function(){ location.reload(); });
+});
 $("#kapi-cikis").addEventListener("click", function(){
   /* Yanlis hesapla girildiyse onbellekteki ana veri de temizlenmeli,
      yoksa sonraki girisde eski rolle karar verilir. */
   try{ DEPO.removeItem("sp_master"); }catch(e){}
-  sb.auth.signOut().then(function(){ location.reload(); });
+  sb.auth.signOut({scope:"local"}).then(function(){ location.reload(); });
 });
 
 /* ---------------- ana veri ---------------- */
@@ -11296,7 +11309,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.18";
+var SURUM = "106.19";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -11421,7 +11434,7 @@ function ayarlarAc(){
 
   document.getElementById("ay-cikis").addEventListener("click", function(){
     if(!sb){ location.reload(); return; }
-    sb.auth.signOut().then(function(){ location.reload(); });
+    sb.auth.signOut({scope:"local"}).then(function(){ location.reload(); });
   });
 }
 $("#who").addEventListener("click", ayarlarAc);
