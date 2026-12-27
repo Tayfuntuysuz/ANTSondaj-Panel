@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -270,9 +270,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
-<script src="kart.js?v=106.17"></script>
-<script src="kart-duzenle.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
+<script src="kart.js?v=106.18"></script>
+<script src="kart-duzenle.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -590,7 +590,8 @@ function vrSatir(x, tarihli, ek){
     '</div><div class="kl-kart" hidden></div>';
 }
 var EKSIK_AD = {form:"form no boş", yakit:"yakıt kaydı yok", ekip:"ekip girilmemiş"};
-var TUR_AD = {hidrolik:"Hidrolik", rotasyon:"Rotasyon", mekanik:"Mekanik", elektrik:"Elektrik", diger:"Diğer"};
+/* 106.18: arıza türü tek liste (tabletteki düğmelerle aynı); "Mekanik" yalnız eski kayıtlarda */
+var TUR_AD = {hidrolik:"Hidrolik", motor:"Motor", elektrik:"Elektrik", pompa:"Pompa", takim:"Takım", rotasyon:"Rotasyon", mekanik:"Mekanik", diger:"Diğer"};
 function govde(k){
   var s = DT.s, a = DT.a, kapali = kapaliMi(), ayP = DT.ay.slice(0, 7), h = "";
   if(k === "onay"){
@@ -648,7 +649,7 @@ function govde(k){
       h += '<div class="kl-pu" id="kl-pu">' + pl.map(function(x){
         var g = (x.gunler || []).map(function(d){ return Number(String(d).slice(8, 10)); });
         return '<div class="kl-pk" data-kisi="' + esc(x.personnel_id) + '"><div class="a"><b>' + esc(x.ad) + '</b> <span>' + esc(GRV[x.gorev] || x.gorev || "") + '</span>' +
-          '<small>' + x.n + ' gün: ' + g.slice(0, 16).join(", ") + (g.length > 16 ? "…" : "") + (x.kayit ? '' : ' · bu ay bu şantiyede hiç kaydı yok') + (x.baska ? ' · ayrıca kadrosunda: ' + esc(x.baska) : '') + '</small></div>' +
+          '<small>' + x.n + ' gün: ' + g.slice(0, 16).join(", ") + (g.length > 16 ? "…" : "") + (x.kayit ? '' : (x.baska_kayit || []).length ? ' · bu ay kaydı başka şantiyede: ' + x.baska_kayit.map(function(y){ return esc(y.santiye) + ' ' + y.gun + ' gün'; }).join(', ') : ' · bu ay hiç kaydı yok') + (x.baska ? ' · ayrıca kadrosunda: ' + esc(x.baska) : '') + '</small></div>' +
           '<a class="btn gh sm" href="puantaj.html?proje=' + DT.pid + '&ay=' + ayP + '&kisi=' + esc(x.personnel_id) + '">Çizelgede göster</a></div>'; }).join("") + '</div>';
     }
     if(pu) h += '<div class="kl-duz"><div class="a"><b>' + pu + ' kişinin ücreti girilmemiş</b><small>' + ((a.ucretsiz || []).map(function(x){ return esc(x.ad); }).join(", ") || "") + ' — ücreti olmayan kişi işçilik maliyetine girmez.</small></div>' +
@@ -969,6 +970,9 @@ document.addEventListener("click", function(e){
     var tu = kaldir ? null : sayiOku($("#prd-tutar")), sbp = kaldir ? null : ($("#prd-sebep").value || "").trim();
     if(!kaldir && (tu == null || isNaN(tu) || tu < 0)){ msg($("#prd-msg"), "Tutarı yazın.", "err"); return; }
     if(!kaldir && !sbp){ msg($("#prd-msg"), "Sebebi yazın; iz kaydına yazılır.", "err"); $("#prd-sebep").focus(); return; }
+    /* 106.18: bir sıfır fazla yazılan prim */
+    var ph = ((PR && PR.kisiler) || []).filter(function(x){ return x.personnel_id === kisi; })[0] || {}, hs = Number(ph.hesap) || 0;
+    if(!kaldir && !SP.emin(b, $("#prd-msg"), tu >= 100000 || (hs > 0 && tu > hs * 5) ? "Prim çok yüksek: " + SP.money(tu) + (hs > 0 ? " (hesaplanan " + SP.money(hs) + ")" : "") + "." : "")) return;
     b.disabled = true;
     sb.rpc("prim_duzelt", {p_proje:DT.pid, p_ay:DT.ay, p_kisi:kisi, p_tutar:tu, p_sebep:sbp}).then(function(r){
       b.disabled = false;

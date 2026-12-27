@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -153,8 +153,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
-<script src="kart.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
+<script src="kart.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -220,7 +220,7 @@ function uyarilar(){
   (V.eksik || []).forEach(function(x){
     var bos = (x.gunler || []).map(function(d){ return Number(String(d).slice(8, 10)); });
     u.push({e:"Boş gün", k:{ad:x.ad, personnel_id:x.personnel_id}, m:x.n + " günde hiçbir kayıt yok (" + bos.slice(0, 6).join(", ") + (bos.length > 6 ? "…" : "") + ". gün)",
-            c:"Çalıştı mı, izinli mi — şefin puantaja girmesi gerekiyor. Kayıtsız gün ücrete sayılmaz." + (x.kayit ? "" : " Kadroda; bu ay bu şantiyede hiç kaydı yok.") + (x.baska ? " Ayrıca kadrosunda: " + x.baska + "." : "")});
+            c:"Çalıştı mı, izinli mi — şefin puantaja girmesi gerekiyor. Kayıtsız gün ücrete sayılmaz." + (x.kayit ? "" : (x.baska_kayit || []).length ? " Bu ay kaydı başka şantiyede: " + x.baska_kayit.map(function(y){ return y.santiye + " " + y.gun + " gün"; }).join(", ") + ". Oraya geçtiyse kadrosunu Personel ve ekipman'dan değiştirin." : " Kadroda; bu ay hiç kaydı yok.") + (x.baska ? " Ayrıca kadrosunda: " + x.baska + "." : "")});
   });
   V.pm.kisiler.filter(function(k){ return !k.odunc; }).forEach(function(k){
     if(k.izin > 6) u.push({e:"İzin fazla", k:k, m:k.izin + " gün izin", c:"Ayda 6 günden fazla. İzin düzenleri tanımlanınca (Personel paketi) kişinin düzenine göre bakılacak."});
@@ -339,15 +339,25 @@ function primCiz(){
     }); return;
   }
   var d = PRL.d, l = (d.kisiler || []).filter(function(x){ return Number(x.tutar) > 0; });
-  var odenen = l.filter(function(x){ return x.odendi; }).reduce(function(a, x){ return a + Number(x.tutar); }, 0);
+  var odenen = l.filter(function(x){ return x.odendi; }).reduce(function(a, x){ return a + Number(x.odenen != null ? x.odenen : x.tutar); }, 0);
   g.innerHTML = '<div class="av-ust"><b>' + AYLAR[M] + ' ' + Y + ' prim listesi</b><span class="hint">' + l.length + ' kişi · ' + money(d.toplam) + (d.kesin ? ' · ödenen ' + money(odenen) : '') + '</span><span class="bos"></span>' +
     '<a class="btn gh sm" href="aykilidi.html?proje=' + proj + '&ay=' + bas.slice(0, 7) + '&sekme=prim">Ay kapanışı › Prim →</a></div>' +
     (d.kesin ? '' : '<div class="msg warn" style="margin:12px 16px">Ay kapanmadı; prim kesinleşmedi. Rakamlar değişebilir; ödendi işareti ay kapanınca konur.</div>') +
     (l.length ? '<div class="scroll"><table class="od" id="prl-tablo"><thead><tr><th>Ad soyad</th><th>Görev</th><th>Makine</th><th>Gün</th><th>Prim</th><th>Ödendi</th></tr></thead><tbody>' +
       l.map(function(x){ return '<tr><td class="ad"><b>' + esc(x.ad) + '</b>' + (x.sebep ? '<small>✎ ' + esc(x.sebep) + '</small>' : '') + '</td><td>' + esc(GOREV[x.gorev] || x.gorev || "") + '</td><td>' + esc(x.makine || "") + '</td><td>' + (x.gun == null ? "—" : x.gun) + '</td><td><b>' + money(x.tutar) + '</b></td>' +
-        '<td>' + (d.kesin && d.odeme_yazabilir ? '<label><input type="checkbox" data-prl="' + x.personnel_id + '"' + (x.odendi ? ' checked' : '') + '> ' + (x.odendi ? 'ödendi' : 'ödenmedi') + '</label>' : (x.odendi ? 'ödendi' : '—')) + '</td></tr>'; }).join("") +
+        '<td>' + (d.kesin && d.odeme_yazabilir ? '<label><input type="checkbox" data-prl="' + x.personnel_id + '"' + (x.odendi ? ' checked' : '') + '> ' + (x.odendi ? 'ödendi' : 'ödenmedi') + '</label>' + (primFark(x) ? '<small class="alt" style="color:var(--warn)">' + money(x.odenen) + ' ödendi · ' + (primFark(x) > 0 ? 'kalan ' + money(primFark(x)) : money(-primFark(x)) + ' fazla') + '</small>' + (primFark(x) > 0 ? '<button class="btn gh sm" type="button" data-prl-kalan="' + x.personnel_id + '">Kalanı ödendi</button>' : '') : '') : (x.odendi ? 'ödendi' : '—')) + '</td></tr>'; }).join("") +
       '</tbody></table></div>' : '<div class="pc-bos">Bu ay prim hak eden yok.</div>');
 }
+/* 106.18: başka aya yazılan ya da kişinin hak edişini aşan avans sorulur */
+function avansSuphe(tu, t, kisi){
+  var ay = Y + "-" + String(M + 1).padStart(2, "0"), k = ((V.pm && V.pm.kisiler) || []).filter(function(x){ return x.personnel_id === kisi; })[0] || {};
+  var l = [String(t).slice(0, 7) !== ay ? "Tarih " + SP.trd(t) + ": bu avans " + AYLAR[M] + " değil " + (AYLAR[Number(String(t).slice(5, 7)) - 1] || "") + " " + String(t).slice(0, 4) + " listesine yazılır." : ""];
+  if(tu >= 250000) l.push("Avans çok büyük: " + SP.money(tu) + ".");
+  else if(String(t).slice(0, 7) === ay && k.odenecek != null && tu > Number(k.odenecek)) l.push("Avans, kişinin bu ay kalan ödeneceğinden (" + SP.money(k.odenecek) + ") fazla.");
+  return l;
+}
+/* 106.18: prim ödendikten sonra değiştiyse liste gerçekten ödeneni ve farkı yazar */
+function primFark(x){ return x.odendi && x.odenen != null ? Math.round((Number(x.tutar) - Number(x.odenen)) * 100) / 100 : 0; }
 function uyariCiz(u){
   $("#pc-govde").innerHTML = u.length ? '<div class="uy">' + u.map(function(x){ return '<div class="s"><span class="e">' + x.e + '</span><div class="m"><b>' + esc(x.k.ad) + '</b> — ' + esc(x.m) +
       '<small>' + esc(x.c) + '</small></div>' + (x.e === "Ücret yok" ? '<a class="btn gh sm" href="maaslar.html">Maaş tablosu</a>' : '<button class="btn gh sm" type="button" data-goster="' + x.k.personnel_id + '">Çizelgede göster</button>') + '</div>'; }).join("") + '</div>'
@@ -401,15 +411,18 @@ document.addEventListener("click", function(e){
   if(e.target.id === "av-kaydet"){
     var tu = Number(String($("#av-tutar").value).trim()), bt = e.target;
     if(!(tu > 0)){ $("#av-msg").innerHTML = '<div class="msg err">Tutarı yazın.</div>'; return; }
-    if(!SP.emin(bt, $("#av-msg"), tu >= 250000 ? "Avans çok büyük: " + SP.money(tu) + "." : "")) return;   /* 106.16 */
+    if(!SP.emin(bt, $("#av-msg"), avansSuphe(tu, $("#av-tarih").value, $("#av-kisi").value))) return;   /* 106.16, 106.18 */
+    var av0 = String($("#av-tarih").value), avAy = (AYLAR[Number(av0.slice(5, 7)) - 1] || "") + " " + av0.slice(0, 4);
     bt.disabled = true;
     sb.rpc("avans_ekle", {p_proje:$("#f-project").value, p_kisi:$("#av-kisi").value, p_tarih:$("#av-tarih").value, p_tutar:tu, p_yontem:$("#av-yontem").value, p_aciklama:$("#av-not").value.trim() || null}).then(function(r){
       bt.disabled = false;
       if(r.error){ $("#av-msg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
-      AV = null; AV_FORM = false; SP.bildir && SP.bildir("Avans kaydedildi; ödenecekten düşüldü."); yukle(); });
+      AV = null; AV_FORM = false; SP.bildir && SP.bildir("Avans kaydedildi; " + avAy + " ödeneceğinden düşüldü."); yukle(); });
     return; }
+  var pk = e.target.closest("[data-prl-kalan]");
+  if(pk){ pk.disabled = true; sb.rpc("prim_odendi", {p_proje:$("#f-project").value, p_ay:iso(new Date(Y, M, 1)), p_kisi:pk.dataset.prlKalan, p_odendi:true}).then(function(r){ if(r.error){ pk.disabled = false; alert(r.error.message); return; } PRL = null; primCiz(); }); return; }
   var as = e.target.closest("[data-av-sil]");
-  if(as){ as.disabled = true; sb.rpc("avans_sil", {p_id:as.dataset.avSil}).then(function(r){ if(r.error){ as.disabled = false; alert(r.error.message); return; } AV = null; yukle(); }); return; }
+  if(as){ if(!SP.sorSil(as)) return; as.disabled = true; sb.rpc("avans_sil", {p_id:as.dataset.avSil}).then(function(r){ if(r.error){ as.disabled = false; alert(r.error.message); return; } AV = null; yukle(); }); return; }
   var g = e.target.closest(".cz i[data-g]");
   if(g && !g.classList.contains("d-X")){
     var id = g.closest("tr").dataset.kisi, k = V.pm.kisiler.filter(function(x){ return x.personnel_id === id; })[0];

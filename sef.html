@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -172,10 +172,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
-<script src="kuyu3d.js?v=106.17"></script>
-<script src="kart-duzenle.js?v=106.17"></script>
-<script src="vardiya-karti.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
+<script src="kuyu3d.js?v=106.18"></script>
+<script src="kart-duzenle.js?v=106.18"></script>
+<script src="vardiya-karti.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -259,7 +259,7 @@ function arizadaMi(r){ return !!r && !r.id && r.durum === "girilmedi" && !!r.ari
 function gorDurum(r){ return arizadaMi(r) ? "arizada" : r.durum; }
 function slotVar(){ return ((D.G && D.G.satirlar) || []).concat((D.B && D.B.girilmeyen) || []).some(function(x){ return !x.id && ("arizada" in x); }); }
 function arizaTurAd(k){ var t = ARIZA_TIP.filter(function(x){ return x[0] === k; })[0]; return t ? t[1] : (k || "Arıza"); }
-function arizaOzet(a){ return [arizaTurAd(a.tur) + (a.not ? " · " + a.not : ""), arizaKisa(a.baslangic) + "'den beri", a.bitis ? "giderildi " + arizaKisa(a.bitis) : (a.serviste ? "serviste · " : "") + sureAcik(a.saat) + " açık"].join(" · "); }
+function arizaOzet(a){ return [arizaTurAd(a.tur) + (a.not ? " · " + a.not : ""), SP.denli(arizaKisa(a.baslangic)) + " beri", a.bitis ? "giderildi " + arizaKisa(a.bitis) : (a.serviste ? "serviste · " : "") + sureAcik(a.saat) + " açık"].join(" · "); }
 /* ekrandaki satırlar (seçim ve kart bunların içinden bulur) */
 function gorunenler(){
   if(!bekModu()) return satirlar();
@@ -687,7 +687,8 @@ function calis(b, soz, mid){ b.disabled = true; return new Promise(function(tama
    MAKİNE — kuleler tek tabloda; arızayı ve bakımı sondörün vardiyası yazar; şef arızanın saatini düzeltir, servise gönderildiğini işaretler
    ============================================================ */
 var MK = {sec:null, bakim:[], ariza:[], belge:[], son:[]};
-var ARIZA_TIP = [["mekanik","Mekanik"],["hidrolik","Hidrolik"],["rotasyon","Rotasyon"],["elektrik","Elektrik"],["diger","Diğer"]];
+/* 106.18: tabletteki düğmelerle aynı liste; "Mekanik" yalnız eski kayıtlarda */
+var ARIZA_TIP = [["hidrolik","Hidrolik"],["motor","Motor"],["elektrik","Elektrik"],["pompa","Pompa"],["takim","Takım"],["rotasyon","Rotasyon"],["mekanik","Mekanik"],["diger","Diğer"]];
 var BELGE_TUR = {muayene:"Muayene", sigorta:"Trafik sigortası", kasko:"Kasko", egzoz:"Egzoz", ruhsat:"Ruhsat"};
 CIZ.makine = function(){
   return Promise.all([master(), herSantiye("bakim_durumu", {}, []), herSantiye("open_faults", {}, []), herSantiye("arac_belge_durumu", {p_kisi:null}, []),
@@ -885,7 +886,7 @@ CIZ.gider = function(){
       GD.olcum = {}; (x[3] || []).forEach(function(o){ var e = GD.olcum[o.project_id]; if(!e || o.olcum_tarihi > e.olcum_tarihi) GD.olcum[o.project_id] = o; });
       GD.bakiye = x[0]; GD.hareket = x[1].map(function(d){ return {t:d.delivery_date, gelen:1, kim:d.supplier || "", l:d.liters, tutar:d.amount, p:d.project_id, c:d.fuel_type, g:d}; })
         .concat(x[2].map(function(d){ var mk = ((D.G && D.G.kuleler) || []).concat(M.machines || []).filter(function(m){ return m.id === d.machine_id; })[0], ar = (M.vehicles || []).filter(function(m){ return m.id === d.vehicle_id; })[0];
-          return {t:d.log_date, kim:mk ? mk.code : ar ? ar.plate : (d.note || "diğer"), l:d.liters, p:d.project_id, c:d.fuel_type, y:d.machine_id || d.shift_id ? null : d}; }))
+          return {t:d.log_date, kim:mk ? mk.code : ar ? ar.plate : (d.note || (d.machine_id ? "şantiyeden ayrılan kule" : "diğer")), l:d.liters, p:d.project_id, c:d.fuel_type, y:d.machine_id || d.shift_id ? null : d}; }))
         .sort(function(p, q){ return p.t < q.t ? 1 : p.t > q.t ? -1 : (q.gelen || 0) - (p.gelen || 0); }); });
     if(a === "harcama") return tabloOku("expenses", "id,client_uuid,expense_date,category,amount,description,project_id,method", "expense_date", function(q){ return q.eq("method", "nakit"); }).then(function(l){ GD.harcama = l; });
     if(a === "kiralama") return herSantiye("kiralama_listesi", {p_acik_mi:null}, []).then(function(x){ GD.kira = x; });
@@ -1023,6 +1024,9 @@ document.addEventListener("change", function(ev){ var t = ev.target; if(!t) retu
 IS["kr-sec"] = function(b){ GD.kiraSec = b.getAttribute("data-kr"); FORM = null; $$("#sf-kira tr.tik").forEach(function(t){ t.classList.toggle("sec", t.getAttribute("data-kr") === GD.kiraSec); }); $("#sf-kr-sag").innerHTML = kiraSag(); ayrintiyaIn("#sf-kr-sag"); };
 IS["kr-ekle"] = function(b){ var p = formSantiye("sf-kr-s"), u = sayiOku("sf-kr-u"), bc = v("sf-kr-b"), m = $("#sf-kr-msg"), y = $("#sf-kr-y").checked;
   if(!p){ msg(m, "Şantiyeyi seçin.", "err"); return; } if(u == null || isNaN(u) || u < 0){ msg(m, "Ücreti yazın.", "err"); return; } if(!v("sf-kr-t")){ msg(m, "Başlangıç tarihini yazın.", "err"); return; }
+  /* 106.18: eski ya da ileri başlangıç, bir sıfır fazla ücret */
+  var kt = v("sf-kr-t"), kf = Math.round((new Date(kt + "T12:00:00") - new Date(bugun() + "T12:00:00")) / 864e5), ks = {saatlik:20000, gunluk:200000, goturu:2000000}[bc] || 200000;
+  if(!SP.emin(b, m, [kf < -60 ? "Başlangıç " + trd(kt) + " çok eski." : kf > 0 ? "Başlangıç " + trd(kt) + " ileride." : "", u > ks ? "Ücret çok yüksek: " + SP.money(u) + "." : ""])) return;
   calis(b, rpc("kiralama_ekle", {p_project:p, p_ekipman:v("sf-kr-e"), p_ucret_bicimi:bc, p_birim_ucret:bc === "goturu" ? null : u, p_goturu_tutar:bc === "goturu" ? u : null, p_baslangic:v("sf-kr-t"), p_tanim:v("sf-kr-ad") || null, p_tedarikci:v("sf-kr-k") || null,
     p_yapilan_is:v("sf-kr-i") || null, p_yakit_bizden:y, p_musteriye_yansit:$("#sf-kr-m").checked, p_aciklama:v("sf-kr-n") || null, p_client:uuid()}), "sf-kr-msg").then(function(r){ GD.kiraSec = (r && r.id) || null; if(y) M = null; return kaydoldu(CIZ.gider, y ? "Kiralama açıldı; araç listesine de eklendi ✓" : "Kiralama açıldı ✓"); }); };
 IS["kr-calisma"] = function(b){ var k = kiraSecili(), m = $("#sf-krs-msg"), a = {p_rental:k.id, p_date:v("sf-krc-t") || bugun(), p_aciklama:v("sf-krc-n") || null, p_client:uuid()};

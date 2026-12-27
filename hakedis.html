@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 86 (212) — sayfa baştan düzenlendi
@@ -250,8 +250,8 @@ tr.hk-el td{background:color-mix(in srgb, var(--warn, #c9701a) 7%, var(--card))}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
-<script src="hakedis-sablon.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
+<script src="hakedis-sablon.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -803,7 +803,7 @@ function revizeTutar(){ var e = $("#dz-tutar"); if(!e) return; var sr = satirBul
 document.addEventListener("click", function(e){
   var t = e.target, d;
   if((d = t.closest("[data-duzelt]"))){ ACIK = {tur:"duzelt", anahtar:d.dataset.duzelt}; ciz(); return; }
-  if((d = t.closest("[data-sil]"))){ d.disabled = true; cagir("hakedis_satir_sil", {p_id:d.dataset.sil}, d); return; }
+  if((d = t.closest("[data-sil]"))){ if(!SP.sorSil(d)) return; d.disabled = true; cagir("hakedis_satir_sil", {p_id:d.dataset.sil}, d); return; }
   if((d = t.closest("tr.kuyu[data-kuyu]")) && D){ kuyuAcKapa(d.dataset.kuyu); return; }
   var b = t.closest("[data-is]"); if(!b || !D) return;
   var is = b.dataset.is, pa = {p_proje:PID, p_ay:ayStr() + "-01", p_grup:GRUP};
@@ -850,6 +850,9 @@ document.addEventListener("click", function(e){
       p_not:$("#ks-not").value.trim() || null, p_kesinti_turu:kt, p_well:null}, pa), b); return;
   }
   if(is === "kes-onay"){
+    /* 106.18: ay bitmeden önceki ya da ilerideki düzenleme tarihi sorulur (ör. yanlış yıl) */
+    var dt = String(D.duzenleme || ""), aySon = SP.iso(new Date(Y, M + 1, 0)), bg = SP.iso(new Date());
+    if(!SP.emin(b, $("#hk-cb-msg"), dt && dt < aySon ? "Düzenleme tarihi " + trG(dt) + ", hakediş ayı bitmeden önce." : dt > bg ? "Düzenleme tarihi " + trG(dt) + " ileride." : "")) return;
     b.disabled = true;
     Promise.resolve(sb.rpc("hakedis_kes", pa)).then(function(r){
       if(r.error){ b.disabled = false; msg($("#hk-cb-msg"), esc(r.error.message), "err"); return; }

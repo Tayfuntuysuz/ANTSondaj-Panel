@@ -1183,7 +1183,10 @@ body.kule .satir .birim-et{font-size:16px;color:var(--ink-2);min-width:52px}
 body.kule .adim-ic .ks-adet input{border:0 !important;border-radius:0;text-align:center;width:96px;min-height:60px;font-weight:700}
 #scr-kule .center.kule-giris{max-width:760px !important;width:100%;box-sizing:border-box}
 body.kule #sp-panel .msg{font-size:17px}
-body.kule #op-ariza-neden{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+/* 106.18: yedi sebep tek sırada (Rotasyon eklendi) */
+body.kule #op-ariza-neden{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+body.kule #op-ariza-neden .chip{padding-left:4px;padding-right:4px}
+@media (max-width:760px){body.kule #op-ariza-neden{grid-template-columns:repeat(3,1fr)}}
 /* 106.3 · yardımcı listesi kapalı, 01'de "kule çalışmadı", 05'te matkap kayıtları */
 .ks-ek-ac{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;margin-top:12px;padding:14px;border-radius:12px;border:2px dashed #b9c9d4;color:var(--accent-ink);font-weight:600;font-size:18px;min-height:58px}
 .ks-kisi-ac{grid-template-columns:repeat(3,1fr) !important;margin-top:12px}
@@ -1754,6 +1757,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
               <button type="button" class="chip" data-an="Elektrik" aria-pressed="false">Elektrik</button>
               <button type="button" class="chip" data-an="Pompa" aria-pressed="false">Pompa</button>
               <button type="button" class="chip" data-an="Takım" aria-pressed="false">Takım</button>
+              <button type="button" class="chip" data-an="Rotasyon" aria-pressed="false">Rotasyon</button>
               <button type="button" class="chip" data-an="Diğer" aria-pressed="false">Diğer</button>
             </div>
           </div>
@@ -2905,8 +2909,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.17"></script>
-<script src="kart-duzenle.js?v=106.17"></script>
+<script src="kart.js?v=106.18"></script>
+<script src="kart-duzenle.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -5230,7 +5234,7 @@ function kuyuArizaYazisi(wellId){
   if(!f) return "";
   return '<span class="hint" style="display:block;margin-top:2px;color:var(--warn)">' +
     '⚠ makine arızalı (' + esc(f.makine) + '), ' +
-    esc(String(f.baslangic||"").slice(0,16).replace("T"," ")) + "'den beri</span>";
+    esc(trd2(f.baslangic||"") + " " + String(f.baslangic||"").slice(11,16)) + " tarihinden beri</span>";
 }
 /* Açık arıza listesi yenilenince kuyu kartlarındaki satır da yenilenir.
    Liste zaten çizilmişse baştan çizmek yerine satır yerinde güncelleniyor. */
@@ -8970,7 +8974,7 @@ function kiraCiz(){
         (k.acik ? '<span class="stok-rozet az">DEVAM EDİYOR</span>'
                 : '<span class="stok-rozet">BİTTİ</span>') + '</div>' +
       (bilgi.length ? '<div class="hint">' + bilgi.join(" · ") + '</div>' : "") +
-      '<div class="hint">' + k.baslangic + (k.bitis ? " – " + k.bitis : "'den beri") +
+      '<div class="hint">' + trd2(k.baslangic) + (k.bitis ? " – " + trd2(k.bitis) : " tarihinden beri") +
         " · " + ucret + " <b>(KDV dahil)</b></div>" +
       (k.yakit_bizden || k.musteriye_yansit
         ? '<div class="dizi">' +
@@ -10912,8 +10916,8 @@ function ekipCiz(){
       var d = document.createElement("div"); d.className = "ekip-satir";
       /* Görev artık başlıkta; satırda tekrar yazmıyor, yerine tarih. */
       d.innerHTML = "<span><b>" + esc(p.full_name) + "</b>" +
-                    (p.from_date ? "<br><span class='hint'>" + esc(p.from_date) +
-                                   "'den beri</span>" : "") + "</span>";
+                    (p.from_date ? "<br><span class='hint'>" + esc(trd2(p.from_date)) +
+                                   " tarihinden beri</span>" : "") + "</span>";
       var cik = document.createElement("button");
       cik.type = "button"; cik.className = "btn ghost sm"; cik.textContent = "Çıkar";
       cik.addEventListener("click", function(){
@@ -11292,7 +11296,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.17";
+var SURUM = "106.18";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

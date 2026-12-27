@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -408,8 +408,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
-<script src="hakedis-sablon.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
+<script src="hakedis-sablon.js?v=106.18"></script>
 <script>
 (function(){
 "use strict";
@@ -669,6 +669,7 @@ document.addEventListener("click", function(ev){
   if(b.dataset.pinVer){
     var id = b.dataset.pinVer, pin = b.dataset.sil ? null : (document.querySelector('[data-pin-in="' + id + '"]').value || "").trim();
     if(!b.dataset.sil && !/^[0-9]{4}$/.test(pin)){ msg($("#sh-p-msg"), "PIN 4 rakam olmalı.", "err"); return; }
+    if(b.dataset.sil && !SP.sorSil(b)) return;   /* 106.18 */
     b.disabled = true;
     sb.rpc("sondor_pin_ver", {p_kisi:id, p_pin:pin}).then(function(r){
       b.disabled = false;

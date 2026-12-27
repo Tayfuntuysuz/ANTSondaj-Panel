@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.17";
+var SURUM = "106.18";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -66,6 +66,21 @@ function emin(b, el, metin){
   b.dataset.eminMi = metin; msg(el, metin + " Doğruysa “" + esc(b.textContent.trim()) + "” düğmesine yeniden basın.", "warn");
   b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700);   /* çift basış onay sayılmaz */
   return false;
+}
+/* 106.18: silen / geri alan düğme ilk basışta "Emin misiniz?" sorar; ikinci basışta true döner. 5 saniyede eski hâline döner. */
+function sorSil(b){
+  if(b.dataset.emin === "1"){ b.dataset.emin = ""; return true; }
+  var y = b.innerHTML, g = b.style.width; b.dataset.emin = "1"; b.textContent = "Emin misiniz?"; b.style.width = "auto";
+  b.disabled = true; setTimeout(function(){ b.disabled = false; }, 500);   /* çift basış onay sayılmaz */
+  setTimeout(function(){ if(b.isConnected && b.dataset.emin === "1"){ b.dataset.emin = ""; b.innerHTML = y; b.style.width = g; } }, 5000);
+  return false;
+}
+/* 106.18: "26.12.2026" → "26.12.2026'dan". Ek son sayının okunuşuna göre: 2025'ten, 2026'dan, 2027'den. */
+function denli(s){
+  var m = /(\d+)\D*$/.exec(String(s == null ? "" : s)); if(!m) return s;
+  var n = Number(m[1].slice(-2)), b = n % 10, o = n - b;
+  var ek = b ? ["", "den", "den", "ten", "ten", "ten", "dan", "den", "den", "dan"][b] : ({10:"dan", 20:"den", 30:"dan", 40:"tan", 50:"den", 60:"tan", 70:"ten", 80:"den", 90:"dan"})[o] || (Number(m[1]) ? "den" : "dan");
+  return s + "'" + ek;
 }
 function msg(el,t,k){ if(!el) return; el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
 function bashrf(ad){
@@ -1565,7 +1580,7 @@ var API = {
      aynı mı" diye soruyor; sabit sayı yazılırsa her pakette sınama
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
-  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, bashrf:bashrf,
+  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, denli:denli, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,

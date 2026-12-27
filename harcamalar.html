@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.17">
+<link rel="stylesheet" href="app.css?v=106.18">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -313,7 +313,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.17"></script>
+<script src="app-shell.js?v=106.18"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -779,7 +779,7 @@ function render(){
     ["Proje", function(r){ return '<b>'+esc(r.proje||"—")+'</b>'; }],
     ["İşveren", function(r){ return esc(r.isveren||"—"); }],
     ["Sözleşme no", function(r){ return esc(r.no||"—"); }],
-    ["İmza", function(r){ return r.tarih||"—"; }],
+    ["İmza", function(r){ return r.tarih ? trGun(r.tarih) : "—"; }],
     ["Bedel", function(r){ return '<span class="num">'+(r.tutar==null?"—":money(r.tutar))+'</span>'; }],
     ["Dosya", function(r){ return r.yol ? '<button class="btn ghost sm" data-open="'+esc(r.yol)+'">aç</button>' : '<span class="hint">yok</span>'; }]
   ], DATA.sozlesmeler, "Sözleşme kaydı yok.");
@@ -814,11 +814,11 @@ function gelenYakitYukle(){
     var l=r.data.satirlar||[], v=r.data.verilen||{};
     var tl_=l.reduce(function(a,x){ return a+Number(x.litre||0); },0), tt=l.reduce(function(a,x){ return a+Number(x.tutar||0); },0);
     el.innerHTML = tblHtml([
-      ["Tarih", function(x){ return x.tarih; }],
+      ["Tarih", function(x){ return trGun(x.tarih); }],
       ["Şantiye", function(x){ return esc(x.santiye||"—"); }],
       ["Yakıt", function(x){ return esc(x.tur||"mazot"); }],
       ["Litre", function(x){ return '<span class="num">'+Number(x.litre||0).toLocaleString("tr-TR")+'</span>'; }],
-      ["Litre fiyatı", function(x){ return x.litre_fiyati!=null?'<span class="num">'+money(x.litre_fiyati)+'</span>':'<span class="pill warn">tutar yazılmamış</span>'; }],
+      ["Litre fiyatı", function(x){ return x.litre_fiyati!=null?'<span class="num">₺'+Number(x.litre_fiyati).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>':'<span class="pill warn">tutar yazılmamış</span>'; }],
       ["Tutar", function(x){ return '<span class="num">'+(x.tutar!=null?money(x.tutar):"—")+'</span>'; }],
       ["Tedarikçi", function(x){ return esc(x.tedarikci||"—"); }],
       ["Not", function(x){ return esc(x.not||"—"); }],
