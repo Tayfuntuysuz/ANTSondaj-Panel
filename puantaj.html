@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.19">
+<link rel="stylesheet" href="app.css?v=106.20">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -153,8 +153,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.19"></script>
-<script src="kart.js?v=106.19"></script>
+<script src="app-shell.js?v=106.20"></script>
+<script src="kart.js?v=106.20"></script>
 <script>
 (function(){
 "use strict";
@@ -295,7 +295,7 @@ function odemeCiz(){
     '</tbody><tfoot><tr><td>Toplam · ' + l.length + ' kişi</td><td></td><td>' + top("calisti") + '</td><td>' + top("izin") + '</td><td>' + top("rapor") + '</td>' +
     (Number(t.ucretsiz) ? '<td>' + top("ucretsiz") + '</td>' : '') + '<td></td><td>' + (hak ? money(top("hak")) : '—') + '</td>' + (pr ? '<td>' + money(top("prim")) + '</td>' : '') + '<td>' + money(top("avans")) + '</td><td>' + (hak ? money(top("odenecek")) : '—') + '</td></tr></tfoot></table></div>';
 }
-function primMaasla(){ return !!(V && V.pm && V.pm.prim_var && V.pm.prim_odeme === "maasla"); }
+function primMaasla(){ return !!(V && V.pm && V.pm.prim_var && (V.pm.prim_odeme === "maasla" || Number((V.pm.toplam || {}).prim) > 0)); }   /* 106.20: "maaşla" düzeniyle kapanmış ayın primi ayar değişse de maaştadır */
 /* ---------- sürüm 90 · 234: Avanslar (saha + ofis), ofisten avans girişi ---------- */
 var AV = null, AV_FORM = false, PRL = null;
 function avansCiz(){

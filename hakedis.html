@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.19">
+<link rel="stylesheet" href="app.css?v=106.20">
 <style>
 /* ============================================================
    HAKEDİŞ HAZIRLA · sürüm 86 (212) — sayfa baştan düzenlendi
@@ -250,8 +250,8 @@ tr.hk-el td{background:color-mix(in srgb, var(--warn, #c9701a) 7%, var(--card))}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.19"></script>
-<script src="hakedis-sablon.js?v=106.19"></script>
+<script src="app-shell.js?v=106.20"></script>
+<script src="hakedis-sablon.js?v=106.20"></script>
 <script>
 (function(){
 "use strict";
@@ -509,7 +509,7 @@ function ekTablosu(yaz){
     var k = D.kalemler || [];
     h += '<tr class="hk-yeni" id="hk-ed-satir"><td><div class="ikili">' +
         '<select id="ek-kalem" aria-label="Kalem"' + (k.length ? '' : ' hidden') + '>' +
-          (k.length ? '<optgroup label="Fiyat listesinden (fiyatı sözleşmeden gelir)">' + k.map(function(x, i){ return '<option value="' + i + '">' + esc(x.etiket) + (x.cap ? " " + esc(x.cap) : "") + '</option>'; }).join("") + '</optgroup>' : '') +
+          (k.length ? '<optgroup label="Fiyat listesinden (fiyatı sözleşmeden gelir)">' + k.map(function(x, i){ return '<option value="' + i + '">' + esc(kalemAd(x)) + (kalemHesapli(x) ? ' · yukarıda hesaplandı' : '') + '</option>'; }).join("") + '</optgroup>' : '') +
           '<optgroup label="Listede olmayan iş"><option value="elle">Ek iş — adını ve fiyatını ben yazacağım</option></optgroup></select>' +
         '<input id="ek-ad" placeholder="Ek işin adı — ör. Kuyu ağzı betonu" maxlength="120" aria-label="Ek işin adı" hidden></div></td>' +
       '<td class="n"><input id="ek-mik" data-para placeholder="0" aria-label="Miktar"></td>' +
@@ -524,6 +524,12 @@ function ekTablosu(yaz){
   return h + '</tbody></table></div>';
 }
 /* satır ekleme kutuları seçime göre: listeden kalemde birim ve fiyat sözleşmeden gelir (kilitli); ek işte hepsi yazılır */
+function kalemAd(k){ var c = String(k.cap || ""); return k.etiket + (c && (" " + k.etiket + " ").toUpperCase().indexOf(" " + c.toUpperCase() + " ") < 0 ? " " + c : ""); }
+/* 106.20: kalemin bu hakedişte kendiliğinden hesaplanan miktarı (yoksa 0) */
+function kalemHesapli(k){
+  return (D.satirlar || []).filter(function(s){ return s.kaynak !== "elle" && s.tur === k.tur && (!k.cap || !s.cap || String(s.cap).toUpperCase() === String(k.cap).toUpperCase()); })
+    .reduce(function(a, s){ return a + Number(s.miktar || 0); }, 0);
+}
 function ekFormKur(){
   var sel = $("#ek-kalem"); if(!sel) return;
   var elle = sel.value === "elle" || sel.hidden, k = elle ? null : (D.kalemler || [])[Number(sel.value)];
@@ -835,7 +841,10 @@ document.addEventListener("click", function(e){
     if(!elle && !k){ edMsg("Kalem seçin.", "err"); return; }
     if(elle && !$("#ek-ad").value.trim()){ edMsg("Ek işin adını yazın.", "err"); $("#ek-ad").focus(); return; }
     if(!(mk > 0)){ edMsg("Miktarı yazın.", "err"); $("#ek-mik").focus(); return; }
-    if(k){ cagir("hakedis_satir_ekle", Object.assign({p_tur:"kalem", p_etiket:k.etiket + (k.cap ? " " + k.cap : ""), p_birim:k.birim, p_miktar:mk, p_fiyat:Number(k.fiyat),
+    /* 106.20: ölçüm, bekleme, muhafaza kendiliğinden hesaplanır; ek satır olarak yazılırsa iki kez faturalanır */
+    var hs = k ? kalemHesapli(k) : 0;
+    if(!SP.emin(b, $("#hk-ed-msg"), hs ? "Bu kalem hakedişte zaten var (" + kalemAd(k) + ": " + mik(hs) + " " + birimAd(k.birim) + ", vardiya kayıtlarından). Eklerseniz ikinci kez faturalanır." : "")) return;
+    if(k){ cagir("hakedis_satir_ekle", Object.assign({p_tur:"kalem", p_etiket:kalemAd(k), p_birim:k.birim, p_miktar:mk, p_fiyat:Number(k.fiyat),
       p_not:nt || null, p_kesinti_turu:null, p_well:ky}, pa), b); return; }
     var ef = sayi($("#ek-fiyat"));
     if(ef == null || isNaN(ef)){ edMsg("Birim fiyatı yazın.", "err"); $("#ek-fiyat").focus(); return; }

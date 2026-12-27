@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.19">
+<link rel="stylesheet" href="app.css?v=106.20">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -121,6 +121,9 @@ table.mt tr.pasif td{color:var(--ink-3)}
 .adimlar div.ok{border-color:var(--ok,#1d7a4c);color:var(--ok,#1d7a4c)}
 .satir{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px}
 .satir .field{flex:1;min-width:120px;margin:0}
+/* 106.20: kuyu satırı dar ekranda alta taşınca × yalnız kalmaz; satırın sağ üst köşesinde durur */
+#kuyu-satirlar .satir{position:relative;padding-inline-end:46px}
+#kuyu-satirlar .k-sil{position:absolute;inset-inline-end:0;top:27px;width:38px;min-width:0;padding-inline:0;justify-content:center}
 .secimler{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 /* app.css'teki genel label kuralı (büyük harf, 10,5 px) seçim kutularında
    okunmuyor; burada sıfırlanıyor. */
@@ -746,9 +749,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.19"></script>
-<script src="kuyu3d.js?v=106.19"></script>
-<script src="isveren-ayar.js?v=106.19"></script>
+<script src="app-shell.js?v=106.20"></script>
+<script src="kuyu3d.js?v=106.20"></script>
+<script src="isveren-ayar.js?v=106.20"></script>
 <script>
 (function(){
 "use strict";
@@ -2962,7 +2965,10 @@ document.addEventListener("click", function(e){
     /* 106.18: iki kademe arasında boşluk kalırsa o metrajda prim çıkmaz */
     var ptS = z.satirlar.filter(function(x){ return x.bas !== "" && x.bas != null; }).map(function(x){ return [Number(x.bas), x.bit === "" || x.bit == null ? Infinity : Number(x.bit)]; }).sort(function(a, c){ return a[0] - c[0]; }), ptG = "";
     ptS.forEach(function(x, i){ if(i && !ptG && x[0] > ptS[i - 1][1]) ptG = tl(ptS[i - 1][1], 0) + "–" + tl(x[0], 0) + " m arası hiçbir kademede değil; o metrajda prim çıkmaz."; });
-    if(!SP.emin(b, $("#pt-msg"), [ptB >= 500000 ? "Prim tutarı çok yüksek: " + SP.money(ptB) + "." : "", ptG])) return;   /* 106.16 */
+    /* 106.20: son satırın bitişi doluysa onu aşan makineye prim çıkmaz */
+    var ptU = ptS.length ? Math.max.apply(null, ptS.map(function(x){ return x[1]; })) : Infinity;
+    ptU = isFinite(ptU) ? tl(ptU, 0) + " m ve üstünde prim çıkmaz. En üst kademe açık kalsın istiyorsanız son satırın bitişini boş bırakın." : "";
+    if(!SP.emin(b, $("#pt-msg"), [ptB >= 500000 ? "Prim tutarı çok yüksek: " + SP.money(ptB) + "." : "", ptG, ptU])) return;   /* 106.16 */
     cagir("prim_tablosu_kaydet", {p_proje:PT.proje, p_id:z.id, p_gecerli:z.id ? null : z.ay + "-01", p_kademeler:z.satirlar, p_gun_payda:z.payda, p_not:z.not || null}); return; }
   if(b.dataset.ptSil){ if(!confirm("Bu prim tablosu silinsin mi?")) return; cagir("prim_tablosu_sil", {p_id:b.dataset.ptSil}); return; }
 });
@@ -3433,7 +3439,7 @@ function kuyuCiz(){
       /* Sürüm 95 · 271: hedef bitiş tarihi (isteğe bağlı) → günde en az */
       '<div class="field" style="position:relative"><label>Hedef bitiş</label><input class="k-hedef" type="date" min="'+bugun()+'" value="'+esc(k.hedef || "")+'">' +
         '<small class="k-enaz hint" style="position:absolute;left:0;top:100%;margin-top:3px;white-space:nowrap">'+esc(kuyuEnazYazi(k))+'</small></div>' +
-      '<button class="btn gh k-sil" type="button">×</button>' +
+      '<button class="btn gh k-sil" type="button" title="Kuyuyu sil" aria-label="Kuyuyu sil">×</button>' +
       '<small class="k-azuy hint" style="flex-basis:100%;color:var(--warn)"'+(eksikAz(k) ? '' : ' hidden')+'>Eğik kuyuda azimut yazılmadı: yönü bilinmediği için 3D\'de dik çizilir.</small></div>';
   }).join("");
   $$("#kuyu-satirlar .satir").forEach(function(s){
