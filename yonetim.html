@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.25">
+<link rel="stylesheet" href="app.css?v=106.26">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -750,9 +750,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.25"></script>
-<script src="kuyu3d.js?v=106.25"></script>
-<script src="isveren-ayar.js?v=106.25"></script>
+<script src="app-shell.js?v=106.26"></script>
+<script src="kuyu3d.js?v=106.26"></script>
+<script src="isveren-ayar.js?v=106.26"></script>
 <script>
 (function(){
 "use strict";
@@ -1856,7 +1856,7 @@ function envCiz(){
         '<td><span class="pill ' + d[0] + '">' + d[1] + '</span></td><td>' + ner + '</td><td class="num">' + (Number(b.metre) ? tl(b.metre) + ' m' : '<span class="hint">—</span>') + '</td>' +
         '<td>' + (b.durum === "takili" ? gunAy(b.takildi) : b.cikti ? gunAy(b.cikti) : '<span class="hint">—</span>') + '</td></tr>' +
         (ENV_AC[b.id] ? '<tr class="mt-birlestir"><td colspan="7">' + envGecmis(ENV_AC[b.id]) + '</td></tr>' : '');
-    }).join("") + '</tbody></table>' : '<div class="hint">Matkap kaydı yok. Şef matkap taktıkça burada görünür; depodaki matkabı “+ Matkap ekle” ile girin.</div>';
+    }).join("") + '</tbody></table>' : '<div class="hint">Matkap kaydı yok. Sondör matkap taktıkça burada görünür; depodaki matkabı “+ Matkap ekle” ile girin.</div>';
 }
 function envGecmis(g){
   if(g === 1) return '<div class="hint">Yükleniyor…</div>';
@@ -1892,7 +1892,7 @@ function matkapPencere(){
       penAlan("mte-cap", "Çap *", '<select id="mte-cap">' + cp.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select>') +
       penAlan("mte-sert", "Sertlik", '<input id="mte-sert" placeholder="5/7, 9-11 …">') +
       penAlan("mte-metre", "Daha önce deldiği (ikinci el)", '<input id="mte-metre" type="number" min="0" step="0.01" placeholder="0">') +
-      '</div><div class="hint">Şef matkabı takarken bu seri noyu seçer. Yeni marka “Markalar ve fiyatlar”dan eklenir.</div><div id="mte-msg"></div>',
+      '</div><div class="hint">Sondör tablette takarken bu seri noyu yazarsa (çapı da aynıysa) depodaki bu kayıt kullanılır; yazmazsa yeni kayıt açılır. Yeni marka “Markalar ve fiyatlar”dan eklenir.</div><div id="mte-msg"></div>',
       '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-mte-kaydet" type="button">Kaydet</button>');
     $("#btn-mte-kaydet").addEventListener("click", function(){
       var b = this, p = {seri:$("#mte-seri").value.trim(), marka:$("#mte-marka").value, cap:$("#mte-cap").value, sertlik:$("#mte-sert").value.trim(), metre:$("#mte-metre").value || null};

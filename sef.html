@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.25">
+<link rel="stylesheet" href="app.css?v=106.26">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -173,10 +173,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.25"></script>
-<script src="kuyu3d.js?v=106.25"></script>
-<script src="kart-duzenle.js?v=106.25"></script>
-<script src="vardiya-karti.js?v=106.25"></script>
+<script src="app-shell.js?v=106.26"></script>
+<script src="kuyu3d.js?v=106.26"></script>
+<script src="kart-duzenle.js?v=106.26"></script>
+<script src="vardiya-karti.js?v=106.26"></script>
 <script>
 (function(){
 "use strict";
@@ -878,6 +878,9 @@ function mzOku(on, mid, miktarSart, b){
 IS["mz-gelen"] = function(b){ var x = mzOku("mg", "sf-mg-msg", true, b); if(!x) return;
   var not = [v("sf-mg-n"), v("sf-mg-i") ? "irsaliye " + v("sf-mg-i") : ""].filter(Boolean).join(" · ") || null;
   calis(b, rpc("stock_move", {p_project:x.p, p_material:x.m, p_dir:"giris", p_qty:x.q, p_date:v("sf-mg-t") || bugun(), p_note:not}), "sf-mg-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
+/* 106.26: "Hepsi"de gönderen şantiye formda seçilir; "hangi şantiyeye" listesinden o düşer */
+document.addEventListener("change", function(e){ if(!e.target || e.target.id !== "sf-mc-s" || !$("#sf-mc-hk")) return;
+  var es = v("sf-mc-h"), y = document.createElement("div"); y.innerHTML = sec("sf-mc-h", (YOLDA.santiyeler || []).filter(function(s){ return s.id !== v("sf-mc-s"); }).map(function(s){ return [s.id, s.ad]; }), es, "— seçin —"); $("#sf-mc-h").replaceWith(y.firstChild); });
 document.addEventListener("change", function(e){ if(e.target && e.target.id === "sf-mc-d" && $("#sf-mc-hk")) $("#sf-mc-hk").hidden = e.target.value !== "cikis"; });
 IS["mz-teslim"] = function(b){
   var g = ((YOLDA && YOLDA.gelen) || []).filter(function(x){ return x.id === b.dataset.id; })[0], q = sayiOku("sf-yl-" + b.dataset.id); if(!g) return;
