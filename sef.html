@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.23">
+<link rel="stylesheet" href="app.css?v=106.24">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -88,7 +88,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 .sf-t tbody tr:hover td{background:transparent} .sf-t tr.tik td{padding-top:12px;padding-bottom:12px} .sf-t tr.tik:hover td{background:var(--card-2)}
 .sf-t tr.sec td{background:var(--secili)} .sf-t tr.sec td:first-child{box-shadow:inset 4px 0 0 var(--turuncu);padding-inline-start:10px} .sf-t tr.tik{cursor:pointer}
 .sf-t .r + :not(.r){padding-inline-start:20px}
-.sf-kay{overflow-x:auto}
+.sf-kay{overflow-x:auto} .sf-tel{display:none} @media (max-width:640px){.sf-tel{display:inline}}
 /* giriş formları: düğmeyle açılır (323 · 4); düğmeler eşit boyda tek satır */
 .sf-is{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
 .sf-is button,.sf-is a{font:inherit;font-size:15px;font-weight:700;min-height:50px;padding:4px 12px;border-radius:11px;border:1px solid var(--accent-2);background:var(--accent-soft);color:var(--accent-ink);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
@@ -172,10 +172,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.23"></script>
-<script src="kuyu3d.js?v=106.23"></script>
-<script src="kart-duzenle.js?v=106.23"></script>
-<script src="vardiya-karti.js?v=106.23"></script>
+<script src="app-shell.js?v=106.24"></script>
+<script src="kuyu3d.js?v=106.24"></script>
+<script src="kart-duzenle.js?v=106.24"></script>
+<script src="vardiya-karti.js?v=106.24"></script>
 <script>
 (function(){
 "use strict";
@@ -653,7 +653,8 @@ function herSantiye(fn, a, bos){ return Promise.all(seciliSantiyeler().map(funct
 function sec(id, liste, deger, bos){ return '<select id="' + id + '">' + (bos != null ? '<option value="">' + esc(bos) + '</option>' : '') +
   liste.map(function(x){ return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(deger) ? " selected" : "") + '>' + esc(x[1]) + '</option>'; }).join("") + '</select>'; }
 function v(id){ var e = $("#" + id); return e ? String(e.value || "").trim() : ""; }
-function sayiOku(id){ var t = v(id).replace(/\./g, "").replace(",", "."); return t === "" ? null : Number(t); }
+/* 106.24: "12.5" 125 okunuyordu. Nokta yalnız binlik ayracı gibi duruyorsa (1.250) atılır */
+function sayiOku(id){ var t = v(id).replace(/\s/g, ""); if(t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", "."); else if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ""); return t === "" ? null : Number(t); }
 function ust(ek){ return '<div class="sf-arac">' + cipler() + (ek || "") + '</div>'; }
 function yenidenCiz(){ return yenile(); }
 function kutu(bas, ic, ek){ return '<div class="sf-kutu"' + (ek || "") + '><h4>' + bas + '</h4>' + ic + '</div>'; }
@@ -810,12 +811,14 @@ function malzemeCiz(stok){
     var sat = l.map(function(m){
       var s = m.sayim, f = s ? Number(s.fark) : null; if(f > 0) eksik++; if(s && s.tarih > sonSayim) sonSayim = s.tarih;
       if(!m.basladi) return '<tr><td><b>' + esc(m.ad) + '</b></td><td colspan="5"><small>Takip başlamadı: geleni ya da sayımı yazınca başlar. Son 30 günde vardiyalarda ' + sayi(m.takipsiz_kullanim) + ' ' + esc(m.birim) + ' kullanıldı.</small></td></tr>';
-      return '<tr' + (f > 0 ? ' class="sec"' : '') + '><td><b>' + esc(m.ad) + '</b></td><td class="r">' + sayi(m.gelen) + '</td><td class="r">' + sayi(m.kullanilan) + (Number(m.cikis) ? ' <small>+' + sayi(m.cikis) + ' çıkış</small>' : '') +
+      var bk = Number(m.beklenen), az = m.asgari != null && Number(m.asgari) > 0 && bk < Number(m.asgari);
+      /* 106.24: açılış sayımı, eksiye düşen ve asgarinin altında kalan yazılır */
+      return '<tr' + (f > 0 ? ' class="sec"' : '') + '><td><b>' + esc(m.ad) + '</b>' + (bk < 0 ? '<br><small style="color:var(--warn)">eksiye düştü: gelen yazılmamış</small>' : az ? '<br><small style="color:var(--warn)">asgarinin altında (' + sayi(m.asgari) + ')</small>' : '') + '<small class="sf-tel"><br>olması gereken <b>' + sayi(m.beklenen) + ' ' + esc(m.birim) + '</b></small></td><td class="r">' + sayi(m.gelen) + (Number(m.acilis) ? '<br><small>+' + sayi(m.acilis) + ' ilk sayım</small>' : '') + '</td><td class="r">' + sayi(m.kullanilan) + (Number(m.cikis) ? '<br><small>+' + sayi(m.cikis) + ' çıkış</small>' : '') +
         '</td><td class="r"><b>' + sayi(m.beklenen) + ' ' + esc(m.birim) + '</b></td><td class="r">' + (s ? sayi(s.miktar) + ' <small>' + trd(s.tarih).slice(0, 5) + '</small>' : '<small>sayılmadı</small>') + '</td><td>' +
         (f == null ? '' : f > 0 ? '<b style="color:var(--bad)">' + sayi(f) + ' ' + esc(m.birim) + ' eksik</b>' : f < 0 ? '<span style="color:var(--warn)">' + sayi(-f) + ' ' + esc(m.birim) + ' fazla</span>' : '<span style="color:var(--good)">tamam</span>') + '</td></tr>'; });
     return kutu('Sahadaki malzeme · ' + esc(y.s.ad.replace(/ Şantiyesi$/, "")), '<div class="sf-kay"><table class="sf-t"><tr><th>Malzeme</th><th class="r">Gelen</th><th class="r">Kullanılan</th><th class="r">Olması gereken</th><th class="r">Sayılan</th><th>Fark</th></tr>' +
       (sat.length ? sat.join("") : '<tr><td colspan="6"><small>Henüz gelen malzeme ya da sayım yazılmamış.</small></td></tr>') + '</table></div>' +
-      '<div class="sf-alt-not" style="margin-top:6px">Olması gereken = gelen − vardiyalarda kullanılan − çıkış. Fark = olması gereken − sayımda bulunan.</div>'); });
+      '<div class="sf-alt-not" style="margin-top:6px">Olması gereken = gelen (ve ilk sayım) − vardiyalarda kullanılan − çıkış. Fark = olması gereken − sayımda bulunan.</div>'); });
   var liste = (MZ.veri[0] && MZ.veri[0].v && MZ.veri[0].v.liste) || [], mlz = liste.map(function(m){ return [m.id, m.ad + " (" + m.birim + ")"]; });
   hareket.sort(function(a, b){ return a.tarih < b.tarih ? 1 : a.tarih > b.tarih ? -1 : 0; });
   var TUR = {geldi:"<b>Geldi</b>", kullanildi:"Kullanıldı", cikis:"Çıkış", iade:"İade", sayim:"Sayım"}, cok = seciliSantiyeler().length > 1;
@@ -844,8 +847,12 @@ function malzemeCiz(stok){
       '<div class="sf-dug" style="margin-top:12px"><button type="button" class="sf-b ana" data-is="mz-cikis">Çıkışı kaydet</button></div><div id="sf-mc-msg"></div>') +
     tablolar.join("") + matkap +
     '</div><div class="sf-c1">' +
-    kutu('Son hareketler', tablo(["Tarih", "Hareket", "Malzeme · " + (cok ? "şantiye" : "kule"), ">Miktar"], hareket.slice(0, 14).map(function(h){
-      return '<tr><td>' + trd(h.tarih).slice(0, 5) + '</td><td>' + (TUR[h.tur] || esc(h.tur)) + '</td><td>' + esc(h.malzeme) + '<br><small>' + esc(cok ? h.santiye.replace(/ Şantiyesi$/, "") : (h.kim || "")) + '</small></td><td class="r">' + sayi(h.miktar) + ' ' + esc(h.birim || "") + '</td></tr>'; }), "Son 30 günde hareket yok.")) + fiyatKutu +
+    /* 106.24: gelen, giden ve sayım, vardiya kullanımının arasında kayboluyordu; ayrı kutuda, notuyla. Aynı gün geri alınır */
+    kutu('Gelen, giden, sayım · 30 gün', tablo(["Tarih", "Hareket", ">Miktar"], hareket.filter(function(h){ return h.tur !== "kullanildi"; }).slice(0, 14).map(function(h){
+      return '<tr><td>' + trd(h.tarih).slice(0, 5) + '</td><td style="white-space:normal;overflow-wrap:anywhere">' + (TUR[h.tur] || esc(h.tur)) + ' · ' + esc(h.malzeme) + ([cok ? h.santiye.replace(/ Şantiyesi$/, "") : "", h.not || ""].filter(Boolean).length ? '<br><small>' + esc([cok ? h.santiye.replace(/ Şantiyesi$/, "") : "", h.not || ""].filter(Boolean).join(" · ")) + '</small>' : '') +
+        '</td><td class="r" style="white-space:nowrap">' + sayi(h.miktar) + ' ' + esc(h.birim || "") + (h.geri ? '<br><button type="button" class="sf-b k" data-is="mz-geri" data-id="' + esc(h.id) + '" style="margin-top:4px">Geri al</button>' : '') + '</td></tr>'; }), "Son 30 günde gelen, giden ya da sayım yok.") + '<div id="sf-mz-geri-msg"></div>') +
+    kutu('Vardiyalarda kullanılan · son kayıtlar', tablo(["Tarih", "Malzeme · " + (cok ? "şantiye" : "kule"), ">Miktar"], hareket.filter(function(h){ return h.tur === "kullanildi"; }).slice(0, 14).map(function(h){
+      return '<tr><td>' + trd(h.tarih).slice(0, 5) + '</td><td>' + esc(h.malzeme) + '<br><small>' + esc(cok ? h.santiye.replace(/ Şantiyesi$/, "") : (h.kim || "")) + '</small></td><td class="r">' + sayi(h.miktar) + ' ' + esc(h.birim || "") + '</td></tr>'; }), "Son 30 günde kullanım yok.")) + fiyatKutu +
     '</div></div>';
 }
 function mzOku(on, mid, miktarSart, b){
@@ -859,6 +866,9 @@ function mzOku(on, mid, miktarSart, b){
 IS["mz-gelen"] = function(b){ var x = mzOku("mg", "sf-mg-msg", true, b); if(!x) return;
   var not = [v("sf-mg-n"), v("sf-mg-i") ? "irsaliye " + v("sf-mg-i") : ""].filter(Boolean).join(" · ") || null;
   calis(b, rpc("stock_move", {p_project:x.p, p_material:x.m, p_dir:"giris", p_qty:x.q, p_date:v("sf-mg-t") || bugun(), p_note:not}), "sf-mg-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
+IS["mz-geri"] = function(b){
+  if(!SP.sorSil(b)) return;
+  calis(b, rpc("stok_hareketi_geri", {p_id:b.dataset.id}), "sf-mz-geri-msg").then(function(){ return kaydoldu(CIZ.malzeme, "Kayıt geri alındı"); }); };
 IS["mz-sayim"] = function(b){ var x = mzOku("ms", "sf-ms-msg", false, b); if(!x) return;
   calis(b, rpc("malzeme_sayim_yaz", {p_project:x.p, p_material:x.m, p_miktar:x.q, p_tarih:v("sf-ms-t") || bugun(), p_not:null}), "sf-ms-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
 IS["mz-cikis"] = function(b){ var x = mzOku("mc", "sf-mc-msg", true, b); if(!x) return;

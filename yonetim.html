@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.23">
+<link rel="stylesheet" href="app.css?v=106.24">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -581,7 +581,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
       <div class="hint" style="margin-bottom:6px">Şefin son sayımına göre: sahaya gelen − vardiyalarda kullanılan miktardan az sayılan malzemeler. Sayım Şef paneli › Malzeme'de girilir.</div>
       <div class="scroll" id="mz-eksik"></div></div>
     <div class="card ek-liste"><div class="scroll"><div id="malzeme-tablo">Yükleniyor…</div></div>
-      <div class="not" style="margin-top:8px">Malzeme hakedişe girmez, işverene gösterilmez; alış fiyatı yalnız kendi maliyetimiz için. Şef fiyat görmez.</div>
+      <div class="not" style="margin-top:8px">Malzeme hakedişe girmez, işverene gösterilmez; alış fiyatı yalnız kendi maliyetimiz için. Şef fiyatı görür, değiştiremez.</div>
       <div id="mf-msg"></div></div>
   </section>
 
@@ -749,9 +749,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.23"></script>
-<script src="kuyu3d.js?v=106.23"></script>
-<script src="isveren-ayar.js?v=106.23"></script>
+<script src="app-shell.js?v=106.24"></script>
+<script src="kuyu3d.js?v=106.24"></script>
+<script src="isveren-ayar.js?v=106.24"></script>
 <script>
 (function(){
 "use strict";
@@ -880,7 +880,7 @@ function sekmeAc(s){
   /* Sekmeye girildiğinde o sekmenin kendi verisi okunuyor. */
   if(s === "araclar") belgeYukle();
   if(s === "listeler") listelerAc();
-  if(s === "malzeme" && !MF) malzemeKulYukle().then(malzemeFiyatYukle);
+  if(s === "malzeme" && !MF) malzemeFiyatYukle();
   if(s === "matkap") matkapGorunum();
   if(s === "fiyatlar") fiyatSekmesi();
 }
@@ -1068,6 +1068,9 @@ document.addEventListener("click", function(e){
   } else {
     var m = sat.querySelector(".mz-lo-sec").value;
     if(!m){ msg($("#mz-lo-msg"), "Eşlenecek malzemeyi seçin.", "err"); return; }
+    /* 106.24: birimler farklıysa miktar listedeki birimle sayılır; sorulur */
+    var hm = ((D && D.materials) || []).filter(function(q){ return q.id === m; })[0] || {};
+    if(!SP.emin(b, $("#mz-lo-msg"), hm.unit && String(hm.unit) !== String(x.birim || "") ? "“" + esc(x.ad) + "” " + esc(x.birim || "") + " ile yazılmış, “" + esc(hm.name) + "” " + esc(hm.unit) + " ile sayılıyor. " + tl(x.miktar, 2).replace(/,00$/, "") + " " + esc(x.birim || "") + ", " + tl(x.miktar, 2).replace(/,00$/, "") + " " + esc(hm.unit) + " olarak işlenecek." : "")) return;
     istek = sb.rpc("listede_olmayan_malzeme_esle", {p_ad:x.ad, p_birim:x.birim, p_material:m});
   }
   b.disabled = true;
@@ -1818,6 +1821,8 @@ function malzemePencere(id){
     '<button class="btn gh" type="button" data-pen-kapat>Vazgeç</button><button class="btn" id="btn-malzeme-kaydet" type="button">' + (id ? 'Değişikliği kaydet' : 'Kaydet') + '</button>');
   $("#btn-malzeme-kaydet").addEventListener("click", function(){
     if(!$("#ml-ad").value.trim()){ msg($("#malzeme-msg"), "Malzeme adı zorunlu.", "err"); return; }
+    /* 106.24 */
+    if(!SP.emin(this, $("#malzeme-msg"), id && r.unit && $("#ml-birim").value !== r.unit ? "Birim " + esc(r.unit) + " → " + esc($("#ml-birim").value) + " oluyor. Eski kayıtların miktarı ve fiyatı değişmez, yeni birimle okunur." : "")) return;
     penKaydet("btn-malzeme-kaydet", "save_material", {p_name:$("#ml-ad").value.trim(), p_unit:$("#ml-birim").value, p_category:$("#ml-kat").value || null, p_id:id || null},
       "#malzeme-msg", function(){ MF = null; msg($("#msg"), "Malzeme kaydedildi.", "ok"); return malzemeFiyatYukle(); });
   });
@@ -1970,7 +1975,7 @@ $("#btn-stok-kaydet").addEventListener("click", function(){ sirketKaydet(true, "
    MALZEME ALIŞ FİYATI (123) · asgari stok (132)
    ============================================================ */
 function malzemeFiyatYukle(){
-  return sb.rpc("malzeme_fiyatlari_liste").then(function(r){
+  return malzemeKulYukle().then(function(){ return sb.rpc("malzeme_fiyatlari_liste"); }).then(function(r){
     if(r.error){ $("#malzeme-tablo").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
     MF = r.data || {}; malzemeFiyatCiz();
   });
@@ -2685,8 +2690,8 @@ function pzSozlesme(p){
 function pzSozKaydet(){
   var p = isBul(PZ.id), m = $("#pzs-msg"), b = $("#pzs-kaydet"); if(!p) return;
   var san = $("#pzs-san") ? $("#pzs-san").value : ((p.santiyeler || [])[0] || {}).id, f = $("#pzs-dosya").files[0];
-  var bedel = $("#pzs-bedel").value.trim().replace(/\./g, "").replace(",", ".");
-  if(bedel !== "" && isNaN(Number(bedel))){ msg(m, "Bedel sayı olmalı.", "err"); return; }
+  var bedel = SP.paraDuz($("#pzs-bedel").value);   /* 106.24: "1250.50" 125050 okunuyordu */
+  if(/[^\d.,\s₺]/.test($("#pzs-bedel").value.trim()) || (bedel !== "" && isNaN(Number(bedel)))){ msg(m, "Bedel sayı olmalı.", "err"); return; }
   if(!f && !$("#pzs-no").value.trim()){ msg(m, "Dosya seçin ya da sözleşme no yazın.", "err"); return; }
   b.disabled = true; msg(m, "Kaydediliyor…");
   var yaz = function(yol, ad){

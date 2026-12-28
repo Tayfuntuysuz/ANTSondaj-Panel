@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.23">
+<link rel="stylesheet" href="app.css?v=106.24">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.23"></script>
-<script src="kart.js?v=106.23"></script>
-<script src="kuyu3d.js?v=106.23"></script>
+<script src="app-shell.js?v=106.24"></script>
+<script src="kart.js?v=106.24"></script>
+<script src="kuyu3d.js?v=106.24"></script>
 <script>
 (function(){
 "use strict";
@@ -606,7 +606,7 @@ var BILGI = {
   "Kuyudaki matkaplar": ["Şu an kulelerde takılı olan matkaplar.", "Çıkışı yazılmamış matkap kayıtları.", ""],
   "Malzeme tüketimi": ["Dönemde tüketilen malzemeler ve 100 metre başına miktar.", "Vardiyalarda yazılan tüketim.", "100 m başına miktar şantiyeler arası kıyas içindir."],
   "Şantiye bazında tüketim (100 m başına)": ["Ana malzemelerin şantiye şantiye 100 metre başına tüketimi.", "Tüketim ÷ metre × 100.", "Kırmızı: ortalamanın 1,3 katından fazla tüketen şantiye."],
-  "Stok durumu": ["Seçilen şantiyenin malzeme stok hareketi.", "Giriş − çıkış.", ""],
+  "Stok durumu": ["Seçilen şantiyede bulunması gereken malzeme; şefin Malzeme sayfasıyla aynı hesap.", "Gelen (ve ilk sayım) − vardiyalarda kullanılan − iade ya da başka şantiyeye giden.", ""],
   /* Kârlılık */
   "Brüt marj": ["Gelirden maliyet düşüldükten sonra kalan.", "Hakediş geliri − toplam maliyet; oran = marj ÷ gelir.", "%30 üstü iyi, %10 altı zayıf kabul edilir (sektöre göre değişir)."],
   "Hakediş geliri": ["Dönemde yapılan işin fiyat listesine göre değeri.", "Her manevra çap ve derinlik kademesindeki birim fiyatla çarpılır, kuyu ölçümleri adet fiyatıyla eklenir. İptal edilen kuyular girmez.", "Fiyat listesi girilmemiş projede gelir sıfır görünür."],
@@ -2593,7 +2593,8 @@ function matkap(kok){
       var box = $("#stok"); if(!box) return;
       box.innerHTML = r.error ? '<div class="hint">Stok okunamadı.</div>' : '<div class="an-tablo">' + SP.tablo([
         ["Malzeme", function(x){ return esc(x.material); }],
-        ['<span class="num">Giriş</span>', function(x){ return '<span class="num">' + tl0(x.giris) + ' ' + esc(x.unit) + '</span>'; }],
+        ['<span class="num">Gelen</span>', function(x){ return '<span class="num">' + tl0(Number(x.giris) + Number(x.acilis || 0)) + ' ' + esc(x.unit) + '</span>'; }],
+        ['<span class="num">Kullanılan</span>', function(x){ return '<span class="num">' + tl0(x.kullanilan || 0) + '</span>'; }],
         ['<span class="num">Çıkış</span>', function(x){ return '<span class="num">' + tl0(x.cikis) + '</span>'; }],
         ['<span class="num">Kalan</span>', function(x){ return '<span class="num"><b>' + tl0(x.kalan) + '</b></span>'; }]
       ], r.data || [], "Stok hareketi girilmemiş.") + '</div>';

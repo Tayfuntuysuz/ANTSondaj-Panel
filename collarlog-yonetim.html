@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.23">
+<link rel="stylesheet" href="app.css?v=106.24">
 <style>
 /* ============================================================
    COLLARLOG YÖNETİM PANELİ (sürüm 97.1 · 280, 281, 283)
@@ -82,7 +82,7 @@
   <div id="pl-kok"><div class="hint">Yükleniyor…</div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.23"></script>
+<script src="app-shell.js?v=106.24"></script>
 <script>
 (function(){
 var sb = null, $ = function(s, k){ return (k || document).querySelector(s); }, $$ = function(s, k){ return [].slice.call((k || document).querySelectorAll(s)); };
@@ -220,8 +220,8 @@ function kartCiz(id){
 }
 function odemeDurum(f){ return f.durum === "odendi" ? '<span class="od ok">Ödendi</span>' : f.gecikme != null ? '<span class="od gc">' + f.gecikme + ' gün gecikti</span>' : '<span class="od bk">Bekliyor · son ' + trd(f.son_odeme) + '</span>'; }
 function kartKaydet(){
-  var p = {paket_id:$("#k-paket").value, para:$("#k-para").value, fiyat:$("#k-fiyat").value.replace(/\./g, "").replace(",", "."), en_az_kule:$("#k-enaz").value,
-    odeme_gunu:$("#k-gun").value, kule_siniri:$("#k-sinir").value, asim_fiyat:$("#k-asim").value.replace(/\./g, "").replace(",", "."), bitis:$("#k-bitis").value,
+  var p = {paket_id:$("#k-paket").value, para:$("#k-para").value, fiyat:SP.paraDuz($("#k-fiyat").value), en_az_kule:$("#k-enaz").value,
+    odeme_gunu:$("#k-gun").value, kule_siniri:$("#k-sinir").value, asim_fiyat:SP.paraDuz($("#k-asim").value), bitis:$("#k-bitis").value,
     bolumler:bolumOku("k-bolum"), notlar:$("#k-not").value, ornek:$("#k-ornek").checked};
   sb.rpc("platform_firma_kaydet", {p_tenant:KART, p:p}).then(function(r){ if(hata(r)) return; kartCiz(KART); setTimeout(function(){ var m = $("#k-msg"); if(m) m.innerHTML = '<div class="msg ok">Kaydedildi.</div>'; }, 300); });
 }
@@ -279,7 +279,7 @@ function paketPen(k){
     '<div class="f2"><div class="fl"><label for="p-asim">Sınır üstü kule fiyatı</label><input id="p-asim" inputmode="decimal" value="' + (k.asim_fiyat != null ? k.asim_fiyat : "") + '"></div><div class="fl"><label for="p-acik">Açıklama</label><input id="p-acik" value="' + esc(k.aciklama || "") + '"></div></div>' +
     (k.id ? '<label class="pl-cb"><input type="checkbox" id="p-aktif"' + (k.aktif ? ' checked' : '') + '> Yeni firmalarda seçilebilir</label>' : ''),
     "Kaydet", function(){
-      var n = function(id){ return $(id).value.replace(/\./g, "").replace(",", "."); };
+      var n = function(id){ return SP.paraDuz($(id).value); };
       return sb.rpc("platform_paket_kaydet", {p:{id:k.id || "", ad:$("#p-ad").value, tur:$("#p-tur").value, fiyat:n("#p-fiyat"), para:$("#p-para").value,
         kule_siniri:$("#p-sinir").value, asim_fiyat:n("#p-asim"), aciklama:$("#p-acik").value, aktif:$("#p-aktif") ? $("#p-aktif").checked : true}}).then(function(r){ if(!r.error){ PAKET = r.data || PAKET; } return r; });
     }, function(){ if(SEKME === "paket" && !KART) paketCiz(); });
