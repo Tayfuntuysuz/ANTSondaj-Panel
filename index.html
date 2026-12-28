@@ -2912,8 +2912,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.22"></script>
-<script src="kart-duzenle.js?v=106.22"></script>
+<script src="kart.js?v=106.23"></script>
+<script src="kart-duzenle.js?v=106.23"></script>
 <script>
 (function(){
 "use strict";
@@ -8449,6 +8449,7 @@ var AYNI_KART_YAZI = "Bu kulenin bu vardiyada bu kuyuya kartı zaten kayıtlı. 
 function kuyruktaKart(k){
   if(DUZELT) return Promise.resolve(false);
   return obAll().then(function(l){
+    KUYRUK_KART = l.filter(function(x){ return x.kind === "shift"; }).map(function(x){ var p = x.payload || {}; return [p.machine_id, p.work_date, p.shift_slot].join("|"); });
     return l.some(function(x){ var p = x.payload || {};
       return x.kind === "shift" && [p.machine_id, p.work_date, p.shift_slot, p.well_id].join("|") === k; });
   }, function(){ return false; });
@@ -11353,7 +11354,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.22";
+var SURUM = "106.23";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -12789,8 +12790,25 @@ function sahaEngel(){
   return e;
 }
 /* Kaydetmeden önce SORULANLAR ("emin misiniz") */
+/* 106.23 (Tayfun, 28 Aralık: "Tablet uyarsın"): önceki vardiya girilmeden sonraki kaydedilirse, atlanan vardiya
+   aynı kuyuda artık tabletten girilemiyor. Yalnız hâlâ tabletten girilebilecek vardiya (bugün, dün) için ve kulenin
+   son 14 günde çalıştığı vardiya düzeninde sorulur: tek vardiya çalışan kulede her gün çıkmasın. */
+var KUYRUK_KART = [];
+function atlananVardiya(){
+  if(!kuleMi() || DUZELT || !KV) return "";
+  var pid = $("#f-project").value, m = $("#f-machine").value, gun = $("#f-date").value, sl = secilenSlot();
+  var ds = vardiyaDuzeni(pid), i = ds.map(function(x){ return Number(x.slot); }).indexOf(Number(sl));
+  if(i < 0 || !gun) return "";
+  var o = i > 0 ? ds[i - 1] : ds[ds.length - 1], og = i > 0 ? gun : gunEkle(gun, -1), os = Number(o.slot);
+  if(og < dunStr() || kuleKayitliMi(og, os) || KUYRUK_KART.indexOf([m, og, os].join("|")) >= 0) return "";
+  if(!KV.some(function(x){ return x.gun < og && Number(x.slot || (x.vardiya === "gece" ? 2 : 1)) === os; })) return "";
+  var x = kuleCmGun(og);
+  if(x && (x.ariza || x.kayit || (x.slotlar || []).some(function(y){ return Number(y.slot) === os && (y.vardiya || y.kayit); }))) return "";
+  return trd2(og).slice(0, 5) + " " + (o.label || "") + " vardiyası girilmemiş. Önce onu girin; sonra yalnız şefiniz girebilir. Kule çalışmadıysa 01 adımında yazın.";
+}
 function sahaSoru(){
   var u = [], s = sahaSinir(), f = $("#f-fuel").value, y = yerGecerli(), a = vardiyaAralik();
+  try{ var at = atlananVardiya(); if(at) u.push(at); }catch(e23){ console.warn(e23); }
   if(totalM() >= s.ms) u.push("Metraj yüksek: " + tl(totalM()) + " m. Doğru mu?");
   if(f !== "" && isFinite(Number(f)) && Number(f) >= s.zs) u.push("Mazot yüksek: " + f + " lt. Doğru mu?");
   if(a && (OPERASYONLAR.length || runs.length) && !HIC_CALISMADI){
