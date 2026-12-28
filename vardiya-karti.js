@@ -155,7 +155,7 @@ function ciz(a){
   if(!gizle.olcum) sag.push(kutu("Ölçüm", "gri", (k.gun_olcumleri || []).length ? k.gun_olcumleri.map(function(o){ return sayi(o.derinlik) + ' m · azimut ' + (o.azimut == null ? "—" : tl(o.azimut, 1) + "°") + (o.egim == null ? '' : ' · eğim ' + tl(o.egim, 1) + '°'); }).join("<br>") : bos("O gün ölçüm yok.")));
   h += '<div class="vn-izg"><div>' + sol.join("") + '</div><div>' + sag.join("") + '</div></div>' + (a.alt || "") +
     ((k.duzeltmeler || []).length && !gizle.duzeltme ? '<div class="vn-kutu vn-gri" id="vn-duzeltme"><h4>Düzeltmeler<em>' + k.duzeltmeler.length + ' kez</em></h4><div class="vn-ic"><ul class="vn-dz">' + duzeltmeIc(k) + '</ul></div></div>' : '') + '</div>' +
-    '<footer class="vn-son"><span>Girildi ' + esc(window.SP && SP.zamanYaz ? SP.zamanYaz(k.girildi) : trd(k.girildi)) + ' · ' + ((k.duzeltmeler || []).length ? k.duzeltmeler.length + " düzeltme" : "düzeltilmedi") + '</span>' + (k.fis_no ? '<span>form ' + esc(k.fis_no) + '</span>' : '') + '</footer></div>';
+    '<footer class="vn-son"><span>Girildi ' + esc(window.SP && SP.zamanYaz ? SP.zamanYaz(k.girildi) : trd(k.girildi)) + ' · ' + ((k.duzeltmeler || []).length ? k.duzeltmeler.length + " düzeltme" : (e.durum !== "geri" && (e.geri_gecmis || []).length ? "geri gönderince sondör düzeltti" : "düzeltilmedi")) + '</span>' + (k.fis_no ? '<span>form ' + esc(k.fis_no) + '</span>' : '') + '</footer></div>';
   return h;
 }
 
