@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.24">
+<link rel="stylesheet" href="app.css?v=106.25">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -577,6 +577,7 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
       <div class="hint" style="margin-bottom:6px">Sondör tablette listede bulamadığı malzemeyi adıyla yazdı. Bunlar maliyete girmiyor: listeye yeni ekleyin ya da var olanla eşleyin. Eşlenince o vardiyaların maliyetine girer.</div>
       <div id="mz-lo"></div><div id="mz-lo-msg"></div></div>
     <!-- Sürüm 103 · 294: şefin sayımında eksik çıkan malzeme (gelen − kullanılan > sayılan) -->
+    <div class="card" id="mz-yolda-kart" hidden><h3 style="margin-top:0">Şantiyeler arası: yolda ya da eksik gelen malzeme</h3><div class="scroll" id="mz-yolda"></div></div>
     <div class="card" id="mz-eksik-kart" hidden><h3 style="margin-top:0">Sahada eksik çıkan malzeme</h3>
       <div class="hint" style="margin-bottom:6px">Şefin son sayımına göre: sahaya gelen − vardiyalarda kullanılan miktardan az sayılan malzemeler. Sayım Şef paneli › Malzeme'de girilir.</div>
       <div class="scroll" id="mz-eksik"></div></div>
@@ -749,9 +750,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.24"></script>
-<script src="kuyu3d.js?v=106.24"></script>
-<script src="isveren-ayar.js?v=106.24"></script>
+<script src="app-shell.js?v=106.25"></script>
+<script src="kuyu3d.js?v=106.25"></script>
+<script src="isveren-ayar.js?v=106.25"></script>
 <script>
 (function(){
 "use strict";
@@ -1019,6 +1020,15 @@ var BAKIM = null, BAKIM_AC = null;
 var MZ_EKSIK_AT = 0;
 function mzEksikYukle(){
   if(Date.now() - MZ_EKSIK_AT < 30000) return; MZ_EKSIK_AT = Date.now();
+  /* 106.25: şantiyeden şantiyeye giden, teslim alınmamış ya da eksik gelen */
+  Promise.resolve(sb.rpc("stok_yolda")).then(function(r){
+    var k = $("#mz-yolda-kart"); if(!k) return;
+    var l = ((r && !r.error && r.data && r.data.giden) || []).filter(function(x){ return x.geldi == null || Number(x.geldi) < Number(x.miktar); });
+    k.hidden = !l.length; if(!l.length) return;
+    $("#mz-yolda").innerHTML = '<table><thead><tr><th>Malzeme</th><th>Nereden → nereye</th><th>Gönderildi</th><th class="num">Miktar</th><th>Durum</th></tr></thead><tbody>' + l.map(function(x){
+      return '<tr><td>' + esc(x.malzeme) + '</td><td>' + esc(String(x.gonderen || "—").replace(/ Şantiyesi$/, "") + " → " + String(x.hedef_ad || "—").replace(/ Şantiyesi$/, "")) + '</td><td>' + trd(x.tarih) + '</td><td class="num">' + tl(x.miktar, 1) + ' ' + esc(x.birim || "") + '</td><td>' +
+        (x.geldi == null ? 'Yolda' + (x.gun > 0 ? ' · ' + x.gun + ' gündür' : '') : '<b>' + tl(x.miktar - x.geldi, 1) + ' ' + esc(x.birim || "") + ' eksik geldi</b> · ' + trd(x.geldigi)) + '</td></tr>'; }).join("") + '</tbody></table>';
+  }, function(){});
   Promise.resolve(sb.rpc("malzeme_eksikleri")).then(function(r){
     var k = $("#mz-eksik-kart"); if(!k) return;
     var l = (r && !r.error && r.data) || [];
