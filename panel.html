@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.27">
+<link rel="stylesheet" href="app.css?v=106.28">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.27"></script>
+<script src="app-shell.js?v=106.28"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.27"></script>
-<script src="kart.js?v=106.27"></script>
+<script src="kart-duzenle.js?v=106.28"></script>
+<script src="kart.js?v=106.28"></script>
 <script>
 (function(){
 "use strict";
@@ -732,6 +732,9 @@ window.VKART_HEDEF = true;
 /* Arama kutusundan ve uyarı zilinden gelen bağlantı: ?gun=2026-11-24&ac=ANT 2500-3
    → o gün açılır, adı geçen kuyu ya da kule bulunup açılır (bir kez). */
 var GUN_VERI = null, AC_HEDEF = null, ACIK_SAHA = null;
+/* 106.28: kule gün içinde kuyu değiştirdiyse iki satırı olur; yalnız kule adıyla gidilince hep ilki açılıyordu.
+   Vardiya biliniyorsa onun satırına gidilir, mesaj da onun kartında bulunur. */
+var AC_VARDIYA = null, YZ_VARDIYA = null;
 /* Yönetici onayı (sürüm 70 · 74. adım). Onaylayabilen: yönetici ve firma
    yöneticisi. Patron ve muhasebe durumu görür, düğmeyi görmez. */
 function onayYetkisi(){
@@ -743,6 +746,7 @@ function onayYetkisi(){
     var u = new URLSearchParams(location.search), g = u.get("gun"), a = u.get("ac");
     if(g && /^\d{4}-\d{2}-\d{2}$/.test(g)) GUN_SEC = g;
     if(a) AC_HEDEF = a.trim();
+    var vid = u.get("vardiya"); if(vid && /^[0-9a-f-]{36}$/i.test(vid)) AC_VARDIYA = vid;
     var sn = u.get("santiye"); if(sn && /^[0-9a-f-]{36}$/i.test(sn)) AC_SANTIYE = sn;
     var yz = u.get("yz"); if(yz === "ic" || yz === "isveren") YZ_HEDEF = yz;
     /* Yönetici düzeltmesinden dönüş (131. dosya): bir kez haber verilir,
@@ -756,10 +760,15 @@ function onayYetkisi(){
   }catch(e){}
 })();
 function hedefiAc(){
-  if(!AC_HEDEF) return;
-  var ad = AC_HEDEF; AC_HEDEF = null;
+  if(!AC_HEDEF && !AC_VARDIYA) return;
+  var ad = AC_HEDEF, vid = AC_VARDIYA; AC_HEDEF = AC_VARDIYA = YZ_VARDIYA = null;
   var satir = null, blok = null;
-  Array.prototype.some.call(document.querySelectorAll("#gunluk .ky"), function(k){
+  if(vid) Array.prototype.some.call(document.querySelectorAll("#gunluk .ky[data-no]"), function(k){
+    var y = GUNLUK[Number(k.dataset.no)];
+    if(y && y.v.some(function(v){ return v.vardiya_id === vid; })){ satir = k; YZ_VARDIYA = vid; return true; }
+    return false; });
+  if(!satir && !ad) return;
+  if(!satir) Array.prototype.some.call(document.querySelectorAll("#gunluk .ky"), function(k){
     var kuyu = k.querySelector(".kd").textContent.trim(), kule = k.querySelector(".mk").textContent.split(" · ");
     if((kuyu === ad && !k.classList.contains("bos")) || kule.indexOf(ad) > -1){ satir = k; return true; }
     return false; });
@@ -1027,7 +1036,7 @@ function gunlukYukle(){
     el.innerHTML = ozet + seriBlogu(d) + sahalar.map(santiyeBlogu).join("");
     denetimYukle(d.gun);
     /* Onaydan sonra sayfa yeniden çiziliyor; açık olan şantiye açık kalsın */
-    if(ACIK_SAHA && !AC_HEDEF){
+    if(ACIK_SAHA && !AC_HEDEF && !AC_VARDIYA){
       var ac = document.querySelector('#gunluk .sk[data-proje="' + ACIK_SAHA + '"] .sk-bas');
       if(ac) ac.click();
     }
@@ -1304,7 +1313,7 @@ document.addEventListener("click", function(e){
     return;
   }
   var gg = e.target.closest("[data-gun-git]");
-  if(gg){ if(gg.dataset.kuleGit) AC_HEDEF = gg.dataset.kuleGit; AC_SANTIYE = gg.dataset.projeGit || null;
+  if(gg){ AC_VARDIYA = null; if(gg.dataset.kuleGit) AC_HEDEF = gg.dataset.kuleGit; AC_SANTIYE = gg.dataset.projeGit || null;
     gunSec(gg.dataset.gunGit); window.scrollTo(0, 0); return; }
   var kb = e.target.closest(".ky.bos[data-kule]");
   if(kb){
@@ -1336,8 +1345,8 @@ document.addEventListener("click", function(e){
              yeniden okunur (satırdaki metre, saat ve onay sayıları da değişmiş
              olabilir); aynı şantiye ve aynı kule açık gelir. */
           if(window.VKDUZ) VKDUZ.bagla(sb, hedef, k.vardiya_id, {yenile:function(m){
-            ACIK_SAHA = null; AC_SANTIYE = ky.closest(".sk").dataset.proje; AC_HEDEF = (y.makine && y.makine[0]) || null;
-            bildirim(m); gunlukYukle(); }, yazildi:function(){ yazismaIsaretle(); }}).then(function(){ if(YZ_HEDEF) yazismayaGit(hedef); });
+            ACIK_SAHA = null; AC_SANTIYE = ky.closest(".sk").dataset.proje; AC_HEDEF = (y.makine && y.makine[0]) || null; AC_VARDIYA = k.vardiya_id;
+            bildirim(m); gunlukYukle(); }, yazildi:function(){ yazismaIsaretle(); }}).then(function(){ if(YZ_HEDEF && (!YZ_VARDIYA || YZ_VARDIYA === k.vardiya_id)) yazismayaGit(hedef); });
         });
         else hedef.innerHTML = '<div class="note">Vardiya kimliği gelmedi — merkezde 69. adım kurulu değil.</div>';
       });
@@ -1536,6 +1545,7 @@ document.addEventListener("click", function(e){
   e.preventDefault();
   var liste = a.closest(".ust-liste"); if(liste) liste.hidden = true;
   var gun = u.searchParams.get("gun"), ac = u.searchParams.get("ac"), sn = u.searchParams.get("santiye"), yzp = u.searchParams.get("yz");
+  var vid = u.searchParams.get("vardiya"); AC_VARDIYA = vid && /^[0-9a-f-]{36}$/i.test(vid) ? vid : null;
   if(ac) AC_HEDEF = ac.trim(); if(sn) AC_SANTIYE = sn; if(yzp === "ic" || yzp === "isveren") YZ_HEDEF = yzp;
   if(gun && (!GUN_VERI || GUN_VERI.gun !== gun)) gunSec(gun);
   else { hedefiAc(); santiyeyiAc(); if(!ac && !sn) window.scrollTo({top:0, behavior:"smooth"}); }
@@ -1621,7 +1631,7 @@ function dkRozetTik(){
 function dkGit(x){
   if(!x) return;
   if(x.tur === "sessiz" || x.tur === "sef" || x.tur === "calismadi" || (x.tur === "hedef" && !x.kule)){ AC_SANTIYE = x.proje; santiyeyiAc(); return; }
-  AC_HEDEF = x.kule;
+  AC_HEDEF = x.kule; AC_VARDIYA = x.shift_id || null;
   /* 94.6 · işveren itirazı da o vardiyanın gününe gider */
   if((x.tur === "kontrol" || x.tur === "itiraz") && GUN_VERI && x.gun && String(x.gun).slice(0, 10) !== GUN_VERI.gun){ gunSec(String(x.gun).slice(0, 10)); return; }
   hedefiAc();

@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.27";
+var SURUM = "106.28";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -825,7 +825,7 @@ function ustAraclarKur(){
       var u = $("#ust-uyari"), bos = u.querySelector(".us.bos"); if(bos) bos.remove();
       u.insertAdjacentHTML("afterbegin", '<div class="ug">Mesajlar</div>' + ml.map(function(x){
         var isv = x.kanal === "isveren", son = x.son || {};
-        var hedef = "panel.html?gun=" + encodeURIComponent(x.gun || "") + (x.kule ? "&ac=" + encodeURIComponent(x.kule) : "&santiye=" + encodeURIComponent(x.proje)) + "&yz=" + x.kanal;
+        var hedef = "panel.html?gun=" + encodeURIComponent(x.gun || "") + (x.kule ? "&ac=" + encodeURIComponent(x.kule) : "&santiye=" + encodeURIComponent(x.proje)) + (x.vardiya_id ? "&vardiya=" + encodeURIComponent(x.vardiya_id) : "") + "&yz=" + x.kanal;
         return '<a class="us yeni" href="' + esc(hedef) + '"><span class="ut ' + (isv ? 'isveren' : 'mesaj') + '">' + (isv ? 'İşveren' : 'Şef') + '</span>' +
           '<span class="ub">' + esc(x.saha || "") + (x.kule ? ' · ' + esc(x.kule) : '') + (x.gun ? ' · ' + esc(ustTarih(x.gun)) : '') +
           '<small>' + esc((son.yazan ? son.yazan + ': ' : '') + (son.metin || "")) + '</small></span></a>'; }).join(""));
