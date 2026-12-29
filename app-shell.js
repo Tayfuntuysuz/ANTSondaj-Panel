@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.26";
+var SURUM = "106.27";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -875,7 +875,7 @@ function ustAraclarKur(){
     if(ac) setTimeout(function(){ var qq = $("#ust-q"); if(qq) qq.focus(); }, 30);
   });
   document.addEventListener("click", function(e){
-    if(!document.documentElement.classList.contains("ust-ara-acik")) return;
+    if(e.isTrusted === false || !document.documentElement.classList.contains("ust-ara-acik")) return;
     if(e.target.closest && e.target.closest(".ust-ara")) return;
     if(!($("#ust-q").value || "").trim()) document.documentElement.classList.remove("ust-ara-acik");
   });
@@ -917,7 +917,9 @@ function ustAraclarKur(){
     if(e.key === "Escape"){ kapat(); q.blur(); }
     if(e.key === "Enter"){ var ilk = kutu.querySelector("a.us"); if(ilk){ e.preventDefault(); location.href = ilk.href; } }
   });
-  document.addEventListener("click", function(e){ if(!e.target.closest || !e.target.closest("#sp-ust")) kapat(); });
+  /* 106.27: yalnız kullanıcının dokunuşu kapatır. Sayfa gidilen kulenin satırını kendisi tıklayıp açıyor (e.isTrusted false);
+     açık liste o anda kapanıyor, zile ikinci basış kapatmak yerine yeniden açıyordu. */
+  document.addEventListener("click", function(e){ if(e.isTrusted !== false && (!e.target.closest || !e.target.closest("#sp-ust"))) kapat(); });
 }
 
 function ustKur(){
