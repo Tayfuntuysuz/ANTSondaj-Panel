@@ -2912,8 +2912,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.30"></script>
-<script src="kart-duzenle.js?v=106.30"></script>
+<script src="kart.js?v=106.31"></script>
+<script src="kart-duzenle.js?v=106.31"></script>
 <script>
 (function(){
 "use strict";
@@ -3035,6 +3035,10 @@ function db(){
 function tx(mode){ return db().then(function(d){ return d.transaction("outbox", mode).objectStore("outbox"); }); }
 function obAdd(i){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
   var q=s.add(i); q.onsuccess=function(){res();}; q.onerror=function(){rej(q.error);}; }); }); }
+/* 106.31: vardiyanın bütün parçaları TEK işlemde yazılır; ya hepsi tablette durur ya hiçbiri */
+function obEkleHepsi(l){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
+  var t=s.transaction; t.oncomplete=function(){res();}; t.onabort=t.onerror=function(){rej(t.error || new Error("tablete yazılamadı"));};
+  l.forEach(function(i){ s.add(i); }); }); }); }
 function obAll(){ return tx("readonly").then(function(s){ return new Promise(function(res,rej){
   var q=s.getAll(); q.onsuccess=function(){res(q.result||[]);}; q.onerror=function(){rej(q.error);}; }); }); }
 function obDel(id){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
@@ -8724,12 +8728,12 @@ $("#btn-save-shift").addEventListener("click", function(){
     if(cdw){ cdw.drop_depth = CAP_DUS.depth; cdw.drop_diameter = CAP_DUS.yeni; try{ DEPO.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
   }
   CAP_DUS = null; CAP_SOR_RED = "";
-  TASLAK_KAPALI = true; taslakSil();     /* sürüm 91: kaydedilen vardiyanın taslağı kalmaz · 106.8: 0,6 sn sonra yeniden de yazılmaz */
-  enqueue(item).then(function(){
-    return durusKuyrugu.reduce(function(ch, q){
-      return ch.then(function(){ return enqueue(q); });
-    }, Promise.resolve());
-  }).then(function(){
+  TASLAK_KAPALI = true;     /* 106.8: 0,6 sn sonra yeniden yazılmaz */
+  /* 106.31: parçalar tek tek kuyruğa girip her birinde merkez bekleniyordu. Yavaş internette "kaydedildi" 14 sn
+     gecikiyor, o arada sayfa kapanırsa operasyonlar ve "şefe gönder" kayboluyordu. Artık önce hepsi tablete yazılır,
+     sonra taslak silinir ve ekran gelir; gönderme arkada sürer. */
+  obEkleHepsi([item].concat(durusKuyrugu)).then(function(){
+    taslakSil();     /* sürüm 91: kaydedilen vardiyanın taslağı kalmaz */
     var w = currentWell();
     if(w){ w.current_depth = araya98 ? Math.max(Number(w.current_depth || 0), savedDepth) : savedDepth; try{ DEPO.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
     YER = null; YER_ANAHTAR = "";
@@ -8737,14 +8741,22 @@ $("#btn-save-shift").addEventListener("click", function(){
     if(sayiUyari.length)
       msg($("#done-uyari"), "<b>Dikkat:</b><br>• " + sayiUyari.join("<br>• "), "err");
     if(duzeltmeMi) msg($("#shift-msg"), "Düzeltme kaydedildi. Eski kayıt güncellendi.", "ok");
-    if(ydzMi()){
-      /* Sayı uyarısı varsa yönetici onu okusun; yoksa kayıt merkeze
-         gidince kendiliğinden Günlük rapor'a dönülür. */
-      if(!sayiUyari.length) ydzDonusBekle();
-      return;
-    }
-    if(sefpMi()){ if(!sayiUyari.length) sefpDonusBekle(); return; }
-    if(navigator.onLine) setTimeout(loadRecent, 1200);
+    return refreshQueue().then(function(){ return navigator.onLine ? syncAll() : null; }).then(function(){
+      setTimeout(sahaBak, 300);
+      if(ydzMi()){
+        /* Sayı uyarısı varsa yönetici onu okusun; yoksa kayıt merkeze
+           gidince kendiliğinden Günlük rapor'a dönülür. */
+        if(!sayiUyari.length) ydzDonusBekle();
+        return;
+      }
+      if(sefpMi()){ if(!sayiUyari.length) sefpDonusBekle(); return; }
+      if(navigator.onLine) setTimeout(loadRecent, 1200);
+    });
+  }, function(e){
+    /* tablete yazılamadı (yer kalmadı gibi): sessiz kalmaz, yazılanlar formda durur */
+    delete KAYDEDILEN[[item.payload.machine_id, item.payload.work_date, item.payload.shift_slot, item.payload.well_id].join("|")];
+    TASLAK_KAPALI = false;
+    msg($("#shift-msg"), "Kaydedilemedi: " + ((e && e.message) || "tablete yazılamadı") + ". Yazdıklarınız duruyor; yeniden deneyin.", "err");
   });
 });
 
@@ -8847,7 +8859,9 @@ function resetForm(){
   msg($("#shift-msg"), ""); msg($("#step-msg"), "");
   msg($("#op-msg"), "");
   /* 106.22: aynı kuyu ve vardiyada değişim olayı doğmuyor, yardımcılar önerilmiyordu */
-  loadMaster(true).then(function(){ renderRuns(); if(kuleMi() && !ISCI.length && !DUZELT && !TASLAK_YUKLENIYOR) ekipOneriYukle(); });
+  /* 106.31: önceki vardiya hâlâ gönderiliyorsa merkezdeki eski metre geri gelmesin; gönderim bitince liste zaten yenilenir */
+  if(syncing) renderRuns();
+  (syncing ? SYNC_SOZ : loadMaster(true)).then(function(){ renderRuns(); if(kuleMi() && !ISCI.length && !DUZELT && !TASLAK_YUKLENIYOR) ekipOneriYukle(); });
 }
 
 var YAKIT_KALAN = null;   /* sahadaki mazot bakiyesi; gelen yakıt hiç yazılmadıysa null (denetlenmez) */
@@ -9425,7 +9439,14 @@ function uploadPhotos(files, tenant, projectId, entity, entityId){
   }));
 }
 var syncing = false;
+/* 106.31: gönderim sürerken yeni kayıt gelirse o turun bitmesi beklenir ve bir tur daha dönülür (eskiden kayıt bir sonraki tetiklemeye kalıyordu) */
+var SYNC_SOZ = Promise.resolve(), SYNC_SIRADA = null;
 function syncAll(){
+  if(!syncing) return (SYNC_SOZ = syncTur());
+  if(!SYNC_SIRADA) SYNC_SIRADA = SYNC_SOZ.then(function(){ SYNC_SIRADA = null; return syncAll(); });
+  return SYNC_SIRADA;
+}
+function syncTur(){
   if(syncing || !navigator.onLine || !sb || !MASTER) return Promise.resolve();
   syncing = true;
   var tenant = MASTER.profile.tenant_id;
@@ -11386,7 +11407,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.30";
+var SURUM = "106.31";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
