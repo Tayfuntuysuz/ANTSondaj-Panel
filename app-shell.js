@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.28";
+var SURUM = "106.29";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -420,6 +420,7 @@ function girisEkrani(hata){
         '<button class="btn" id="gr-btn" type="button">Giriş yap</button>' +
         /* Sürüm 88 · 223: şirketin Microsoft / Google / SAML hesabıyla giriş */
         '<button class="btn gh" id="gr-sso" type="button">Şirket hesabıyla giriş</button>') +
+    (YER ? '<div class="hint gr-ayri"><b>' + esc(YERLER[YER].ad) + '</b> girişi. Bu oturum öbür panellerden ayrıdır; birine girmek ya da birinden çıkmak ötekileri etkilemez.</div>' : '') +
     (ayriSekme() ? '<div class="hint gr-ayri">Bu sekme <b>ayrı oturum</b>: burada girdiğiniz hesap yalnız bu sekmede geçerli; öbür sekmeler etkilenmez.</div>' : '') +
     '<div id="gr-msg"></div></div>');
   if(hata) msg($("#gr-msg"), esc(hata), "err");
@@ -493,7 +494,7 @@ function oturumSatiri(){
    sonra ortak giriş ekranına gidilir, giren hesap kendi paneline götürülür. */
 function cik(b){
   if(b){ b.disabled = true; b.textContent = "Çıkılıyor…"; }
-  var git = function(){ location.href = AYAR && AYAR.platform ? "collarlog-yonetim.html" : "index.html"; };
+  var git = function(){ location.href = AYAR && AYAR.platform ? "collarlog-yonetim.html" : YER ? YERLER[YER].ev : "index.html"; };
   if(!sb){ git(); return; }
   API._cikiyor = true; Promise.resolve(sb.auth.signOut({scope:"local"})).then(git, git);
 }
@@ -507,13 +508,13 @@ function evSayfa(){
   return ilkSayfa();
 }
 var YENI_GIRIS = false;
-function uyariEkrani(baslik, metin, cikisla){
+function uyariEkrani(baslik, metin, cikisla, evsiz){
   temizle();
   var hedef = evSayfa();
   tamEkran('<div class="sp-orta"><h2>'+esc(baslik)+'</h2>' +
     '<div class="msg err">'+metin+'</div>' +
     oturumSatiri() +
-    '<button class="btn gh" onclick="location.href=\''+hedef+'\'">Kendi panelime git</button>' +
+    (evsiz ? '' : '<button class="btn gh" onclick="location.href=\''+hedef+'\'">Kendi panelime git</button>') +
     (cikisla === false ? '' :
       '<button class="btn gh" id="sp-cikis-uyari" type="button" style="margin-top:8px">' +
       'Çıkış yap ve başka hesapla gir</button>') +
@@ -934,9 +935,10 @@ function ustKur(){
       ? (erisim.isveren_ad || "İşveren")
       : [erisim.firma, erisim.rol_adi].filter(Boolean).join(" · ");
   $("#sp-av").textContent    = bashrf(erisim.kullanici);
-  if(ayriSekme() && !$("#sp-ayri")){
+  if((ayriSekme() || YER) && !$("#sp-ayri")){
     var ay = document.createElement("span"); ay.id = "sp-ayri"; ay.className = "sp-ayri";
     ay.title = "Bu sekmenin oturumu yalnız bu sekmede geçerli"; ay.textContent = "ayrı oturum";
+    if(YER){ ay.title = YERLER[YER].ad + " oturumu; öbür panellerin oturumu ayrıdır"; ay.textContent = YERLER[YER].kisa + " oturumu"; }
     var ki = $("#sp-kisi"); if(ki && ki.parentNode) ki.parentNode.insertBefore(ay, ki);
   }
   /* Bastığın satırın adıyla açılan sayfanın adı tutmalı (25 Kasım,
@@ -1058,6 +1060,7 @@ function yetkiAl(){
         "Parolayla açılan oturum veriye ulaşamaz. Çıkış yapıp giriş ekranında <b>Şirket hesabıyla giriş</b>'e basın.");
       return;
     }
+    if(YER && erisim.rol && !AYAR.platform && yerRol() !== YER){ yerUyari(); return; }
     if(!erisim.kullanici && !erisim.rol){
       uyariEkrani("Hesap tanımlı değil",
         "Bu kullanıcı için firma profili oluşturulmamış. Yöneticinizden hesabınızı tanımlamasını isteyin.");
@@ -1102,6 +1105,8 @@ function yetkiAl(){
       }
     }
     /* 106.19: yeni giren hesap, önceki hesabın panelinde duvara çarpmaz; kendi paneline gider */
+    /* 106.29: /yonetici adresi muhasebe gibi öbür ofis hesaplarını da kendi sayfasına götürür */
+    if(YER === "yonetici" && !izin && AYAR.anaSayfa === "panel") YENI_GIRIS = true;
     if(YENI_GIRIS && (!izin || erisim.rol === "site_chief") && AYAR.anaSayfa !== "sef" && !AYAR.platform){
       var ev = evSayfa(); YENI_GIRIS = false;
       if(location.pathname.split("/").pop() !== ev.split(/[?#]/)[0]){ location.replace(ev); return; }
@@ -1145,6 +1150,52 @@ function yetkiAl(){
      gezilen bütün sayfalar dahil).
    · Ortak oturum başka sekmede değişirse ham hata yerine tek uyarı.
    ============================================================ */
+/* ============================================================
+   PANEL ADRESLERİ — sürüm 106.29
+   ------------------------------------------------------------
+   Tayfun: "sondör, şef, yönetici ve işveren panellerine bir adres yazıp girmek istiyorum;
+   birine girmişken ondan çıkmak zorunda kalmak istemiyorum."
+   /yonetici  /sef  /sondor  /isveren  → her adresin KENDİ oturumu var (localStorage'da ayrı anahtar):
+   dördü aynı tarayıcıda yan yana açık durur, sekme kapanınca da silinmez.
+   Sekmenin hangi panelde olduğu sessionStorage "sp_yer"de; o sekmede gezilen bütün sayfalar aynı oturumdadır.
+   Adres yazmadan (eski adresle) girilen sekmede hiçbir şey değişmez. index.html'de eşi var.
+   ============================================================ */
+var YERLER = {yonetici:{ad:"Yönetici paneli", kisa:"Yönetici", ev:"panel.html"}, sef:{ad:"Şef paneli", kisa:"Şef", ev:"sef.html"},
+              sondor:{ad:"Sondör paneli", kisa:"Sondör", ev:"index.html"}, isveren:{ad:"İşveren paneli", kisa:"İşveren", ev:"isveren.html"}};
+var YER = (function(){
+  try{
+    var s = window.sessionStorage, q = new URLSearchParams(location.search), son = location.pathname.split("/").pop();
+    var y = q.get("yer"), kisaAdres = YERLER.hasOwnProperty(son);
+    if(kisaAdres) y = son;                       /* site "/sef" yazılınca klasörü değil sef.html'i verebiliyor */
+    if(q.get("ayri") === "1") s.removeItem("sp_yer");
+    else if(y && YERLER.hasOwnProperty(y)){
+      if(s.getItem("sp_yer") !== y) ["sp_ayri", "sb-collarlog-ayri-oturum", "sf_durum", "sp_eski", "isv_onay_goruldu"].forEach(function(k){ s.removeItem(k); });
+      s.setItem("sp_yer", y); q.delete("yer");
+      history.replaceState(null, "", (kisaAdres ? location.pathname.replace(/[^\/]*$/, YERLER[y].ev) : location.pathname) + (q.toString() ? "?" + q.toString() : "") + location.hash);
+    }
+    var v = s.getItem("sp_yer"); if(!v || !YERLER.hasOwnProperty(v)) return "";
+    /* sekmenin adı panelle başlar; sayfalar başlığı sonradan yazabildiği için izlenir */
+    var on = YERLER[v].kisa, baslik = function(){ if(document.title.indexOf(on + " · ") !== 0) document.title = on + " · " + document.title.replace(" · " + on, ""); };
+    baslik(); var te = document.querySelector("title"); if(te && window.MutationObserver) new MutationObserver(baslik).observe(te, {childList:true, characterData:true, subtree:true});
+    return v;
+  }catch(e){ return ""; }
+})();
+/* Yeni sekmede açılan bağlantı da aynı panelin oturumunda kalsın (yeni sekme sp_yer'i devralmaz) */
+["mousedown", "contextmenu", "click"].forEach(function(t){ document.addEventListener(t, function(e){
+  if(!YER) return;
+  var a = e.target.closest && e.target.closest("a[href]"); if(!a || a.origin !== location.origin) return;
+  if(!(t === "contextmenu" || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target === "_blank")) return;
+  try{ var u = new URL(a.href); if(!/\.html$/.test(u.pathname) || u.searchParams.has("yer") || u.searchParams.has("ayri")) return;
+    u.searchParams.set("yer", YER); a.href = u.href; }catch(x){}
+}, true); });
+function yerRol(){ var r = erisim && erisim.rol; return erisim && erisim.isveren ? "isveren" : r === "site_chief" ? "sef" : r === "rig_device" ? "sondor" : "yonetici"; }
+/* Adresin paneliyle hesabın türü tutmuyorsa sorulur; öbür panellerin oturumuna dokunulmaz */
+function yerUyari(){
+  var y = YERLER[YER], b = yerRol();
+  uyariEkrani("Bu adres " + y.ad + " için",
+    "Girdiğiniz hesap <b>" + esc(erisim.rol_adi || YERLER[b].kisa) + "</b> hesabı. Çıkıp " + esc(y.kisa.toLocaleLowerCase("tr")) + " hesabıyla girin; ya da bu hesabı kendi adresinde açın: " +
+    '<a href="' + b + '/">' + esc(YERLER[b].ad) + '</a>. Öbür sekmelerdeki oturumlar açık kalır.', true, true);
+}
 function ayriSekme(){
   try{ return window.sessionStorage.getItem("sp_ayri") === "1"; }catch(e){ return false; }
 }
@@ -1296,7 +1347,8 @@ function baglan(){
     /* Sürüm 89 · 228: "Başka hesapla yeni sekme" ile açılan sekmenin oturumu yalnız o sekmede
        (sessionStorage, ayrı anahtar); öbür sekmeler ortak oturumda kalır. */
     var ao = {persistSession:true, autoRefreshToken:true};
-    if(ayriSekme()){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
+    if(YER) ao.storageKey = "sb-collarlog-" + YER;
+    else if(ayriSekme()){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
     sb = window.supabase.createClient(cfg.url, cfg.key, {auth:ao});
     ayriKanalKapat(sb);
     API.sb = sb;
@@ -1600,7 +1652,7 @@ var API = {
   modulAcik: function(m){ return modulAcik(m); },
   arac: function(html){ var e = $("#sp-arac"); if(e) e.innerHTML = html; },
   ayarlar: function(){ location.href = "ayarlar.html"; },
-  ayriSekmeAc: ayriSekmeAc, ayriSekme: ayriSekme, tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
+  ayriSekmeAc: ayriSekmeAc, ayriSekme: ayriSekme, yer: YER ? YERLER[YER].ad : "", tema: temaOku, temaSec: temaYaz, yaziSec: yaziYaz,
   get bicim(){ return BICIM; },
   baslik: function(t){ AYAR.baslik = t; var e = $("#sp-baslik"); if(e) e.textContent = t; },
   /* Sürüm dışarıya da açık: düzenek "altbilgideki numara koddakiyle

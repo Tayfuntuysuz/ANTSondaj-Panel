@@ -2912,8 +2912,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.28"></script>
-<script src="kart-duzenle.js?v=106.28"></script>
+<script src="kart.js?v=106.29"></script>
+<script src="kart-duzenle.js?v=106.29"></script>
 <script>
 (function(){
 "use strict";
@@ -2939,10 +2939,38 @@ var AYRI = (function(){
     return window.sessionStorage.getItem("sp_ayri") === "1";
   }catch(e){ return false; }
 })();
-var DEPO = AYRI ? window.sessionStorage : window.localStorage;
+/* Sürüm 106.29 · PANEL ADRESLERİ (/yonetici /sef /sondor /isveren): her adresin kendi oturumu var, sekme kapanınca da durur.
+   Açıklaması app-shell.js'te. Burada ön bellek / taslak / PIN izi ve bekleyen kayıt kuyruğu da o panele özeldir. */
+var PYER_AD = {yonetici:"Yönetici", sef:"Şef", sondor:"Sondör", isveren:"İşveren"};
+var PYER = (function(){
+  try{
+    if(AYRI) return "";
+    var s = window.sessionStorage, q = new URLSearchParams(location.search), y = q.get("yer");
+    if(y && PYER_AD.hasOwnProperty(y)){ s.setItem("sp_yer", y); q.delete("yer");
+      history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash); }
+    y = s.getItem("sp_yer") || "";
+    if(!PYER_AD.hasOwnProperty(y)) return "";
+    document.title = PYER_AD[y] + " · " + document.title;
+    return y;
+  }catch(e){ return ""; }
+})();
+var PYER_GIT = "";
+/* Bu dosya sondörün ekranı; öbür panellerin sekmesi buraya yalnız belirli bir işle gelir */
+(function(){
+  if(!PYER || PYER === "sondor") return;
+  var q = new URLSearchParams(location.search), eski = false; try{ eski = window.sessionStorage.getItem("sp_eski") === "1"; }catch(e){}
+  if(PYER === "yonetici" && q.get("duzenle")) return;
+  if(PYER === "sef" && (q.get("sduz") || q.get("eksik") === "1" || q.get("eski") === "1" || eski)) return;
+  PYER_GIT = PYER === "yonetici" ? "panel.html" : PYER + ".html";
+})();
+if(PYER_GIT){ location.replace(PYER_GIT); return; }
+var DEPO = AYRI ? window.sessionStorage : !PYER ? window.localStorage : {
+  getItem:function(k){ return window.localStorage.getItem(PYER + ":" + k); },
+  setItem:function(k, v){ window.localStorage.setItem(PYER + ":" + k, v); },
+  removeItem:function(k){ window.localStorage.removeItem(PYER + ":" + k); } };
 function ayriKimlik(){
   try{
-    var o = JSON.parse(window.sessionStorage.getItem("sb-collarlog-ayri-oturum") || "null");
+    var o = JSON.parse((PYER ? window.localStorage.getItem("sb-collarlog-" + PYER) : window.sessionStorage.getItem("sb-collarlog-ayri-oturum")) || "null");
     var id = o && ((o.user && o.user.id) || (o.currentSession && o.currentSession.user && o.currentSession.user.id));
     if(id) return String(id);
   }catch(e){}
@@ -2992,7 +3020,7 @@ function msg(el, text, kind){ if(!el) return; el.innerHTML = text ? '<div class=
 /* ---------------- IndexedDB ---------------- */
 var DB, DB_AD;
 /* 100.1: ayrı sekmenin kuyruğu hesaba özel; ortak sekmenin kuyruğuna karışmaz */
-function dbAdi(){ return AYRI ? "sondaj-panel-ayri-" + (ayriKimlik() || "giris") : "sondaj-panel"; }
+function dbAdi(){ return AYRI || PYER ? "sondaj-panel-" + (PYER || "ayri") + "-" + (ayriKimlik() || "giris") : "sondaj-panel"; }
 function db(){
   return new Promise(function(res, rej){
     var ad = dbAdi();
@@ -3291,6 +3319,7 @@ function kapiKontrol(){
 }
 function makeClient(){
   var ao = {persistSession:true, autoRefreshToken:true};
+  if(PYER) ao.storageKey = "sb-collarlog-" + PYER;
   if(AYRI){ ao.storage = window.sessionStorage; ao.storageKey = "sb-collarlog-ayri-oturum"; }
   sb = window.supabase.createClient(cfg.url, cfg.key, {auth:ao});
   /* Sürüm 103 · 295 (8): ayrı oturumlu sekme öbür ayrı sekmelere oturum haberi yollamaz, almaz */
@@ -11357,7 +11386,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.28";
+var SURUM = "106.29";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -12884,7 +12913,8 @@ $$("select[data-yakit-cins]").forEach(function(sel){
     return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join("");
 });
 
-if(AYRI){ var an = document.getElementById("ayri-not"); if(an) an.hidden = false; }
+if(AYRI || PYER){ var an = document.getElementById("ayri-not"); if(an) an.hidden = false;
+  if(an && PYER) an.innerHTML = "<b>" + PYER_AD[PYER] + " paneli</b> girişi. Bu oturum öbür panellerden ayrıdır; birine girmek ya da birinden çıkmak ötekileri etkilemez."; }
 if(!cfg.url || !cfg.key){ show("scr-setup"); }
 else {
   makeClient();

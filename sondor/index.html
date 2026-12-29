@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collarlog · Sondör paneli</title>
+<script>/* Sürüm 106.29 · panel adresi: bu sekme Sondör paneli oturumunda açılır (açıklaması app-shell.js'te) */
+var git = "../index.html";
+try{ var s = window.sessionStorage;
+  if(s.getItem("sp_yer") !== "sondor") ["sp_ayri", "sb-collarlog-ayri-oturum", "sf_durum", "sp_eski", "isv_onay_goruldu"].forEach(function(k){ s.removeItem(k); });
+  s.setItem("sp_yer", "sondor"); }catch(e){ git += "?yer=sondor"; }
+location.replace(git + location.hash);</script>
+</head><body><a href="../index.html?yer=sondor">Sondör paneli</a></body></html>

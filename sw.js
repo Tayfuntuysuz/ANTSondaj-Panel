@@ -13,14 +13,15 @@
    imkânsız, çevrimdışı da aynen çalışıyor.
    Sürüm numarası TEK YERDE: aşağıdaki CACHE. Değiştirmek için
    `araclar/surum-yukselt.sh` — elle değil. */
-var CACHE = "collarlog-v106.28";
+var CACHE = "collarlog-v106.29";
 var V = CACHE.replace(/^.*-v/, "");
 /* 57. dosya: yonetim.html ("Ana veri ve projeler") listede HİÇ yoktu —
    bağlantı zayıfken o sayfa doğrudan şefin ekranına düşüyordu.
    Yeni sayfa eklendiğinde (aykilidi.html, hakedis.html) buraya da
    eklenecek. */
 var SHELL = [
-  "./", "./index.html", "./panel.html", "./rapor.html", "./santiyeler.html",
+  "./", "./yonetici/", "./sef/", "./sondor/", "./isveren/",   /* 106.29: panel adresleri */
+  "./index.html", "./panel.html", "./rapor.html", "./santiyeler.html",
   "./sirket.html", "./maaslar.html", "./ofis.html", "./harcamalar.html", "./muhasebe.html", "./isveren.html",
   "./yonetim.html", "./sef.html", "./aykilidi.html", "./puantaj.html", "./analiz.html", "./ayarlar.html",
   /* Sürüm 84: hakediş hazırlama ve defter */
@@ -97,6 +98,8 @@ self.addEventListener("fetch", function(e){
      url.pathname.indexOf("/storage/v1") === 0) return;   // Supabase doğrudan gitsin
 
   if(isPage(req)){
+    /* 106.29: "/sef" gibi eğik çizgisiz yazılan panel adresi klasörüne gider (çevrimdışı da) */
+    if(/\/(yonetici|sef|sondor|isveren)$/.test(url.pathname)){ e.respondWith(Response.redirect(url.origin + url.pathname + "/" + url.search, 302)); return; }
     // önce ağ: yeni sürüm varsa hemen görünür
     e.respondWith(
       fetch(req).then(function(res){

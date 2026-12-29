@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collarlog · İşveren paneli</title>
+<script>/* Sürüm 106.29 · panel adresi: bu sekme İşveren paneli oturumunda açılır (açıklaması app-shell.js'te) */
+var git = "../isveren.html";
+try{ var s = window.sessionStorage;
+  if(s.getItem("sp_yer") !== "isveren") ["sp_ayri", "sb-collarlog-ayri-oturum", "sf_durum", "sp_eski", "isv_onay_goruldu"].forEach(function(k){ s.removeItem(k); });
+  s.setItem("sp_yer", "isveren"); }catch(e){ git += "?yer=isveren"; }
+location.replace(git + location.hash);</script>
+</head><body><a href="../isveren.html?yer=isveren">İşveren paneli</a></body></html>
