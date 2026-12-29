@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.29";
+var SURUM = "106.30";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -1058,6 +1058,15 @@ function yetkiAl(){
       uyariEkrani("Şirket hesabıyla giriş gerekli",
         "Şirketiniz bu panele <b>şirket hesabıyla</b> (Microsoft, Google ya da şirketin giriş sayfası) girilmesini istiyor. " +
         "Parolayla açılan oturum veriye ulaşamaz. Çıkış yapıp giriş ekranında <b>Şirket hesabıyla giriş</b>'e basın.");
+      return;
+    }
+    /* 106.30: kapatılmış hesap (SQL 168: firma adı dönmez) "aboneliğinizde yok" diye görünüyordu.
+       İşverenin muhatabı yöneticisi değil yüklenicisi; işveren yabancı da olabildiği için iki dilli. */
+    if(erisim.kullanici && !erisim.firma && !erisim.platform && !(erisim.abonelik && erisim.abonelik.durum === "askida")){   /* askıdaki firmanın kendi yazısı aşağıda */
+      if(erisim.isveren) uyariEkrani("Hesabınız kapalı · Account closed",
+        "Bu hesap yükleniciniz tarafından kapatılmış. Yeniden açılması için yüklenicinizle görüşün.<br><br>" +
+        "This account has been closed by your contractor. Please contact your contractor to reopen it.", true, true);
+      else uyariEkrani("Hesabınız kapalı", "Bu hesap kapatılmış. Yeniden açılması için firma yöneticinizle görüşün.", true, true);
       return;
     }
     if(YER && erisim.rol && !AYAR.platform && yerRol() !== YER){ yerUyari(); return; }
