@@ -2912,8 +2912,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.33"></script>
-<script src="kart-duzenle.js?v=106.33"></script>
+<script src="kart.js?v=106.34"></script>
+<script src="kart-duzenle.js?v=106.34"></script>
 <script>
 (function(){
 "use strict";
@@ -3033,12 +3033,14 @@ function db(){
   });
 }
 function tx(mode){ return db().then(function(d){ return d.transaction("outbox", mode).objectStore("outbox"); }); }
-function obAdd(i){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
+/* 106.34: tablet her kaydın yazıldığı şantiyeyi saklar; kule internetsizken taşınırsa kayıt eski şantiyesine gider */
+function santiyeDamga(i){ try{ if(kuleMi() && !i.santiye) i.santiye = (i.payload && i.payload.project_id) || $("#f-project").value || undefined; }catch(e){} return i; }
+function obAdd(i){ santiyeDamga(i); return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
   var q=s.add(i); q.onsuccess=function(){res();}; q.onerror=function(){rej(q.error);}; }); }); }
 /* 106.31: vardiyanın bütün parçaları TEK işlemde yazılır; ya hepsi tablette durur ya hiçbiri */
 function obEkleHepsi(l){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
   var t=s.transaction; t.oncomplete=function(){res();}; t.onabort=t.onerror=function(){rej(t.error || new Error("tablete yazılamadı"));};
-  l.forEach(function(i){ s.add(i); }); }); }); }
+  l.forEach(function(i){ s.add(santiyeDamga(i)); }); }); }); }
 function obAll(){ return tx("readonly").then(function(s){ return new Promise(function(res,rej){
   var q=s.getAll(); q.onsuccess=function(){res(q.result||[]);}; q.onerror=function(){rej(q.error);}; }); }); }
 function obDel(id){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
@@ -9494,7 +9496,7 @@ function syncTur(){
      karşılığı yok, hangi satırın hangi bildirime ait olduğunu
      yalnız kuyruk biliyor. */
   var bildirilenler = [];
-  return obAll().then(function(items){
+  return obAll().then(function(l){ return l.length ? kuleYeriSor().then(function(){ return l; }) : l; }).then(function(items){
     bildirilenler = items.filter(function(x){ return x.bildirildi; })
       .map(function(x){ return {ref:x.id,
         pid:x.bildirPid || (x.payload && x.payload.project_id) || ($("#f-project") ? $("#f-project").value : "") || ""}; });   /* 106.17: operasyon kaydında şantiye yok; bildirilen şantiye kullanılır */
@@ -9582,12 +9584,31 @@ function realWellId(id){
 /* Sürüm 95 · 271: vardiya kartında "Kuyu ve hedef" (şef görür; tablete ve işverene sunucu boş döner) */
 window.VKART_HEDEF = true;
 /* 106.33: kaydın yazıldığı an. SQL 169 kurulmadıysa merkez bu alanı tanımaz; kayıt onsuz gider */
+/* 106.34 (SQL 170): kaydın şantiyesi kulenin şimdiki şantiyesi değilse istek o şantiyenin adıyla gider.
+   KULE_YERI: gönderim turunun başında merkeze sorulur; null = SQL 170 yok (eski düzen), undefined = sorulamadı */
+var KULE_YERI = null;
+function kuleYeriSor(){
+  if(!kuleMi()) return Promise.resolve();
+  return Promise.resolve(sb.rpc("kule_santiyem")).then(function(r){
+    KULE_YERI = r && !r.error ? (r.data || "yok") : /kule_santiyem|schema cache|does not exist/i.test((r && r.error && r.error.message) || "") ? null : undefined;
+  }, function(){ KULE_YERI = undefined; });
+}
+function kayitIstemci(it){
+  var s = kuleMi() ? it.santiye || (it.payload && it.payload.project_id) : null;
+  if(!s || KULE_YERI === null || KULE_YERI === s) return sb;
+  if(KULE_YERI === undefined) throw new Error("Failed to fetch");      /* şantiyesi bilinmeden gönderilmez: yakıt yanlış şantiyeye yazılırdı */
+  var c = sb.schema("public");
+  if(c.headers && c.headers.set) c.headers.set("X-Collarlog-Santiye", s); else c.headers = Object.assign({}, c.headers, {"X-Collarlog-Santiye":s});
+  return c;
+}
 function yazildiAn(it){ return Number(it.created) > 0 ? new Date(Number(it.created)).toISOString() : null; }
 function yazildiRpc(ad, p, it){
+  var sb = kayitIstemci(it);
   return Promise.resolve(sb.rpc(ad, Object.assign({}, p, {p_yazildi:yazildiAn(it)}))).then(function(r){
     return r && r.error && /p_yazildi|schema cache|does not exist/i.test(r.error.message || "") ? sb.rpc(ad, p) : r; });
 }
 function sendItem(it, tenant){
+  var sb = kayitIstemci(it);
   if(it.kind === "well"){
     /* create_well3 azimut da alıyor. Eski sürüm yüklü bir merkezde fonksiyon
        yoksa create_well2'ye düşülüyor — şef sahada kalmasın. */
@@ -11452,7 +11473,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.33";
+var SURUM = "106.34";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
