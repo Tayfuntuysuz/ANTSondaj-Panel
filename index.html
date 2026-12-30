@@ -851,6 +851,10 @@ body.ydz:not(.ydz-acik) #bantlar,body.ydz:not(.ydz-acik) .sekme-bas{display:none
 .mk-sec button[aria-pressed="true"]{border-color:var(--turuncu);background:#fdf1e6;color:#7a3a06}
 .mk-tak{padding:10px 12px;border-radius:10px;background:#e6edf2;font-size:15px}
 .mk-tak b{font-weight:700}.mk-tak small{display:block;font-size:12.5px;color:var(--ink-3)}
+.mk-aday{display:grid;gap:8px;margin:0 0 4px}
+.mk-aday button{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.mk-aday button small{display:block;font-size:13px;color:var(--ink-3);margin-top:2px}
+.mk-aday button[aria-pressed="true"]{border-color:var(--turuncu);background:#fdf1e6;color:#7a3a06}
 .mk-bol{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--ink-3);margin:4px 0 -4px;display:flex;gap:8px;align-items:center}
 .mk-bol button{all:unset;cursor:pointer;margin-inline-start:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--bad)}
 .mk-ek{all:unset;cursor:pointer;color:var(--accent-ink);font-weight:600;font-size:14px;padding:6px 0}
@@ -1167,6 +1171,9 @@ body.kule .mk-sec button{min-height:76px;font-size:22px;border-width:2px;border-
 body.kule .mk-sec button small{font-size:16px;color:var(--ink-2)}
 body.kule .mk-tak{font-size:19px;padding:14px 18px;border-radius:14px}
 body.kule .mk-tak small{font-size:16px;color:var(--ink-2)}
+body.kule .mk-aday button{min-height:68px;font-size:20px;border-width:2px;border-color:#cfdbe3}
+body.kule .mk-aday button[aria-pressed="true"]{border-color:var(--turuncu)}
+body.kule .mk-aday button small{font-size:16px;color:var(--ink-2)}
 body.kule .mk-bol{font-size:15px;color:var(--ink-2)}
 body.kule .mk-ek{font-size:18px;padding:12px 0}
 body.kule .mk-onay{font-size:18px;gap:12px}
@@ -2362,6 +2369,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
         <div class="grid2">
           <div class="field" id="b-machine-f"><label for="b-machine">Makine <span class="req">*</span></label><select id="b-machine"></select>
             <div class="hint" id="b-makine-kaynak"></div></div>
+          <div class="field" id="b-yine-f" hidden><label for="b-yine">Hangi matkap <span class="req">*</span></label><select id="b-yine"></select></div>
           <div class="field"><label for="b-dia">Çap <span class="req">*</span></label>
             <select id="b-dia"><option value="">— seçin —</option><option>HQ</option><option>PQ</option><option>NQ</option><option>PW</option></select></div>
         </div>
@@ -2912,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.34"></script>
-<script src="kart-duzenle.js?v=106.34"></script>
+<script src="kart.js?v=106.35"></script>
+<script src="kart-duzenle.js?v=106.35"></script>
 <script>
 (function(){
 "use strict";
@@ -7230,8 +7238,56 @@ function mkForm(r){ return r.form === "__diger" ? (String(r.formD || "").trim() 
 function mkSatirYeni(cik){
   var t = mkTakili();
   return {cik:cik, to:"", durum:"bitti", form:"", formD:"", tak:true, from:(cik ? "" : String(baseDepth())),
-          cap:(t && t.diameter) || "", marka:"", markaD:"", seri:""};
+          cap:(t && t.diameter) || "", marka:"", markaD:"", seri:"", lid:"localbit:" + uuid(), tur:"", yine:""};
 }
+/* 106.35 (SQL 171) · "Yeni mi, daha önce çıkan mı?": bu kuleden "Kullanılır" ya da "Çap düşüldü" diye çıkmış matkaplar.
+   null = SQL 171 yok ya da liste daha hiç alınmadı; o zaman sorulmaz. Tablet listeyi saklar, internetsiz de sorar. */
+var CIKMIS = null;
+try { CIKMIS = JSON.parse(DEPO.getItem("sp_cikmis") || "null"); } catch(e){}
+function cikmisYaz(l){ CIKMIS = l; try{ DEPO.setItem("sp_cikmis", JSON.stringify(l)); }catch(e){} try{ bYineCiz(); }catch(e2){} }
+function matkapGercek(id){ var m = {}; try { m = JSON.parse(DEPO.getItem("sp_bitmap") || "{}"); } catch(e){} return m[id] || id; }
+function ayniMatkap(a, b){ return matkapGercek(a) === matkapGercek(b); }      /* kayıt arada gönderilmişse kimliği değişir */
+function yineOlur(durum){ return durum === "kullanilir" || durum === "cap_dusuldu"; }
+/* kuyruğa giren çıkış listeye ekler, yeniden takma listeden düşürür */
+function cikmisEkle(b, durum, to, gun, kuyu){
+  if(!CIKMIS || !b || !yineOlur(durum)) return;
+  cikmisYaz([{bit_id:b.bit_id, brand:b.brand, diameter:b.diameter, serial:b.serial || "", machine:b.machine, machine_id:b.machine_id, to_m:to, well:kuyu, meters:null, removed_at:gun, pending:true}]
+    .concat(CIKMIS.filter(function(x){ return matkapGercek(x.bit_id) !== matkapGercek(b.bit_id); })));
+}
+function cikmisDus(id){ if(CIKMIS) cikmisYaz(CIKMIS.filter(function(x){ return matkapGercek(x.bit_id) !== matkapGercek(id); })); }
+function cikmisYukle(bek){
+  return Promise.resolve(sb.rpc("takilabilir_matkaplar", {})).then(function(r){
+    if(!r || r.error){ if(r && /takilabilir_matkaplar|schema cache/i.test(r.error.message || "")) cikmisYaz(null); return; }
+    var cik = {}, tak = {};
+    (bek || []).forEach(function(x){ if(x.kind === "bit_remove") cik[matkapGercek(x.payload.bit_id)] = true; if(x.kind === "bit_install" && x.payload.yine) tak[matkapGercek(x.payload.yine)] = true; });
+    var yerel = (CIKMIS || []).filter(function(x){ return x.pending && cik[matkapGercek(x.bit_id)]; }), var_ = {};
+    yerel.forEach(function(x){ var_[matkapGercek(x.bit_id)] = true; });
+    cikmisYaz(yerel.concat((r.data || []).filter(function(x){ return !tak[x.bit_id] && !var_[x.bit_id]; })));
+    try{ mkCiz(!MK.dokun); }catch(e){}
+  }, function(){});
+}
+/* i. değişimde takılabilecekler: listedekiler + bu vardiyada daha önce çıkarılanlar − o arada takılanlar */
+function mkAday(i){
+  if(!CIKMIS) return [];
+  var m = $("#f-machine").value, kod = mkMakineKod(), gun = $("#f-date").value, t = mkTakili();
+  var l = CIKMIS.filter(function(x){ return ((m && x.machine_id === m) || (kod && x.machine === kod)) && (!gun || String(x.removed_at || "").slice(0, 10) <= gun); });
+  for(var k = 0; k < i; k++){
+    var r = MK.satir[k];
+    if(r.cik && t && yineOlur(r.durum)) l = [Object.assign({}, t, {to_m:mkSayi(r.to), meters:null, removed_at:gun})].concat(l);
+    t = null;
+    if(r.tak){
+      t = r.yine ? l.filter(function(x){ return ayniMatkap(x.bit_id, r.yine); })[0] || null : {bit_id:r.lid, brand:mkMarka(r), diameter:r.cap, serial:r.seri};
+      if(r.yine) l = l.filter(function(x){ return !ayniMatkap(x.bit_id, r.yine); });
+    }
+  }
+  return l.slice(0, 8);
+}
+function cikmisAd(x){ return (x.brand || "Matkap") + " · " + (x.diameter || ""); }
+function cikmisBilgi(x){
+  return [x.serial ? "Seri " + x.serial : "", x.removed_at ? trd2(x.removed_at) + " günü çıktı" : "", x.to_m != null ? tl(x.to_m) + " m'de" + (x.well ? " (" + x.well + ")" : "") : "", x.meters ? "toplam " + tl(x.meters) + " m yaptı" : ""].filter(Boolean).join(" · ");
+}
+/* seçilen eski matkabın bilgisi satıra yazılır; özet, uyarı ve kuyruk aynı alanları okur */
+function mkYineSec(r, x){ r.yine = x ? x.bit_id : ""; r.cap = x ? x.diameter || "" : r.cap; r.marka = x ? x.brand || "matkap" : ""; r.markaD = ""; r.seri = x ? x.serial || "" : ""; }
 /* ============================================================
    106.4 · MALZEME "05 Matkap ve malzeme" ADIMINDA (yalnız kule tableti)
    Tayfun (21 Aralık): "başlık vardiya sonu ama içerik tamamen malzeme …
@@ -7393,7 +7449,13 @@ function mkEksikMatkap(){
       else if(fr < 0 || fr > ust + 0.005) p.push(no + "takıldığı metre vardiya sonundan (" + tl(ust) + ") büyük");
       if(fr !== null) alt = fr;
     }
-    if(r.tak){ if(!r.cap) p.push(no + "çap"); if(!mkMarka(r)) p.push(no + "marka"); }
+    if(r.tak){
+      var ad = mkAday(i);
+      if(r.yine && !ad.some(function(x){ return ayniMatkap(x.bit_id, r.yine); })) p.push(no + "hangi matkap takıldı");      /* tarih ya da önceki değişim düzeltildi */
+      else if(ad.length && !r.tur) p.push(no + "takılan yeni mi, daha önce çıkan mı");
+      else if(r.tur === "e" && !r.yine && ad.length) p.push(no + "hangi matkap takıldı");
+      else if(!r.yine){ if(!r.cap) p.push(no + "çap"); if(!mkMarka(r)) p.push(no + "marka"); }
+    }
   });
   return p;
 }
@@ -7453,7 +7515,13 @@ function mkIcHtml(){
     }
     if(r.tak){
       h += '<div class="mk-bol"><span>Takılan matkap' + (r.cik ? (mkSayi(r.to) !== null ? " · " + tl(mkSayi(r.to)) + " m'den" : "") : "") + '</span></div>' +
-        (r.cik ? '' : '<div class="field"><label>Takıldığı metre <span class="req">*</span></label><input type="number" step="0.01" min="0" inputmode="decimal" data-mk="from"' + a + ' value="' + esc(r.from) + '"></div>') +
+        (r.cik ? '' : '<div class="field"><label>Takıldığı metre <span class="req">*</span></label><input type="number" step="0.01" min="0" inputmode="decimal" data-mk="from"' + a + ' value="' + esc(r.from) + '"></div>');
+      var ad = mkAday(i), eski = r.yine || (r.tur === "e" && ad.length);
+      if(ad.length || r.yine) h += '<div class="field" style="margin:0"><label>Takılan matkap hangisi? <span class="req">*</span></label><div class="mk-sec">' +
+          '<button type="button" data-mk-tur="y"' + a + ' aria-pressed="' + (r.tur === "y") + '">Yeni matkap<small>İlk kez takılıyor</small></button>' +
+          '<button type="button" data-mk-tur="e"' + a + ' aria-pressed="' + (r.tur === "e") + '">Daha önce çıkan<small>Bu kulede kullanılmıştı</small></button></div></div>';
+      if(eski) h += '<div class="mk-aday">' + ad.map(function(x){ return '<button type="button" data-mk-aday="' + esc(x.bit_id) + '"' + a + ' aria-pressed="' + ayniMatkap(x.bit_id, r.yine) + '"><b>' + esc(cikmisAd(x)) + '</b><small>' + esc(cikmisBilgi(x)) + '</small></button>'; }).join("") + '</div>';
+      else if(!ad.length || r.tur === "y") h +=
         '<div class="grid2"><div class="field"><label>Çap <span class="req">*</span></label><select data-mk="cap"' + a + '>' + mkSecenek("#b-dia", r.cap) + '</select></div>' +
         '<div class="field"><label>Marka <span class="req">*</span></label><select data-mk="marka"' + a + '><option value="">— seçin —</option>' + mkSecenek("#b-brand", r.marka, "") + '</select></div></div>' +
         (r.marka === "__diger" ? '<div class="field"><label>Yeni markanın adı <span class="req">*</span></label><input data-mk="markaD"' + a + ' value="' + esc(r.markaD) + '" placeholder="Örn. Fastdrill Red"></div>' : '') +
@@ -7508,6 +7576,14 @@ function mkKapat(){ MK.acik = false; bantCiz(); }
 $("#mk-bas").addEventListener("click", function(){ if(MK.acik) mkKapat(); else mkAc(true); });
 $("#mk-ic").addEventListener("click", function(e){
   var c = e.target.closest("[data-mk-cevap]"); if(c){ mkCevap(c.getAttribute("data-mk-cevap")); return; }
+  var tb = e.target.closest("[data-mk-tur]"), ab = e.target.closest("[data-mk-aday]");
+  if(tb || ab){
+    var ri = Number((tb || ab).getAttribute("data-i")), rr = MK.satir[ri], ady = rr ? mkAday(ri) : []; if(!rr) return;
+    MK.dokun = true;
+    if(ab) mkYineSec(rr, ady.filter(function(x){ return x.bit_id === ab.getAttribute("data-mk-aday"); })[0]);
+    else if(tb.getAttribute("data-mk-tur") !== rr.tur){ rr.tur = tb.getAttribute("data-mk-tur"); mkYineSec(rr, rr.tur === "e" && ady.length === 1 ? ady[0] : null); }
+    mkCiz(true); return;
+  }
   if(e.target.closest("#mk-ekle")){ MK.satir.push(mkSatirYeni(true)); MK.satir[MK.satir.length - 1].cap = MK.satir[MK.satir.length - 2].cap; mkCiz(true); return; }
   var sil = e.target.closest("[data-mk-sil]"); if(sil){ MK.satir.splice(Number(sil.getAttribute("data-mk-sil")), 1); mkCiz(true); return; }
   if(e.target.closest("#mk-devam")){
@@ -7541,17 +7617,19 @@ function mkKuyruk(yuk, kuyruk){
         sub:(eski ? (eski.brand || "") + " · " : "") + tl(to) + " m",
         payload:{ bit_id:bitId, to_m:to, status:r.durum, date:yuk.work_date, formasyon:mkForm(r), well_id:(mkGecis(eski) ? yuk.well_id : null) } });
       var cikan = bitId;
+      if(eski) cikmisEkle(eski, r.durum, to, yuk.work_date, kuyu);
       OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== cikan; });
       bitId = null; eski = null;
     }
     if(r.tak){
-      var from = r.cik ? to : mkSayi(r.from), lid = "localbit:" + uuid(), marka = mkMarka(r);
+      var from = r.cik ? to : mkSayi(r.from), lid = r.lid || "localbit:" + uuid(), marka = mkMarka(r);
+      if(r.yine) cikmisDus(r.yine);
       var yeni = {bit_id:lid, brand:marka, diameter:r.cap, machine:kod, machine_id:yuk.machine_id, well:kuyu, well_id:yuk.well_id,
                   serial:r.seri || "", from_m:from, installed_at:yuk.work_date, pending:true};
       OPENBITS.push(yeni);
       kuyruk.push({ id:uuid(), kind:"bit_install", created:zaman++, title:"Matkap takıldı · " + marka, sub:kod + " · " + tl(from) + " m",
         payload:{ local_id:lid, machine_id:yuk.machine_id, well_id:yuk.well_id, brand:marka, hardness:null, diameter:r.cap,
-                  serial:r.seri || "", from_m:from, date:yuk.work_date, second_hand:false, prev_meters:0 } });
+                  serial:r.seri || "", from_m:from, date:yuk.work_date, second_hand:false, prev_meters:0, yine:r.yine || undefined } });
       bitId = lid; eski = yeni;
     }
   });
@@ -9864,13 +9942,16 @@ function sendItem(it, tenant){
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "bit_install"){
-    return sb.rpc("bit_install", {p_machine:it.payload.machine_id, p_well:realWellId(it.payload.well_id),
+    var yine = it.payload.yine ? matkapGercek(it.payload.yine) : null;
+    if(yine && String(yine).indexOf("localbit:") === 0) throw new Error("Matkap henüz merkeze gitmedi, sonraki denemede gönderilecek.");
+    return (yine ? sb.rpc("bit_install_yine", {p_bit:yine, p_machine:it.payload.machine_id, p_well:realWellId(it.payload.well_id), p_from:it.payload.from_m, p_date:it.payload.date})
+      : sb.rpc("bit_install", {p_machine:it.payload.machine_id, p_well:realWellId(it.payload.well_id),
       p_brand:it.payload.brand, p_hardness:it.payload.hardness, p_diameter:it.payload.diameter,
       p_serial:it.payload.serial, p_from:it.payload.from_m, p_date:it.payload.date,
       /* 64. dosya: çıkma matkap ve daha önce yaptığı metre. Eski
          kuyrukta bu iki alan yok; o yüzden varsayılanlı okunuyor. */
       p_second_hand: !!it.payload.second_hand,
-      p_prev_meters: Number(it.payload.prev_meters || 0)})
+      p_prev_meters: Number(it.payload.prev_meters || 0)}))
       .then(function(r){ if(r.error) throw r.error;
         var m = {}; try { m = JSON.parse(DEPO.getItem("sp_bitmap") || "{}"); } catch(e){}
         m[it.payload.local_id] = r.data;
@@ -10279,6 +10360,7 @@ function loadBits(){
     /* 106.32: çıkarma kaydı hâlâ kuyrukta bekleyen matkap merkezde takılı görünür; tablette yeniden takılı sayılmaz */
     var cikan = {}; (r.bek || []).forEach(function(x){ if(x.kind === "bit_remove"){ var c = x.payload.bit_id; cikan[m[c] || c] = true; } });
     cacheBits((r.data||[]).filter(function(b){ return !cikan[b.bit_id]; }).concat(pending));
+    return cikmisYukle(r.bek);
   });
 }
 $("#btn-bits-refresh").addEventListener("click", function(){ loadBits(); sonCikanYukle(); });
@@ -10346,6 +10428,7 @@ function matkapIptal(bitId, dugme){
     return obAll().then(function(items){
       var it = items.filter(function(x){
         return x.kind === "bit_install" && x.payload && x.payload.local_id === bitId; })[0];
+      if(it && it.payload.yine) cikmisEkle(Object.assign({}, rec, {bit_id:it.payload.yine}), "kullanilir", null, it.payload.date, rec.well);
       return it ? obDel(it.id) : null;
     }).then(function(){
       OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== bitId; });
@@ -10478,6 +10561,21 @@ $("#btn-marka-ekle").addEventListener("click", function(){
   });
 });
 
+/* 106.35: eski takma kartında da "yeni mi, daha önce çıkan mı" */
+function bYineAday(){ var m = $("#b-machine").value; return m ? (CIKMIS || []).filter(function(x){ return x.machine_id === m; }).slice(0, 8) : []; }
+function bYineCiz(){
+  var l = bYineAday(), e = $("#b-yine"), v = e.value;
+  $("#b-yine-f").hidden = !l.length;
+  e.innerHTML = '<option value="">— seçin —</option><option value="y">Yeni matkap</option>' + l.map(function(x){ return '<option value="' + esc(x.bit_id) + '">Daha önce çıkan: ' + esc(cikmisAd(x) + " · " + cikmisBilgi(x)) + '</option>'; }).join("");
+  e.value = v; if(e.selectedIndex < 0 || !l.length) e.value = "";
+  var eski = !!e.value && e.value !== "y";
+  ["#b-dia", "#b-brand", "#b-serial"].forEach(function(k){ $(k).closest(".field").hidden = eski; });
+  $("#b-cikma").closest("label").hidden = eski;
+  if(eski) $("#b-yeni-wrap").hidden = true; else markaDigerCiz();
+}
+$("#b-yine").addEventListener("change", bYineCiz);
+$("#b-machine").addEventListener("change", bYineCiz);
+$("#b-well").addEventListener("change", bYineCiz);
 var BITONAY = null;     /* onaylanmış sapmalı değer */
 $("#btn-bit-install").addEventListener("click", function(){
   var mach = $("#b-machine").value, dia = $("#b-dia").value;
@@ -10486,6 +10584,11 @@ $("#btn-bit-install").addEventListener("click", function(){
   var brand = $("#b-brand").value;
   if(brand === "__diger") brand = $("#b-yeni").value.trim();
   var from = $("#b-from").value === "" ? null : Number($("#b-from").value);
+  bYineCiz();
+  var adayB = bYineAday(), eskiB = adayB.filter(function(x){ return x.bit_id === $("#b-yine").value; })[0], seriB = $("#b-serial").value || "";
+  if(adayB.length && !$("#b-yine").value){ msg($("#bit-msg"), "Takılan matkap yeni mi, daha önce çıkan mı? Hangi matkap alanından seçin.", "err"); return; }
+  if(eskiB){ dia = eskiB.diameter || "-"; brand = eskiB.brand || "matkap"; seriB = eskiB.serial || "";
+    if(todayStr() < String(eskiB.removed_at || "").slice(0, 10)){ msg($("#bit-msg"), "Bu matkap daha sonraki bir günde çıkarılmış görünüyor.", "err"); return; } }
   if(!mach || !dia || !brand || from === null){ msg($("#bit-msg"), "Makine, çap, marka ve takıldığı metre zorunlu.", "err"); return; }
   var kuyu = bitSeciliKuyu();
   if(!kuyu){ msg($("#bit-msg"), "Kuyu seçin — makine listesi ve takıldığı metre kuyuya göre kuruluyor.", "err"); return; }
@@ -10513,13 +10616,14 @@ $("#btn-bit-install").addEventListener("click", function(){
      bilgi satırı çevrimdışı da dolsun (9e). Eskiden yalnız kuyruk
      yüküne giriyordu ve bağlantı gelene kadar seri no görünmüyordu. */
   OPENBITS.push({bit_id:localId, brand:brand, diameter:dia, machine:machName, well:wellName,
-                 serial:$("#b-serial").value || "", from_m:from,
+                 machine_id:mach, well_id:$("#b-well").value || null, serial:seriB, from_m:from,
                  installed_at:todayStr(), pending:true});
+  if(eskiB) cikmisDus(eskiB.bit_id);
   cacheBits(OPENBITS);
   enqueue({ id:uuid(), kind:"bit_install", created:Date.now(),
     title:"Matkap takıldı · " + brand, sub: machName + " · " + tl(from) + " m",
     payload:{ local_id:localId, machine_id:mach, well_id:$("#b-well").value || null, brand:brand,
-              hardness:null, diameter:dia, serial:$("#b-serial").value || "", from_m:from,
+              hardness:null, diameter:dia, serial:seriB, from_m:from, yine:eskiB ? eskiB.bit_id : undefined,
               date:todayStr(),
               second_hand: $("#b-cikma").checked,
               /* ⚠ 9c: ekran alanı kalktı, veri alanı DURUYOR. Çıkma
@@ -10554,6 +10658,7 @@ $("#btn-bit-remove").addEventListener("click", function(){
   if(bd99 > todayStr()){ msg($("#bit-msg2"), "Gelecek tarihli matkap kaydı girilmez.", "err"); return; }
   if(rec && rec.installed_at && bd99 < String(rec.installed_at).slice(0, 10)){ msg($("#bit-msg2"), "Çıkış tarihi takıldığı günden önce olamaz.", "err"); return; }
   OPENBITS = OPENBITS.filter(function(b){ return b.bit_id !== bit; });
+  cikmisEkle(rec, $("#b-status").value, to, bd99, rec && rec.well);
   cacheBits(OPENBITS);
   enqueue({ id:uuid(), kind:"bit_remove", created:Date.now(),
     title:"Matkap çıkarıldı", sub: (rec ? rec.brand + " · " : "") + tl(to) + " m",
@@ -11473,7 +11578,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.34";
+var SURUM = "106.35";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
