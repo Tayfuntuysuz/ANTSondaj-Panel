@@ -2912,8 +2912,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.32"></script>
-<script src="kart-duzenle.js?v=106.32"></script>
+<script src="kart.js?v=106.33"></script>
+<script src="kart-duzenle.js?v=106.33"></script>
 <script>
 (function(){
 "use strict";
@@ -8764,7 +8764,7 @@ $("#btn-save-shift").addEventListener("click", function(){
      sonra taslak silinir ve ekran gelir; gönderme arkada sürer. */
   obEkleHepsi([item].concat(durusKuyrugu)).then(function(){
     taslakSil();     /* sürüm 91: kaydedilen vardiyanın taslağı kalmaz */
-    if(kuleMi() && !duzeltmeMi) kvYerelEkle(item.payload, wellCode);
+    if(kuleMi() && !duzeltmeMi) kvYerelEkle(item.payload, wellCode, metraj);
     var w = currentWell();
     if(w && kuyuBitirir(item.payload)) w._bitti = true;
     if(w){ w.current_depth = araya98 ? Math.max(Number(w.current_depth || 0), savedDepth) : savedDepth; try{ DEPO.setItem("sp_master", JSON.stringify(MASTER)); }catch(e){} }
@@ -9581,6 +9581,12 @@ function realWellId(id){
 
 /* Sürüm 95 · 271: vardiya kartında "Kuyu ve hedef" (şef görür; tablete ve işverene sunucu boş döner) */
 window.VKART_HEDEF = true;
+/* 106.33: kaydın yazıldığı an. SQL 169 kurulmadıysa merkez bu alanı tanımaz; kayıt onsuz gider */
+function yazildiAn(it){ return Number(it.created) > 0 ? new Date(Number(it.created)).toISOString() : null; }
+function yazildiRpc(ad, p, it){
+  return Promise.resolve(sb.rpc(ad, Object.assign({}, p, {p_yazildi:yazildiAn(it)}))).then(function(r){
+    return r && r.error && /p_yazildi|schema cache|does not exist/i.test(r.error.message || "") ? sb.rpc(ad, p) : r; });
+}
 function sendItem(it, tenant){
   if(it.kind === "well"){
     /* create_well3 azimut da alıyor. Eski sürüm yüklü bir merkezde fonksiyon
@@ -9622,8 +9628,10 @@ function sendItem(it, tenant){
     var wid = realWellId(it.payload.well_id);
     if(!wid) throw new Error("Kuyu henüz oluşturulmadı, sonraki denemede gönderilecek.");
     it.payload.well_id = wid;
-    return sb.from("shifts").upsert(Object.assign({tenant_id:tenant}, it.payload), {onConflict:"tenant_id,client_uuid"})
-      .select("id").single().then(function(r){
+    /* 106.33 (SQL 169): kaydın tablette yazıldığı an da gider; internetsiz günlerde yazılan vardiya geç ulaştı diye geri çevrilmez */
+    var kartYaz = function(an){ return sb.from("shifts").upsert(Object.assign({tenant_id:tenant}, it.payload, an ? {yazildi_at:an} : {}), {onConflict:"tenant_id,client_uuid"})
+      .select("id").single(); };
+    return kartYaz(kuleMi() ? yazildiAn(it) : null).then(function(r){ return r.error && /yazildi_at/.test(r.error.message || "") ? kartYaz(null) : r; }).then(function(r){
         if(r.error) throw r.error;
         if(!r.data || !r.data.id) throw new Error("Vardiya kaydedildi ama merkez kimlik döndürmedi.");
         var sid = r.data.id;
@@ -9799,15 +9807,15 @@ function sendItem(it, tenant){
         return obDel(it.id); });
   }
   if(it.kind === "yakitver"){
-    return sb.rpc("yakit_ver_cu", {p_client:it.payload.client_uuid, p_vehicle:it.payload.vehicle_id, p_litre:it.payload.litre,
-      p_gun:it.payload.gun, p_not:it.payload.note || null, p_veren:it.payload.veren || null})
+    return yazildiRpc("yakit_ver_cu", {p_client:it.payload.client_uuid, p_vehicle:it.payload.vehicle_id, p_litre:it.payload.litre,
+      p_gun:it.payload.gun, p_not:it.payload.note || null, p_veren:it.payload.veren || null}, it)
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "kulecm"){
     /* 106.9: vardiya bazında kayıt (SQL 150). Bütün gün kaydında p_slot gönderilmez: eski sunucu da kabul eder */
     var kcp = {p_makine:null, p_gun:it.payload.gun, p_sebep:it.payload.sebep, p_not:it.payload.note || null};
     if(it.payload.slot != null) kcp.p_slot = it.payload.slot;
-    return sb.rpc("kule_calismadi_yaz", kcp)
+    return yazildiRpc("kule_calismadi_yaz", kcp, it)
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "bekleme"){
@@ -11444,7 +11452,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.32";
+var SURUM = "106.33";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -12011,8 +12019,8 @@ document.addEventListener("click", function(e){
 /* ---------- önceden seçme ---------- */
 /* 106.32: kulenin son vardiyaları tablette de durur; internetsiz açılışta vardiya ve kuyu yine kendiliğinden gelsin */
 var KV_YEREL = []; try{ KV_YEREL = JSON.parse(DEPO.getItem("sp_kule_girilen") || "[]") || []; }catch(e){}
-function kvYerelEkle(p, kuyu){
-  KV_YEREL = [{m:p.machine_id, gun:p.work_date, slot:Number(p.shift_slot), kuyu:kuyu}].concat(KV_YEREL.filter(function(x){
+function kvYerelEkle(p, kuyu, metre){
+  KV_YEREL = [{m:p.machine_id, gun:p.work_date, slot:Number(p.shift_slot), kuyu:kuyu, metre:metre}].concat(KV_YEREL.filter(function(x){
     return !(x.m === p.machine_id && x.gun === p.work_date && x.slot === Number(p.shift_slot) && x.kuyu === kuyu); })).slice(0, 14);
   try{ DEPO.setItem("sp_kule_girilen", JSON.stringify(KV_YEREL)); }catch(e){}
 }
@@ -12793,7 +12801,14 @@ var YER = null, YER_ANAHTAR = "";
 var GEC_YAZI = "Bu kuyuda bu vardiyadan sonraki vardiyalar girilmiş. Geç kalan vardiyayı şantiye şefi girer.";
 function yerAnahtar(){ return [$("#f-well").value, $("#f-date").value, secilenSlot(), $("#f-machine").value, DUZELT ? DUZELT.shift_id : ""].join("|"); }
 function yerGecerli(){ return (YER && YER_ANAHTAR === yerAnahtar()) ? YER : null; }
-function gecGiris(){ var y = yerGecerli(); return !!(y && y.sonra_var && !DUZELT); }
+function gecGiris(){ var y = yerGecerli(); return !!(((y && y.sonra_var) || (!y && gecYerel())) && !DUZELT); }
+/* 106.33: internetsizken merkeze sorulamaz; tabletin bildiği sonraki vardiya aynı kuyudaysa yine durdurulur (merkez kabul etmezdi) */
+function gecYerel(){
+  if(!kuleMi() || navigator.onLine) return false;
+  var w = currentWell(), g = $("#f-date").value, s = Number(secilenSlot()), m = $("#f-machine").value; if(!w || !g || !s) return false;
+  return KV_YEREL.filter(function(x){ return x.m === m; }).concat(KV || []).some(function(x){
+    var xs = Number(x.slot || (x.vardiya === "gece" ? 2 : 1)); return x.kuyu === w.code && Number(x.metre) > 0 && (x.gun > g || (x.gun === g && xs > s)); });
+}
 function dunStr(){ return gunEkle(todayStr(), -1); }
 function sahaSinir(){
   var y = yerGecerli(), a = (y && y.sinir) || (SK && SK.ayar) || (KULE && KULE.ayar) || {};
