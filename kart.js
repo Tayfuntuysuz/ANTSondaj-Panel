@@ -715,7 +715,7 @@ function hedefBolum(h){
 }
 function hedefDurumu(sb, id, hedef){
   Promise.resolve(sb.rpc("vardiya_kuyu_hedef", {p_shift:id})).then(function(r){
-    var h = r && !r.error && r.data; if(!h) return;
+    var h = r && !r.error && r.data; if(!h || h.bitti) return;
     var sol = hedef.querySelector(".vk-sol"); if(!sol) return;
     hipStil();
     var eski = sol.querySelector(".kh-bol"); if(eski) eski.remove();

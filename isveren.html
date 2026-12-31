@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.35">
+<link rel="stylesheet" href="app.css?v=106.36">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -714,9 +714,9 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.35"></script>
-<script src="kuyu3d.js?v=106.35"></script>
-<script src="kart-duzenle.js?v=106.35"></script>
+<script src="app-shell.js?v=106.36"></script>
+<script src="kuyu3d.js?v=106.36"></script>
+<script src="kart-duzenle.js?v=106.36"></script>
 <script>
 (function(){
 "use strict";
@@ -1353,6 +1353,7 @@ function boot(){
     BOOT=r.data;
     DIL=(BOOT.dil==="en")?"en":"tr";
     metinleriUygula(); rpDonemYaz();
+    if(DIL==="en"){ var ck=$("#sp-cik"), ne=$("#sp-ne > summary"); if(ck) ck.textContent="Sign out"; if(ne) ne.lastChild.textContent="What is this page for?"; }   /* 106.36: kabuk dil belli olmadan çiziliyor */
     var lg = (BOOT.logo || "logo-mark.png");
     $("#antet").innerHTML = '<img src="'+lg+'" alt="" onerror="this.onerror=null;this.src=\'icon.svg\'">' +
       '<div class="ad">'+esc(BOOT.firma||"")+'</div>' +

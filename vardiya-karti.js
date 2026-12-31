@@ -106,6 +106,7 @@ function operasyonIc(k, sebepAd){
   return {ic:h, top:top};
 }
 function hedefIc(h, k){
+  if(h && h.bitti) return {ic:bos("Kuyu tamamlandı."), ek:""};   /* 106.36 */
   if(!h || !h.hedef) return {ic:bos("Bu kuyuya hedef bitiş tarihi girilmemiş."), ek:""};
   var d = HEDEF[h.durum] || ["n", h.durum], kg = Number(h.kalan_gun);
   /* 106.12: uçuk "günde en az" rakamı yazılmaz (kart.js hedefUcuk ile aynı eşik) */
