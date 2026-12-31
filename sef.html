@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.37">
+<link rel="stylesheet" href="app.css?v=106.38">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -173,10 +173,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.37"></script>
-<script src="kuyu3d.js?v=106.37"></script>
-<script src="kart-duzenle.js?v=106.37"></script>
-<script src="vardiya-karti.js?v=106.37"></script>
+<script src="app-shell.js?v=106.38"></script>
+<script src="kuyu3d.js?v=106.38"></script>
+<script src="kart-duzenle.js?v=106.38"></script>
+<script src="vardiya-karti.js?v=106.38"></script>
 <script>
 (function(){
 "use strict";
@@ -514,7 +514,7 @@ function matkapPanel(){
       (c ? '<div><label for="sf-mt-d">Çıkan · ' + esc(matkapAd(c)) + ' · durumu</label>' + sec("sf-mt-d", MT_DURUM, c.durum || "", "— seçin —") + '</div>' : '') +
       (MT.gor === "yeni" && c ? '<div class="tam"><label class="sf-onay"><input type="checkbox" id="sf-mt-yok"><span>Yenisi takılmadı (kuyu bitti ya da takım dışarıda)</span></label></div>' : '') +
       (ady.length ? '<div class="tam sf-mt-t"><label for="sf-mt-y">Takılan matkap hangisi?</label>' + sec("sf-mt-y", (MT.gor === "duzelt" ? [["y", "Yazıldığı gibi · aşağıdaki matkap"]] : [["y", "Yeni matkap · ilk kez takılıyor"]]).concat(ady.map(function(x){
-          return [x.bit_id, "Daha önce çıkan: " + [matkapAd(x), x.seri ? "seri " + x.seri : "", x.cikti ? trd(x.cikti) + " günü " + sayi(x.metre) + " m'de çıktı" : ""].filter(Boolean).join(" · ")]; })), MT.gor === "duzelt" ? "y" : "", "— seçin —") + '</div>' : '') +
+          return [x.bit_id, "Daha önce çıkan: " + [matkapAd(x), x.kule ? x.kule + " kulesinden" : "", x.seri ? "seri " + x.seri : "", x.cikti ? trd(x.cikti) + " günü " + sayi(x.metre) + " m'de çıktı" : ""].filter(Boolean).join(" · ")]; })), MT.gor === "duzelt" ? "y" : "", "— seçin —") + '</div>' : '') +
       (t ? '<div class="tam sf-mt-t sf-mt-uc"><div><label for="sf-mt-c">Takılan · çap</label>' + sec("sf-mt-c", caplar.map(function(x){ return [x, x]; }), t.cap || "", "— seçin —") + '</div>' +
         '<div><label for="sf-mt-r">Takılan · marka</label>' + sec("sf-mt-r", markalar.concat([["__diger", "Listede yok, yazacağım"]]), t.marka || "", "— seçin —") + '</div>' +
         '<div><label for="sf-mt-s">Seri no</label><input type="text" id="sf-mt-s" value="' + esc(t.seri || "") + '" placeholder="varsa"></div></div>' +

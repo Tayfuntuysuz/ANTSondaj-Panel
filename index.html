@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.37"></script>
-<script src="kart-duzenle.js?v=106.37"></script>
+<script src="kart.js?v=106.38"></script>
+<script src="kart-duzenle.js?v=106.38"></script>
 <script>
 (function(){
 "use strict";
@@ -7266,11 +7266,17 @@ function cikmisYukle(bek){
     try{ mkCiz(!MK.dokun); }catch(e){}
   }, function(){});
 }
+/* 106.38 (SQL 174) · kulenin kendi matkabı; ya da aynı şantiyenin başka kulesinden çıkmış, seri nosu yazılmamış matkap (kendi matkapları önce) */
+function yineKule(l, m, kod, proje){
+  var ma = ((MASTER && MASTER.machines) || []).filter(function(x){ return x.id === m; })[0], pr = (ma && ma.project_id) || proje || null;
+  var kendi = l.filter(function(x){ return (m && x.machine_id === m) || (kod && x.machine === kod); });
+  return kendi.concat(l.filter(function(x){ return kendi.indexOf(x) < 0 && (m || kod) && !x.serial && x.proje && x.proje === pr; }).map(function(x){ return Object.assign({}, x, {baska:x.machine}); }));
+}
 /* i. değişimde takılabilecekler: listedekiler + bu vardiyada daha önce çıkarılanlar − o arada takılanlar */
 function mkAday(i){
   if(!CIKMIS) return [];
   var m = $("#f-machine").value, kod = mkMakineKod(), gun = $("#f-date").value, t = mkTakili();
-  var l = CIKMIS.filter(function(x){ return ((m && x.machine_id === m) || (kod && x.machine === kod)) && (!gun || String(x.removed_at || "").slice(0, 10) <= gun); });
+  var l = yineKule(CIKMIS, m, kod, $("#f-project").value).filter(function(x){ return !gun || String(x.removed_at || "").slice(0, 10) <= gun; });
   for(var k = 0; k < i; k++){
     var r = MK.satir[k];
     if(r.cik && t && yineOlur(r.durum)) l = [Object.assign({}, t, {to_m:mkSayi(r.to), meters:null, removed_at:gun})].concat(l);
@@ -7284,7 +7290,7 @@ function mkAday(i){
 }
 function cikmisAd(x){ return (x.brand || "Matkap") + " · " + (x.diameter || ""); }
 function cikmisBilgi(x){
-  return [x.serial ? "Seri " + x.serial : "", x.removed_at ? trd2(x.removed_at) + " günü çıktı" : "", x.to_m != null ? tl(x.to_m) + " m'de" + (x.well ? " (" + x.well + ")" : "") : "", x.meters ? "toplam " + tl(x.meters) + " m yaptı" : ""].filter(Boolean).join(" · ");
+  return [x.baska ? x.baska + " kulesinden" : "", x.serial ? "Seri " + x.serial : "", x.removed_at ? trd2(x.removed_at) + " günü çıktı" : "", x.to_m != null ? tl(x.to_m) + " m'de" + (x.well ? " (" + x.well + ")" : "") : "", x.meters ? "toplam " + tl(x.meters) + " m yaptı" : ""].filter(Boolean).join(" · ");
 }
 /* seçilen eski matkabın bilgisi satıra yazılır; özet, uyarı ve kuyruk aynı alanları okur */
 function mkYineSec(r, x){ r.yine = x ? x.bit_id : ""; r.cap = x ? x.diameter || "" : r.cap; r.marka = x ? x.brand || "matkap" : ""; r.markaD = ""; r.seri = x ? x.serial || "" : ""; }
@@ -7519,7 +7525,7 @@ function mkIcHtml(){
       var ad = mkAday(i), eski = r.yine || (r.tur === "e" && ad.length);
       if(ad.length || r.yine) h += '<div class="field" style="margin:0"><label>Takılan matkap hangisi? <span class="req">*</span></label><div class="mk-sec">' +
           '<button type="button" data-mk-tur="y"' + a + ' aria-pressed="' + (r.tur === "y") + '">Yeni matkap<small>İlk kez takılıyor</small></button>' +
-          '<button type="button" data-mk-tur="e"' + a + ' aria-pressed="' + (r.tur === "e") + '">Daha önce çıkan<small>Bu kulede kullanılmıştı</small></button></div></div>';
+          '<button type="button" data-mk-tur="e"' + a + ' aria-pressed="' + (r.tur === "e") + '">Daha önce çıkan<small>Bu şantiyede kullanılmıştı</small></button></div></div>';
       if(eski) h += '<div class="mk-aday">' + ad.map(function(x){ return '<button type="button" data-mk-aday="' + esc(x.bit_id) + '"' + a + ' aria-pressed="' + ayniMatkap(x.bit_id, r.yine) + '"><b>' + esc(cikmisAd(x)) + '</b><small>' + esc(cikmisBilgi(x)) + '</small></button>'; }).join("") + '</div>';
       else if(!ad.length || r.tur === "y") h +=
         '<div class="grid2"><div class="field"><label>Çap <span class="req">*</span></label><select data-mk="cap"' + a + '>' + mkSecenek("#b-dia", r.cap) + '</select></div>' +
@@ -10562,7 +10568,7 @@ $("#btn-marka-ekle").addEventListener("click", function(){
 });
 
 /* 106.35: eski takma kartında da "yeni mi, daha önce çıkan mı" */
-function bYineAday(){ var m = $("#b-machine").value; return m ? (CIKMIS || []).filter(function(x){ return x.machine_id === m; }).slice(0, 8) : []; }
+function bYineAday(){ var m = $("#b-machine").value; return m ? yineKule(CIKMIS || [], m, null, null).slice(0, 8) : []; }
 function bYineCiz(){
   var l = bYineAday(), e = $("#b-yine"), v = e.value;
   $("#b-yine-f").hidden = !l.length;
@@ -11578,7 +11584,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.37";
+var SURUM = "106.38";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
