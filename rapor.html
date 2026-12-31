@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.36">
+<link rel="stylesheet" href="app.css?v=106.37">
 <style>
 /* Sayfa düzeyi: önizleme çerçevesi ve BASKIDA kabuğun gizlenmesi.
    Raporun kendi stili aşağıdaki <template>'te, gölge kökün içinde. */
@@ -186,7 +186,7 @@ tfoot td{font-weight:600;background:var(--accent-soft)}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.36"></script>
+<script src="app-shell.js?v=106.37"></script>
 <script>
 (function(){
 "use strict";
@@ -501,18 +501,23 @@ function render(d, c, prim, y, m){
     var sondorler = [];
     (mg.gunler||[]).forEach(function(g){ Object.keys(g.sondorler||{}).forEach(function(k){
       if(sondorler.indexOf(k) === -1) sondorler.push(k); }); });
-    var cols = [["Tarih", function(r){ return gunTR(r.tarih); }]];
-    sondorler.forEach(function(sn){ cols.push([sn, function(r){
-      var v = r.sondorler && r.sondorler[sn]; return v ? tl(v) : "—"; }]); });
-    cols.push(["Günlük", function(r){ return "<b>"+tl(r.gunluk)+"</b>"; }]);
-    cols.push(["Kuyu derinliği", function(r){ return tl(r.derinlik); }]);
-    cols.push(["Çap", function(r){ return esc(r.cap||""); }]);
-    cols.push(["Kuyu", function(r){ return String(r.kuyu||"").split(", ").map(function(k){ return '<span style="white-space:nowrap">'+esc(k)+'</span>'; }).join(", "); }]);
-    var toplamlar = '<td>Toplam</td>' + sondorler.map(function(sn){
-      var t = (mg.gunler||[]).reduce(function(s,g){ return s + Number((g.sondorler||{})[sn]||0); },0);
-      return '<td>'+tl(t)+'</td>'; }).join("") + '<td>'+tl(mg.toplam)+'</td><td colspan="3"></td>';
-    P.push('<div class="page cizelge'+(sondorler.length > 9 ? ' dik' : '')+'">'+antet(ayad)+'<h2>'+esc(mg.makine)+' metraj çizelgesi</h2><div class="sub">'+ayad+'</div>' +
-      tbl(cols, mg.gunler||[], toplamlar) + '</div>');
+    /* 106.37: bir kâğıda en çok 14 sondör sütunu sığar; çoğu eşit bölünüp ayrı kâğıda yazılır, yazı okunmaz hâle gelmez */
+    var dilimSay = Math.max(1, Math.ceil(sondorler.length / 14)), dilimBoy = Math.ceil(sondorler.length / dilimSay);
+    for(var di = 0; di < dilimSay; di++) (function(di){
+      var dilim = sondorler.slice(di * dilimBoy, (di + 1) * dilimBoy);
+      var cols = [["Tarih", function(r){ return gunTR(r.tarih); }]];
+      dilim.forEach(function(sn){ cols.push([sn, function(r){
+        var v = r.sondorler && r.sondorler[sn]; return v ? tl(v) : "—"; }]); });
+      cols.push(["Günlük", function(r){ return "<b>"+tl(r.gunluk)+"</b>"; }]);
+      cols.push(["Kuyu derinliği", function(r){ return tl(r.derinlik); }]);
+      cols.push(["Çap", function(r){ return esc(r.cap||""); }]);
+      cols.push(["Kuyu", function(r){ return String(r.kuyu||"").split(", ").map(function(k){ return '<span style="white-space:nowrap">'+esc(k)+'</span>'; }).join(", "); }]);
+      var toplamlar = '<td>Toplam</td>' + dilim.map(function(sn){
+        var t = (mg.gunler||[]).reduce(function(s,g){ return s + Number((g.sondorler||{})[sn]||0); },0);
+        return '<td>'+tl(t)+'</td>'; }).join("") + '<td>'+tl(mg.toplam)+'</td><td colspan="3"></td>';
+      P.push('<div class="page cizelge'+(dilim.length > 9 ? ' dik' : '')+'">'+antet(ayad)+'<h2>'+esc(mg.makine)+' metraj çizelgesi'+(dilimSay > 1 ? ' ('+(di+1)+'/'+dilimSay+')' : '')+'</h2><div class="sub">'+ayad+(dilimSay > 1 ? ' · sondör sayısı çok olduğu için '+dilimSay+' kâğıda bölündü; günlük metre bütün sondörlerin toplamıdır' : '')+'</div>' +
+        tbl(cols, mg.gunler||[], toplamlar) + '</div>');
+    })(di);
   });
 
   /* yıllık sondör */

@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.36">
+<link rel="stylesheet" href="app.css?v=106.37">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -750,9 +750,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.36"></script>
-<script src="kuyu3d.js?v=106.36"></script>
-<script src="isveren-ayar.js?v=106.36"></script>
+<script src="app-shell.js?v=106.37"></script>
+<script src="kuyu3d.js?v=106.37"></script>
+<script src="isveren-ayar.js?v=106.37"></script>
 <script>
 (function(){
 "use strict";
@@ -3780,7 +3780,7 @@ function durumYaz(tur, id, aktif, btn){
   sb.rpc("kayit_durum", {p_tur:tur, p_id:id, p_aktif:aktif}).then(function(r){
     btn.disabled = false;
     if(r.error){ msg($(TUR_BILGI[tur].msg), esc(r.error.message), "err"); return; }
-    msg($(TUR_BILGI[tur].msg), aktif ? "Geri alındı; kayıt yeniden listede." : "Pasife alındı. Kayıt silinmedi; geçmiş raporlarda duruyor, “Pasifleri göster” ile görünür.", "ok");
+    msg($(TUR_BILGI[tur].msg), aktif ? "Geri alındı; kayıt yeniden listede." : "Pasife alındı. Kayıt silinmedi; geçmiş raporlarda duruyor, “Pasifleri göster” ile görünür." + (tur === "personel" ? " Bugüne kadarki puantajı ve maaşı da duruyor; yarından itibaren sayılmaz." : ""), "ok");
     if(KART && KART.id === id && !aktif) kartKapat();
     yukle().then(function(){ if(tur === "malzeme"){ MF = null; malzemeFiyatYukle(); } var a = $("#pasif-" + tur); if(a && a.dataset.acik) pasifGoster(tur, true); });
   }, function(err){ btn.disabled = false; hataYaz(TUR_BILGI[tur].msg, err); });

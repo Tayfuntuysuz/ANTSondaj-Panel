@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.36">
+<link rel="stylesheet" href="app.css?v=106.37">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -153,8 +153,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.36"></script>
-<script src="kart.js?v=106.36"></script>
+<script src="app-shell.js?v=106.37"></script>
+<script src="kart.js?v=106.37"></script>
 <script>
 (function(){
 "use strict";
@@ -187,7 +187,7 @@ function yukle(){
     if(no !== ISTEK) return;
     var hata = r[0].error || r[1].error;
     if(hata){ $("#pc-govde").innerHTML = '<div class="msg err" style="margin:14px">' + esc(hata.message) + '</div>'; return; }
-    V = {pm:r[0].data || {kisiler:[], toplam:{}}, kod:(r[1].data || {}).kod || {}, gun:new Date(Y, M + 1, 0).getDate(), tum:tum,
+    V = {pm:r[0].data || {kisiler:[], toplam:{}}, kod:(r[1].data || {}).kod || {}, cift:(r[1].data || {}).cift || [], gun:new Date(Y, M + 1, 0).getDate(), tum:tum,
          ad:$("#f-project").selectedOptions[0].textContent, eksik:(r[2] && r[2].data && r[2].data.kisiler) || [], kadro:[]};
     /* Kadroda olup bu ay bu şantiyede hiç kaydı olmayan kişi çizelgede yoktu:
        Ay kapanışı sayıyor, burada görünmüyordu. Artık satırı var (hepsi "?"). */
@@ -221,6 +221,11 @@ function uyarilar(){
     var bos = (x.gunler || []).map(function(d){ return Number(String(d).slice(8, 10)); });
     u.push({e:"Boş gün", k:{ad:x.ad, personnel_id:x.personnel_id}, m:x.n + " günde hiçbir kayıt yok (" + bos.slice(0, 6).join(", ") + (bos.length > 6 ? "…" : "") + ". gün)",
             c:"Çalıştı mı, izinli mi — şefin puantaja girmesi gerekiyor. Kayıtsız gün ücrete sayılmaz." + (x.kayit ? "" : (x.baska_kayit || []).length ? " Bu ay kaydı başka şantiyede: " + x.baska_kayit.map(function(y){ return y.santiye + " " + y.gun + " gün"; }).join(", ") + ". Oraya geçtiyse kadrosunu Personel ve ekipman'dan değiştirin." : " Kadroda; bu ay hiç kaydı yok.") + (x.baska ? " Ayrıca kadrosunda: " + x.baska + "." : "")});
+  });
+  /* SQL 173: aynı gün iki şantiyede sayılan kişi; her şantiyede o günün ücreti ayrı hesaplanır */
+  var cf = {}; (V.cift || []).forEach(function(x){ (cf[x.personnel_id] = cf[x.personnel_id] || []).push(x); });
+  V.pm.kisiler.forEach(function(k){ var l = cf[k.personnel_id]; if(!l) return;
+    u.push({e:"İki şantiye", k:k, m:"aynı gün iki şantiyede yazılı (" + l.slice(0, 6).map(function(x){ return Number(String(x.gun).slice(8, 10)); }).join(", ") + (l.length > 6 ? "…" : "") + ". gün · " + l[0].santiyeler + ")", c:"O gün için ücret iki kez hesaplanıyor. Yanlış yazılmışsa vardiyanın ekibinden çıkarın."});
   });
   V.pm.kisiler.filter(function(k){ return !k.odunc; }).forEach(function(k){
     if(k.izin > 6) u.push({e:"İzin fazla", k:k, m:k.izin + " gün izin", c:"Ayda 6 günden fazla. İzin düzenleri tanımlanınca (Personel paketi) kişinin düzenine göre bakılacak."});
