@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.41">
+<link rel="stylesheet" href="app.css?v=106.42">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.41"></script>
-<script src="kart.js?v=106.41"></script>
-<script src="kuyu3d.js?v=106.41"></script>
+<script src="app-shell.js?v=106.42"></script>
+<script src="kart.js?v=106.42"></script>
+<script src="kuyu3d.js?v=106.42"></script>
 <script>
 (function(){
 "use strict";
@@ -481,7 +481,7 @@ function dikey(seri, opt){
   opt = opt || {};
   var enb = Math.max.apply(null, seri.map(function(s){ return (s.g || 0) + (s.c || 0); })) || 1;
   var dolu = seri.filter(function(s){ return (s.g || 0) + (s.c || 0) > 0; });
-  var ort = dolu.length ? dolu.reduce(function(t, s){ return t + s.g + s.c; }, 0) / dolu.length : 0;
+  var ort = opt.ort != null ? opt.ort : dolu.length ? dolu.reduce(function(t, s){ return t + s.g + s.c; }, 0) / dolu.length : 0;
   var yaz = seri.length <= 16, sonDolu = -1;
   seri.forEach(function(s, i){ if((s.g || 0) + (s.c || 0) > 0) sonDolu = i; });
   var yuk = 168;
@@ -534,11 +534,11 @@ var BILGI = {
   "Vardiya başı metraj": ["Bir vardiyada ortalama kaç metre delindiği.", "Toplam metre ÷ vardiya sayısı.", "Zemin ve çapa göre değişir; aynı şantiyenin önceki dönemiyle kıyaslamak en doğrusu."],
   "Delgi hızı (m/saat)": ["Matkabın kuyuda gerçekten delerken ilerleme hızı.", "Toplam metre ÷ delgi saati (manevra başlangıç–bitiş saatlerinden).", "Düşük hız sert zemin, aşınmış matkap ya da ekip farkına işaret eder. Vardiya başı metraj düşük ama hız normalse kayıp duruşlardadır."],
   "Çalışan kule": ["Dönemde en az bir vardiyası olan kule sayısı.", "Vardiya kayıtlarındaki farklı kuleler.", "Kule sayısı artmadan metre artıyorsa verim artıyordur."],
-  "Metraj trendi": ["Gün gün (uzun dönemde hafta hafta) delinen metre; gündüz ve gece ayrı.", "Vardiyaların metresi rapor gününe göre toplanır. Kesikli çizgi dönem ortalaması.", "Ortalamanın belirgin altında kalan günler/haftalar duruş ya da eksik kayıt olabilir."],
+  "Metraj trendi": ["Gün gün (uzun dönemde hafta hafta) delinen metre; gündüz ve gece ayrı.", "Vardiyaların metresi rapor gününe göre toplanır. Kesikli çizgi dönem ortalaması: toplam metre ÷ gün (haftalıkta × 7).", "Ortalamanın belirgin altında kalan günler/haftalar duruş ya da eksik kayıt olabilir."],
   "Kule bazında metraj": ["Her kulenin dönemde deldiği metre ve vardiya başı metresi.", "Kulenin vardiyalarındaki manevra metreleri.", "Kırmızı: ortalamanın %70'inin altında kalan kule. Kule Verimliliği'nde o kulenin duruşlarına bakın."],
   "Aylık ilerleme": ["Kule kule, ay ay delinen metre.", "Kulenin o aydaki vardiya metreleri.", "Koyu hücre çok metre. Bir kulenin satırında açık renk ay o kulenin durduğu ya da az çalıştığı aydır."],
   "Haftalık ilerleme": ["Kule kule, hafta hafta delinen metre.", "Kulenin o haftadaki vardiya metreleri.", "Bir kule önceki haftaya göre %40'tan fazla gerilediyse üstte yazılır. Yarım hafta tam haftayla kıyaslanmaz."],
-  "Aylık metraj": ["Son 12 ayın aylık toplam metresi.", "Seçilen dönemden bağımsız, hep son 12 ay.", "Mevsim etkisini ve genel gidişi görmek için."],
+  "Aylık metraj": ["Son 12 ayın aylık toplam metresi.", "Seçilen dönemin bittiği aydan geriye 12 ay.", "Mevsim etkisini ve genel gidişi görmek için."],
   "Delgi programına göre metraj": ["Metrenin hangi programa (maden arama, maden planlama…) gittiği.", "Kuyunun programına göre toplanır.", "Kuyuya program yazılmamışsa “program yazılmamış” görünür — Kayıtlar › Projeler'den girilir."],
   "Vardiya dökümü": ["Seçilen şantiyenin dönemdeki bütün vardiyaları.", "Vardiya kayıtları.", "Satıra basınca vardiya kartı açılır; yönetici oradan düzeltebilir."],
   /* Kule Verimliliği */
@@ -559,7 +559,7 @@ var BILGI = {
   "Rapor giriş gecikmesi": ["Şantiye şantiye, vardiya kaydının ortalama kaç saat sonra girildiği.", "Kayıt zamanı − vardiya bitişi.", "6 saati geçenler kırmızı."],
   "Aylık sondör metrajı": ["Sondör sondör, ay ay delinen metre.", "Manevrayı yapan sondöre yazılan metre.", "Koyu hücre çok metre. Boş ay o sondörün izinde ya da başka işte olduğu aydır."],
   "Haftalık sondör metrajı": ["Sondör sondör, hafta hafta delinen metre.", "Manevrayı yapan sondöre yazılan metre.", "Koyu hücre çok metre."],
-  "Sondör performans tablosu": ["Her sondörün vardiya, metre, hız ve duruş özeti.", "m/vardiya = metre ÷ vardiya; m/saat = metre ÷ delgi saati; duruşlu vardiya = duruş yazılan vardiyaların oranı.", "Duruşlu vardiya %20'yi geçerse kırmızı."],
+  "Sondör performans tablosu": ["Her sondörün vardiya, metre, hız ve duruş özeti.", "m/vardiya = metre ÷ vardiya; m/saat = saati yazılmış manevraların metresi ÷ saati; duruşlu vardiya = duruş yazılan vardiyaların oranı.", "Duruşlu vardiya %20'yi geçerse kırmızı."],
   /* Kuyular */
   "Açık kuyu": ["Durumu delgide ya da planlı olan kuyular.", "Kuyu kayıtları.", "30 gündür vardiyası olmayan açık kuyu ayrıca “Kapatılmamış kuyular” kartında listelenir."],
   "Dönemde biten": ["Seçilen dönemde tamamlanan kuyular ve toplam derinlikleri.", "Kuyunun teslim (bitiş) tarihi döneme düşenler.", ""],
@@ -584,7 +584,7 @@ var BILGI = {
   /* Maliyet */
   "Toplam maliyet": ["Dönemin bütün gideri.", "Mazot + harcamalar + işçilik (puantaj × ücret + prim) + merkez ofis payı.", "Gelirle kıyas Kârlılık sekmesinde."],
   "Metre başı maliyet": ["Bir metre delmenin ortalama maliyeti.", "Toplam maliyet ÷ delinen metre.", "Şantiyeler arası kıyasta zemin ve çap farkını unutmayın. Birim fiyatın altında kalmalı."],
-  "Mazot": ["Metre başına yakılan mazot.", "Kulelere yazılan litre ÷ metre.", "Ani artış kaçak, arıza ya da yanlış kayıt olabilir."],
+  "Mazot": ["Metre başına yakılan mazot.", "Kulelere yazılan litre ÷ metre. Araçlara verilen mazot bu orana girmez.", "Ani artış kaçak, arıza ya da yanlış kayıt olabilir."],
   "En büyük kalem": ["Maliyetin en büyük parçası.", "Gider kalemlerinin toplamları.", ""],
   "Maliyet dağılımı": ["Maliyetin kalemlere dağılımı.", "Harcama kategorileri + mazot + işçilik (ücret + prim) + merkez payı.", "Malzeme, matkap ve kiralama kullanım kaydından; öbür giderler Harcamalar sayfasından gelir."],
   /* sürüm 92: gider analizi (eskiden Muhasebe › Özet) */
@@ -597,14 +597,14 @@ var BILGI = {
   "Şantiye bazında maliyet": ["Şantiye şantiye maliyet kalemleri ve metre başı maliyet.", "Mazot + harcama + işçilik + merkez payı.", "Merkez ofis payı kule-gün oranında dağıtılır (77)."],
   /* Malzemeler */
   "Çalışan matkap": ["Dönemde kullanılan matkap sayısı.", "Matkap giriş/çıkış kayıtları.", ""],
-  "Ortalama ömür": ["Biten ya da matris döken matkapların ortalama deldiği metre.", "Çıkış metresi − giriş metresi.", "Marka karşılaştırması kartında marka marka."],
-  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Alış fiyatı ÷ matkabın ömrü.", "Alış fiyatı Tanımlar › Personel ve ekipman › Matkap'tan girilir."],
-  "Malzeme değeri": ["Tüketilen malzemenin alış fiyatıyla değeri.", "Tüketim × alış fiyatı.", "Bu değer maliyete kullanım kaydından gider olarak girer (Harcamalar'da \"kullanım\" satırları); burada ikinci kez eklenmez."],
-  "Matkap ömrü (m)": ["Her matkabın bu kullanımda deldiği metre.", "Çıkış − giriş metresi; takılı olanlarda bugünkü derinlik − giriş.", "Kırmızı: ortalama ömrün yarısına varmadan biten."],
-  "Marka karşılaştırması": ["Marka ve çapa göre ortalama ömür ve metre başı maliyet.", "Çıkan matkapların ortalaması.", "Az sayıda matkapla yapılan kıyas yanıltıcı olabilir — matkap sayısına bakın."],
-  "Matkap çıkış nedenleri": ["Matkapların neden söküldüğü.", "Çıkışta yazılan durum.", "Matris döktü ve kuyuda kaldı oranı yüksekse zemin ya da kullanım sorunu."],
+  "Ortalama ömür": ["Biten ya da matris döken matkapların ortalama deldiği metre.", "Matkabın takıldığı bütün kullanımların metresi toplanır (söküp yeniden takılan matkap bir kez sayılır).", "Marka karşılaştırması kartında marka marka."],
+  "Metre başı matkap": ["Bir metrenin matkap maliyeti.", "Ömrü biten matkapların toplam alış fiyatı ÷ toplam metresi.", "Alış fiyatı Tanımlar › Personel ve ekipman › Matkap'tan girilir."],
+  "Malzeme değeri": ["Tüketilen malzemenin alış fiyatıyla değeri.", "Tüketim × kullanıldığı günün alış fiyatı.", "Bu değer maliyete kullanım kaydından gider olarak girer (Harcamalar'da \"kullanım\" satırları); burada ikinci kez eklenmez."],
+  "Matkap ömrü (m)": ["Bu dönemde çalışan her matkabın bugüne kadar deldiği toplam metre.", "Bütün kullanımlarında çıkış − giriş metresi; takılı olanda bugünkü derinlik − giriş.", "Kırmızı: ortalama ömrün yarısına varmadan biten. Çap düşünce sökülen matkap bitmiş sayılmaz."],
+  "Marka karşılaştırması": ["Marka ve çapa göre ortalama ömür ve metre başı maliyet.", "Biten ya da matris döken matkapların ortalaması.", "Az sayıda matkapla yapılan kıyas yanıltıcı olabilir — matkap sayısına bakın."],
+  "Matkap çıkış nedenleri": ["Matkapların neden söküldüğü.", "Dönemdeki her çıkışta yazılan durum; aynı matkap birden çok kez çıkmış olabilir.", "Matris döktü ve kuyuda kaldı oranı yüksekse zemin ya da kullanım sorunu."],
   "Kuyudaki matkaplar": ["Şu an kulelerde takılı olan matkaplar.", "Çıkışı yazılmamış matkap kayıtları.", ""],
-  "Malzeme tüketimi": ["Dönemde tüketilen malzemeler ve 100 metre başına miktar.", "Vardiyalarda yazılan tüketim.", "100 m başına miktar şantiyeler arası kıyas içindir."],
+  "Malzeme tüketimi": ["Dönemde tüketilen malzemeler ve 100 metre başına miktar.", "Vardiyalarda yazılan tüketim. Alış fiyatı dönemde değiştiyse ortalaması yazılır; değer her günün kendi fiyatıyla hesaplanır.", "100 m başına miktar şantiyeler arası kıyas içindir."],
   "Şantiye bazında tüketim (100 m başına)": ["Ana malzemelerin şantiye şantiye 100 metre başına tüketimi.", "Tüketim ÷ metre × 100.", "Kırmızı: ortalamanın 1,3 katından fazla tüketen şantiye."],
   "Stok durumu": ["Seçilen şantiyede bulunması gereken malzeme; şefin Malzeme sayfasıyla aynı hesap.", "Gelen (ve ilk sayım) − vardiyalarda kullanılan − iade ya da başka şantiyeye giden.", ""],
   /* Kârlılık */
@@ -819,7 +819,7 @@ function haGunluk(seri){
   s += '<polyline fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" points="' + seri.map(function(r, i){ return X(i) + ',' + Y(Number(r.gereken || 0)); }).join(" ") + '"/>';
   var sn = seri[n - 1]; s += '<text x="' + (X(n - 1) - 4) + '" y="' + (Y(Number(sn.gereken)) - 8) + '" font-size="12" font-weight="600" text-anchor="end" fill="currentColor">gereken ' + haT(sn.gereken, 0) + ' m/gün</text>';
   s += '<line x1="' + x0 + '" x2="' + (x0 + W) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="currentColor" stroke-opacity=".3"/></svg>';
-  var ort7 = seri.slice(-7).reduce(function(t, r){ return t + Number(r.metre || 0); }, 0) / 7;
+  var ort7 = seri.slice(-7).reduce(function(t, r){ return t + Number(r.metre || 0); }, 0) / Math.min(7, seri.length);
   return kart("Hedefe göre günlük metre", 'Hedefler için dün günde ' + haT(sn.gereken, 0) + ' m gerekiyordu; son 7 günde ortalama ' + haT(ort7, 0) + ' m delindi · ' +
       (ort7 < Number(sn.gereken) ? '<span class="kotu">kuleler hedeflere yetmiyor</span>' : '<span class="iyi">yetiyor</span>'),
     haLej([["background:" + HC.ok, "gerekeni karşılayan gün"], ["background:" + HC.risk, "eksik kalan gün"], ["background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)", "gereken (hedefli kuyuların günde en az toplamı)"]]) + '<div class="ha-kay">' + s + '</div>',
@@ -914,6 +914,17 @@ function haCiz(sekme, kok){
    uyumu ada göre değiştiği için cümleler adı ayrı tutar.
    ============================================================ */
 var HAK = null, GA = null;
+/* 106.42: litre / metre ortalaması yalnız kulelere yazılan mazottan (araç mazotu katılınca bütün kuleler "ortalamanın altında" görünüyordu) */
+function kuleLitre(){ return dgTop(((D && D.maliyet || {}).yakit || []).filter(function(x){ return x.kule; }), function(x){ return x.litre; }); }
+/* 106.42: ömür yalnız bitmiş (bitti / matris döktü) matkaptan; ₺/m = toplam alış fiyatı ÷ toplam metre */
+function mkOzet(l){
+  var b = (l || []).filter(function(x){ return x.omru_bitti; }), f = b.filter(function(x){ return x.fiyat != null && Number(x.metre) > 0; }), fm = dgTop(f, function(x){ return x.metre; });
+  return {l:b, n:b.length, ort:b.length ? dgOrt(b, function(x){ return x.metre; }) : null, tlm:fm > 0 ? dgTop(f, function(x){ return x.fiyat; }) / fm : null};
+}
+function mkMarka(l){
+  var g = {}; (l || []).forEach(function(b){ if(b.omru_bitti){ var k = (b.marka || 'marka yok') + ' · ' + (b.cap || '?'); (g[k] = g[k] || []).push(b); } });
+  return Object.keys(g).map(function(k){ var x = mkOzet(g[k]); x.ad = k; return x; }).sort(function(a, b){ return b.ort - a.ort; });
+}
 function dgM(t, h){ return [t, h]; }                 /* t: r (risk) · o (iyi) · i (bilgi) */
 function dgTop(l, f){ return (l || []).reduce(function(t, x){ return t + (Number(f(x)) || 0); }, 0); }
 function dgOrt(l, f){ return l && l.length ? dgTop(l, f) / l.length : 0; }
@@ -927,7 +938,9 @@ function dgKovaKiyas(satir, adF){
   var sonVeri = (D.gunluk || []).filter(function(x){ return Number(x.gunduz) + Number(x.gece) > 0; }).map(function(x){ return x.gun; }).pop() || "";
   var son = kov.length - 1;
   if(!ay && son >= 0){ var t = new Date(kov[son] + "T12:00:00"); t.setDate(t.getDate() + 6); if(iso(t) > sonVeri) son--; }
-  if(son < 1) return null;
+  /* 106.42: dolmamış ay tam ayla kıyaslanmaz (ayın başında bütün kuleler "geriledi" görünüyordu); ortasından başlayan ilk ay da */
+  if(ay && son >= 0){ var q = kov[son].split("-"), se = iso(new Date(Number(q[0]), Number(q[1]), 0)); if(se > D.donem.bit || se >= iso(new Date())) son--; }
+  if(son < 1 || (ay && kov[son - 1] < D.donem.bas)) return null;
   var a = kov[son - 1], b = kov[son], dus = [], art = [];
   (satir || []).forEach(function(r){ var x = Number((r.kovalar || {})[a] || 0), y = Number((r.kovalar || {})[b] || 0);
     if(x > 0 && y < x * 0.6) dus.push({ad:adF(r), x:x, y:y}); else if(x > 0 && y > x * 1.4) art.push({ad:adF(r), x:x, y:y}); });
@@ -939,11 +952,12 @@ var DG_KURAL = {
   /* ===================== ÜRETİM ===================== */
   "Metraj trendi": function(){
     var o = D.ozet || {}, s = gunSerisi(), dolu = s.filter(function(x){ return x.g + x.c > 0; }); if(!dolu.length) return null;
-    var ort = dgOrt(s, function(x){ return x.g + x.c; }), bos_ = s.length - dolu.length, m = [], n = [];
+    var uz = (D.gunluk || []).length > 45, tg = trendGun(), tam = uz ? s.slice(0, Math.floor(tg / 7)) : s.slice(0, tg);   /* 106.42: dolmamış hafta kıyasa girmez */
+    var ort = trendOrt(), bos_ = tam.length - tam.filter(function(x){ return x.g + x.c > 0; }).length, m = [], n = [];
     var on = o.onceki && Number(o.onceki.metre) ? Math.round((Number(o.metre) / Number(o.onceki.metre) - 1) * 100) : null;
     var oz = 'Dönemde ' + dgB(tl0(o.metre) + ' m') + ' delindi, ortalama ' + tl0(ort) + ' m' + ((D.gunluk || []).length > 45 ? '/hafta' : '/gün') +
       (on == null ? '.' : ' · önceki döneme göre ' + (on >= 0 ? '<span class="iyi">%' + on + ' fazla</span>.' : '<span class="kotu">%' + (-on) + ' az</span>.'));
-    if(s.length >= 10){ var y = dgOrt(s.slice(-5), function(x){ return x.g + x.c; }), e = dgOrt(s.slice(-10, -5), function(x){ return x.g + x.c; });
+    if(tam.length >= 10){ var y = dgOrt(tam.slice(-5), function(x){ return x.g + x.c; }), e = dgOrt(tam.slice(-10, -5), function(x){ return x.g + x.c; });
       if(e > 0){ var f = Math.round((y / e - 1) * 100);
         if(f <= -15){ m.push(dgM('r', 'Son 5 kayıt ortalaması önceki 5’ten ' + dgB('%' + (-f)) + ' düşük (' + tl0(y) + ' / ' + tl0(e) + ' m).')); n.push('Düşüşün sebebi için Kule Verimliliği › Duruş nedenleri ve arızalara bakılmalı.'); }
         else if(f >= 15) m.push(dgM('o', 'Son 5 kayıt ortalaması önceki 5’ten ' + dgB('%' + f) + ' yüksek — üretim hızlanıyor.')); } }
@@ -981,12 +995,13 @@ var DG_KURAL = {
     var son = a[a.length - 1], ort = dgOrt(a.slice(0, -1), function(x){ return x.metre; }), en = a.slice().sort(function(p, q){ return q.metre - p.metre; })[0], m = [], n = [];
     var bu = son.ay.slice(0, 7) === iso(new Date()).slice(0, 7);
     m.push(dgM('i', 'En yüksek ay ' + AYLAR[Number(en.ay.slice(5, 7)) - 1] + ' ' + en.ay.slice(0, 4) + ' · ' + tl0(en.metre) + ' m.'));
-    if(a.length >= 6){ var s3 = dgOrt(a.slice(-4, -1), function(x){ return x.metre; }), o3 = dgOrt(a.slice(-7, -4), function(x){ return x.metre; });
+    var tm = bu ? a.slice(0, -1) : a; if(tm.length >= 6){ var s3 = dgOrt(tm.slice(-3), function(x){ return x.metre; }), o3 = dgOrt(tm.slice(-6, -3), function(x){ return x.metre; });
       if(o3 > 0){ var f = Math.round((s3 / o3 - 1) * 100); m.push(dgM(f < -10 ? 'r' : f > 10 ? 'o' : 'i', 'Son 3 tam ayın ortalaması önceki 3 aya göre ' + (f >= 0 ? '%' + f + ' yüksek' : '%' + (-f) + ' düşük') + '.')); } }
     if(bu){ var gun = new Date().getDate(), gunAy = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(), tah = Number(son.metre) / gun * gunAy;
       m.push(dgM(tah < ort * 0.9 ? 'r' : 'o', 'Bu ay şu ana kadar ' + tl0(son.metre) + ' m; bu hızla ay sonu ~' + tl0(tah) + ' m (aylık ortalama ' + tl0(ort) + ' m).'));
       if(tah < ort * 0.9) n.push('Ay sonu tahmini ortalamanın altında; hedefli kuyuların durumu için Kuyular › Hedef takvimine bakılabilir.'); }
-    return {ozet:'Son ' + a.length + ' ayda aylık ortalama ' + dgB(tl0(dgOrt(a, function(x){ return x.metre; })) + ' m') + '.', maddeler:m, oneriler:n};
+    var ta = bu ? a.slice(0, -1) : a;   /* 106.42: süren ay ortalamayı düşürmesin */
+    return {ozet:'Son ' + ta.length + (bu ? ' tam' : '') + ' ayda aylık ortalama ' + dgB(tl0(dgOrt(ta, function(x){ return x.metre; })) + ' m') + '.', maddeler:m, oneriler:n};
   },
   "Delgi programına göre metraj": function(){
     var p = D.programlar || []; if(!p.length) return null;
@@ -1195,7 +1210,7 @@ var DG_KURAL = {
   },
   "Yakıt verimliliği (L/m)": function(){
     var ku = (D.kuleler || []).filter(function(k){ return k.lt_m != null; }); if(!ku.length) return null;
-    var st = (D.maliyet || {}).santiyeler || [], litre = dgTop(st, function(s){ return s.litre; }), metre = dgTop(st, function(s){ return s.metre; }), ort = metre ? litre / metre : dgOrt(ku, function(k){ return k.lt_m; });
+    var st = (D.maliyet || {}).santiyeler || [], litre = kuleLitre(), metre = dgTop(st, function(s){ return s.metre; }), ort = metre ? litre / metre : dgOrt(ku, function(k){ return k.lt_m; });
     var fazla = ku.filter(function(k){ return k.lt_m > ort * 1.3; }).sort(function(a, b){ return b.lt_m - a.lt_m; }), m = [], n = [];
     var fazlaLt = dgTop(fazla, function(k){ return Number(k.litre) - Number(k.litre) / k.lt_m * ort; });
     var iyi = ku.slice().sort(function(a, b){ return a.lt_m - b.lt_m; })[0];
@@ -1206,12 +1221,12 @@ var DG_KURAL = {
   },
   "Mazot dağılımı (kule / araç)": function(){
     var yk = (D.maliyet || {}).yakit || []; if(!yk.length) return null;
-    var top = dgTop(yk, function(x){ return x.tutar; }), ar = yk.filter(function(x){ return !x.kule; }), arT = dgTop(ar, function(x){ return x.tutar; }), m = [], n = [];
+    var top = dgTop(yk, function(x){ return x.tutar; }), yok_ = dgTop(yk.filter(function(x){ return x.yazilmamis; }), function(x){ return x.tutar; }), ar = yk.filter(function(x){ return !x.kule && !x.yazilmamis; }), arT = dgTop(ar, function(x){ return x.tutar; }), m = [], n = [];
     var enA = ar.slice().sort(function(a, b){ return b.tutar - a.tutar; })[0], enK = yk.filter(function(x){ return x.kule; }).sort(function(a, b){ return b.tutar - a.tutar; })[0];
     if(enK) m.push(dgM('i', 'En çok mazot alan kule: ' + dgB(esc(enK.ad)) + ' · ' + tl0(enK.litre) + ' lt.'));
     if(enA) m.push(dgM(dgYuz(arT, top) > 25 ? 'r' : 'i', 'En çok mazot alan araç: ' + dgB(esc(enA.ad)) + ' · ' + tl0(enA.litre) + ' lt.'));
     if(dgYuz(arT, top) > 25) n.push('Araç payı %25’in üstünde; araç kilometreleri ve görev dağılımı kontrol edilmeli.');
-    return {ozet:'Mazotun ' + dgB('%' + (100 - dgYuz(arT, top))) + '’i kulelere, %' + dgYuz(arT, top) + '’i araçlara gitti.', maddeler:m, oneriler:n};
+    return {ozet:'Mazotun ' + dgB('%' + dgYuz(top - arT - yok_, top)) + '’i kulelere, %' + dgYuz(arT, top) + '’i araçlara gitti' + (yok_ > 0 ? '; %' + dgYuz(yok_, top) + '’i için kule / araç yazılmamış.' : '.'), maddeler:m, oneriler:n};
   },
   "Şantiye bazında maliyet": function(){
     var st = ((D.maliyet || {}).santiyeler || []).filter(function(s){ return Number(s.toplam) > 0; }); if(!st.length) return null;
@@ -1321,8 +1336,8 @@ var DG_KURAL = {
   },
   "Proje bazında aylık metraj": function(){
     var pa = (KAR && KAR.d && KAR.d.proje_aylik) || []; if(!pa.length) return null;
-    var ayN = new Date().getMonth() + 1, m = [], n = [];
-    var dur = pa.filter(function(r){ var a = r.aylar || {}; return Number(r.toplam) > 0 && !Number(a[ayN]) && !Number(a[ayN - 1]); });
+    var yl = karDonem().y, ayN = yl < new Date().getFullYear() ? 12 : new Date().getMonth() + 1, m = [], n = [];   /* 106.42: geçmiş yılda son iki ay = Kasım, Aralık */
+    var dur = pa.filter(function(r){ var a = r.aylar || {}; return ayN > 1 && Number(r.toplam) > 0 && !Number(a[ayN]) && !Number(a[ayN - 1]); });
     var en = pa.slice().sort(function(a, b){ return b.toplam - a.toplam; })[0];
     m.push(dgM('i', 'Yılın en çok metre yapılan projesi: ' + dgB(esc(en.proje)) + ' · ' + tl0(en.toplam) + ' m.'));
     if(dur.length){ m.push(dgM('r', dgB(dur.length + ' projede') + ' son iki ayda metre yok: ' + dur.slice(0, 4).map(function(r){ return esc(r.proje); }).join(', ') + '.')); n.push('Metre yapılmayan projeler bitti mi, beklemede mi — Projeler sayfasında durumu güncellenmeli.'); }
@@ -1332,17 +1347,14 @@ var DG_KURAL = {
   /* ===================== MALZEMELER ===================== */
   "Matkap ömrü (m)": function(){
     var mk = D.matkaplar || []; if(!mk.length) return null;
-    var cik = mk.filter(function(b){ return !b.takili; }), bit = cik.filter(function(b){ return b.durum === 'bitti' || b.durum === 'matris_doktu'; }), ort = bit.length ? dgOrt(bit, function(b){ return b.metre; }) : null, m = [], n = [];
-    var erken = ort ? cik.filter(function(b){ return b.metre < ort * 0.5; }) : [];
-    if(ort) m.push(dgM('i', 'Biten matkapların ortalama ömrü ' + dgB(tl0(ort) + ' m') + ' (' + bit.length + ' matkap).'));
-    if(erken.length){ m.push(dgM('r', dgB(erken.length + ' matkap') + ' ortalamanın yarısından önce çıktı.')); n.push('Erken çıkan matkapların kule ve zeminleri ortak mı — formasyona uygun matris seçimi ve sondör kullanımı konuşulmalı.'); }
-    var tk = mk.filter(function(b){ return b.takili; }); if(tk.length) m.push(dgM('i', tk.length + ' matkap hâlâ takılı.'));
-    return {ozet:'Bu dönemde ' + mk.length + ' matkap çalıştı' + (ort ? '; ortalama ömür ' + dgB(tl0(ort) + ' m') : '') + (erken.length ? ' · <span class="kotu">' + erken.length + ' erken bitti</span>.' : '.'), maddeler:m, oneriler:n};
+    var oz = mkOzet(mk), ort = oz.ort, m = [], n = [], erken = oz.l.filter(function(b){ return b.metre < ort * 0.5; });
+    if(oz.n) m.push(dgM('i', 'Biten matkapların ortalama ömrü ' + dgB(tl0(ort) + ' m') + ' (' + oz.n + ' matkap).'));
+    if(erken.length){ m.push(dgM('r', dgB(erken.length + ' matkap') + ' ortalamanın yarısına varmadan bitti.')); n.push('Erken biten matkapların kule ve zeminleri ortak mı — formasyona uygun matris seçimi ve sondör kullanımı konuşulmalı.'); }
+    var tk = mk.filter(function(b){ return b.takili; }); if(tk.length) m.push(dgM('i', tk.length + ' matkap dönem sonunda takılıydı.'));
+    return {ozet:'Bu dönemde ' + mk.length + ' matkap çalıştı' + (oz.n ? '; ortalama ömür ' + dgB(tl0(ort) + ' m') : '') + (erken.length ? ' · <span class="kotu">' + erken.length + ' erken bitti</span>.' : '.'), maddeler:m, oneriler:n};
   },
   "Marka karşılaştırması": function(){
-    var cik = (D.matkaplar || []).filter(function(b){ return !b.takili; }); if(!cik.length) return null;
-    var mr = {}; cik.forEach(function(b){ var k = (b.marka || 'marka yok') + ' · ' + (b.cap || '?'); var x = mr[k] = mr[k] || {ad:k, n:0, m:0, tl:[]}; x.n++; x.m += Number(b.metre); if(b.tl_m != null) x.tl.push(Number(b.tl_m)); });
-    var l = Object.keys(mr).map(function(k){ var x = mr[k]; x.ort = x.m / x.n; x.tlm = x.tl.length ? dgOrt(x.tl, function(v){ return v; }) : null; return x; }).sort(function(a, b){ return b.ort - a.ort; });
+    var l = mkMarka(D.matkaplar); if(!l.length) return null;
     var guv = l.filter(function(x){ return x.n >= 3; }), m = [], n = [];
     m.push(dgM('o', 'En uzun ömürlü: ' + dgB(esc(l[0].ad)) + ' · ortalama ' + tl0(l[0].ort) + ' m (' + l[0].n + ' matkap).'));
     if(l.length > 1) m.push(dgM('r', 'En kısa: ' + dgB(esc(l[l.length - 1].ad)) + ' · ' + tl0(l[l.length - 1].ort) + ' m.'));
@@ -1352,21 +1364,23 @@ var DG_KURAL = {
     return {ozet:l.length + ' marka-çap; en uzun ömürlü ' + esc(l[0].ad) + ' (' + tl0(l[0].ort) + ' m).', maddeler:m, oneriler:n};
   },
   "Matkap çıkış nedenleri": function(){
-    var cik = (D.matkaplar || []).filter(function(b){ return !b.takili; }); if(!cik.length) return null;
-    var say = function(d){ return cik.filter(function(b){ return b.durum === d; }).length; }, md = say('matris_doktu'), kk = say('kuyuda_kaldi'), bt = say('bitti'), yz = cik.filter(function(b){ return !b.durum; }).length, m = [], n = [];
-    m.push(dgM('o', dgB(bt + ' matkap') + ' ömrünü tamamlayıp bitti (%' + dgYuz(bt, cik.length) + ').'));
-    if(md) m.push(dgM('r', dgB(md + ' matkap') + ' matris döktü (%' + dgYuz(md, cik.length) + ').'));
+    var c = D.matkap_cikis || []; if(!c.length) return null;
+    var top = dgTop(c, function(x){ return x.adet; }), say = function(d){ return dgTop(c.filter(function(x){ return (x.durum || '') === d; }), function(x){ return x.adet; }); };
+    var md = say('matris_doktu'), kk = say('kuyuda_kaldi'), bt = say('bitti'), yz = say(''), sok = say('cap_dusuldu') + say('kullanilir'), m = [], n = [];
+    m.push(dgM('o', dgB(bt + ' matkap') + ' ömrünü tamamlayıp bitti (%' + dgYuz(bt, top) + ').'));
+    if(sok) m.push(dgM('i', sok + ' kez matkap bitmeden söküldü (çap düşüldü ya da kullanılır).'));
+    if(md) m.push(dgM('r', dgB(md + ' matkap') + ' matris döktü (%' + dgYuz(md, top) + ').'));
     if(kk){ m.push(dgM('r', dgB(kk + ' matkap') + ' kuyuda kaldı.')); n.push('Kuyuda kalan matkaplar doğrudan kayıp; kaldığı kuyular ve sondörler incelenmeli.'); }
-    if(yz) m.push(dgM('i', yz + ' matkabın çıkış nedeni yazılmamış.'));
+    if(yz) m.push(dgM('i', yz + ' çıkışın nedeni yazılmamış.'));
     if(md > bt / 2) n.push('Matris dökme oranı yüksek; zemine göre matris sertliği ve devir / su ayarları gözden geçirilmeli.');
-    return {ozet:cik.length + ' matkap çıktı: ' + bt + ' bitti' + (md ? ', <span class="kotu">' + md + ' matris döktü</span>' : '') + (kk ? ', <span class="kotu">' + kk + ' kuyuda kaldı</span>' : '') + '.', maddeler:m, oneriler:n};
+    return {ozet:'Matkap ' + top + ' kez çıkarıldı: ' + bt + ' bitti' + (md ? ', <span class="kotu">' + md + ' matris döktü</span>' : '') + (kk ? ', <span class="kotu">' + kk + ' kuyuda kaldı</span>' : '') + (sok ? ', ' + sok + ' bitmeden söküldü' : '') + '.', maddeler:m, oneriler:n};
   },
   "Kuyudaki matkaplar": function(){
-    var mk = D.matkaplar || [], tk = mk.filter(function(b){ return b.takili; }); if(!tk.length) return null;
-    var bit = mk.filter(function(b){ return !b.takili && (b.durum === 'bitti' || b.durum === 'matris_doktu'); }), ort = bit.length ? dgOrt(bit, function(b){ return b.metre; }) : null, m = [], n = [];
+    var mk = D.matkaplar || [], tk = mk.filter(function(b){ return b.simdi; }); if(!tk.length) return null;
+    var ort = mkOzet(mk).ort, m = [], n = [];
     var yak = ort ? tk.filter(function(b){ return b.metre >= ort * 0.8; }) : [];
     if(yak.length){ m.push(dgM('r', dgB(yak.length + ' takılı matkap') + ' ortalama ömrün %80’ini geçti: ' + yak.slice(0, 4).map(function(b){ return esc(b.kule || '—'); }).join(', ') + '.')); n.push('Bu kulelerde yedek matkap sahada hazır tutulmalı.'); }
-    else m.push(dgM('o', 'Takılı matkapların hiçbiri ömrünün sonuna yaklaşmadı.'));
+    else if(ort) m.push(dgM('o', 'Takılı matkapların hiçbiri ömrünün sonuna yaklaşmadı.'));
     return {ozet:tk.length + ' matkap şu an kulelerde' + (yak.length ? ' · <span class="kotu">' + yak.length + ' tanesi ömrünün sonuna yakın</span>.' : '.'), maddeler:m, oneriler:n};
   },
   "Malzeme tüketimi": function(){
@@ -1498,6 +1512,9 @@ function dipYaz(){
 }
 
 /* ===== ÜRETİM ===== */
+/* 106.42: grafikteki çizgi ve cümle aynı ortalamayı kullanır: toplam ÷ takvim günü (haftalıkta × 7). Metresi henüz girilmemiş bugün sayılmaz */
+function trendGun(){ var g = D.gunluk || [], s = g[g.length - 1]; return s && s.gun === iso(new Date()) && !(Number(s.gunduz) + Number(s.gece) > 0) ? g.length - 1 : g.length; }
+function trendOrt(){ var g = D.gunluk || [], n = trendGun(); return n ? dgTop(g, function(x){ return Number(x.gunduz) + Number(x.gece); }) / n * (g.length > 45 ? 7 : 1) : 0; }
 function gunSerisi(){
   var g = D.gunluk || [];
   if(g.length <= 45) return g.map(function(x){ return {e:gunAd(x.gun), uzun:SP.trd(x.gun), g:Number(x.gunduz), c:Number(x.gece)}; });
@@ -1524,7 +1541,7 @@ function uretim(kok){
   h += '<div class="an-iz">';
   h += kart("Metraj trendi" + (haftalik ? " · haftalık" : ""),
     enIyiGun ? 'En yüksek ' + (haftalik ? 'hafta ' : 'gün ') + esc(enIyiGun.uzun) + ': ' + tl0(enIyiGun.g + enIyiGun.c) + ' m · gündüz ' + tl0(o.gunduz) + ' m, gece ' + tl0(o.gece) + ' m' : '',
-    dikey(seri, {sonVurgu:true}), {tam:true, bilgi:"Metraj trendi", ek:'<span class="lj g"></span>gündüz<span class="lj c"></span>gece<span class="lj s"></span>son ' + (haftalik ? 'hafta' : 'gün')});
+    dikey(seri, {sonVurgu:true, ort:trendOrt()}), {tam:true, bilgi:"Metraj trendi", ek:'<span class="lj g"></span>gündüz<span class="lj c"></span>gece<span class="lj s"></span>son ' + (haftalik ? 'hafta' : 'gün')});
   h += kart("Kule bazında metraj",
     ku.length ? esc(ku[0].kod) + ' önde (' + tl0(ku[0].metre) + ' m)' + (ku.length > 1 ? '; en az ' + esc(ku[ku.length - 1].kod) + ' (' + tl0(ku[ku.length - 1].metre) + ' m)' : '') : '',
     yatay(ku.map(function(k){ return {ad:k.kod, alt:k.santiye, deger:k.metre, sinif:Number(k.metre) < ortKule * 0.7 ? 'r' : '',
@@ -2259,13 +2276,13 @@ function matkapZinciri(id){
 function maliyet(kok){
   var m = D.maliyet || {}, st = m.santiyeler || [], kl = m.kalemler || [], ku = D.kuleler || [];
   var top = st.reduce(function(t, s){ return t + Number(s.toplam); }, 0), metre = st.reduce(function(t, s){ return t + Number(s.metre); }, 0);
-  var litre = st.reduce(function(t, s){ return t + Number(s.litre); }, 0);
+  var litre = st.reduce(function(t, s){ return t + Number(s.litre); }, 0), kLitre = kuleLitre();
   if(!top && !metre){ kok.innerHTML = '<div class="an-g">' + bos("Bu dönemde maliyet kaydı yok.") + '</div>'; return; }
   var mm = metre > 0 ? top / metre : null, enKalem = kl[0];
   var h = '<div class="an-kutular">' +
     kutu("Toplam maliyet", tlm(top), tl0(metre) + ' m için', true) +
     kutu("Metre başı maliyet", mm == null ? '—' : tlm(mm) + '<small> /m</small>', 'mazot, harcama, işçilik, merkez payı') +
-    kutu("Mazot", metre > 0 && litre > 0 ? tl(litre / metre, 2) + '<small> lt/m</small>' : '—', tl0(litre) + ' litre') +
+    kutu("Mazot", metre > 0 && kLitre > 0 ? tl(kLitre / metre, 2) + '<small> lt/m</small>' : '—', 'kulelere ' + tl0(kLitre) + ' litre' + (litre - kLitre >= 1 ? ' · toplam ' + tl0(litre) : '')) +
     kutu("En büyük kalem", enKalem ? esc(enKalem.kalem) : '—', enKalem ? tlm(enKalem.tutar) + ' · ' + yuzde(enKalem.tutar / (top || 1) * 100) : '') + '</div>';
   h += '<div class="an-iz">';
   var hy = m.harcama_yontem || {};
@@ -2285,14 +2302,15 @@ function maliyet(kok){
         .map(function(x){ return {ad:x[0], deger:x[1], de:'<b>' + tlm(s0.metre > 0 ? x[1] / s0.metre : 0) + '</b> <small>/m</small>'}; })));
   }
   var kuL = ku.filter(function(k){ return k.lt_m != null; }).sort(function(a, b){ return b.lt_m - a.lt_m; });
-  var ortL = metre > 0 ? litre / metre : 0;
+  var ortL = metre > 0 ? kLitre / metre : 0;
   h += kart("Yakıt verimliliği (L/m)", kuL.length ? 'Metre başına ortalama ' + tl(ortL, 2) + ' lt; en çok yakan ' + esc(kuL[0].kod) : 'Kuleye yazılmış mazot yok',
     yatay(kuL.map(function(k){ return {ad:k.kod, alt:tl0(k.litre) + ' lt', deger:k.lt_m, sinif:k.lt_m > ortL * 1.3 ? 'r' : '', de:'<b>' + tl(k.lt_m, 2) + '</b> <small>lt/m</small>'}; }), {ort:ortL, sinir:10, bos:"Kuleye yazılmış mazot yok."}),
     {ek:'┄ ortalama'});
-  var yk = m.yakit || [], ykK = yk.filter(function(x){ return x.kule; }), ykA = yk.filter(function(x){ return !x.kule; });
-  var ykTop = yk.reduce(function(t, x){ return t + Number(x.tutar); }, 0), ykATop = ykA.reduce(function(t, x){ return t + Number(x.tutar); }, 0);
-  h += kart("Mazot dağılımı (kule / araç)", yk.length ? 'Mazotun ' + yuzde((ykTop - ykATop) / (ykTop || 1) * 100) + '’i kulelere, ' + yuzde(ykATop / (ykTop || 1) * 100) + '’i araçlara' : 'Mazot kaydı yok',
-    yatay(yk.map(function(x){ return {ad:x.ad, alt:x.kule ? 'kule' : 'araç', deger:x.tutar, sinif:x.kule ? '' : 'v',
+  var yk = m.yakit || [], ykK = yk.filter(function(x){ return x.kule; }), ykA = yk.filter(function(x){ return !x.kule && !x.yazilmamis; });
+  var ykTop = yk.reduce(function(t, x){ return t + Number(x.tutar); }, 0), ykATop = ykA.reduce(function(t, x){ return t + Number(x.tutar); }, 0),
+      ykKTop = ykK.reduce(function(t, x){ return t + Number(x.tutar); }, 0), ykYok = ykTop - ykATop - ykKTop;
+  h += kart("Mazot dağılımı (kule / araç)", yk.length ? 'Mazotun ' + yuzde(ykKTop / (ykTop || 1) * 100) + '’i kulelere, ' + yuzde(ykATop / (ykTop || 1) * 100) + '’i araçlara' + (ykYok > 0 ? '; ' + yuzde(ykYok / (ykTop || 1) * 100) + '’i için kule / araç yazılmamış' : '') : 'Mazot kaydı yok',
+    yatay(yk.map(function(x){ return {ad:x.ad, alt:x.kule ? 'kule' : x.yazilmamis ? '' : 'araç', deger:x.tutar, sinif:x.kule ? '' : 'v',
       de:'<b>' + tlm(x.tutar) + '</b> <small>' + tl0(x.litre) + ' lt</small>'}; }), {sinir:10, bos:"Mazot kaydı yok."}),
     {ek:'<span class="lj d"></span>kule<span class="lj s"></span>araç'});
   h += kart("Şantiye bazında maliyet", "", '<div class="an-tablo">' + SP.tablo([
@@ -2524,41 +2542,35 @@ function karCiz(kok, kd){
 var CIKIS = {bitti:"Bitti", matris_doktu:"Matris döktü", kullanilir:"Kullanılır (söküldü)", cap_dusuldu:"Çap düşüldü", kuyuda_kaldi:"Kuyuda kaldı"};
 function matkap(kok){
   var mk = D.matkaplar || [], mz = D.malzeme || {}, kl = mz.kalemler || [];
-  var cikan = mk.filter(function(b){ return !b.takili; }), takili = mk.filter(function(b){ return b.takili; });
-  var bitenler = cikan.filter(function(b){ return b.durum === "bitti" || b.durum === "matris_doktu"; });
-  var ortOmur = bitenler.length ? bitenler.reduce(function(t, b){ return t + Number(b.metre); }, 0) / bitenler.length : null;
+  var cikan = mk.filter(function(b){ return !b.takili; }), takili = mk.filter(function(b){ return b.simdi; }), moz = mkOzet(mk), ortOmur = moz.ort;
   var deger = kl.reduce(function(t, k){ return t + (Number(k.tutar) || 0); }, 0);
-  var tlmOrt = (function(){ var x = cikan.filter(function(b){ return b.tl_m != null; }); return x.length ? x.reduce(function(t, b){ return t + Number(b.tl_m); }, 0) / x.length : null; })();
+  var tlmOrt = moz.tlm;
   var h = '<div class="an-kutular">' +
-    kutu("Çalışan matkap", tl0(mk.length), tl0(cikan.length) + ' çıktı · ' + tl0(takili.length) + ' hâlâ takılı', true) +
-    kutu("Ortalama ömür", ortOmur == null ? '—' : tl0(ortOmur) + '<small> m</small>', 'biten ya da matris döken ' + bitenler.length + ' matkap') +
-    kutu("Metre başı matkap", tlmOrt == null ? '—' : tlm(tlmOrt) + '<small> /m</small>', tlmOrt == null ? 'matkap alış fiyatı girilmemiş' : 'alış fiyatı ÷ ömür') +
+    kutu("Çalışan matkap", tl0(mk.length), tl0(cikan.length) + ' çıktı · ' + tl0(mk.length - cikan.length) + ' dönem sonunda takılı', true) +
+    kutu("Ortalama ömür", ortOmur == null ? '—' : tl0(ortOmur) + '<small> m</small>', 'biten ya da matris döken ' + moz.n + ' matkap') +
+    kutu("Metre başı matkap", tlmOrt == null ? '—' : tlm(tlmOrt) + '<small> /m</small>', tlmOrt == null ? (moz.n ? 'matkap alış fiyatı girilmemiş' : 'bu dönemde biten matkap yok') : 'alış fiyatı ÷ ömür') +
     kutu("Malzeme değeri", deger ? tlm(deger) : '—', mz.fiyatsiz ? '<span class="kotu">' + mz.fiyatsiz + ' malzemenin alış fiyatı yok</span>' : 'tüketim × alış fiyatı') + '</div>';
   h += '<div class="an-iz">';
   /* ömür */
   var omurSira = mk.slice().sort(function(a, b){ return (a.takili - b.takili) || (b.metre - a.metre); });
-  h += kart("Matkap ömrü (m)", 'Bu dönemde ' + mk.length + ' matkap çalıştı; ' + takili.length + ' tanesi hâlâ takılı',
-    yatay(omurSira.map(function(b){ return {ad:(b.marka || 'marka yok') + ' · ' + (b.cap || ''), alt:(b.seri || '') + (b.kule ? ' · ' + b.kule : ''), deger:b.metre,
-      sinif:b.takili ? 'v' : (ortOmur && b.metre < ortOmur * 0.5 && !b.takili ? 'r' : ''),
+  h += kart("Matkap ömrü (m)", 'Bu dönemde ' + mk.length + ' matkap çalıştı; ' + (mk.length - cikan.length) + ' tanesi dönem sonunda takılı',
+    yatay(omurSira.map(function(b){ return {ad:(b.marka || 'marka yok') + ' · ' + (b.cap || ''), alt:(b.seri || '') + (b.kule ? ' · ' + b.kule : '') + (b.kullanim > 1 ? ' · ' + b.kullanim + ' kez takıldı' : ''), deger:b.metre,
+      sinif:b.takili ? 'v' : (ortOmur && b.omru_bitti && b.metre < ortOmur * 0.5 ? 'r' : ''),
       de:'<b>' + tl0(b.metre) + ' m</b> <small>' + (b.takili ? 'takılı' : esc(CIKIS[b.durum] || b.durum || '')) + '</small>'}; }), {sinir:10, bos:"Bu dönemde matkap kaydı yok."}),
     {ek:'<span class="lj d"></span>çıktı<span class="lj s"></span>hâlâ takılı<span class="lj r"></span>erken bitti'});
   /* marka kıyası */
-  var mr = {};
-  cikan.forEach(function(b){ var k = (b.marka || 'marka yok') + ' · ' + (b.cap || '?'); var x = mr[k] = mr[k] || {ad:k, n:0, m:0, tl:[], }; x.n++; x.m += Number(b.metre); if(b.tl_m != null) x.tl.push(Number(b.tl_m)); });
-  var mrL = Object.keys(mr).map(function(k){ var x = mr[k]; x.ort = x.m / x.n; x.tlm = x.tl.length ? x.tl.reduce(function(t, v){ return t + v; }, 0) / x.tl.length : null; return x; })
-            .sort(function(a, b){ return b.ort - a.ort; });
+  var mrL = mkMarka(mk);
   h += kart("Marka karşılaştırması", mrL.length ? esc(mrL[0].ad) + ' en uzun ömürlü: ortalama ' + tl0(mrL[0].ort) + ' m' : '',
-    yatay(mrL.map(function(x){ return {ad:x.ad, alt:x.n + ' matkap', deger:x.ort, de:'<b>' + tl0(x.ort) + ' m</b>' + (x.tlm != null ? ' <small>' + tlm(x.tlm) + '/m</small>' : '')}; }), {sinir:10, bos:"Bu dönemde çıkan matkap yok."}));
+    yatay(mrL.map(function(x){ return {ad:x.ad, alt:x.n + ' matkap', deger:x.ort, de:'<b>' + tl0(x.ort) + ' m</b>' + (x.tlm != null ? ' <small>' + tlm(x.tlm) + '/m</small>' : '')}; }), {sinir:10, bos:"Bu dönemde ömrü biten matkap yok."}));
   /* çıkış sebebi */
-  var cs = {}; cikan.forEach(function(b){ var k = CIKIS[b.durum] || 'Yazılmamış'; cs[k] = (cs[k] || 0) + 1; });
-  var csL = Object.keys(cs).map(function(k){ return {ad:k, n:cs[k]}; }).sort(function(a, b){ return b.n - a.n; });
-  h += kart("Matkap çıkış nedenleri", csL.length ? esc(csL[0].ad) + ': ' + csL[0].n + ' matkap' : '',
-    yatay(csL.map(function(x){ return {ad:x.ad, deger:x.n, sinif:/Matris|Kuyuda/.test(x.ad) ? 'r' : '', de:'<b>' + x.n + '</b> <small>' + yuzde(x.n / cikan.length * 100) + '</small>'}; }), {bos:"Bu dönemde çıkan matkap yok."}));
+  var csL = (D.matkap_cikis || []).map(function(x){ return {ad:CIKIS[x.durum] || 'Yazılmamış', n:Number(x.adet)}; }), csT = dgTop(csL, function(x){ return x.n; });
+  h += kart("Matkap çıkış nedenleri", csL.length ? esc(csL[0].ad) + ': ' + csL[0].n + ' kez' : '',
+    yatay(csL.map(function(x){ return {ad:x.ad, deger:x.n, sinif:/Matris|Kuyuda/.test(x.ad) ? 'r' : '', de:'<b>' + x.n + '</b> <small>' + yuzde(x.n / (csT || 1) * 100) + '</small>'}; }), {bos:"Bu dönemde çıkan matkap yok."}));
   /* takılı matkaplar ve stok — Şantiye ayrıntısı'ndan */
   h += kart("Kuyudaki matkaplar", takili.length ? takili.length + ' matkap şu an kulelerde' : 'Takılı matkap yok',
     tabloS([
-      ["Matkap", function(b){ return esc(b.marka || '—') + ' · ' + esc(b.cap || '—') + '<div class="hint">' + esc(b.kule || '—') + ' · ' + SP.trd(b.takildi) + '</div>'; }],
-      ['<span class="num">Bu kullanımda</span>', function(b){ return '<span class="num">' + tl0(b.metre) + ' m</span>'; }]
+      ["Matkap", function(b){ return esc(b.marka || '—') + ' · ' + esc(b.cap || '—') + '<div class="hint">' + esc(b.kule || '—') + ' · ' + SP.trd(b.takildi) + (b.kullanim > 1 ? ' · ' + b.kullanim + '. takılışı, toplam ' + tl0(b.metre) + ' m' : '') + '</div>'; }],
+      ['<span class="num">Bu kullanımda</span>', function(b){ return '<span class="num">' + tl0(b.kullanim_metre) + ' m</span>'; }]
     ], takili.slice().sort(function(a, b){ return String(a.kule).localeCompare(String(b.kule), "tr"); }), "Takılı matkap yok.", 10));
   /* malzeme */
   h += kart("Malzeme tüketimi", kl.length ? '100 metrede ' + tl(kl.filter(function(k){ return /kasa/i.test(k.ad); }).reduce(function(t, k){ return t + Number(k.yuz_m || 0); }, 0)) + ' karot kasası' : '',
