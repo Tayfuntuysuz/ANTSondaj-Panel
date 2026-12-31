@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.40"></script>
-<script src="kart-duzenle.js?v=106.40"></script>
+<script src="kart.js?v=106.41"></script>
+<script src="kart-duzenle.js?v=106.41"></script>
 <script>
 (function(){
 "use strict";
@@ -7945,6 +7945,16 @@ function ozetDugmeleriBagla(){
    cevabı şefe gösteriliyor.
    ============================================================ */
 var DUZELT = null;   /* {shift_id, client_uuid, etiket} */
+/* 106.41: düzeltme formu açıkken vardiyayı başkası değiştirdiyse sessizce ezilmez; sorulur */
+function duzeltImza(id){
+  return Promise.all([
+    sb.from("shifts").select("fuel_liters,motor_sayac,operation_note,work_date,shift_slot,machine_id,well_id").eq("id", id),
+    sb.from("shift_runs").select("seq,diameter,from_m,to_m,personnel_id").eq("shift_id", id).order("seq"),
+    sb.from("shift_crew").select("personnel_id,crew_role").eq("shift_id", id).order("personnel_id"),
+    sb.from("shift_activities").select("kind,sira,bas_saat,bit_saat,from_m,to_m,sebep,note").eq("shift_id", id).eq("otomatik", false).order("sira"),
+    sb.from("shift_materials").select("material_id,qty").eq("shift_id", id).order("material_id")
+  ]).then(function(l){ return l.some(function(x){ return !x || x.error; }) ? null : JSON.stringify(l.map(function(x){ return x.data || []; })); }).then(null, function(){ return null; });
+}
 /* Düzeltmeye girilen kayıtta vardiya açıklaması VAR MIYDI? Şef onu
    boşaltırsa boşaltmanın da merkeze gitmesi gerekiyor; bu işaret
    olmadan "boş gönderilmedi" ile "boş bırakıldı" ayırt edilemiyor. */
@@ -8035,6 +8045,7 @@ function vardiyaDuzelt(sat, satirEl){
     var izin = r.data || {};
     if(!izin.olur){ dur(izin.sebep || "Bu kayıt düzeltilemez.", "err"); return; }
 
+    var imza = duzeltImza(sat.id);
     return duzeltKuyuEkle(sat).then(function(){ return Promise.all([
       sb.from("shift_runs").select("seq,diameter,from_m,to_m,personnel_id,meters,bas_saat,bit_saat")
         .eq("shift_id", sat.id).order("seq"),
@@ -8215,6 +8226,7 @@ function vardiyaDuzelt(sat, satirEl){
       if(runs.length) $("#f-dia").value = runs[runs.length - 1].diameter; capSorCiz();
       DUZELT = { shift_id: sat.id, client_uuid: sat.client_uuid, sondor: sat.sondor_id || null,
                  etiket: sat.work_date + " · " + (vdz ? vdz.label : sat.shift) };
+      (function(dz){ imza.then(function(i){ dz.imza = i; }); })(DUZELT);
       /* 106: vardiya başı okuması kayıtta tutulmaz; yeni formdan kalan öneri düzeltmeye taşınmasın */
       try{ if(yeniForm() && $("#f-sayac-bas")){ $("#f-sayac-bas").value = ""; KO.sayac = true; } }catch(e106){}
       DUZELT_YUKLENIYOR = false;
@@ -8657,6 +8669,18 @@ $("#btn-save-shift").addEventListener("click", function(){
      başarılı olduğu hâlde ekranda "Kaydedilmedi" yazısı kalıyor ve şef
      vardiyayı ikinci kez giriyor. */
   msg($("#shift-msg"), ""); msg($("#step-msg"), "");
+  /* 106.41: bu vardiyayı bu arada başkası değiştirdi mi (yalnız düzeltmede, bağlantı varken) */
+  if(DUZELT && DUZELT.imza && navigator.onLine && sb && !(Date.now() - (DUZELT.bakildi || 0) < 60000)){
+    var dz = DUZELT, kb = this; if(dz.bakiyor) return; dz.bakiyor = true;
+    duzeltImza(dz.shift_id).then(function(i){
+      dz.bakiyor = false; if(DUZELT !== dz) return;
+      if(i && i !== dz.imza && i !== dz.soruldu){ dz.soruldu = i; TEYIT_GECTI = false;
+        var yz = "Siz düzeltmeyi açtıktan sonra başkası bu vardiyayı değiştirdi. Kaydederseniz sizin ekranınızdaki geçer; son hâlini görmek için vazgeçip yeniden açın. Doğruysa yeniden kaydedin.";
+        msg($("#shift-msg"), yz, "warn"); if(ydzMi()) ydzYaz(yz, "warn");
+        $("#shift-msg").scrollIntoView({block:"center"}); return; }
+      dz.bakildi = Date.now(); kb.click(); });
+    return;
+  }
   /* Sürüm 91 · 120 D: kaydetmeden önce tarih ve vardiya büyük yazıyla sorulur (yönetici düzeltmesinde sorulmaz) */
   if(!TEYIT_GECTI && !ydzMi()){
     kuyruktaKart(kartAnahtar).then(function(var_){
@@ -10001,7 +10025,8 @@ function sendItem(it, tenant){
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "attendance"){
-    return sb.rpc("save_attendance", {p_project:it.payload.project_id, p_date:it.payload.work_date, p_rows:it.payload.rows})
+    /* 106.41 (SQL 178): yalnız değişen kişiler yazılır; bu arada başkasının girdiği silinmez */
+    return sb.rpc("puantaj_degisen_kaydet", {p_project:it.payload.project_id, p_date:it.payload.work_date, p_rows:it.payload.rows, p_eski:it.payload.eski || null})
       .then(function(r){ if(r.error) throw r.error; return obDel(it.id); });
   }
   if(it.kind === "fuel"){
@@ -11094,7 +11119,7 @@ function attLoad(sessiz){
           advance_amount: x.advance_amount || null,
           single_shift: false };   /* kavram kaldırıldı, 20.10.2026 */
       });
-      ATT_YUKLU = anahtar;
+      ATT_YUKLU = anahtar; ATT_ESKI = {k:anahtar, l:attSatir()};
       attCiz();
       var k = Object.keys(ATT_IST).length;
       msg($("#att-msg"), (r.data||[]).length
@@ -11108,6 +11133,16 @@ $("#btn-att-load") && ol("#btn-att-load", "click", function(){ attLoad(false); }
 });
 
 /* ---- kaydetme ---- */
+var ATT_ESKI = null;   /* 106.41: gün getirildiğinde görülen durumlar */
+function attSatir(){
+  return Object.keys(ATT_IST).map(function(id){
+    var v = ATT_IST[id] || {};
+    return { personnel_id: id,
+             status: v.status || "calisti",
+             single_shift: false,   /* kavram kaldırıldı, 20.10.2026 */
+             advance_amount: v.advance_amount ? Number(v.advance_amount) : null };
+  });
+}
 $("#btn-att-save").addEventListener("click", function(){
   if(!$("#p-project").value || !$("#p-date").value){
     msg($("#att-msg2"), "Proje ve tarih seçin — yukarıdaki kart.", "err");
@@ -11142,18 +11177,12 @@ $("#btn-att-save").addEventListener("click", function(){
      satırları yazılmıyor: o bilgi vardiyadan türetiliyor. Eskiden
      ekipteki herkes için satır yazılıyordu ve sahaya atanmış 20
      kişinin hepsi her gün çalıştı sayılıyordu. */
-  var rows = Object.keys(ATT_IST).map(function(id){
-    var v = ATT_IST[id] || {};
-    return { personnel_id: id,
-             status: v.status || "calisti",
-             single_shift: false,   /* kavram kaldırıldı, 20.10.2026 */
-             advance_amount: v.advance_amount ? Number(v.advance_amount) : null };
-  });
+  var rows = attSatir(), eski = ATT_ESKI && ATT_ESKI.k === attAnahtar() ? ATT_ESKI.l : null;
   var k = rows.length;
   enqueue({ id:uuid(), kind:"attendance", created:Date.now(),
     title:"Puantaj · " + $("#p-date").value, sub: rows.length + " personel",
-    payload:{ project_id:$("#p-project").value, work_date:$("#p-date").value, rows:rows } }).then(function(){
-    ATT_YUKLU = attAnahtar();
+    payload:{ project_id:$("#p-project").value, work_date:$("#p-date").value, rows:rows, eski:eski } }).then(function(){
+    ATT_YUKLU = attAnahtar(); ATT_ESKI = {k:ATT_YUKLU, l:rows};
     msg($("#att-msg2"), (k ? k + " kişinin durumu kaydedildi"
                            : "İstisna kalmadı — kayıtlı durumlar temizlendi") +
         " · " + $("#p-date").value +
@@ -11584,7 +11613,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.40";
+var SURUM = "106.41";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

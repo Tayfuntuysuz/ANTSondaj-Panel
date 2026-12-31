@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.40">
+<link rel="stylesheet" href="app.css?v=106.41">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -173,10 +173,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.40"></script>
-<script src="kuyu3d.js?v=106.40"></script>
-<script src="kart-duzenle.js?v=106.40"></script>
-<script src="vardiya-karti.js?v=106.40"></script>
+<script src="app-shell.js?v=106.41"></script>
+<script src="kuyu3d.js?v=106.41"></script>
+<script src="kart-duzenle.js?v=106.41"></script>
+<script src="vardiya-karti.js?v=106.41"></script>
 <script>
 (function(){
 "use strict";
@@ -1262,10 +1262,10 @@ IS["pu-kaydet"] = function(b){ var k = v("sf-pu-k"), a = sayiOku("sf-pu-a"), du 
   if(!SP.emin(b, $("#sf-pu-msg"), [du !== "calisti" && kr && puEkipte(kr) ? esc(kr.ad) + " o gün " + esc(kr.vardiya) + " vardiyasının ekibinde yazılı; “" + esc(attAd(du)) + "” yazarsanız çalışmış sayılmaz." : "",
     a >= 250000 ? "Avans çok büyük: " + SP.money(a) + "." : ""])) return;
   var p = k.split(":")[0], kid = k.split(":")[1], y = PU.veri.filter(function(x){ return x.s.id === p; })[0];
-  /* o günün istisnaları toplu yazılır: eskiler korunur, bu kişi değişir */
+  /* 106.41 (SQL 178): ekranın gördüğü liste de gider; yalnız değişen kişi yazılır, bu arada başkasının girdiği silinmez */
   var rows = ((y && y.v && y.v.istisnalar) || []).filter(function(r){ return r.personnel_id !== kid; }).map(function(r){ return {personnel_id:r.personnel_id, status:r.status || "calisti", single_shift:false, advance_amount:r.advance_amount != null ? Number(r.advance_amount) : null}; });
   if(du !== "calisti" || a > 0) rows.push({personnel_id:kid, status:du, single_shift:false, advance_amount:a > 0 ? a : null});
-  calis(b, rpc("save_attendance", {p_project:p, p_date:D.gun, p_rows:rows}), "sf-pu-msg").then(function(){ return kaydoldu(CIZ.puantaj); }); };
+  calis(b, rpc("puantaj_degisen_kaydet", {p_project:p, p_date:D.gun, p_rows:rows, p_eski:(y && y.v && y.v.istisnalar) || []}), "sf-pu-msg").then(function(){ return kaydoldu(CIZ.puantaj); }); };
 IS["pu-ozet"] = function(b){ var e = $("#sf-pu-ozet"); if(e.dataset.acik === "1"){ e.innerHTML = ""; e.dataset.acik = ""; return; }
   calis(b, herSantiye("attendance_summary", {p_month:ayBasi(D.gun)}, []), "sf-pu-ozet").then(function(x){ e.dataset.acik = "1";
     var l = duz(x.map(function(y){ return y.v || []; })).sort(function(p, q){ return String(p.name).localeCompare(String(q.name), "tr"); });

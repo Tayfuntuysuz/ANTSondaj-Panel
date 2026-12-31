@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.40">
+<link rel="stylesheet" href="app.css?v=106.41">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -750,9 +750,9 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.40"></script>
-<script src="kuyu3d.js?v=106.40"></script>
-<script src="isveren-ayar.js?v=106.40"></script>
+<script src="app-shell.js?v=106.41"></script>
+<script src="kuyu3d.js?v=106.41"></script>
+<script src="isveren-ayar.js?v=106.41"></script>
 <script>
 (function(){
 "use strict";
@@ -1610,8 +1610,10 @@ document.addEventListener("click", function(e){
 });
 document.addEventListener("keydown", function(e){ if(e.key === "Escape" && $("#ek-pencere")) pencereKapat(); });
 function penAlan(id, etiket, ic, genis){ return '<div class="field' + (genis ? ' genis' : '') + '"><label for="' + id + '">' + etiket + '</label>' + ic + '</div>'; }
-function penKaydet(btnId, rpc, p, msgSel, sonra){
+function penKaydet(btnId, rpc, p, msgSel, sonra, bak){
   var b = $("#" + btnId); b.disabled = true; msg($(msgSel), "Kaydediliyor…");
+  /* 106.41: bak() — kart açıkken başkası değiştirdiyse sorulur */
+  if(bak) return bak().then(function(m){ b.disabled = false; if(SP.emin(b, $(msgSel), m)) return penKaydet(btnId, rpc, p, msgSel, sonra); });
   return Promise.resolve(sb.rpc(rpc, p)).then(function(r){
     b.disabled = false;
     if(r.error){ msg($(msgSel), esc(r.error.message), "err"); return; }
@@ -1641,7 +1643,9 @@ function personelPencere(id, santiye){
     if(!id){ p.santiye = $("#pe-santiye").value || null; p.santiye_tarih = $("#pe-starih").value || null; }
     penKaydet("btn-personel-kaydet", "personel_kaydet", {p:p}, "#personel-msg", function(d){
       msg($("#msg"), "“" + esc(d.ad) + "” " + (id ? "güncellendi." : "eklendi."), "ok"); if(!id) PE_GOR = PE_GOR || "liste";
-      sekmeAc("personel"); return kartAc("personel", d.id); });
+      sekmeAc("personel"); return kartAc("personel", d.id); },
+      id && function(){ return SP.degismis(r, function(){ return sb.rpc("personel_listesi").then(function(x){ return (x.data || []).filter(function(k){ return k.id === id; })[0]; }); },
+        {ad:"ad", gorev:"görev", telefon:"telefon", ise_giris:"işe giriş"}); });
   });
 }
 
@@ -1778,6 +1782,7 @@ document.addEventListener("click", function(e){
 });
 /* Araç ekle / düzelt */
 function aracPencere(id){
+  var kartta = !!(KART_V && KART_V.id === id);
   var r = id ? (KART_V && KART_V.id === id ? KART_V : (EK.ar.filter(function(x){ return x.id === id; })[0] || {})) : {};
   var kisiler = (D.personnel || []).slice().sort(function(a, b){ return a.full_name.localeCompare(b.full_name, "tr"); });
   pencere(id ? "Aracı düzelt" : "Araç ekle",
@@ -1805,7 +1810,9 @@ function aracPencere(id){
              kira_baslangic:$("#a-kb").value || null, kira_baslangic_km:$("#a-kkm").value || null, kira_aylik_km:$("#a-kay").value || null,
              kira_teslim:$("#a-kt").value || null, not:$("#a-not").value.trim()};
     penKaydet("btn-arac-kaydet", "arac_kaydet", {p:p}, "#arac-msg", function(d){
-      msg($("#msg"), esc(d.plaka) + (id ? " güncellendi." : " eklendi."), "ok"); return kartAc("arac", d.id); });
+      msg($("#msg"), esc(d.plaka) + (id ? " güncellendi." : " eklendi."), "ok"); return kartAc("arac", d.id); },
+      id && function(){ return SP.degismis(r, function(){ return kartta ? sb.rpc("arac_karti", {p_arac:id}).then(function(x){ return x.data; }) : sb.rpc("arac_listesi").then(function(x){ return (x.data || []).filter(function(k){ return k.id === id; })[0]; }); },
+        {plaka:"plaka", tur:"tür", marka_model:"marka / model", model_yili:"model yılı", proje:"şantiye", zimmetli_id:"zimmetli", kiralik:"kiralık", kira_baslangic:"kira başlangıcı", kira_baslangic_km:"başlangıç km", kira_aylik_km:"aylık km", kira_teslim:"teslim", not:"not"}); });
   });
 }
 
@@ -2983,8 +2990,12 @@ document.addEventListener("click", function(e){
     /* 106.20: son satırın bitişi doluysa onu aşan makineye prim çıkmaz */
     var ptU = ptS.length ? Math.max.apply(null, ptS.map(function(x){ return x[1]; })) : Infinity;
     ptU = isFinite(ptU) ? tl(ptU, 0) + " m ve üstünde prim çıkmaz. En üst kademe açık kalsın istiyorsanız son satırın bitişini boş bırakın." : "";
-    if(!SP.emin(b, $("#pt-msg"), [ptB >= 500000 ? "Prim tutarı çok yüksek: " + SP.money(ptB) + "." : "", ptG, ptU])) return;   /* 106.16 */
-    cagir("prim_tablosu_kaydet", {p_proje:PT.proje, p_id:z.id, p_gecerli:z.id ? null : z.ay + "-01", p_kademeler:z.satirlar, p_gun_payda:z.payda, p_not:z.not || null}); return; }
+    var ptAcik = PT, ptE = z.id && PT.d.tablolar.filter(function(x){ return x.id === z.id; })[0]; b.disabled = true;
+    /* 106.41: tablo açıkken başkası değiştirdiyse sorulur */
+    (ptE ? SP.degismis(ptE, function(){ return sb.rpc("prim_tablosu", {p_proje:PT.proje}).then(function(x){ return ((x.data || {}).tablolar || []).filter(function(t){ return t.id === z.id; })[0]; }); }, {kademeler:"kademeler", gun_payda:"gün paydası", not:"not"}) : Promise.resolve("")).then(function(ptD){
+    b.disabled = false; if(PT !== ptAcik || PT.duz !== z) return;
+    if(!SP.emin(b, $("#pt-msg"), [ptD, ptB >= 500000 ? "Prim tutarı çok yüksek: " + SP.money(ptB) + "." : "", ptG, ptU])) return;   /* 106.16 */
+    cagir("prim_tablosu_kaydet", {p_proje:PT.proje, p_id:z.id, p_gecerli:z.id ? null : z.ay + "-01", p_kademeler:z.satirlar, p_gun_payda:z.payda, p_not:z.not || null}); }); return; }
   if(b.dataset.ptSil){ if(!confirm("Bu prim tablosu silinsin mi?")) return; cagir("prim_tablosu_sil", {p_id:b.dataset.ptSil}); return; }
 });
 $("#agac").addEventListener("toggle", function(ev){
@@ -3148,7 +3159,7 @@ function isverenSecCoz(o){
 var DUZEN = null;
 function duzenAc(tur, id, yer){
   var d = $("#duzen"), g = $("#duzen-govde");
-  DUZEN = {tur:tur, id:id};
+  DUZEN = {tur:tur, id:id, eski:duzenVeri(AGAC, tur, id)};
   msg($("#duzen-msg"), "");
   if(tur === "isveren"){
     var e = (AGAC.isverenler || []).filter(function(x){ return x.id === id; })[0] || {};
@@ -3184,6 +3195,19 @@ function duzenAc(tur, id, yer){
   if(yer && yer.id === "pz-form-yer") return;
   d.scrollIntoView({behavior:"smooth", block:"nearest"});
   var ilk = g.querySelector(tur === "ata" ? "select" : "input"); if(ilk) ilk.focus();
+}
+/* 106.41: ağaçtaki kaydın formda düzenlenen alanları (form açıkken başkası değiştirdi mi) */
+var DUZEN_ALAN = {isveren:{ad:"ad", vergi_no:"vergi no", sablon_id:"hakediş şablonu", vardiya_onayi:"vardiya onayı"},
+  is:{ad:"ad", isveren_id:"işveren", sozlesme_no:"sözleşme no", sozlesme_tarihi:"sözleşme tarihi", baslangic:"başlangıç", bitis:"bitiş", tutar:"tutar", kdv:"KDV", tevkifat:"tevkifat", taahhut_gun:"taahhüt (gün)", taahhut_metre:"taahhüt (metre)", aciklama:"açıklama"},
+  santiye:{ad:"ad", il:"il", ilce:"ilçe", sef_id:"şantiye şefi", vardiyalar:"vardiya saatleri", _is:"bağlı olduğu proje"}};
+DUZEN_ALAN.ata = DUZEN_ALAN.is;
+function duzenVeri(agac, tur, id){
+  if(!id || !agac) return null;
+  if(tur === "isveren") return (agac.isverenler || []).filter(function(e){ return e.id === id; })[0] || null;
+  var isler = (agac.isvereni_yok || []).slice(); (agac.isverenler || []).forEach(function(e){ isler = isler.concat(e.isler || []); });
+  if(tur !== "santiye") return isler.filter(function(i){ return i.id === id; })[0] || null;
+  var c = null; isler.forEach(function(i){ (i.santiyeler || []).forEach(function(s){ if(s.id === id) c = Object.assign({_is:i.id}, s); }); });
+  return c;
 }
 $("#btn-duzen-vazgec").addEventListener("click", function(){ $("#duzen").hidden = true; DUZEN = null;
   if(!PZ.eski && !$("[data-bol=projeler]").hidden){ if(PZ.yeni){ PZ.yeni = false; PZ.tur = ""; } PZ.duz = false; pzCiz(); } });
@@ -3234,7 +3258,13 @@ $("#btn-duzen-kaydet").addEventListener("click", function(){
     sup.push(vardiyaCakisma(s.vardiyalar));
   }
   if(DUZEN.tur === "is"){ var ek = isBul(DUZEN.id) || {}, yi = v("dp-isveren"); if(ek.isveren_id && yi && yi !== ek.isveren_id) sup.push("Projenin işvereni değişiyor; bütün şantiyeleri ve geçmiş kayıtları yeni işverene geçer."); }
-  if(!SP.emin(btn, $("#duzen-msg"), sup)) return;
+  var acik = DUZEN; btn.disabled = true;
+  (acik.id ? SP.degismis(acik.eski, function(){ return sb.rpc("proje_agaci").then(function(x){ return duzenVeri(x.data, acik.tur, acik.id); }); }, DUZEN_ALAN[acik.tur]) : Promise.resolve("")).then(function(m){
+    btn.disabled = false; if(DUZEN !== acik) return; if(m) sup.push(m);
+    if(SP.emin(btn, $("#duzen-msg"), sup)) duzenYaz(btn, istek);
+  });
+});
+function duzenYaz(btn, istek){
   btn.disabled = true; msg($("#duzen-msg"), "Kaydediliyor…");
   istek().then(function(r){
     btn.disabled = false;
@@ -3246,7 +3276,7 @@ $("#btn-duzen-kaydet").addEventListener("click", function(){
         (ne === "santiye" ? " Saha uygulaması bir sonraki açılışta görecek." : ""), "ok");
     });
   }, function(err){ btn.disabled = false; hataYaz("#duzen-msg", err); });
-});
+}
 
 /* ============================================================
    YENİ PROJE SİHİRBAZI — 8 adım
@@ -3702,8 +3732,15 @@ $("#btn-fiyat-kaydet").addEventListener("click", function(){
   var s = FIYAT_FE.sorun();
   if(s){ msg($("#fiyat-msg"), esc(s), "err"); return; }
   var f = FIYAT_FE.veri(), btn = this;
-  if(!SP.emin(btn, $("#fiyat-msg"), FIYAT_FE.supheli())) return;
-  var ayni = FIYAT_D && FIYAT_D.liste && FIYAT_D.liste.gecerli === f.gecerli;
+  var ayni = FIYAT_D && FIYAT_D.liste && FIYAT_D.liste.gecerli === f.gecerli, acik = FIYAT_D;
+  btn.disabled = true;
+  /* 106.41: açık liste bu arada değiştiyse sorulur */
+  (ayni ? SP.degismis(acik, function(){ return sb.rpc("fiyat_listesi", {p_is:id, p_liste:acik.liste.id, p_grup:null}).then(function(x){ return x.data; }); }, {liste:"liste bilgileri", kalemler:"fiyat kalemleri"}) : Promise.resolve("")).then(function(m){
+    btn.disabled = false; if(FIYAT_D !== acik || $("#f-is").value !== id) return;
+    if(SP.emin(btn, $("#fiyat-msg"), [].concat(FIYAT_FE.supheli() || [], m || []))) fiyatYaz(btn, id, f, ayni);
+  });
+});
+function fiyatYaz(btn, id, f, ayni){
   btn.disabled = true; msg($("#fiyat-msg"), "Kaydediliyor…");
   sb.rpc("fiyat_listesi_kaydet", {p_is:id, p_gecerli:f.gecerli, p_para:f.para, p_bekleme:f.bekleme,
                                   p_kalemler:f.kalemler, p_grup:FGRUP}).then(function(r){
@@ -3717,7 +3754,7 @@ $("#btn-fiyat-kaydet").addEventListener("click", function(){
         " · " + n + " kalem.", "ok"); }, 300);
     });
   }, function(e){ btn.disabled = false; hataYaz("#fiyat-msg", e); });
-});
+}
 
 /* ---------------- ana veri kayıtları (Şirket tanımları) ---------------- */
 function kaydet(rpc, veri, msgSel, temizle){

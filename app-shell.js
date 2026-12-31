@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.40";
+var SURUM = "106.41";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -66,6 +66,16 @@ function emin(b, el, metin){
   b.dataset.eminMi = metin; msg(el, metin + " Doğruysa “" + esc(b.textContent.trim()) + "” düğmesine yeniden basın.", "warn");
   b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700);   /* çift basış onay sayılmaz */
   return false;
+}
+/* 106.41: form açıkken aynı kaydı başkası değiştirdiyse sessizce ezilmez; hangi alanların değiştiğini söyler.
+   oku(): kaydın şimdiki hâlini verir. Okunamazsa ("" döner) kayıt yolu bağlantı hatasını kendi söyler. */
+function degismis(eski, oku, alanlar){
+  var y = function(x){ return x == null || x === "" ? "" : JSON.stringify(x); };
+  return Promise.resolve().then(oku).then(function(taze){
+    if(!eski || !taze) return "";
+    var l = Object.keys(alanlar).filter(function(k){ return y(eski[k]) !== y(taze[k]); }).map(function(k){ return alanlar[k]; });
+    return l.length ? "Siz ekranı açtıktan sonra başkası bunu değiştirdi: " + l.join(", ") + ". Kaydederseniz sizin ekranınızdaki geçer; son hâlini görmek için sayfayı yenileyin." : "";
+  }).then(null, function(){ return ""; });
 }
 /* 106.40 (SQL 176): cevap yolda kaybolunca aynı bilgilerle yeniden basılan kayıt iki kez yazılmaz.
    Kimlik bilgilere bağlıdır; kayıt geçince (ya da form kapanınca) unutulur, aynı bilgilerle yeni kayıt yazılabilir. */
@@ -1684,7 +1694,7 @@ var API = {
      aynı mı" diye soruyor; sabit sayı yazılırsa her pakette sınama
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
-  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, kimlik:kimlik, kimlikBitti:kimlikBitti, agMesaji:agMesaji, tekKayit:tekKayit, cik:cik, denli:denli, bashrf:bashrf,
+  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, degismis:degismis, sorSil:sorSil, kimlik:kimlik, kimlikBitti:kimlikBitti, agMesaji:agMesaji, tekKayit:tekKayit, cik:cik, denli:denli, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,
