@@ -14,7 +14,7 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.39">
+<link rel="stylesheet" href="app.css?v=106.40">
 <style>
 #sf-bildir{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);opacity:0;transition:transform .2s,opacity .2s;background:#0f2537;color:#fff;font-size:15px;font-weight:600;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(13,31,43,.28);z-index:60;pointer-events:none} #sf-bildir.acik{transform:translate(-50%,0);opacity:1}
 /* ============================================================
@@ -173,10 +173,10 @@ try{var _y=localStorage.getItem("sp_yazi");if(_y)document.documentElement.setAtt
 <div id="sp-icerik"><div id="sf"><div class="sf-bos">Yükleniyor…</div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.39"></script>
-<script src="kuyu3d.js?v=106.39"></script>
-<script src="kart-duzenle.js?v=106.39"></script>
-<script src="vardiya-karti.js?v=106.39"></script>
+<script src="app-shell.js?v=106.40"></script>
+<script src="kuyu3d.js?v=106.40"></script>
+<script src="kart-duzenle.js?v=106.40"></script>
+<script src="vardiya-karti.js?v=106.40"></script>
 <script>
 (function(){
 "use strict";
@@ -195,6 +195,7 @@ function durumYaz(){ try{ sessionStorage.setItem("sf_durum", JSON.stringify({gun
 function sekme(){ var h = (location.hash || "").replace("#", ""); return SEKMELER.some(function(x){ return x[0] === h; }) ? h : "kontrol"; }
 function sekmeBilgi(){ var s = sekme(); return SEKMELER.filter(function(x){ return x[0] === s; })[0]; }
 function rpc(fn, a){ return Promise.resolve(sb.rpc(fn, a || {})).then(function(r){ if(r.error) throw new Error(r.error.message || String(r.error)); return r.data; }); }
+function tek(ne, a){ return SP.tekKayit(sb, ne, a).then(function(r){ if(r.error) throw new Error(r.error.message); return r.data; }); }   /* 106.40 */
 function hata(e){ return esc((e && e.message) || String(e)); }
 function msg(el, t, k){ if(el) el.innerHTML = t ? '<div class="msg ' + (k || "") + '">' + t + '</div>' : ""; }
 function gunAdi(g){ try{ return new Date(g + "T12:00:00").toLocaleDateString("tr-TR", {day:"numeric", month:"long", weekday:"long"}); }catch(e){ return trd(g); } }
@@ -685,10 +686,10 @@ function tablo(basliklar, satirlar, bos){ return satirlar.length ? '<div class="
 var FORM = null;
 function bildir(t){ var e = $("#sf-bildir"); if(!e){ e = document.createElement("div"); e.id = "sf-bildir"; e.setAttribute("role", "status"); document.body.appendChild(e); } e.textContent = t; e.className = "acik"; clearTimeout(e._z); e._z = setTimeout(function(){ e.className = ""; }, 3500); }
 /* kayıt tamam: form kapanır, sekme yenilenir, altta kısa bilgi çıkar */
-function kaydoldu(ciz, t){ FORM = null; return Promise.resolve(ciz()).then(function(){ bildir(t || "Kaydedildi ✓"); }); }
+function kaydoldu(ciz, t){ FORM = null; SP.kimlikBitti(); return Promise.resolve(ciz()).then(function(){ bildir(t || "Kaydedildi ✓"); }); }
 function formDugmeleri(l){ return '<div class="sf-is">' + l.map(function(x){ return '<button type="button" data-is="form-ac" data-f="' + x[0] + '" aria-expanded="' + (FORM === x[0]) + '"' + (FORM === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join("") + '</div>'; }
 function form(id, bas, ic, ek){ return '<div class="sf-form" data-form="' + id + '"' + (FORM === id ? '' : ' hidden') + '><div class="sf-kutu form"' + (ek || "") + '><h4>' + bas + '<button type="button" class="sf-b k" data-is="form-kapat" style="margin-inline-start:auto">Vazgeç</button></h4>' + ic + '</div></div>'; }
-function formAc(id){
+function formAc(id){ SP.kimlikBitti();
   FORM = id;
   $$(".sf-form").forEach(function(f){ f.hidden = f.getAttribute("data-form") !== id; });
   $$('[data-is="form-ac"]').forEach(function(b){ var a = b.getAttribute("data-f") === id; b.classList.toggle("on", a); b.setAttribute("aria-expanded", a ? "true" : "false"); });
@@ -886,7 +887,7 @@ function mzOku(on, mid, miktarSart, b){
 }
 IS["mz-gelen"] = function(b){ var x = mzOku("mg", "sf-mg-msg", true, b); if(!x) return;
   var not = [v("sf-mg-n"), v("sf-mg-i") ? "irsaliye " + v("sf-mg-i") : ""].filter(Boolean).join(" · ") || null;
-  calis(b, rpc("stock_move", {p_project:x.p, p_material:x.m, p_dir:"giris", p_qty:x.q, p_date:v("sf-mg-t") || bugun(), p_note:not}), "sf-mg-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
+  calis(b, tek("stock_move", {p_project:x.p, p_material:x.m, p_dir:"giris", p_qty:x.q, p_date:v("sf-mg-t") || bugun(), p_note:not}), "sf-mg-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
 /* 106.26: "Hepsi"de gönderen şantiye formda seçilir; "hangi şantiyeye" listesinden o düşer */
 document.addEventListener("change", function(e){ if(!e.target || e.target.id !== "sf-mc-s" || !$("#sf-mc-hk")) return;
   var es = v("sf-mc-h"), y = document.createElement("div"); y.innerHTML = sec("sf-mc-h", (YOLDA.santiyeler || []).filter(function(s){ return s.id !== v("sf-mc-s"); }).map(function(s){ return [s.id, s.ad]; }), es, "— seçin —"); $("#sf-mc-h").replaceWith(y.firstChild); });
@@ -904,8 +905,8 @@ IS["mz-sayim"] = function(b){ var x = mzOku("ms", "sf-ms-msg", false, b); if(!x)
 IS["mz-cikis"] = function(b){ var gon = YOLDA && v("sf-mc-d") === "cikis";
   if(gon && !v("sf-mc-h")){ msg($("#sf-mc-msg"), "Hangi şantiyeye gittiğini seçin.", "err"); return; }
   var x = mzOku("mc", "sf-mc-msg", true, b); if(!x) return;
-  if(gon){ calis(b, rpc("stok_gonder", {p_project:x.p, p_material:x.m, p_hedef:v("sf-mc-h"), p_qty:x.q, p_note:v("sf-mc-n") || null}), "sf-mc-msg").then(function(){ return kaydoldu(CIZ.malzeme, "Gönderildi; karşı şefte teslim bekliyor"); }); return; }
-  calis(b, rpc("stock_move", {p_project:x.p, p_material:x.m, p_dir:v("sf-mc-d"), p_qty:x.q, p_date:bugun(), p_note:v("sf-mc-n") || null}), "sf-mc-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
+  if(gon){ calis(b, tek("stok_gonder", {p_project:x.p, p_material:x.m, p_hedef:v("sf-mc-h"), p_qty:x.q, p_note:v("sf-mc-n") || null}), "sf-mc-msg").then(function(){ return kaydoldu(CIZ.malzeme, "Gönderildi; karşı şefte teslim bekliyor"); }); return; }
+  calis(b, tek("stock_move", {p_project:x.p, p_material:x.m, p_dir:v("sf-mc-d"), p_qty:x.q, p_date:bugun(), p_note:v("sf-mc-n") || null}), "sf-mc-msg").then(function(){ return kaydoldu(CIZ.malzeme); }); };
 
 /* ============================================================
    GİDER — yakıt, nakit harcama, kiralama, avans
@@ -1070,11 +1071,15 @@ IS["kr-ekle"] = function(b){ var p = formSantiye("sf-kr-s"), u = sayiOku("sf-kr-
   /* 106.18: eski ya da ileri başlangıç, bir sıfır fazla ücret */
   var kt = v("sf-kr-t"), kf = Math.round((new Date(kt + "T12:00:00") - new Date(bugun() + "T12:00:00")) / 864e5), ks = {saatlik:20000, gunluk:200000, goturu:2000000}[bc] || 200000;
   if(!SP.emin(b, m, [kf < -60 ? "Başlangıç " + trd(kt) + " çok eski." : kf > 0 ? "Başlangıç " + trd(kt) + " ileride." : "", u > ks ? "Ücret çok yüksek: " + SP.money(u) + "." : ""])) return;
-  calis(b, rpc("kiralama_ekle", {p_project:p, p_ekipman:v("sf-kr-e"), p_ucret_bicimi:bc, p_birim_ucret:bc === "goturu" ? null : u, p_goturu_tutar:bc === "goturu" ? u : null, p_baslangic:v("sf-kr-t"), p_tanim:v("sf-kr-ad") || null, p_tedarikci:v("sf-kr-k") || null,
-    p_yapilan_is:v("sf-kr-i") || null, p_yakit_bizden:y, p_musteriye_yansit:$("#sf-kr-m").checked, p_aciklama:v("sf-kr-n") || null, p_client:uuid()}), "sf-kr-msg").then(function(r){ GD.kiraSec = (r && r.id) || null; if(y) M = null; return kaydoldu(CIZ.gider, y ? "Kiralama açıldı; araç listesine de eklendi ✓" : "Kiralama açıldı ✓"); }); };
+  var ka = {p_project:p, p_ekipman:v("sf-kr-e"), p_ucret_bicimi:bc, p_birim_ucret:bc === "goturu" ? null : u, p_goturu_tutar:bc === "goturu" ? u : null, p_baslangic:v("sf-kr-t"), p_tanim:v("sf-kr-ad") || null, p_tedarikci:v("sf-kr-k") || null,
+    p_yapilan_is:v("sf-kr-i") || null, p_yakit_bizden:y, p_musteriye_yansit:$("#sf-kr-m").checked, p_aciklama:v("sf-kr-n") || null};
+  ka.p_client = SP.kimlik("kiralama_ekle", ka);   /* 106.40 */
+  calis(b, rpc("kiralama_ekle", ka).then(null, function(e){ throw new Error(SP.agMesaji(e.message)); }), "sf-kr-msg").then(function(r){ GD.kiraSec = (r && r.id) || null; if(y) M = null; return kaydoldu(CIZ.gider, y ? "Kiralama açıldı; araç listesine de eklendi ✓" : "Kiralama açıldı ✓"); }); };
 IS["kr-calisma"] = function(b){ var k = kiraSecili(), m = $("#sf-krs-msg"), a = {p_rental:k.id, p_date:v("sf-krc-t") || bugun(), p_aciklama:v("sf-krc-n") || null, p_client:uuid()};
   if(k.ucret_bicimi === "saatlik"){ var h = sayiOku("sf-krc-s"); if(!v("sf-krc-v")){ msg(m, "Vardiya seçin; o güne vardiya girilmemişse önce vardiya girilmeli.", "err"); return; } if(!(h > 0) || h > 24){ msg(m, "Çalıştığı saati yazın (en çok 24).", "err"); return; } a.p_shift = v("sf-krc-v"); a.p_saat = h; }
   else a.p_calisti = v("sf-krc-d") === "1";
+  /* 106.40: başlangıçtan önceki gün yazılırsa kiralamanın başlangıcı o güne çekilir; yanlış yazılan tarih sorulur */
+  if(!SP.emin(b, m, a.p_calisti !== false && a.p_date < String(k.baslangic).slice(0, 10) ? "Kiralama " + trd(k.baslangic) + " günü başlamış; başlangıç " + trd(a.p_date) + " olacak." : "")) return;
   calis(b, rpc("kiralama_calisma", a), "sf-krs-msg").then(function(){ return kaydoldu(CIZ.gider, "Çalışma kaydedildi ✓"); }); };
 IS["kr-bitir"] = function(b){ var k = kiraSecili(), t = v("sf-krb-t"), m = $("#sf-krs-msg"); if(!t){ msg(m, "Bitiş tarihini yazın.", "err"); return; } if(t < String(k.baslangic).slice(0, 10)){ msg(m, "Bitiş, başlangıçtan önce olamaz.", "err"); return; }
   calis(b, rpc("kiralama_kapat", {p_rental:k.id, p_bitis:t}), "sf-krs-msg").then(function(){ if(k.yakit_bizden) M = null; return kaydoldu(CIZ.gider, "Kiralama bitti ✓"); }); };
@@ -1082,17 +1087,18 @@ IS["kr-ac"] = function(b){ var k = kiraSecili(); calis(b, rpc("kiralama_ac_tekra
 IS["gd-alt"] = function(b){ D.altGider = b.getAttribute("data-a"); GD.duzelt = null; GD.yakitDuz = null; GD.gelenDuz = null; GD.olcumDuz = null; FORM = null; yenile(); };
 function tenant(){ return (M && M.profile && M.profile.tenant_id) || null; }
 function ekle(ad, satir, mid, b){ satir.tenant_id = tenant();
-  return calis(b, Promise.resolve(sb.from(ad).upsert(satir, {onConflict:"tenant_id,client_uuid"})).then(function(r){ if(r.error) throw new Error(r.error.message); return r; }), mid); }
+  satir.client_uuid = SP.kimlik(ad, satir);
+  return calis(b, Promise.resolve(sb.from(ad).upsert(satir, {onConflict:"tenant_id,client_uuid"})).then(function(r){ if(r.error) throw new Error(SP.agMesaji(r.error.message)); return r; }), mid); }
 /* 106.16: bir teslimde 40.000 litre (bir tanker) ve üstü, 5.000.000 TL ve üstü bir kez daha sorulur */
 function yakitCok(l, a){ return [l >= 40000 ? "Litre çok yüksek: " + tl(l, 0) + " litre." : "", a >= 5000000 ? "Tutar çok büyük: " + SP.money(a) + "." : ""]; }
 IS["gd-gelen"] = function(b){ var p = formSantiye("sf-yg-s"), l = sayiOku("sf-yg-l"), a = sayiOku("sf-yg-a");
   if(!p){ msg($("#sf-yg-msg"), "Şantiyeyi seçin.", "err"); return; } if(!(l > 0)){ msg($("#sf-yg-msg"), "Litreyi sıfırdan büyük yazın.", "err"); return; }
   if(a != null && (isNaN(a) || a < 0)){ msg($("#sf-yg-msg"), "Tutar eksi olamaz.", "err"); return; }
   if(!SP.emin(b, $("#sf-yg-msg"), yakitCok(l, a))) return;
-  ekle("fuel_deliveries", {client_uuid:uuid(), project_id:p, delivery_date:v("sf-yg-t") || bugun(), fuel_type:v("sf-yg-c"), liters:l, amount:a, supplier:v("sf-yg-k") || null, note:null}, "sf-yg-msg", b).then(function(){ return kaydoldu(CIZ.gider); }); };
+  ekle("fuel_deliveries", {project_id:p, delivery_date:v("sf-yg-t") || bugun(), fuel_type:v("sf-yg-c"), liters:l, amount:a, supplier:v("sf-yg-k") || null, note:null}, "sf-yg-msg", b).then(function(){ return kaydoldu(CIZ.gider); }); };
 IS["gd-olcum"] = function(b){ var p = formSantiye("sf-yo-s"), l = sayiOku("sf-yo-l");
   if(!p){ msg($("#sf-yo-msg"), "Şantiyeyi seçin.", "err"); return; } if(l == null || isNaN(l) || l < 0){ msg($("#sf-yo-msg"), "Depoda ölçülen litreyi yazın (boşsa 0).", "err"); return; }
-  calis(b, rpc("yakit_olcum_yaz", {p_project:p, p_litre:l, p_tarih:v("sf-yo-t") || bugun(), p_not:v("sf-yo-n") || null}), "sf-yo-msg").then(function(){ return kaydoldu(CIZ.gider); }); };
+  calis(b, tek("yakit_olcum_yaz", {p_project:p, p_litre:l, p_tarih:v("sf-yo-t") || bugun(), p_not:v("sf-yo-n") || null}), "sf-yo-msg").then(function(){ return kaydoldu(CIZ.gider); }); };
 /* 106.8 · a: gelen yakıt ve depo ölçümü düzelt / sil */
 function sayiYaz(id){ var t = v(id); return t === "" ? null : sayiOku(id); }
 IS["gd-g-duzelt"] = function(b){ var id = b.getAttribute("data-g"); GD.yakitDuz = null; GD.olcumDuz = null; GD.gelenDuz = (GD.hareket.filter(function(x){ return x.g && x.g.id === id; })[0] || {}).g || null; giderCiz(); var f = $("#sf-ygd"); if(f) f.scrollIntoView({block:"nearest"}); };
@@ -1122,9 +1128,10 @@ IS["gd-h-duzelt"] = function(b){ GD.duzelt = GD.harcama.filter(function(x){ retu
 IS["gd-harcama"] = function(b){ var dz = GD.duzelt, p = dz ? dz.project_id : formSantiye("sf-h-s"), a = sayiOku("sf-h-a"), d = v("sf-h-d"), fl = $("#sf-h-f"), dosya = fl && fl.files && fl.files[0];
   if(!p){ msg($("#sf-h-msg"), "Şantiyeyi seçin.", "err"); return; } if(!(a > 0)){ msg($("#sf-h-msg"), "Tutarı sıfırdan büyük yazın.", "err"); return; } if(!d){ msg($("#sf-h-msg"), "Açıklama yazın: ne için harcandı?", "err"); return; }
   if(!SP.emin(b, $("#sf-h-msg"), a >= 5000000 ? "Tutar çok büyük: " + SP.money(a) + "." : "")) return;
-  var satir = {client_uuid:dz ? dz.client_uuid : uuid(), project_id:p, expense_date:v("sf-h-t") || bugun(), category:v("sf-h-k"), amount:a, method:"nakit", description:d, tenant_id:tenant()};
+  var satir = {project_id:p, expense_date:v("sf-h-t") || bugun(), category:v("sf-h-k"), amount:a, method:"nakit", description:d, tenant_id:tenant()};
+  satir.client_uuid = dz ? dz.client_uuid : SP.kimlik("expenses", satir);   /* 106.40 */
   calis(b, Promise.resolve(sb.from("expenses").upsert(satir, {onConflict:"tenant_id,client_uuid"}).select("id").single()).then(function(r){
-    if(r.error) throw new Error(r.error.message);
+    if(r.error) throw new Error(SP.agMesaji(r.error.message));
     if(!dosya || !r.data || !r.data.id) return;
     var yol = tenant() + "/" + p + "/" + r.data.id + "/" + uuid() + "." + ((dosya.name.split(".").pop()) || "jpg");
     return sb.storage.from("saha-fotograf").upload(yol, dosya, {contentType:dosya.type || "image/jpeg", upsert:true}).then(function(u){ if(u.error) throw new Error("Harcama kaydedildi ama fiş yüklenemedi: " + u.error.message);

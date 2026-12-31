@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.39">
+<link rel="stylesheet" href="app.css?v=106.40">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -153,8 +153,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.39"></script>
-<script src="kart.js?v=106.39"></script>
+<script src="app-shell.js?v=106.40"></script>
+<script src="kart.js?v=106.40"></script>
 <script>
 (function(){
 "use strict";
@@ -419,7 +419,7 @@ document.addEventListener("click", function(e){
     if(!SP.emin(bt, $("#av-msg"), avansSuphe(tu, $("#av-tarih").value, $("#av-kisi").value))) return;   /* 106.16, 106.18 */
     var av0 = String($("#av-tarih").value), avAy = (AYLAR[Number(av0.slice(5, 7)) - 1] || "") + " " + av0.slice(0, 4);
     bt.disabled = true;
-    sb.rpc("avans_ekle", {p_proje:$("#f-project").value, p_kisi:$("#av-kisi").value, p_tarih:$("#av-tarih").value, p_tutar:tu, p_yontem:$("#av-yontem").value, p_aciklama:$("#av-not").value.trim() || null}).then(function(r){
+    SP.tekKayit(sb, "avans_ekle", {p_proje:$("#f-project").value, p_kisi:$("#av-kisi").value, p_tarih:$("#av-tarih").value, p_tutar:tu, p_yontem:$("#av-yontem").value, p_aciklama:$("#av-not").value.trim() || null}).then(function(r){
       bt.disabled = false;
       if(r.error){ $("#av-msg").innerHTML = '<div class="msg err">' + esc(r.error.message) + '</div>'; return; }
       AV = null; AV_FORM = false; SP.bildir && SP.bildir("Avans kaydedildi; " + avAy + " ödeneceğinden düşüldü."); yukle(); });

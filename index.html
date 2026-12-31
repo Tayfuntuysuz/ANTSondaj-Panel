@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.39"></script>
-<script src="kart-duzenle.js?v=106.39"></script>
+<script src="kart.js?v=106.40"></script>
+<script src="kart-duzenle.js?v=106.40"></script>
 <script>
 (function(){
 "use strict";
@@ -11584,7 +11584,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.39";
+var SURUM = "106.40";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -12763,13 +12763,13 @@ var TASLAK_ZAMAN = null, TASLAK_YUKLENIYOR = false, TASLAK_KAPALI = false;   /* 
 function taslakAnahtar(){ return "sp_taslak_" + (((MASTER && MASTER.profile) || {}).user_id || "") + (kuleMi() && KS ? "_" + KS.id : ""); }
 function taslakOku(){ try{ return JSON.parse(DEPO.getItem(taslakAnahtar()) || "null"); }catch(e){ return null; } }
 function taslakSil(){ clearTimeout(TASLAK_ZAMAN); try{ DEPO.removeItem(taslakAnahtar()); }catch(e){} taslakKartCiz(); }
-function taslakDolu(){ return runs.length || OPERASYONLAR.length || BEKLEMELER.length || KULLANILAN.length || ($("#f-fuel").value !== "") || $("#f-sayac").value !== ""; }
+function taslakDolu(){ return runs.length || OPERASYONLAR.length || BEKLEMELER.length || KULLANILAN.length || ($("#f-fuel").value !== "") || $("#f-sayac").value !== "" || (mkSoru() && MK.cevap === "e"); }
 function taslakYaz(){
   if(TASLAK_YUKLENIYOR || TASLAK_KAPALI || DUZELT || ydzMi() || !$("#done-wrap").hidden) return;
   if(!taslakDolu()) return;
   var v = {zaman:Date.now(), alan:{}, runs:runs, ops:OPERASYONLAR, bek:BEKLEMELER, kul:KULLANILAN, kal:KALAN, olc:OLCUM,
     isci:ISCI, sek:SONDOR_EK, sof:SOFOR, iy:[ILERLEME_YOK, IY_SEBEP, IY_NOT], hc:[HIC_CALISMADI, CALISMADI_TIP], chk:checksPayload(), kmz:KMZ_CEVAP, ky:KY,
-    cd:CAP_DUS};
+    cd:CAP_DUS, mk:(mkSoru() && MK.cevap) ? {cevap:MK.cevap, satir:MK.satir, takili:(mkTakili() || {}).bit_id || null} : null};   /* 106.40 */
   TASLAK_ALAN.forEach(function(s){ var el = $(s); if(el) v.alan[s] = el.value; });
   try{ DEPO.setItem(taslakAnahtar(), JSON.stringify(v)); }catch(e){}
 }
@@ -12812,6 +12812,9 @@ function taslakAc(){
     sondorListesiCiz(); formenListesiCiz(); isciCiz();
     ["#f-fuel","#f-note","#f-op-note","#f-check-note","#f-sayac","#f-sayac-bas","#f-end","#f-driller1","#f-formen","#f-kimyasal","#f-kimyasal-qty","#f-yag","#f-kasa"].forEach(function(s){
       var el = $(s); if(el && a[s] != null) el.value = a[s]; });
+    /* 106.40: matkap cevabı da döner. Takılı matkap o arada değiştiyse yazılan çıkış ona ait değildir; yeniden sorulur */
+    var tk = mkTakili();
+    if(t.mk && mkSoru() && (t.mk.takili ? !!tk && ayniMatkap(t.mk.takili, tk.bit_id) : !tk)) MK = {acik:false, gec:true, dokun:true, cevap:t.mk.cevap, satir:t.mk.satir || []};
     var chk = t.chk || {};
     $$("#checks .chip").forEach(function(c){ var ad = c.dataset.ad || c.textContent; if(Object.prototype.hasOwnProperty.call(chk, ad)) c.setAttribute("aria-pressed", String(!!chk[ad])); });
     countChecks(); renderRuns(); opTurCiz(); opAlanCiz(); opCiz(); beklemeListeCiz(); kullanilanCiz(); sabitCiz(); kalanCiz(); olcumCiz(); kuyuSonuGoster();

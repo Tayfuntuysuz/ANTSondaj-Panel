@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.39";
+var SURUM = "106.40";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -66,6 +66,22 @@ function emin(b, el, metin){
   b.dataset.eminMi = metin; msg(el, metin + " Doğruysa “" + esc(b.textContent.trim()) + "” düğmesine yeniden basın.", "warn");
   b.disabled = true; setTimeout(function(){ b.disabled = false; }, 700);   /* çift basış onay sayılmaz */
   return false;
+}
+/* 106.40 (SQL 176): cevap yolda kaybolunca aynı bilgilerle yeniden basılan kayıt iki kez yazılmaz.
+   Kimlik bilgilere bağlıdır; kayıt geçince (ya da form kapanınca) unutulur, aynı bilgilerle yeni kayıt yazılabilir. */
+var KIMLIK = {};
+function kimlik(ne, veri){
+  var a = ne + "|" + JSON.stringify(veri), k = KIMLIK[a], s = Date.now();
+  if(!k || s - k.t > 9e5) k = KIMLIK[a] = {t:s, u:(window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){ var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); })};
+  return k.u;
+}
+function kimlikBitti(ne){ Object.keys(KIMLIK).forEach(function(a){ if(!ne || a.indexOf(ne + "|") === 0) delete KIMLIK[a]; }); }
+var AG_HATASI = /failed to fetch|networkerror|load failed|network request failed|timed? ?out/i;
+function agMesaji(t){ return AG_HATASI.test(String(t || "")) ? "İnternet koptu; kayıt geçmemiş olabilir. Bilgileri değiştirmeden yeniden basın, iki kez yazılmaz." : t; }
+function tekKayit(sb, ne, p){
+  return Promise.resolve(sb.rpc("kayit_tek", {p_kimlik:kimlik(ne, p), p_ne:ne, p:p})).then(function(r){ return r; }, function(e){ return {data:null, error:{message:String((e && e.message) || e)}}; }).then(function(r){
+    if(r.error) return {data:null, error:{message:agMesaji(r.error.message)}};
+    kimlikBitti(ne); return r; });
 }
 /* 106.18: silen / geri alan düğme ilk basışta "Emin misiniz?" sorar; ikinci basışta true döner. 5 saniyede eski hâline döner. */
 function sorSil(b){
@@ -1668,7 +1684,7 @@ var API = {
      aynı mı" diye soruyor; sabit sayı yazılırsa her pakette sınama
      kırılır, kırılmasın diye de güncellenmez olur. */
   surum:SURUM,
-  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, cik:cik, denli:denli, bashrf:bashrf,
+  $:$, $$:$$, esc:esc, tl:tl, money:money, iso:iso, trd:trd, msg:msg, emin:emin, sorSil:sorSil, kimlik:kimlik, kimlikBitti:kimlikBitti, agMesaji:agMesaji, tekKayit:tekKayit, cik:cik, denli:denli, bashrf:bashrf,
   zamanYaz:zamanYaz, zamanSaf:zamanSaf,
   AYLAR:AYLAR, ikon:ikon, kutular:kutular, tablo:tablo, cubuklar:cubuklar,
   kuleKart:kuleKart, kuyuKesiti:kuyuKesiti, panelOncesi:panelOncesi, aktiviteSeridi:aktiviteSeridi,
