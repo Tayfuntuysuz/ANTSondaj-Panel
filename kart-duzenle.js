@@ -476,12 +476,21 @@ function gonder(D, b, veri, sebep, kaydir, dugme){
     D.acik = null;
     var m = (BOLUM_AD[b] || (b === "not" ? "Yönetici notu" : "Ön kontrol")) + (b === "sil" ? ": vardiya kaldırıldı." : b === "tasi" ? ": vardiya taşındı." : " kaydedildi.") +
       (s.isveren_onayi_dustu ? " İşverenin onayı düştü; yeniden onaylaması gerekiyor." : "");
-    yenilenirkenBeklet(D);
-    if(typeof D.ayar.yenile === "function") D.ayar.yenile(m, b); else yenidenCiz(D, m);
+    if(typeof D.ayar.yenile === "function" && !yarimVar(D)){ GEC = null; yenilenirkenBeklet(D); D.ayar.yenile(m, b); return; }
+    /* 106.45: başka kartta yarım düzeltme var; sayfa yenilenirse yazılan silinir. Yalnız bu kart tazelenir, sayfa o iş bitince yenilenir. */
+    if(typeof D.ayar.yenile === "function") GEC = D.ayar;
+    if(b === "sil" || b === "tasi") D.hedef.innerHTML = '<div class="vkd-m iyi">' + esc(m) + '</div>';
+    else { yenilenirkenBeklet(D); yenidenCiz(D, m); }
   }).catch(function(e){ if(dugme) dugme.disabled = false; mesaj(D, esc(e && e.message || e), "kotu"); });
 }
 /* 106.44: kaydedilen kart sunucudan yeniden okunurken basılmaz; eskiden bu arada açılan ikinci düzeltme ve yazılanlar yenilemeyle siliniyordu.
    Kart yerine yenisi gelince ya da yenileme 20 saniyede gelmezse bırakılır. */
+var GEC = null;   /* yarım düzeltme bitince çalışacak sayfa yenilemesi */
+function yarimVar(D){
+  return Array.prototype.some.call(document.querySelectorAll(".vk-kart"), function(k){
+    return !(D && D.hedef.contains(k)) && (k.querySelector(".vkd-ed, .vkd-ynt") || Array.prototype.some.call(k.querySelectorAll("textarea"), function(x){ return x.value.trim(); })); });
+}
+function gecikeniYenile(){ if(!GEC || yarimVar(null)) return; var a = GEC; GEC = null; a.yenile(""); }
 function yenilenirkenBeklet(D){
   var kart = D.hedef.querySelector(".vk-kart"), hepsi = document.querySelectorAll(".vk-kart"), bas = Date.now(); if(!kart) return;
   var kur = function(d){ Array.prototype.forEach.call(hepsi, function(k){ k.inert = d; k.style.opacity = d ? ".55" : ""; }); };
@@ -514,7 +523,7 @@ document.addEventListener("click", function(e){
   var ne = el.dataset.vkd;
   if(ne === "menu"){ var ml = el.nextElementSibling; ml.hidden = !ml.hidden; el.setAttribute("aria-expanded", ml.hidden ? "false" : "true"); return; }
   if(ne === "ac"){ var m2 = el.closest(".vkd-ml"); if(m2) m2.hidden = true; ac(D, el.dataset.b); return; }
-  if(ne === "vazgec"){ kapat(D); return; }
+  if(ne === "vazgec"){ kapat(D); gecikeniYenile(); return; }
   if(ne === "kaydet"){
     var b = ed.dataset.b, veri, sebep = ed.querySelector(".vkd-sebep").value.trim();
     try{ veri = oku(b, ed); }catch(h){ mesaj(D, esc(h.message), "kotu"); return; }
@@ -537,7 +546,7 @@ document.addEventListener("click", function(e){
       '<button type="button" class="btn ghost sm" data-vkd="not-vazgec">Vazgeç</button></div>';
     kutu.querySelector("textarea").focus(); return;
   }
-  if(ne === "not-vazgec"){ isaretler(D); return; }
+  if(ne === "not-vazgec"){ isaretler(D); gecikeniYenile(); return; }
   if(ne === "not-kaydet"){ gonderKisa(D, "not", {metin: D.hedef.querySelector(".vkd-ynt").value.trim()}, el); return; }
 });
 /* Sebep istemeyen işaretler: kart yeniden okunmaz, yalnız işaretler tazelenir. */
@@ -546,7 +555,7 @@ function gonderKisa(D, b, veri, dugme){
   Promise.resolve(D.sb.rpc("vardiya_yonetici_duzelt", {p_shift:D.id, p_bolum:b, p_veri:veri, p_sebep:null, p_kaydir:null})).then(function(r){
     if(dugme) dugme.disabled = false;
     if(r.error){ var k = D.hedef.querySelector(".vkd-ynot, .vkd-gor"); if(k) k.insertAdjacentHTML("beforeend", '<div class="vkd-m kotu">' + esc(r.error.message) + '</div>'); return; }
-    return Promise.resolve(D.sb.rpc("vardiya_duzenleme", {p_shift:D.id})).then(function(x){ if(!x.error && x.data){ D.V = x.data; isaretler(D); } });
+    return Promise.resolve(D.sb.rpc("vardiya_duzenleme", {p_shift:D.id})).then(function(x){ if(!x.error && x.data){ D.V = x.data; isaretler(D); } gecikeniYenile(); });
   });
 }
 document.addEventListener("input", function(e){

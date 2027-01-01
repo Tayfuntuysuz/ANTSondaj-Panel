@@ -1366,7 +1366,7 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
        39. dosya karari: bir rol, bir ekran. Yonetici kendi panelinden calisir. -->
   <main id="scr-kapi" hidden>
     <div class="center">
-      <h2 style="font-size:24px">Bu ekran saha içindir</h2>
+      <h2 style="font-size:24px" id="kapi-bas">Bu ekran saha içindir</h2>
       <p class="hint" id="kapi-metin"></p>
       <a class="btn" id="kapi-git" href="panel.html"
          style="text-decoration:none;display:block;text-align:center">Yönetici paneline git</a>
@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.44"></script>
-<script src="kart-duzenle.js?v=106.44"></script>
+<script src="kart.js?v=106.45"></script>
+<script src="kart-duzenle.js?v=106.45"></script>
 <script>
 (function(){
 "use strict";
@@ -3122,6 +3122,7 @@ function sekmeIsaretle(ad){
   if(m) m.setAttribute("data-sekme", ad || "vardiya");
 }
 function show(id){
+  if(HESAP_KAPALI && (id === "scr-app" || id === "scr-kule")) id = "scr-kapi";   /* 106.45 */
   ["scr-setup","scr-login","scr-kapi","scr-app","scr-kule","scr-kur"].forEach(function(s){ $("#"+s).hidden = (s !== id); });
   $("#tabs").hidden = (id !== "scr-app");
   /* Açılış sekmesi Vardiya; öznitelik ilk çizimde de yazılmalı,
@@ -3304,7 +3305,18 @@ function ydzDonusBekle(){
   })();
 }
 
+/* 106.45: kapatılan tablet (ya da hesap) açık oturumuyla sondör listesini göstermeye devam ediyordu; veri gelmediğini ve nedenini yazmıyordu. */
+var HESAP_KAPALI = false;
+function kapaliEkrani(){
+  var tb = (MASTER.profile || {}).role === "rig_device"; HESAP_KAPALI = true;
+  $("#kapi-bas").textContent = tb ? "Bu tablet kapatılmış" : "Hesabınız kapalı";
+  $("#kapi-metin").textContent = tb ? "Yönetici bu tableti kapattı; vardiya girilemez, kayıt gönderilemez. Daha önce gönderilen vardiyalar yerinde durur. Bu tableti yeniden kullanmak için çıkış yapın ve kule tabletini yöneticiyle ya da şantiye şefiyle yeniden kurun."
+    : "Bu hesap kapatılmış. Yeniden açılması için firma yöneticinizle görüşün.";
+  $("#kapi-git").style.display = "none"; show("scr-kapi");
+  obAll().then(function(l){ if(l.length) $("#kapi-metin").textContent += " Bu cihazda gönderilmemiş " + l.length + " kayıt var; silinmez, yöneticinize haber verin."; }).catch(function(){});
+}
 function kapiKontrol(){
+  if(HESAP_KAPALI) return false;
   var r = rolu();
   if(!r || SAHA_ROLLERI[r]) return true;
   if(YDUZ && YON_ROLLERI[r]) return true;
@@ -3486,6 +3498,7 @@ function loadMaster(force){
   var bekleyen = [], kuyrukOku = function(){ return obAll().then(function(l){ bekleyen = bekleyen.concat(l); }, function(){}); };
   return kuyrukOku().then(function(){ return sb.rpc("bootstrap_data"); }).then(function(r){ return kuyrukOku().then(function(){ return r; }); }).then(function(r){
     if(r.error){ console.warn(r.error); return; }
+    if(r.data && r.data.profile && r.data.profile.is_active === false){ MASTER = r.data; kapaliEkrani(); return; }   /* saklanmaz: hesap yeniden açılırsa sayfa olağan açılır */
     bekleyeniIsle(r.data, bekleyen);
     /* 106.26: düzeltmesi açık vardiyanın kapanmış kuyusu, liste arkadan yenilenince düşmesin */
     var kapali = ((MASTER && MASTER.wells) || []).filter(function(w){ return w._kapali; });
@@ -11613,7 +11626,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.44";
+var SURUM = "106.45";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.44">
+<link rel="stylesheet" href="app.css?v=106.45">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.44"></script>
+<script src="app-shell.js?v=106.45"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.44"></script>
-<script src="kart.js?v=106.44"></script>
+<script src="kart-duzenle.js?v=106.45"></script>
+<script src="kart.js?v=106.45"></script>
 <script>
 (function(){
 "use strict";
@@ -1346,7 +1346,7 @@ document.addEventListener("click", function(e){
              olabilir); aynı şantiye ve aynı kule açık gelir. */
           if(window.VKDUZ) VKDUZ.bagla(sb, hedef, k.vardiya_id, {yenile:function(m){
             ACIK_SAHA = null; AC_SANTIYE = ky.closest(".sk").dataset.proje; AC_HEDEF = (y.makine && y.makine[0]) || null; AC_VARDIYA = k.vardiya_id;
-            bildirim(m); gunlukYukle(); }, yazildi:function(){ yazismaIsaretle(); }}).then(function(){ if(YZ_HEDEF && (!YZ_VARDIYA || YZ_VARDIYA === k.vardiya_id)) yazismayaGit(hedef); });
+            if(m) bildirim(m); gunlukYukle(); }, yazildi:function(){ yazismaIsaretle(); }}).then(function(){ if(YZ_HEDEF && (!YZ_VARDIYA || YZ_VARDIYA === k.vardiya_id)) yazismayaGit(hedef); });
         });
         else hedef.innerHTML = '<div class="note">Vardiya kimliği gelmedi — merkezde 69. adım kurulu değil.</div>';
       });
