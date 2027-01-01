@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.42">
+<link rel="stylesheet" href="app.css?v=106.43">
 <style>
 .sp-serit{gap:26px;padding:6px 24px 0;border-bottom:1px solid var(--line);margin:0 0 14px}
 .sp-serit a{padding:8px 0 10px !important;border:0 !important;border-bottom:2.5px solid transparent !important;border-radius:0 !important;background:none !important;font-size:calc(var(--yazi, 14px) * 1.071) !important;color:var(--ink-2);margin-bottom:-1px}
@@ -96,7 +96,9 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
   .d-C{background:#8fb8c9}
   .pc-kutular .k.ana{background:#1a6f8f}
 }
-@media (max-width:900px){ .pc-kutular{grid-template-columns:1fr 1fr} .cz-sar{overflow-x:auto} .cz thead th{top:0 !important} .pc-cubuk{position:static} }
+@media (max-width:900px){ .pc-kutular{grid-template-columns:1fr 1fr} .pc-cubuk{position:static} }
+/* 106.43: yan tablette ve küçük dizüstünde çizelge sayfayı yana taşırıyordu; kendi içinde kayar */
+@media (max-width:1420px){ .cz-sar{overflow-x:auto} .cz thead th{top:0 !important} }
 </style>
 </head>
 <body>
@@ -153,8 +155,8 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.42"></script>
-<script src="kart.js?v=106.42"></script>
+<script src="app-shell.js?v=106.43"></script>
+<script src="kart.js?v=106.43"></script>
 <script>
 (function(){
 "use strict";

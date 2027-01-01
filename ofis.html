@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.42">
+<link rel="stylesheet" href="app.css?v=106.43">
 </head>
 <body>
 
@@ -82,7 +82,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.42"></script>
+<script src="app-shell.js?v=106.43"></script>
 <script>
 (function(){
 "use strict";
@@ -90,6 +90,7 @@ var $=function(s){return document.querySelector(s);};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
 var tl=function(n,d){ d=(d===undefined?2:d); return Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d}); };
 var money=function(n){ return "₺"+Number(n||0).toLocaleString("tr-TR",{maximumFractionDigits:0}); };
+var KISILER=[];
 var AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
 function msg(el,t,k){ el.innerHTML = t ? '<div class="msg '+(k||"")+'">'+t+'</div>' : ""; }
@@ -120,7 +121,8 @@ function boot(){
   sb.rpc("bootstrap_data").then(function(r){
     if(!r.error && r.data){
       var sel = $("#p-existing"); sel.innerHTML = '<option value="">— seçin —</option>';
-      (r.data.personnel||[]).forEach(function(p){
+      KISILER = (r.data.personnel||[]).slice();
+      KISILER.forEach(function(p){
         var o=document.createElement("option"); o.value=p.id;
         o.textContent = p.full_name + " (" + (GOREV[p.kind]||p.kind) + ")"; sel.appendChild(o); });
     }
@@ -194,9 +196,15 @@ function render(){
 $("#btn-add-person").addEventListener("click", function(){
   var name = $("#p-name").value.trim();
   if(!name){ msg($("#p-msg"), "Ad soyad girin.", "err"); return; }
+  /* 106.43: aynı adda kayıtlı kişi varsa yeni kayıt açılmaz, o kişi ofise geçer; önce sorulur. Çift basış iki kişi açıyordu. */
+  var pb = this, duz = function(x){ return String(x).trim().replace(/\s+/g, " ").toLocaleLowerCase("tr"); }, ayni = KISILER.filter(function(p){ return duz(p.full_name) === duz(name); })[0];
+  if(ayni) name = ayni.full_name;
+  if(!SP.emin(pb, $("#p-msg"), ayni ? "“" + esc(ayni.full_name) + "” adında kayıtlı kişi var (" + esc(GOREV[ayni.kind] || ayni.kind) + "). Devam ederseniz yeni kişi açılmaz, bu kişi merkez ofis personeli olur." : "")) return;
+  pb.disabled = true;
   sb.rpc("add_personnel", {p_name:name, p_kind:"ofis", p_head_office:true, p_role:$("#p-role").value.trim()||null})
-    .then(function(r){
+    .then(function(r){ pb.disabled = false;
       if(r.error){ msg($("#p-msg"), esc(r.error.message), "err"); return; }
+      KISILER.push({id:r.data, full_name:name, kind:"ofis"});
       $("#p-name").value=""; $("#p-role").value="";
       msg($("#p-msg"), "Eklendi. Maaşını maaş tablosundan girin.", "ok"); load();
     });

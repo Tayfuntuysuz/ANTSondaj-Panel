@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.42">
+<link rel="stylesheet" href="app.css?v=106.43">
 <style>
 /* ============================================================
    HOLDİNG · Kurumsal modül · sürüm 88 (220, 225)
@@ -87,7 +87,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.42"></script>
+<script src="app-shell.js?v=106.43"></script>
 <script>
 (function(){
 "use strict";
@@ -129,9 +129,9 @@ function ciz(){
     '<div class="k"><span>Çalışan kule</span><b>' + ku + ' <small>/ ' + kt + '</small></b><i>dönemde vardiyası olan</i></div>' +
     '<div class="k"><span>Duruş</span><b>' + mik(du) + ' <small>sa</small></b><i>' + (du > 0 ? 'arıza + bekleme' : 'kayıt yok') + '</i></div>' +
     '<div class="k"><span>Metre başı maliyet</span><b>' + (m > 0 ? tl(mal / m) : '—') + ' <small>TL/m</small></b><i>doğrudan maliyet ' + tl(mal) + ' TL</i></div>' +
-    '<div class="k"><span>Bütçe kullanımı</span><b>' + (bt > 0 ? '%' + mik(bg / bt * 100) : '—') + '</b><i>' + (bt > 0 ? tl(bg) + ' / ' + tl(bt) + ' TL' : 'bütçesi girilmiş şantiye yok') + '</i></div></div>';
+    '<div class="k"><span>Bütçe kullanımı</span><b>' + (bt > 0 ? '%' + mik(bg / bt * 100) : '—') + '</b><i>' + (bt > 0 ? 'baştan bugüne ' + tl(bg) + ' / ' + tl(bt) + ' TL' : 'bütçesi girilmiş şantiye yok') + '</i></div></div>';
   /* şirket şirket */
-  h += '<section class="card hl-bol"><header><h3>Şirketler</h3><small>satıra basınca şantiyeler açılır · maliyet: yakıt + harcamalar + işçilik (prim dahil) + makine (merkez ofis payı hariç)</small></header>' +
+  h += '<section class="card hl-bol"><header><h3>Şirketler</h3><small>satıra basınca şantiyeler açılır · maliyet: yakıt + harcamalar + işçilik (prim dahil) + makine (merkez ofis payı hariç) · bütçe: işin başından bugüne, merkez ofis payı dahil</small></header>' +
     '<div class="hl-kay"><table class="hl-t" id="hl-sirket"><thead><tr><th>Şirket · şantiye</th><th class="n">Metre</th><th class="n">Kule</th><th class="n">Duruş (sa)</th><th class="n">Maliyet (TL)</th><th class="n">TL / m</th><th>Bütçe</th><th></th></tr></thead><tbody>';
   l.forEach(function(s){
     var ac = !!ACIK[s.id], bk = Number(s.butce) > 0 ? Number(s.butce_gercek || 0) / Number(s.butce) * 100 : null;
@@ -141,7 +141,7 @@ function ciz(){
       '<td>' + (bk != null ? '<div class="hl-cubuk" title="%' + mik(bk) + '"><i class="' + (bk > 100 ? 'asti' : '') + '" style="width:' + Math.min(bk, 100) + '%"></i></div><small>%' + mik(bk) + '</small>' : '<small>—</small>') + '</td>' +
       '<td style="text-align:end">' + (s.simdiki ? '' : '<button type="button" class="btn gh sm hl-gec" data-gec="' + esc(s.id) + '">Şirkete geç →</button>') + '</td></tr>';
     if(ac) (s.sahalar || []).forEach(function(x){
-      var b2 = Number(x.butce) > 0 ? Number(x.maliyet) / Number(x.butce) * 100 : null;
+      var b2 = Number(x.butce) > 0 ? Number(x.butce_gercek != null ? x.butce_gercek : x.maliyet) / Number(x.butce) * 100 : null;   /* 180: baştan bugüne */
       h += '<tr class="saha"><td>' + esc(x.ad) + '</td><td class="n">' + mik(x.metre) + '</td><td class="n">' + x.kule + '</td><td class="n">' + mik(x.durus) + '</td><td class="n">' + tl(x.maliyet) + '</td>' +
         '<td class="n">' + (x.m_maliyet != null ? tl(x.m_maliyet) : '—') + '</td><td>' + (b2 != null ? '<small' + (b2 > 100 ? ' style="color:var(--bad)"' : '') + '>%' + mik(b2) + ' / ' + tl(x.butce) + ' TL</small>' : '<small>—</small>') + '</td><td></td></tr>';
     });

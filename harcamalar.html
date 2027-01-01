@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.42">
+<link rel="stylesheet" href="app.css?v=106.43">
 <style>
 /* sayfaya özel: app.css'te olmayan kurallar */
 .antet .sag{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right}
@@ -313,7 +313,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.42"></script>
+<script src="app-shell.js?v=106.43"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
@@ -418,6 +418,8 @@ var BOLUM = (function(){ try{ var b = new URLSearchParams(location.search).get("
   if(BOLUM_AD[es]) return es; }catch(e){} return "gider"; })();
 /* 106.11: Faturalar ve Tahsilatlar sekmeleri kalktı; eski adres Hakedişler'e gider (fatura no ve tahsilat hakedişin üstünde) */
 if(BOLUM === "fatura" || BOLUM === "tahsilat"){ location.replace("hakedisler.html"); }
+/* 106.43: Banka ekstresi 106.11'de menüden kalktı; eski adresi de Harcamalar'a gider */
+if(BOLUM === "banka"){ location.replace("harcamalar.html"); }
 /* Sürüm 94 · 252: araç belgeleri Personel ve ekipman › Araç ve ekipman'da, aracın kartında.
    Eski adresler (menü, zildeki belge uyarısı ?sekme=arac&arac=…&tur=…) oraya gider. */
 if(BOLUM === "arac"){ (function(){ var u = new URLSearchParams(location.search), h = "yonetim.html?bolum=sirket&sekme=araclar";
@@ -1014,7 +1016,8 @@ $("#btn-coll").addEventListener("click", function(){
 $("#btn-con").addEventListener("click", function(){
   var pj=$("#c-proj").value;
   if(!pj){ msg($("#c-msg"), "Proje seçin.", "err"); return; }
-  var f=$("#c-file").files[0];
+  if($("#c-start").value && $("#c-end").value && $("#c-start").value > $("#c-end").value){ msg($("#c-msg"), "Bitiş, başlangıçtan önce olamaz.", "err"); return; }
+  var f=$("#c-file").files[0], cb=this; cb.disabled=true;   /* 106.43: çift basış sözleşmeyi iki kez yazıyordu */
   msg($("#c-msg"), "Kaydediliyor…");
   var done=function(path, name){
     sb.rpc("save_contract", {
@@ -1022,21 +1025,21 @@ $("#btn-con").addEventListener("click", function(){
       p_amount:$("#c-amount").value===""?null:Number($("#c-amount").value),
       p_path:path, p_file:name, p_start:$("#c-start").value||null,
       p_end:$("#c-end").value||null, p_note:$("#c-note").value||null
-    }).then(function(r){
+    }).then(function(r){ cb.disabled=false;
       if(r.error){ msg($("#c-msg"), esc(r.error.message), "err"); return; }
       $("#c-file").value=""; $("#c-no").value=""; $("#c-note").value="";
       msg($("#c-msg"), "Sözleşme kaydedildi.", "ok"); load();
     });
   };
   if(!f){ done(null, null); return; }
-  if(!TENANT){ msg($("#c-msg"), "Firma kimliği okunamadı, dosya yüklenemedi.", "err"); return; }
+  if(!TENANT){ cb.disabled=false; msg($("#c-msg"), "Firma kimliği okunamadı, dosya yüklenemedi.", "err"); return; }
   var ext=(f.name.split(".").pop()||"pdf").toLowerCase();
   var path=TENANT+"/"+pj+"/"+Date.now()+"."+ext;
   sb.storage.from("sozlesme").upload(path, f, {upsert:false, contentType:f.type||undefined})
     .then(function(u){
-      if(u.error){ msg($("#c-msg"), "Dosya yüklenemedi: "+esc(u.error.message), "err"); return; }
+      if(u.error){ cb.disabled=false; msg($("#c-msg"), "Dosya yüklenemedi: "+esc(u.error.message), "err"); return; }
       done(path, f.name);
-    });
+    }, function(e){ cb.disabled=false; msg($("#c-msg"), "Dosya yüklenemedi: "+esc((e && e.message) || String(e)), "err"); });
 });
 
 // ---------- banka ekstresi ----------
