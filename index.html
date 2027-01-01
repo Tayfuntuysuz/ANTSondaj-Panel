@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.45"></script>
-<script src="kart-duzenle.js?v=106.45"></script>
+<script src="kart.js?v=106.46"></script>
+<script src="kart-duzenle.js?v=106.46"></script>
 <script>
 (function(){
 "use strict";
@@ -3051,6 +3051,26 @@ function obEkleHepsi(l){ return tx("readwrite").then(function(s){ return new Pro
   l.forEach(function(i){ s.add(santiyeDamga(i)); }); }); }); }
 function obAll(){ return tx("readonly").then(function(s){ return new Promise(function(res,rej){
   var q=s.getAll(); q.onsuccess=function(){res(q.result||[]);}; q.onerror=function(){rej(q.error);}; }); }); }
+/* 106.46: /sondor adresinde kuyruk hesaba özel. Tablet kapatılıp kuleye yeni tablet hesabı açılınca eski hesabın kuyruğunda bekleyen
+   vardiya cihazda kalıyor, hiç gönderilmiyordu. Tabletin kuyruğunun adı saklanır; hesap değişince kayıtlar yeni kuyruğa taşınır. */
+function kuyrukAdi(yalnizYoksa){ try{ if(!(yalnizYoksa && DEPO.getItem("sp_kule_kuyruk"))) DEPO.setItem("sp_kule_kuyruk", dbAdi()); }catch(e){} }
+function kuyrukTasi(){
+  if(!kuleMi()) return Promise.resolve();
+  var eski = null, yeni = dbAdi(); try{ eski = DEPO.getItem("sp_kule_kuyruk"); }catch(e){}
+  if(!eski || eski === yeni){ kuyrukAdi(); return Promise.resolve(); }
+  return new Promise(function(res, rej){
+    var r = indexedDB.open(eski, 1); r.onerror = function(){ rej(r.error); };
+    r.onupgradeneeded = function(){ r.result.createObjectStore("outbox", {keyPath:"id"}); };
+    r.onsuccess = function(){ var D = r.result, q = D.transaction("outbox").objectStore("outbox").getAll();
+      q.onerror = function(){ D.close(); rej(q.error); };
+      q.onsuccess = function(){ var l = q.result || [];
+        tx("readwrite").then(function(s){ return new Promise(function(o, h){ var t = s.transaction; t.oncomplete = o; t.onabort = t.onerror = function(){ h(t.error); };
+          l.forEach(function(i){ delete i.hata; s.put(i); }); }); })
+        .then(function(){ return new Promise(function(o, h){ var t = D.transaction("outbox", "readwrite"), s = t.objectStore("outbox"); t.oncomplete = o; t.onabort = t.onerror = function(){ h(t.error); };
+          l.forEach(function(i){ s.delete(i.id); }); }); })   /* önce yenisine yazılır, sonra eskisinden silinir */
+        .then(function(){ D.close(); kuyrukAdi(); res(); }, function(e){ D.close(); rej(e); }); }; }; })
+  .catch(function(e){ console.warn(e); });   /* taşınamazsa kayıt eski yerinde durur, sonraki açılışta yeniden denenir */
+}
 function obDel(id){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
   var q=s.delete(id); q.onsuccess=function(){res();}; q.onerror=function(){rej(q.error);}; }); }); }
 /* Veritabanı hataları ham hâlde şefe gösterilemez. "duplicate key value
@@ -3313,7 +3333,9 @@ function kapaliEkrani(){
   $("#kapi-metin").textContent = tb ? "Yönetici bu tableti kapattı; vardiya girilemez, kayıt gönderilemez. Daha önce gönderilen vardiyalar yerinde durur. Bu tableti yeniden kullanmak için çıkış yapın ve kule tabletini yöneticiyle ya da şantiye şefiyle yeniden kurun."
     : "Bu hesap kapatılmış. Yeniden açılması için firma yöneticinizle görüşün.";
   $("#kapi-git").style.display = "none"; show("scr-kapi");
-  obAll().then(function(l){ if(l.length) $("#kapi-metin").textContent += " Bu cihazda gönderilmemiş " + l.length + " kayıt var; silinmez, yöneticinize haber verin."; }).catch(function(){});
+  if(tb) kuyrukAdi(true);
+  obAll().then(function(l){ var v = l.filter(function(x){ return x.kind === "shift"; }).length; if(!l.length) return;
+    $("#kapi-metin").textContent += " Bu cihazda gönderilmemiş " + (v ? v + " vardiya" : l.length + " kayıt") + " var; çıkış yapınca silinmez" + (tb ? ", tablet aynı kuleye yeniden kurulunca gönderilir." : ". Yöneticinize haber verin."); }).catch(function(){});
 }
 function kapiKontrol(){
   if(HESAP_KAPALI) return false;
@@ -11626,7 +11648,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.45";
+var SURUM = "106.46";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
@@ -13167,7 +13189,7 @@ function start(){
   /* Ilk giriste onbellek bos olur, rol ancak bootstrap ile gelir:
      veri dondukten sonra kapi bir kez daha kontrol ediliyor. */
   loadMaster(false)
-    .then(function(){ return kapiKontrol() ? refreshQueue() : Promise.reject("kapi"); })
+    .then(function(){ return kapiKontrol() ? kuyrukTasi().then(refreshQueue) : Promise.reject("kapi"); })
     .then(function(){ kuleHazirla(); sahaBak(); bekSebepYukle(); taslakKartCiz(); })
     .then(function(){ if(navigator.onLine){ syncAll(); loadRecent(); } })
     .then(function(){ if(ydzMi()) return ydzBaslat(); })
