@@ -476,8 +476,19 @@ function gonder(D, b, veri, sebep, kaydir, dugme){
     D.acik = null;
     var m = (BOLUM_AD[b] || (b === "not" ? "Yönetici notu" : "Ön kontrol")) + (b === "sil" ? ": vardiya kaldırıldı." : b === "tasi" ? ": vardiya taşındı." : " kaydedildi.") +
       (s.isveren_onayi_dustu ? " İşverenin onayı düştü; yeniden onaylaması gerekiyor." : "");
+    yenilenirkenBeklet(D);
     if(typeof D.ayar.yenile === "function") D.ayar.yenile(m, b); else yenidenCiz(D, m);
   }).catch(function(e){ if(dugme) dugme.disabled = false; mesaj(D, esc(e && e.message || e), "kotu"); });
+}
+/* 106.44: kaydedilen kart sunucudan yeniden okunurken basılmaz; eskiden bu arada açılan ikinci düzeltme ve yazılanlar yenilemeyle siliniyordu.
+   Kart yerine yenisi gelince ya da yenileme 20 saniyede gelmezse bırakılır. */
+function yenilenirkenBeklet(D){
+  var kart = D.hedef.querySelector(".vk-kart"), hepsi = document.querySelectorAll(".vk-kart"), bas = Date.now(); if(!kart) return;
+  var kur = function(d){ Array.prototype.forEach.call(hepsi, function(k){ k.inert = d; k.style.opacity = d ? ".55" : ""; }); };
+  /* başka bir kartta açık düzeltme varsa ona dokunulmaz */
+  hepsi = Array.prototype.filter.call(hepsi, function(k){ return k === kart || !k.querySelector(".vkd-ed"); });
+  kur(true);
+  var z = setInterval(function(){ if(kart.isConnected && Date.now() - bas < 20000) return; clearInterval(z); kur(false); }, 200);
 }
 /* Sayfa kendi yenilemesini vermediyse: kart yeniden okunur, düzenleme katmanı yeniden bağlanır. */
 function yenidenCiz(D, m){
