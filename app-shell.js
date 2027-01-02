@@ -14,7 +14,7 @@ window.SP = (function(){
 /* Ofis panellerinin sürümü, saha paneliyle AYNI diziden. Eskiden burada
    "2.0" yazıyordu, saha paneli 39'daydı; hangi dosyanın sunucuda olduğu
    anlaşılmıyordu (22 Ekim). Paket çıkarken ikisi birlikte artıyor. */
-var SURUM = "106.47";
+var SURUM = "106.48";
 
 /* ---------- yardımcılar ---------- */
 var $  = function(s, k){ return (k||document).querySelector(s); };
@@ -393,6 +393,15 @@ function tamEkran(html){
   return d;
 }
 function temizle(){ $$(".sp-tam").forEach(function(e){ e.remove(); }); }
+
+/* 106.48: adresten gelen bağlantı bilgisi (?u=…&k=…). Cihazda kayıtlı sunucu varsa hiç değiştirilmez; yoksa adres gösterilip sorulur.
+   Yalnız https ve supabase.co kabul edilir. Dönüş: null (yok say) ya da {u,k}. */
+function adrestenBaglanti(q, kayitli){
+  var u = String(q.get("u") || "").trim().replace(/\/+$/, ""), k = String(q.get("k") || "").trim();
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u) || k.length < 30){ window.alert("Bu bağlantıdaki sunucu adresi geçerli değil; kullanılmadı."); return null; }
+  if(kayitli){ if(kayitli.replace(/\/+$/, "").toLowerCase() !== u.toLowerCase()) window.alert("Bu cihaz başka bir sunucuya bağlı; bağlantıdaki adres kullanılmadı.\n\nKayıtlı: " + kayitli + "\nBağlantıdaki: " + u); return null; }
+  return window.confirm("Bu cihaz şu sunucuya bağlanacak:\n\n" + u + "\n\nBağlantıyı firmanızdan aldıysanız devam edin.") ? {u:u, k:k} : null;
+}
 
 function kurulumEkrani(hata){
   temizle();
@@ -1454,8 +1463,9 @@ function boot(ayar){
       history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : ""));
     }
     if(q.get("u") && q.get("k")){
-      yaz("sp_url", q.get("u")); yaz("sp_key", q.get("k"));
       history.replaceState(null, "", location.pathname);
+      var bg = adrestenBaglanti(q, oku("sp_url"));
+      if(bg){ yaz("sp_url", bg.u); yaz("sp_key", bg.k); }
     }
   }catch(e){}
 

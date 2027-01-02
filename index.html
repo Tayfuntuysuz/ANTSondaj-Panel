@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.47"></script>
-<script src="kart-duzenle.js?v=106.47"></script>
+<script src="kart.js?v=106.48"></script>
+<script src="kart-duzenle.js?v=106.48"></script>
 <script>
 (function(){
 "use strict";
@@ -3134,15 +3134,20 @@ function obHata(id, mesaj){ return tx("readwrite").then(function(s){ return new 
   g.onerror=function(){ res(); }; }); }); }
 
 /* ---------------- config ---------------- */
-/* Adresten gelen bağlantı bilgisi: karekodla kurulum için.
-   ...index.html?u=https://xxx.supabase.co&k=eyJ...
-   Değerler bir kez kaydedilir ve adres temizlenir. */
+/* 106.48: adresten gelen bağlantı bilgisi (?u=…&k=…). Cihazda kayıtlı sunucu varsa hiç değiştirilmez; yoksa adres gösterilip sorulur.
+   Yalnız https ve supabase.co kabul edilir. Dönüş: null (yok say) ya da {u,k}. */
+function adrestenBaglanti(q, kayitli){
+  var u = String(q.get("u") || "").trim().replace(/\/+$/, ""), k = String(q.get("k") || "").trim();
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u) || k.length < 30){ window.alert("Bu bağlantıdaki sunucu adresi geçerli değil; kullanılmadı."); return null; }
+  if(kayitli){ if(kayitli.replace(/\/+$/, "").toLowerCase() !== u.toLowerCase()) window.alert("Bu cihaz başka bir sunucuya bağlı; bağlantıdaki adres kullanılmadı.\n\nKayıtlı: " + kayitli + "\nBağlantıdaki: " + u); return null; }
+  return window.confirm("Bu cihaz şu sunucuya bağlanacak:\n\n" + u + "\n\nBağlantıyı firmanızdan aldıysanız devam edin.") ? {u:u, k:k} : null;
+}
 try{
   var q0 = new URLSearchParams(location.search);
   if(q0.get("u") && q0.get("k")){
-    localStorage.setItem("sp_url", q0.get("u").trim().replace(/\/+$/,""));
-    localStorage.setItem("sp_key", q0.get("k").trim());
     history.replaceState(null, "", location.pathname);
+    var bg0 = adrestenBaglanti(q0, localStorage.getItem("sp_url"));
+    if(bg0){ localStorage.setItem("sp_url", bg0.u); localStorage.setItem("sp_key", bg0.k); }
   }
 }catch(e){}
 
@@ -11668,7 +11673,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.47";
+var SURUM = "106.48";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }

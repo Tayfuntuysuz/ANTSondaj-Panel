@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.47">
+<link rel="stylesheet" href="app.css?v=106.48">
 <style>
 /* ============================================================
    AY KAPANIŞI · sürüm 82 (198) — kontrol listesi
@@ -270,9 +270,9 @@ button.kc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.47"></script>
-<script src="kart.js?v=106.47"></script>
-<script src="kart-duzenle.js?v=106.47"></script>
+<script src="app-shell.js?v=106.48"></script>
+<script src="kart.js?v=106.48"></script>
+<script src="kart-duzenle.js?v=106.48"></script>
 <script>
 (function(){
 "use strict";
@@ -596,7 +596,7 @@ function govde(k){
   var s = DT.s, a = DT.a, kapali = kapaliMi(), ayP = DT.ay.slice(0, 7), h = "";
   if(k === "onay"){
     if(!s.onay.n) return '<div class="kl-bos">✓ ' + (s.vardiya ? 'Bu ayın bütün vardiyaları onaylı.' : 'Bu ayda vardiya yok.') + '</div>';
-    if(kapali) return '<p class="kl-not">Ay kapalı; ' + s.onay.n + ' vardiya onaysız kapatıldı. Onaylamak için önce ayı açın.</p>';
+    if(kapali) return '<p class="kl-not">Ay kapalı; ' + s.onay.n + ' vardiya onaysız kapatıldı; hakedişe girmez. Yönetim panelindeki onay listesinden onaylanınca hakedişe, hakediş kesildiyse sonrakine girer.</p>';
     if(!OB) return '<div class="note">Yükleniyor…</div>';
     var v = OB.vardiyalar || [], grup = {}, sira = [];
     v.forEach(function(x){ if(!grup[x.gun]){ grup[x.gun] = []; sira.push(x.gun); } grup[x.gun].push(x); });
@@ -1002,12 +1002,12 @@ document.addEventListener("click", function(e){
       AYONAY = false;
       if(r.error){ b.disabled = false; bildirim(temiz(r.error.message)); detayCiz(); return; }
       var x = r.data || {};
-      bildirim(ayAdi(DT.ay) + ": " + (x.vardiya || 0) + " vardiya onaylandı (" + (x.gun || 0) + " gün)." + (x.kalan ? " " + x.kalan + " vardiya şefte ya da sondörde bekliyor." : ""));
+      bildirim(ayAdi(DT.ay) + ": " + (x.vardiya || 0) + " vardiya onaylandı (" + (x.gun || 0) + " gün)." + (x.kalan ? " " + x.kalan + " vardiya onaylanmadı" + (Number(x.cakisan) ? "; " + x.cakisan + " tanesinde aynı metre iki kez yazılmış, düzeltilmesi gerekiyor" : "") + (Number(x.kalan) > Number(x.cakisan || 0) ? "; " + (x.kalan - Number(x.cakisan || 0)) + " tanesi şefte ya da sondörde bekliyor" : "") + "." : ""));
       yenile(); }); return; }
   if((b = t.closest("[data-gun-onay]"))){ b.disabled = true;
     sb.rpc("gun_onayla", {p_project:DT.pid, p_gun:b.dataset.gunOnay, p_ac:true}).then(function(r){
       if(r.error){ b.disabled = false; bildirim(r.error.message); return; }
-      bildirim(trd(b.dataset.gunOnay) + " onaylandı."); yenile(); }); return; }
+      var ck = Number((r.data || {}).cakisan || 0); bildirim(trd(b.dataset.gunOnay) + (ck ? ": " + ck + " vardiya onaylanmadı, aynı metre iki kez yazılmış. Vardiyayı tek tek onaylayınca yeri söylenir." : " onaylandı.")); yenile(); }); return; }
   if((b = t.closest("[data-vr-onay]"))){ b.disabled = true;
     sb.rpc("vardiya_onayla", {p_shift:b.dataset.vrOnay, p_ac:true}).then(function(r){
       if(r.error){ b.disabled = false; bildirim(r.error.message); return; }

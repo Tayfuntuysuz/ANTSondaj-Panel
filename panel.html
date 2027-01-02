@@ -20,7 +20,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.47">
+<link rel="stylesheet" href="app.css?v=106.48">
 </head>
 <body>
 
@@ -244,10 +244,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.47"></script>
+<script src="app-shell.js?v=106.48"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart-duzenle.js?v=106.47"></script>
-<script src="kart.js?v=106.47"></script>
+<script src="kart-duzenle.js?v=106.48"></script>
+<script src="kart.js?v=106.48"></script>
 <script>
 (function(){
 "use strict";
@@ -1516,7 +1516,8 @@ document.addEventListener("click", function(e){
   if(o){ var p = o.dataset.obOnay.split("|"); o.disabled = true; o.textContent = "Onaylanıyor…";
     sb.rpc("gun_onayla", {p_project:p[0], p_gun:p[1], p_ac:true}).then(function(r){
       if(r.error){ o.disabled = false; o.textContent = "Bu günü onayla"; obMsg(esc(r.error.message), "bad"); return; }
-      obMsg(trdG(p[1]) + " onaylandı.", "ok");
+      var ck = Number((r.data || {}).cakisan || 0);
+      obMsg(trdG(p[1]) + (ck ? ": " + ck + " vardiya onaylanmadı, aynı metre iki kez yazılmış. Vardiyayı tek tek onaylayınca yeri söylenir." : " onaylandı."), ck ? "bad" : "ok");
       onayBekleyenSay(); if(GUN_VERI && GUN_VERI.gun === p[1]){ ACIK_SAHA = p[0]; gunlukYukle(); }
     }); return; }
   if(e.target.closest("#ob-panel") && e.target.closest("[data-gun-git]")) obKapat();

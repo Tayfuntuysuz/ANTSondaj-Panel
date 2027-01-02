@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16212A">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.47">
+<link rel="stylesheet" href="app.css?v=106.48">
 <style>
 /* ============================================================
    AYARLAR — ayrı sayfa (önizleme · 173. dosya)
@@ -410,8 +410,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.47"></script>
-<script src="hakedis-sablon.js?v=106.47"></script>
+<script src="app-shell.js?v=106.48"></script>
+<script src="hakedis-sablon.js?v=106.48"></script>
 <script>
 (function(){
 "use strict";
@@ -882,7 +882,8 @@ SP.boot({sayfa:"ayarlar", baslik:"Ayarlar", hazir:function(e){
     var SSO = null, SSO_AC = false, ADM = /^(tenant_admin|platform_admin)$/.test(e.rol || "");
     var TUR = {saml:"SAML (şirketin giriş sayfası)", azure:"Microsoft (Entra ID)", google:"Google Workspace"};
     /* Sürüm 104 · 301: "Mali işler" rolü yeni kullanıcıya verilmez (gider girişini yönetici yapar) */
-    var YROL = [["viewer","Görüntüleyici"],["site_chief","Şantiye şefi"],["manager","Yönetici"],["owner","Patron"]];
+    /* 106.48: "Görüntüleyici" listeden kalktı; bu rolün açabildiği sayfa yok */
+    var YROL = [["site_chief","Şantiye şefi"],["manager","Yönetici"],["owner","Patron"]];
     var ssoCiz = function(){
       var l = (SSO && SSO.alanlar) || [];
       var h = l.length ? '<div style="overflow-x:auto"><table class="kr-t" id="kr-sso-t"><thead><tr><th>Alan adı</th><th>Sağlayıcı</th><th>Yeni gelen</th><th>Kural</th><th></th></tr></thead><tbody>' +
