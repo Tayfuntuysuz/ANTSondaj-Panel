@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.48">
+<link rel="stylesheet" href="app.css?v=106.49">
 <style>
 /* Sürüm 76 · 145. dosya: Günlük rapor'un görsel dili — sarı gündüz,
    lacivert gece, turuncu vurgu, kesikli ortalama, her grafiğin üstünde
@@ -270,9 +270,10 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.48"></script>
-<script src="kart.js?v=106.48"></script>
-<script src="kuyu3d.js?v=106.48"></script>
+<script src="app-shell.js?v=106.49"></script>
+<script src="kart.js?v=106.49"></script>
+<script src="kuyu3d.js?v=106.49"></script>
+<script src="dosya.js?v=106.49"></script>
 <script>
 (function(){
 "use strict";
@@ -2046,14 +2047,8 @@ function k3YukleCiz(kok){
   $("#k3-dosya").addEventListener("change", function(){
     var f = this.files && this.files[0]; if(!f) return;
     var yaz = function(m){ K3.metin = m; K3.onizle = null; $("#k3-yap").value = m; gonder(false); };
-    if(/\.xlsx?$/i.test(f.name)){
-      var oku = function(){ f.arrayBuffer().then(function(buf){ var wb = XLSX.read(buf, {type:"array"}), sh = wb.Sheets[wb.SheetNames[0]];
-        yaz(XLSX.utils.sheet_to_csv(sh, {FS:"\t", blankrows:false})); }, function(e){ SP.msg($("#k3-y-msg"), "Dosya okunamadı: " + esc(e.message), "err"); }); };
-      if(window.XLSX) return oku();
-      var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = oku;
-      sc.onerror = function(){ SP.msg($("#k3-y-msg"), "Excel okuyucu yüklenemedi (bağlantı gerekir). Satırları kopyalayıp kutuya yapıştırabilirsiniz.", "err"); };
-      document.head.appendChild(sc);
-    } else f.text().then(yaz);
+    /* 106.49: okuma dosya.js'te (Türkçe Excel'in CSV'si, binlik ayraçlı hücreler, başlık üstü satırlar) */
+    Dosya.oku(f).then(function(s){ yaz(Dosya.metin(s[0] ? s[0].satirlar : [])); }, function(e){ SP.msg($("#k3-y-msg"), esc(Dosya.hata(e)), "err"); });
   });
 }
 
@@ -2235,7 +2230,7 @@ function kuyuCiz(kaydir){
     var oran = (p.planlanan && Number(p.planlanan) > 0) ? Math.min(100, Number(p.derinlik) / Number(p.planlanan) * 100) : null;
     $("#k-bilgi").innerHTML = '<div class="an-kutular" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
         kutu("Mevcut derinlik", tl(p.derinlik) + '<small> m</small>') + kutu("Planlanan", p.planlanan == null ? '—' : tl0(p.planlanan) + '<small> m</small>') +
-        kutu("Ölçüm", (p.olcumler || []).length) + '</div>' + '<div id="k-hedef"></div>' +
+        kutu("Ölçüm", (p.olcumler || []).filter(function(o){ return o.kaynak !== "dosya"; }).length) + '</div>' + '<div id="k-hedef"></div>' +
       (oran == null ? '' : '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)"><span>İlerleme</span><span class="num"><b>%' + tl(oran, 1) + '</b></span></div><div class="ilerle"><i style="width:' + oran + '%"></i></div>') +
       '<div style="margin-top:12px">' + SP.tablo([
         ["Çap", function(x){ return x.oncesi ? '<span class="pill" id="k-oncesi" style="background:repeating-linear-gradient(45deg,#cfd8df 0 4px,#aebdc9 4px 6px);color:#2f4756">Panel öncesi</span>' : '<span class="pill">' + esc(x.cap) + '</span>'; }],

@@ -17,7 +17,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.48">
+<link rel="stylesheet" href="app.css?v=106.49">
 <style>
 <style>
 /* Sürüm 79 · 170: sekmeler Analizler'deki gibi altı çizgili */
@@ -284,6 +284,9 @@ body.pz-yeni .pj-ust > .not{visibility:hidden}
 .pz-t th{background:var(--card-2);padding:8px 8px}.pz-t td{padding:7px 8px;font-variant-numeric:tabular-nums}
 .pz-t tr.yok td{color:var(--ink-3)}.pz-t tr.sec td{background:var(--accent-soft)}
 .pz-kf{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.pzy-s{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.pzy-gizli{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.pzy-gizli:focus-visible+b{outline:2px solid var(--accent)}
+label.pzy-e{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;margin:0;color:var(--ink-2)}.pzy-e select{max-width:190px}label.pzy-onay{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink)}label.pzy-onay input{width:18px;height:18px;min-height:0;flex:none}
+.pzy-d{margin-top:10px;font-size:13px}.pzy-d textarea{width:100%;margin:8px 0;font-family:monospace}.pzy-kay{max-height:360px;overflow:auto;margin-top:6px}label.btn{text-transform:none;letter-spacing:0;margin:0;cursor:pointer}#pzy-tablo th:last-child{text-align:start}#pzy .kotu{color:var(--bad,#b91c1c)}
 .pz-kf .ky-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.pz-kf .field input{width:100%}
 .pz-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:1000px){.pz{grid-template-columns:minmax(0,1fr)}.pz-agac{position:static;max-height:260px}.pz-oz{grid-template-columns:repeat(2,minmax(0,1fr))}.pz-kf .ky-g{grid-template-columns:repeat(3,minmax(0,1fr))}.pz-iki{grid-template-columns:minmax(0,1fr)}}
@@ -750,9 +753,10 @@ tr.fe-pasif td,.fe-bek.fe-pasif .field{opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.48"></script>
-<script src="kuyu3d.js?v=106.48"></script>
-<script src="isveren-ayar.js?v=106.48"></script>
+<script src="app-shell.js?v=106.49"></script>
+<script src="kuyu3d.js?v=106.49"></script>
+<script src="dosya.js?v=106.49"></script>
+<script src="isveren-ayar.js?v=106.49"></script>
 <script>
 (function(){
 "use strict";
@@ -2541,7 +2545,7 @@ function pzSecimDogrula(){
   PZ.tur = l.length ? "isveren" : ""; PZ.id = l.length ? l[0].id : ""; PZ.sekme = ""; PZ.yeni = false;
 }
 function pzSec(tur, id, sekme){
-  if(PZ.tur !== tur || PZ.id !== id){ PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false; PZ.kyAra = ""; PT = null; PZ.soz = null; }
+  if(PZ.tur !== tur || PZ.id !== id){ PZ.ky = null; PZ.kyDuz = null; PZ.kyEkle = false; PZ.kyAra = ""; PZ.yuk = null; PT = null; PZ.soz = null; }
   PZ.duz = false; PZ.iva = false; PZ.sozEkle = false; PZ.yeni = false;
   PZ.tur = tur; PZ.id = id; PZ.sekme = sekme || ""; pzCiz();
 }
@@ -2764,8 +2768,9 @@ function pzKuyular(){
   var egim = function(x){ return (x.egim_yon === "yukari" ? "+" : x.egim_yon === "yatay" ? "" : "−") + tl(x.egim_yon === "yatay" ? 0 : (x.egim == null ? 90 : x.egim), 1) + "°"; };
   var h = '<div class="pz-arac" id="pz-ky-arac"><input id="pz-ky-ara" type="search" placeholder="Kuyu ara" value="' + esc(PZ.kyAra) + '">' +
     '<span class="hint">Koordinat sistemi: <b>' + esc(v.sistem_adi || "seçilmedi") + '</b> ' + (YAZAR ? '<button class="lnk" type="button" id="pz-ks-duz">' + (v.sistem ? "değiştir" : "seç") + '</button>' : '') + '</span>' +
-    (YAZAR ? '<span class="sag"><a class="btn gh" id="pz-ky-yukle" href="analiz.html?sekme=kuyular&proje=' + pid + '&gorunum=3d&koordinat=yukle" title="Kuyu listesini yapıştırarak toplu yükleme (3D penceresinin Koordinatlar bölümünde açılır)">Listeden yükle</a>' +
-      '<button class="btn" type="button" id="pz-ky-ekle">+ Kuyu ekle</button></span>' : '') + '</div>';
+    (YAZAR ? '<span class="sag"><button class="btn gh" type="button" id="pz-ky-yukle" aria-pressed="' + !!(PZ.yuk && PZ.yuk.tur === "koor") + '" title="Kuyu listesini Excel ya da CSV dosyasından toplu yükle">Dosyadan yükle</button>' +
+      '<button class="btn gh" type="button" id="pz-ky-sapma" aria-pressed="' + !!(PZ.yuk && PZ.yuk.tur === "sapma") + '" title="Sapma cihazının dosyasını yükle">Sapma ölçümü yükle</button>' +
+      '<button class="btn" type="button" id="pz-ky-ekle">+ Kuyu ekle</button></span>' : '') + '</div><div id="pz-yuk"></div>';
   if(PZ.kyEkle) h += pzKuyuForm(null);
   h += '<div class="scroll"><table class="pz-t" id="pz-ky-tablo"><thead><tr><th>Kuyu</th><th>Kule</th><th>Plan (m)</th><th>Delinen (m)</th><th>Eğim</th><th>Azimut</th><th>' + (cog ? "Boylam" : "Doğu") + '</th><th>' + (cog ? "Enlem" : "Kuzey") + '</th><th>Kot</th><th>Durum</th><th></th></tr></thead><tbody>' +
     (gos.length ? gos.map(function(x){ var d = PZ_DURUM[x.durum] || ["", x.durum || "—"];
@@ -2777,7 +2782,94 @@ function pzKuyular(){
     '<div class="hint" id="pz-ky-not" style="margin-top:10px">' + kl.length + ' kuyu' + (gos.length < kl.length ? ' · ' + gos.length + ' tanesi gösteriliyor' : '') + ' · ' + (kl.length - eksik) + ' kuyunun koordinatı yazılı' + (eksik ? ', ' + eksik + ' kuyuda eksik (3D\'de çizilmez)' : '') + '</div><div id="pz-ky-msg"></div>';
   var odak = document.activeElement && document.activeElement.id === "pz-ky-ara";
   g.innerHTML = h;
+  pzYukCiz(); if(PZ.kyYazi){ SP.msg($("#pz-ky-msg"), esc(PZ.kyYazi), "ok"); PZ.kyYazi = ""; }
   if(odak){ var a = $("#pz-ky-ara"); a.focus(); try{ a.setSelectionRange(a.value.length, a.value.length); }catch(e){} }
+}
+/* ---------- 106.49 · Paket 11: kuyu listesi ve sapma ölçümü dosyadan ---------- */
+var PZY_DURUM = {guncel:["warn", "güncellenecek"], yeni:["ok", "yeni"], ayni:["", "zaten kayıtlı"], yok:["warn", "programda yok"], hata:["bad", "hata"], atla:["", "atlanır"]};
+function pzYukAc(tur){ PZ.yuk = PZ.yuk && PZ.yuk.tur === tur ? null : {tur:tur, ac:true, olcu:"", kuyu:""}; PZ.kyEkle = false; PZ.kyDuz = null; pzKuyular(); }
+function pzYukKapat(yazi){ PZ.yuk = null; if(yazi){ PZ.ky = null; PZ.kyYazi = yazi; } pzKuyular(); }
+function pzYukCiz(){
+  var el = $("#pz-yuk"), y = PZ.yuk, v = PZ.ky && PZ.ky.v; if(!el) return; el.innerHTML = ""; if(!y || !v) return;
+  var dosya = '<div class="pzy-s"><label class="btn gh sm" for="pzy-dosya">Dosya seç</label><input type="file" id="pzy-dosya" accept=".csv,.txt,.xlsx,.xls,text/csv" class="pzy-gizli"><b id="pzy-ad">' + esc(y.ad || "Dosya seçilmedi") + '</b>' +
+    '<button class="lnk" type="button" id="pzy-ornek">Örnek dosyayı indir</button>' + (y.sayfalar && y.sayfalar.length > 1 ? '<label class="pzy-e">Sayfa <select id="pzy-sayfa">' + y.sayfalar.map(function(s, i){ return '<option value="' + i + '"' + (i === y.sayfa ? " selected" : "") + '>' + esc(s.ad) + '</option>'; }).join("") + '</select></label>' : '') + '</div>';
+  var h = '<div class="pz-kf" id="pzy">', o = y.onizle, koor = y.tur === "koor";
+  if(koor){
+    var ad = Kuyu3D.alanAd(v.sistem);
+    h += '<b>Kuyu listesini dosyadan yükle</b><div class="hint">Excel, .csv ya da .txt. Sütunlar: Kuyu · ' + ad.dogu + ' · ' + ad.kuzey + ' · Kot · Eğim · Azimut · Planlanan derinlik. Boş bırakılan alan değişmez.</div>';
+    if(!v.sistem) h += '<div class="msg warn" style="margin-top:8px">Önce şantiyenin koordinat sistemini seçin. <button class="lnk" type="button" id="pz-ks-duz">Seç</button></div>';
+    else h += dosya + '<details class="pzy-d"' + (y.metin && !y.ad ? " open" : "") + '><summary>Dosya yerine satırları yapıştır</summary><textarea id="pzy-yap" rows="4" placeholder="YV-AMA-050&#9;512420&#9;4497190&#9;1184&#9;60&#9;135&#9;520">' + esc(y.ad ? "" : y.metin || "") + '</textarea><button class="btn gh sm" type="button" id="pzy-onizle">Önizle</button></details>' +
+      '<label class="pzy-onay"><input type="checkbox" id="pzy-ac"' + (y.ac ? " checked" : "") + '> Programda olmayan kuyuları “planlandı” olarak aç</label>';
+  } else {
+    h += '<b>Sapma ölçümünü dosyadan yükle</b><div class="hint">Cihazın verdiği .csv, .txt ya da Excel. Buradan gelen ölçüm hakedişe kalem olarak girmez; kuyunun kesitini ve 3D yolunu çizer.</div>' + dosya;
+    if(y.sap){
+      var sec = function(id, baslik, k, bos){ return '<label class="pzy-e">' + baslik + ' <select data-pzys="' + k + '" id="' + id + '"><option value="">' + bos + '</option>' + y.sap.sutunlar.map(function(s, i){ return '<option value="' + i + '"' + (String(y.sut[k]) === String(i) ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select></label>'; };
+      h += '<div class="pzy-s"><label class="pzy-e">Kuyu <select id="pzy-kuyu"><option value="">' + (y.sut.kod != null && y.sut.kod !== "" ? "dosyada yazan kuyu" : "— seçin —") + '</option>' + (v.kuyular || []).filter(function(k){ return Number(k.derinlik) > 0; }).map(function(k){ return '<option value="' + k.id + '"' + (y.kuyu === k.id ? " selected" : "") + '>' + esc(k.kod) + '</option>'; }).join("") + '</select></label>' +
+        sec("pzy-sd", "Derinlik", "derinlik", "— seçin —") + sec("pzy-se", "Eğim", "egim", "— seçin —") + sec("pzy-sa", "Azimut", "azimut", "yok") + sec("pzy-st", "Tarih", "tarih", "yok") + sec("pzy-sk", "Kuyu adı sütunu", "kod", "yok") +
+        '<label class="pzy-e">Dik kuyuda eğim <select id="pzy-olcu"><option value="yatay"' + (y.olcu !== "dikey" ? " selected" : "") + '>90 yazar</option><option value="dikey"' + (y.olcu === "dikey" ? " selected" : "") + '>0 yazar</option></select></label></div>';
+    }
+  }
+  if(o){
+    var bas = koor ? ["Kuyu", ad.dogu.replace(/ \(.*/, ""), ad.kuzey.replace(/ \(.*/, ""), "Kot", "Eğim", "Azimut", "Plan (m)", "Sonuç"] : ["Kuyu", "Derinlik (m)", "Eğim", "Azimut", "Tarih", "Sonuç"];   /* son sütun yazı: sola */
+    var s = function(x, k){ return x == null || x === "" ? "—" : isNaN(Number(x)) ? esc(x) : tl(Number(x), k); }, cg = v.sistem && v.sistem.tur === "cografi" ? 6 : 2;
+    var sir = {hata:0}, l = o.satirlar.slice().sort(function(a, b){ return (sir[a.durum] == null ? 1 : 0) - (sir[b.durum] == null ? 1 : 0); }), gos = l.slice(0, 300);
+    h += '<div class="hint" id="pzy-ozet" style="margin-top:10px"><b>' + o.satir + ' satır</b> · ' + [[o.yeni, "yeni"], [o.guncel, "güncellenecek"], [o.ayni, "zaten kayıtlı"], [o.atla, "atlanır"], [o.yok, "programda yok"]].filter(function(x){ return x[0]; }).map(function(x){ return x[0] + " " + x[1]; }).join(" · ") +
+      (o.hata ? ' · <b class="kotu">' + o.hata + ' hatalı</b>: düzelmeden hiçbir satır yazılmaz' : '') + (o.ters ? ' · doğu ile kuzey sütunları değerlerine göre yer değiştirildi' : '') + (y.tarihsiz ? ' · ' + y.tarihsiz + ' satırın tarihi okunamadı, tarihsiz yazılır' : '') + '</div>' +
+      '<div class="scroll pzy-kay"><table class="pz-t" id="pzy-tablo"><thead><tr>' + bas.map(function(b){ return '<th>' + b + '</th>'; }).join("") + '</tr></thead><tbody>' + gos.map(function(x){ var d = PZY_DURUM[x.durum] || ["", x.durum], not = x.sebep || x.uyari;
+        return '<tr data-durum="' + x.durum + '"><td><b>' + esc(x.kod) + '</b></td>' + (koor ? '<td>' + s(x.dogu, cg) + '</td><td>' + s(x.kuzey, cg) + '</td><td>' + s(x.kot, 1) + '</td><td>' + s(x.egim, 1) + '</td><td>' + s(x.azimut, 1) + '</td><td>' + s(x.planlanan, 0) + '</td>' :
+          '<td>' + s(x.derinlik, 1) + '</td><td>' + s(x.egim, 1) + '</td><td>' + s(x.azimut, 1) + '</td><td>' + (x.tarih ? trd(x.tarih) : "—") + '</td>') + '<td style="text-align:start;white-space:normal"><span class="pill ' + d[0] + '">' + d[1] + '</span>' + (not ? '<div class="hint' + (x.sebep ? ' kotu' : '') + '">' + esc(not) + '</div>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>' +
+      (l.length > gos.length ? '<div class="hint">İlk ' + gos.length + ' satır gösteriliyor; yüklenirse hepsi yazılır.</div>' : '');
+  }
+  var n = o && !o.hata ? o.guncel + o.yeni : 0, sk = !koor && y.kuyu ? (v.kuyular || []).filter(function(k){ return k.id === y.kuyu && k.sapma_dosya; })[0] : null;
+  h += (sk ? '<div class="hint" style="margin-top:8px">' + esc(sk.kod) + ' kuyusunda dosyadan gelmiş ' + sk.sapma_dosya + ' ölçüm var. <button class="lnk" type="button" id="pzy-sil">Kaldır</button></div>' : '') +
+    '<div class="pzy-s">' + (n ? '<button class="btn" type="button" id="pzy-yaz">' + n + (koor ? ' kuyuyu yükle' : ' ölçümü yükle') + '</button>' : '') + '<button class="btn gh" type="button" id="pzy-kapat">Kapat</button><span class="hint">Yükle demeden hiçbir şey yazılmaz.</span></div><div id="pzy-msg"></div></div>';
+  el.innerHTML = h;
+  var hata = function(x){ SP.msg($("#pzy-msg"), esc(x), "err"); };
+  var bagla = function(id, ne, f){ var e = $("#" + id); if(e) e.addEventListener(ne, f); };
+  var gonder = function(uygula){
+    var ad, arg;
+    if(koor){ var t = Kuyu3D.tabloAyir(y.metin || "", v.sistem); y.ters = t.ters; if(!t.satirlar.length){ hata("Yüklenecek satır yok: dosya seçin ya da satırları yapıştırın."); return; }
+      ad = "kuyu_konum_toplu"; arg = {p_project:PZ.id, p_satirlar:t.satirlar, p_uygula:!!uygula, p_ac:y.ac}; }
+    else {
+      if(y.sut.derinlik == null || y.sut.derinlik === "" || y.sut.egim == null || y.sut.egim === ""){ y.onizle = null; pzYukCiz(); SP.msg($("#pzy-msg"), "Dosyadaki derinlik ve eğim sütunlarını seçin.", "warn"); return; }
+      if(!y.kuyu && (y.sut.kod == null || y.sut.kod === "")){ y.onizle = null; pzYukCiz(); SP.msg($("#pzy-msg"), "Ölçümün hangi kuyuya ait olduğunu seçin.", "warn"); return; }
+      var c = Dosya.sapmaSatirlari(y.sayfalar[y.sayfa].satirlar, y.sap.ilk, y.sut, y.kuyu); y.tarihsiz = c.tarihsiz; if(!c.satirlar.length){ y.onizle = null; pzYukCiz(); hata("Seçilen sütunlarda ölçüm bulunamadı."); return; }
+      if(!y.olcu){ var i0 = c.satirlar.filter(function(x){ return Number(x.derinlik) > 0; })[0] || c.satirlar[0], w = (v.kuyular || []).filter(function(k){ return i0.kuyu ? k.id === i0.kuyu : Dosya.kodAnahtar(k.kod) === Dosya.kodAnahtar(i0.kod); })[0];
+        var plan = w && w.egim != null ? Number(w.egim) : 90, e0 = Math.abs(Number(i0.egim)); y.olcu = w && Math.abs(e0 - plan) > 15 && Math.abs(90 - e0 - plan) <= 15 ? "dikey" : "yatay"; }
+      ad = "kuyu_sapma_yukle"; arg = {p_project:PZ.id, p_satirlar:c.satirlar, p_olcu:y.olcu, p_uygula:!!uygula, p_dosya:y.ad || null};
+    }
+    var b = $("#pzy-yaz"); if(b) b.disabled = true; SP.msg($("#pzy-msg"), uygula ? "Yükleniyor…" : "Denetleniyor…");
+    Promise.resolve(sb.rpc(ad, arg)).then(function(r){
+      if(PZ.yuk !== y) return;
+      if(r.error){ if(b) b.disabled = false; hata(r.error.message); return; }
+      if(uygula && r.data.yazildi){ var g = r.data; pzYukKapat(koor ? [g.guncel ? g.guncel + " kuyu güncellendi" : "", g.yeni ? g.yeni + " yeni kuyu açıldı" : ""].filter(Boolean).join(", ") + "." : (g.yeni + g.guncel) + " sapma ölçümü yüklendi."); return; }
+      y.onizle = r.data; y.onizle.ters = y.ters; pzYukCiz();
+    }, function(e){ if(b) b.disabled = false; hata((e && e.message) || "Bağlantı kurulamadı."); });
+  };
+  var sayfaSec = function(i){ y.sayfa = i; var l = (y.sayfalar[i] || {satirlar:[]}).satirlar; y.onizle = null;
+    if(koor){ y.metin = Dosya.metin(l); gonder(false); return; }
+    y.sap = Dosya.sapma(l); y.sut = Object.assign({}, y.sap.sutun); y.olcu = ""; gonder(false); };
+  bagla("pzy-dosya", "change", function(){ var f = this.files && this.files[0]; if(!f) return; SP.msg($("#pzy-msg"), "Dosya okunuyor…");
+    Dosya.oku(f).then(function(s){ if(PZ.yuk !== y) return; s = s.filter(function(x){ return x.satirlar.length; }); if(!s.length){ hata("Dosya boş."); return; }
+      y.ad = f.name; y.sayfalar = s;
+      /* sapma: dosyanın adında geçen kuyu kendiliğinden seçilir */
+      if(!koor){ var fa = Dosya.kodAnahtar(f.name), a = (v.kuyular || []).filter(function(k){ return Number(k.derinlik) > 0 && fa.indexOf(Dosya.kodAnahtar(k.kod)) >= 0; }).sort(function(p, q){ return q.kod.length - p.kod.length; }); y.kuyu = a.length ? a[0].id : ""; }
+      var i = 0; if(!koor) s.some(function(x, j){ if(Dosya.sapma(x.satirlar).baslik){ i = j; return true; } return false; });
+      if(!koor && Dosya.sapma(s[i].satirlar).sutun.kod != null) y.kuyu = "";
+      sayfaSec(i); }, function(e){ hata(Dosya.hata(e)); }); });
+  bagla("pzy-sayfa", "change", function(){ sayfaSec(Number(this.value)); });
+  bagla("pzy-ornek", "click", function(){ var ok = ((v.kuyular || []).filter(function(k){ return Number(k.derinlik) >= 60; })[0] || {kod:"KUYU-001"}).kod;
+    if(koor) Dosya.excel("ornek-kuyu-listesi.xlsx", [["Kuyular", [["Kuyu", ad.dogu, ad.kuzey, "Kot", "Eğim", "Azimut", "Planlanan derinlik"]].concat(v.sistem.tur === "cografi" ? [["ORNEK-001", 35.833412, 40.653218, 1184, 60, 135, 520]] : [["ORNEK-001", 512420, 4497190, 1184, 60, 135, 520], ["ORNEK-002", 512505.5, 4497240.25, 1191.5, 90, 0, 350]])]]).catch(function(e){ hata(Dosya.hata(e)); });
+    else Dosya.excel("ornek-sapma-olcumu.xlsx", [["Sapma", [["Kuyu", "Derinlik", "Eğim", "Azimut", "Tarih"], [ok, 30, -60.2, 120.4, "15.12.2026"], [ok, 60, -60.9, 121.1, "15.12.2026"]]]]).catch(function(e){ hata(Dosya.hata(e)); }); });
+  bagla("pzy-ac", "change", function(){ y.ac = this.checked; if(y.onizle) gonder(false); });
+  bagla("pzy-onizle", "click", function(){ y.metin = $("#pzy-yap").value; y.ad = ""; y.sayfalar = null; gonder(false); });
+  bagla("pzy-kuyu", "change", function(){ y.kuyu = this.value; y.olcu = ""; gonder(false); });
+  bagla("pzy-olcu", "change", function(){ y.olcu = this.value; gonder(false); });
+  el.querySelectorAll("[data-pzys]").forEach(function(e){ e.addEventListener("change", function(){ y.sut[this.dataset.pzys] = this.value; if(this.dataset.pzys === "egim") y.olcu = ""; gonder(false); }); });
+  bagla("pzy-yaz", "click", function(){ gonder(true); });
+  bagla("pzy-kapat", "click", function(){ pzYukKapat(""); });
+  bagla("pzy-sil", "click", function(){ var b = this; if(!SP.emin(b, $("#pzy-msg"), sk.kod + " kuyusunun dosyadan gelmiş " + sk.sapma_dosya + " ölçümü kaldırılacak; tabletten girilenler kalır.")) return;
+    Promise.resolve(sb.rpc("kuyu_sapma_sil", {p_well:sk.id})).then(function(r){ if(r.error){ hata(r.error.message); return; } pzYukKapat(sk.kod + ": dosyadan gelen " + r.data + " ölçüm kaldırıldı."); }); });
 }
 function pzKuyuForm(x){
   var yeni = !x, f = function(ad, id, deger, ek){ return '<div class="field"><label for="' + id + '">' + ad + '</label><input id="' + id + '" value="' + esc(deger == null ? "" : String(deger).replace(".", ",")) + '"' + (ek || ' inputmode="decimal"') + '></div>'; };
@@ -2852,8 +2944,10 @@ $("#agac").addEventListener("click", function(e){
   if(e.target.closest("#pz-soz-ekle")){ PZ.sozEkle = true; pzSozlesme(isBul(PZ.id)); return; }
   if(e.target.closest("#pzs-vazgec")){ PZ.sozEkle = false; pzSozlesme(isBul(PZ.id)); return; }
   if(e.target.closest("#pzs-kaydet")){ pzSozKaydet(); return; }
-  var sk = e.target.closest("[data-pzsek]"); if(sk){ PZ.duz = false; PZ.sekme = sk.dataset.pzsek; PZ.kyDuz = null; PZ.kyEkle = false; PT = null; pzCiz(); return; }
-  if(e.target.closest("#pz-ky-ekle")){ PZ.kyEkle = !PZ.kyEkle; PZ.kyDuz = null; pzKuyular(); var kq = $("#pzk-kod"); if(kq) kq.focus(); return; }
+  var sk = e.target.closest("[data-pzsek]"); if(sk){ PZ.duz = false; PZ.sekme = sk.dataset.pzsek; PZ.kyDuz = null; PZ.kyEkle = false; PZ.yuk = null; PT = null; pzCiz(); return; }
+  if(e.target.closest("#pz-ky-yukle")){ pzYukAc("koor"); return; }
+  if(e.target.closest("#pz-ky-sapma")){ pzYukAc("sapma"); return; }
+  if(e.target.closest("#pz-ky-ekle")){ PZ.kyEkle = !PZ.kyEkle; PZ.kyDuz = null; PZ.yuk = null; pzKuyular(); var kq = $("#pzk-kod"); if(kq) kq.focus(); return; }
   var dz = e.target.closest("[data-pzkduz]"); if(dz){ PZ.kyDuz = PZ.kyDuz === dz.dataset.pzkduz ? null : dz.dataset.pzkduz; PZ.kyEkle = false; pzKuyular(); return; }
   if(e.target.closest("#pzk-vazgec")){ PZ.kyDuz = null; PZ.kyEkle = false; pzKuyular(); return; }
   var kd = e.target.closest("#pzk-kaydet"); if(kd){ pzKuyuKaydet(kd.dataset.id || null); return; }

@@ -146,7 +146,7 @@ window.ACIKLAMA = {
     ]
   },
   anaveri: {
-    sayfa: "İşverenler, projeler (sözleşmeler) ve şantiyeler bu sayfada tanımlanır: işveren → proje → şantiye. Sözleşmenin fiyat listesi, vardiya düzeni ve işverenin panelde neyi göreceği de burada ayarlanır. Yeni bir iş başladığında ilk gelinecek sayfa.",
+    sayfa: "İşverenler, projeler (sözleşmeler) ve şantiyeler bu sayfada tanımlanır: işveren → proje → şantiye. Sözleşmenin fiyat listesi, vardiya düzeni ve işverenin panelde neyi göreceği de burada ayarlanır. Yeni bir iş başladığında ilk gelinecek sayfa. Kuyu listesi ve sapma ölçümleri şantiyenin Kuyular sekmesinde dosyadan yüklenebilir.",
     kart: [
       ["İşveren ne görür", "Bu işverenin İşveren Paneli'nde görebileceği başlıklar, panelin dili ve işveren kullanıcıları. Kapalı başlığın verisi işverene hiç gönderilmez. \"İşveren gözüyle gör\" paneli onun gördüğü gibi açar."],
       ["Proje fiyat listeleri", "Sözleşmedeki birim fiyatlar: çap ve derinlik aralığına göre metre fiyatı, bekleme, ek işler. Hakediş bu listeden hesaplanır."]
@@ -207,7 +207,7 @@ window.ACIKLAMA = {
     sayfa: "Formlardaki açılır listelerin seçenekleri (duruş sebepleri, çaplar, harcama türleri gibi). Buradaki değişiklik bütün şantiyelerde geçerli olur."
   },
   isveren: {
-    sayfa: "Yüklenicinin size açtığı sondaj verisi. Vardiyalar: gün gün vardiyalar, onayınızı bekleyenler, itirazlar ve yazışmalar. Genel bakış: projenin rakamları ve son 7 gün. Kuyular: kesit ve ölçümler. Analizler: üretim ortalamaları, zaman ve duruş, kuyu ilerlemesi. Raporlar: dönem raporu (PDF / Excel). Yalnız yöneticinin kontrol edip onayladığı vardiyalar görünür. Vardiya onayı istenen projelerde her vardiyayı kartından onaylar ya da itiraz edersiniz; sorunuzu o vardiyanın kartına yazarsınız, yazışma kayıtlı kalır.",
+    sayfa: "Yüklenicinin size açtığı sondaj verisi. Vardiyalar: gün gün vardiyalar, onayınızı bekleyenler, itirazlar ve yazışmalar. Genel bakış: projenin rakamları ve son 7 gün. Kuyular: kesit ve ölçümler. Analizler: üretim ortalamaları, zaman ve duruş, kuyu ilerlemesi. Raporlar: dönem raporu (PDF / Excel); “Veri dosyası” onaylı vardiyaları başka programların alabileceği CSV ya da Excel olarak verir, “Fatura kontrolü” yüklenicinin faturasındaki metreleri onaylı vardiyalarla karşılaştırır. Yalnız yöneticinin kontrol edip onayladığı vardiyalar görünür. Vardiya onayı istenen projelerde her vardiyayı kartından onaylar ya da itiraz edersiniz; sorunuzu o vardiyanın kartına yazarsınız, yazışma kayıtlı kalır.",
     sayfa_en: "Drilling data released to you by the contractor. Shifts: day by day, those awaiting your approval, objections and messages. Overview: the project's figures and the last 7 days. Holes: section and surveys. Analysis: production averages, time and downtime, hole progress. Reports: period report (PDF / Excel). Only shifts checked and approved by the contractor's manager are shown. Where shift approval is requested, approve or object to each shift from its card; write your question on that shift's card and the conversation is kept.",
     kart: [
       ["Vardiya onayı", "Onayınızı bekleyen vardiyalar güne göre; \"Kartı aç\" ile vardiyanın ayrıntısı, yazışması ve onay düğmeleri açılır.", "Shifts awaiting your approval by day; \"Open card\" shows the shift details, messages and approval buttons."],

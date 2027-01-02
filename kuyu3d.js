@@ -78,7 +78,7 @@ function sayi(v, derece){
   return Number(s);
 }
 var BASLIK = {
-  kod:/^(kuyu|kuyu ?(adı|adi|no|kodu)|kod|hole|hole ?id|bhid|id|ad|adı|name|well)$/i,
+  kod:/^(kuyu|kuyu ?(adı|adi|no|kodu)|kod|hole|hole[ _-]?id|bhid|id|ad|adı|name|well)$/i,
   dogu:/(doğu|dogu|easting|east|sağa|saga|boylam|^lon)/i,
   kuzey:/(kuzey|northing|north|yukarı|yukari|enlem|^lat)/i,
   x:/^x\b/i, y:/^y\b/i,
@@ -94,6 +94,12 @@ function tabloAyir(metin, sistem){
   var ayrac = satirlar[0].indexOf("\t") >= 0 ? "\t" : satirlar[0].indexOf(";") >= 0 ? ";" : (satirlar[0].split(",").length >= 3 && !/\d,\d/.test(satirlar[0]) ? "," : /\s{2,}|\t/.test(satirlar[0]) ? /\s{2,}/ : /\s+/);
   var hucre = satirlar.map(function(l){ return l.split(ayrac).map(function(h){ return h.trim().replace(/^"|"$/g, ""); }); });
   var sira = ["kod", "dogu", "kuzey", "kot", "egim", "azimut", "planlanan"], esle = null, baslik = false;
+  /* 106.49: dosyada tablonun üstünde firma adı, proje gibi satırlar olabilir; başlık satırı ilk 15 satırda aranır */
+  for(var bi = 1; bi < Math.min(hucre.length, 15); bi++){ var bs = hucre[bi];
+    if(!hucre[0].some(function(h){ return BASLIK.kod.test(h); }) && bs.some(function(h){ return BASLIK.kod.test(h); }) && bs.some(function(h){ return BASLIK.dogu.test(h) || BASLIK.kot.test(h) || BASLIK.egim.test(h) || BASLIK.x.test(h); })){ hucre = hucre.slice(bi); break; } }
+  /* "4,497,190" yazan dosyada virgül binlik ayırıcıdır; aynı dosyadaki "1,184" de bin yüz seksen dörttür */
+  if(hucre.some(function(r){ return r.some(function(h){ return /^-?\d{1,3}(,\d{3}){2,}(\.\d+)?$/.test(h); }); }))
+    hucre = hucre.map(function(r){ return r.map(function(h){ return /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(h) ? h.replace(/,/g, "") : h; }); });
   var ilk = hucre[0], bulunan = {};
   ilk.forEach(function(h, i){ ["kod", "dogu", "kuzey", "kot", "egim", "azimut", "planlanan"].some(function(k){
     if(bulunan[k] == null && BASLIK[k].test(h)){ bulunan[k] = i; return true; } return false; }); });

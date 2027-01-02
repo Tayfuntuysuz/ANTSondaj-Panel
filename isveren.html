@@ -15,7 +15,7 @@ if(_y)document.documentElement.setAttribute("data-yazi",_y);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css?v=106.48">
+<link rel="stylesheet" href="app.css?v=106.49">
 <style>
 /* ============================================================
    İŞVEREN PANELİ (93. dosya · 60. adım)
@@ -351,6 +351,8 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 /* ---------- PDF rapor ---------- */
 .rp-ayar .row{align-items:flex-end}
 .rp-donem{display:flex;gap:4px;flex-wrap:wrap}
+.rpa{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}.rpa h4{margin:0 0 4px;font-size:15px}.rpa-s{margin-top:10px}.rpa-d{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.rpa-d label{margin:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.rpa table th{text-transform:none;letter-spacing:0;white-space:nowrap}.rpa table th,.rpa table td{text-align:start}.rpa table td{white-space:nowrap}.rpa table .n{text-align:end;font-variant-numeric:tabular-nums}.rpa-i{color:var(--good,#1f7a45);font-weight:600}.rpa-k{color:var(--bad,#b91c1c);font-weight:600}.rpa-g{position:absolute;width:1px;height:1px;opacity:0}
 .rp-donem button{border:1px solid var(--line);background:none;color:var(--ink-2);padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
 .rp-donem button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .rapor{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:26px 30px;max-width:900px}
@@ -705,8 +707,11 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
           <button class="btn" id="btn-rp" type="button" data-t="hazirla">Raporu hazırla</button>
           <button class="btn ghost" id="btn-rp-pdf" type="button" data-t="pdfKaydet">PDF olarak kaydet</button>
           <button class="btn ghost" id="btn-rp-csv" type="button" data-t="excel">Excel (CSV)</button>
+          <button class="btn ghost" id="btn-rp-veri" type="button" aria-pressed="false" data-t="vdAc">Veri dosyası</button>
+          <button class="btn ghost" id="btn-rp-fatura" type="button" aria-pressed="false" data-t="fkAc">Fatura kontrolü</button>
         </div>
         <div class="note" id="rp-donem-yazi"></div>
+        <div id="rp-arac"></div>
       </div>
       <div id="rapor-out"></div>
     </section>
@@ -714,9 +719,10 @@ svg.cz text.po-not{font-size:12px;fill:currentColor;fill-opacity:.6}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app-shell.js?v=106.48"></script>
-<script src="kuyu3d.js?v=106.48"></script>
-<script src="kart-duzenle.js?v=106.48"></script>
+<script src="app-shell.js?v=106.49"></script>
+<script src="kuyu3d.js?v=106.49"></script>
+<script src="dosya.js?v=106.49"></script>
+<script src="kart-duzenle.js?v=106.49"></script>
 <script>
 (function(){
 "use strict";
@@ -799,6 +805,14 @@ var T={
   rpGunluk:"Günlük metraj", rpKuyular:"Kuyu durumu", rpKuyuNot:"Devam eden kuyular ve bu dönemde teslim edilenler",
   rpDurus:"Duruş ve arıza", rpDurusYok:"Bu dönemde duruş kaydı yok.", rpHazirlayan:"Collarlog ile hazırlandı",
   rpHazirlanma:"Hazırlanma", rpBos:"Dönemi seçip \"Raporu hazırla\"ya basın.", rpMakineSay:"Makine", rpKuyuSay:"Kuyu",
+  vdAc:"Veri dosyası", vdBas:"Veri dosyası: başka programlara aktarma", vdNot:"Seçili dönemin yalnız onaylı vardiyaları. Maliyet, fiyat ve hedef bilgisi girmez.",
+  vdMet:"Metrajlar", vdKuyu:"Kuyular (Collar)", vdSapma:"Sapma ölçümleri (Survey)", vdCsv:"CSV indir", vdExcel:"Excel indir (hepsi)", vdBicim:"Başlıklar İngilizce, tarih gün/ay/yıl, ondalık nokta, aşağı eğim eksi.",
+  vdSatir:"{n} satır", vdIlk:"ilk {n} satır gösteriliyor", vdBos:"Bu dönemde aktarılacak kayıt yok.", vdGunKapali:"Günlük kayıtlar paylaşıma kapalı; metraj dökümü verilmiyor.", vdOlcumKapali:"Ölçümler paylaşıma kapalı.",
+  fkAc:"Fatura kontrolü", fkBas:"Fatura kontrolü", fkNot:"Yüklenicinin faturasındaki ya da hakediş dökümündeki metreler, seçili dönemin onaylı vardiyalarıyla karşılaştırılır. Excel ya da CSV.", fkSec:"Dosya seç", fkSecilmedi:"Dosya seçilmedi",
+  fkOkundu:"{n} metraj satırı okundu", fkFaturada:"Faturada (m)", fkOnayli:"Onaylı (m)", fkFark:"Fark (m)", fkSonuc:"Sonuç", fkKuyuH:"Kuyu", fkCapH:"Çap", fkToplam:"Toplam", fkHepsiCap:"bütün çaplar",
+  fk_tutuyor:"✓ tutuyor", fk_fazla:"fazla yazılmış", fk_eksik:"eksik yazılmış", fk_faturadaYok:"faturada yok", fk_onayliYok:"onaylı vardiyası yok", fkIptal:"iptal edilen kuyu",
+  fkTamam:"Bütün satırlar tutuyor.", fkFarkVar:"{n} satırda fark var.", fkAtla:"{n} satır delgi metrajı değil; karşılaştırılmadı.", fkOnceki:"{n} satır önceki aydan; karşılaştırılmadı.", fkIndir:"Sonucu Excel indir", fkYalniz:"Yalnız gösterir; fatura da vardiyalar da değişmez. Tutarlar karşılaştırılmaz.",
+  fkTanimadi:"Dosyada kuyu ve metre sütunu bulunamadı. Başlık satırında “Kuyu” ile “Metre” (ya da “Miktar”) veya PQ, HQ, NQ sütunları olmalı.", fkOkuyor:"Dosya okunuyor…",
   rpPdfNot:"Açılan pencerede yazıcı olarak \"PDF olarak kaydet\"i seçin.",
   csvTarih:"Tarih", csvMetraj:"Metraj", csvGecerli:"Gecerli", csvMakine:"Makine", csvKuyu:"Kuyu", csvToplam:"TOPLAM",
   csvGun:"Gun", csvGunlukOrt:"Gunluk ortalama", csvProgram:"Program", csvDonemMetraji:"Donem metraji",
@@ -872,6 +886,14 @@ var T={
   rpGunluk:"Daily metres", rpKuyular:"Hole status", rpKuyuNot:"Holes in progress and holes completed in this period",
   rpDurus:"Downtime and breakdowns", rpDurusYok:"No downtime recorded in this period.", rpHazirlayan:"Prepared with Collarlog",
   rpHazirlanma:"Prepared", rpBos:"Choose a period and press \"Prepare report\".", rpMakineSay:"Rigs", rpKuyuSay:"Holes",
+  vdAc:"Data file", vdBas:"Data file: export to other software", vdNot:"Only approved shifts of the selected period. No cost, price or target information.",
+  vdMet:"Drilled metres", vdKuyu:"Holes (Collar)", vdSapma:"Downhole surveys", vdCsv:"Download CSV", vdExcel:"Download Excel (all)", vdBicim:"English headers, day/month/year dates, decimal point, negative dip is down.",
+  vdSatir:"{n} rows", vdIlk:"first {n} rows shown", vdBos:"Nothing to export for this period.", vdGunKapali:"Daily records are not shared; drilled metres are not available.", vdOlcumKapali:"Surveys are not shared.",
+  fkAc:"Invoice check", fkBas:"Invoice check", fkNot:"Metres in the contractor's invoice or statement are compared with the approved shifts of the selected period. Excel or CSV.", fkSec:"Choose file", fkSecilmedi:"No file chosen",
+  fkOkundu:"{n} metre rows read", fkFaturada:"Invoiced (m)", fkOnayli:"Approved (m)", fkFark:"Difference (m)", fkSonuc:"Result", fkKuyuH:"Hole", fkCapH:"Size", fkToplam:"Total", fkHepsiCap:"all sizes",
+  fk_tutuyor:"✓ matches", fk_fazla:"over-invoiced", fk_eksik:"under-invoiced", fk_faturadaYok:"not on invoice", fk_onayliYok:"no approved shift", fkIptal:"cancelled hole",
+  fkTamam:"All rows match.", fkFarkVar:"{n} rows differ.", fkAtla:"{n} rows are not drilled metres; not compared.", fkOnceki:"{n} rows are from previous months; not compared.", fkIndir:"Download result (Excel)", fkYalniz:"Display only; neither the invoice nor the shifts change. Amounts are not compared.",
+  fkTanimadi:"No hole and metre columns found. The header row needs “Hole” with “Metres” (or “Quantity”), or PQ, HQ, NQ columns.", fkOkuyor:"Reading file…",
   rpPdfNot:"In the window that opens, choose \"Save as PDF\" as the printer.",
   csvTarih:"Date", csvMetraj:"Metres", csvGecerli:"Valid", csvMakine:"Rigs", csvKuyu:"Holes", csvToplam:"TOTAL",
   csvGun:"Days", csvGunlukOrt:"Daily average", csvProgram:"Programme", csvDonemMetraji:"Period metres",
@@ -1018,6 +1040,7 @@ function sekmeleriUygula(){
   $$("#ip-ana button").forEach(function(b){
     var a=b.dataset.ana, alt=ALT_SIRA[a];
     b.hidden = alt ? alt.every(function(x){ return GIZLI[x]; }) : !!GIZLI[a]; });
+  $("#btn-rp-veri").hidden=$("#btn-rp-fatura").hidden=!acik("kuyular"); if(!acik("kuyular")&&RPA&&RPA.tur) rpaAc(RPA.tur);
   if(GIZLI[SEKME]) sekmeAc(GIZLI.gun ? "genel" : "vard"); else altCiz();
   bantCiz();
 }
@@ -2204,7 +2227,7 @@ function kuyuCiz(D){
   /* İ13: çap sırası ve ölçüm sayısı kutularda; ikisi de kendi başlığına bağlı */
   var cp=(D.caplar||[]).map(function(c){ return c.cap; }).filter(Boolean);
   if(acik("grafik") && cp.length) b.push([t("capK"), esc(cp.join(" → "))]);
-  if(acik("olcum")) b.push([t("olcumK"), (D.olcumler||[]).length+(t("adet")?" "+t("adet"):"")]);
+  if(acik("olcum")) b.push([t("olcumK"), (D.olcumler||[]).filter(function(o){ return o.kaynak!=="dosya"; }).length+(t("adet")?" "+t("adet"):"")]);
   if(k.durum==="completed"){
     var gs=(k.bitis&&k.baslama)?Math.round((new Date(k.bitis)-new Date(k.baslama))/864e5)+1:null;
     b.push([t("bitis"), trd(k.bitis)]); b.push([t("sure"), gs!=null?gs+" "+t("gunK"):"—"]);
@@ -2566,6 +2589,74 @@ $("#btn-rp-csv").addEventListener("click", function(){
   a.download=(d.proje.ad||"rapor").replace(/[^\wğüşıöçĞÜŞİÖÇ -]/g,"")+" "+d.donem.baslangic+"_"+d.donem.bitis+".csv";
   a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 });
+/* ============================================================
+   106.49 · Paket 11: veri dosyası (başka programlara aktarma) ve fatura kontrolü. Kaynak: employer_veri (yalnız onaylı vardiyalar).
+   ============================================================ */
+var RPA={tur:"", tab:"met", v:null, anahtar:"", fatura:null, ad:""};
+function rpaTablolar(){
+  var v=RPA.v||{}, g=function(d){ return d ? trdEn(d) : ""; }, n=function(x,k){ return x==null ? "" : Number(x).toFixed(k); };
+  var eg=function(e,y){ return e==null ? "" : n(y==="yatay" ? 0 : y==="yukari" ? Math.abs(e) : Math.abs(e)*-1, 1); }, cg=/enlem|coğrafi/i.test(v.sistem_adi||"") ? 6 : 2;
+  return {
+    met:[["Hole_ID","Shift_Date","Shift","Depth_From","Depth_To","Metres","Hole_Size","Rig"]].concat((v.metrajlar||[]).map(function(x){
+      return [x.kod, g(x.gun), x.vardiya==="gece"?"Night":"Day", n(x.bas,2), n(x.bit,2), n(x.metre,2), x.cap, x.makine]; })),
+    kuyu:[["Hole_ID","Project","Easting","Northing","RL","Grid","Total_Depth","Dip","Azimuth","Status","Start_Date","End_Date"]].concat((v.kuyular||[]).map(function(x){
+      return [x.kod, v.santiye, n(x.dogu,cg), n(x.kuzey,cg), n(x.kot,2), x.dogu==null?"":(v.sistem_adi||""), n(x.derinlik,2), eg(x.egim,x.egim_yon), n(x.azimut,1), ({completed:"Completed",cancelled:"Cancelled",planned:"Planned"})[x.durum]||"In progress", g(x.baslangic), g(x.bitis)]; })),
+    sapma:[["Hole_ID","Depth","Dip","Azimuth","Survey_Date"]].concat((v.sapma||[]).map(function(x){ return [x.kod, n(x.derinlik,2), eg(x.egim,x.egim_yon), n(x.azimut,1), g(x.tarih)]; }))};
+}
+function trdEn(s){ var p=String(s).slice(0,10).split("-"); return p[2]+"/"+p[1]+"/"+p[0]; }
+function rpaAd(ek){ var a=donemAraligi(); return ((RPA.v||{}).santiye||"")+" "+ek+" "+a[0]+"_"+a[1]; }
+function rpaAc(tur){ RPA.tur=RPA.tur===tur?"":tur; if(RPA.tur!=="fatura"){ RPA.fatura=null; RPA.ad=""; } rpaYukle(); }
+function rpaYukle(){
+  var el=$("#rp-arac"), a=donemAraligi(), pj=$("#f-proj").value;
+  $("#btn-rp-veri").setAttribute("aria-pressed", RPA.tur==="veri"); $("#btn-rp-fatura").setAttribute("aria-pressed", RPA.tur==="fatura");
+  if(!RPA.tur){ el.innerHTML=""; return; } if(!pj||!a[0]||!a[1]||a[0]>a[1]){ el.innerHTML=""; RPA.anahtar=""; RPA.v=null; return; }
+  var k=[pj,a[0],a[1]].join("|"); if(RPA.v&&RPA.anahtar===k){ rpaCiz(); return; }
+  RPA.anahtar=k; RPA.v=null; el.innerHTML='<div class="rpa"><div class="hint">'+t("yukleniyor")+'</div></div>';
+  Promise.resolve(sb.rpc("employer_veri",{p_project:pj,p_from:a[0],p_to:a[1]})).then(function(r){ if(RPA.anahtar!==k) return;
+    if(r.error||!r.data){ RPA.anahtar=""; el.innerHTML='<div class="msg err">'+esc((r.error&&r.error.message)||t("vdBos"))+'</div>'; return; } RPA.v=r.data; rpaCiz(); },
+    function(e){ RPA.anahtar=""; el.innerHTML='<div class="msg err">'+esc((e&&e.message)||e)+'</div>'; });
+}
+function rpaCiz(){ if(!RPA.tur||!RPA.v) return; if(RPA.tur==="veri") veriCiz(); else faturaCiz(); }
+function veriCiz(){
+  var T0=rpaTablolar(), T1=T0[RPA.tab], py=RPA.v.paylasim||{}, bos=T1.length<2, gos=T1.slice(1,13), sayiS=/^(Depth|Metres|Easting|Northing|RL|Total_Depth|Dip|Azimuth)/;
+  var h='<div class="rpa"><h4>'+t("vdBas")+'</h4><div class="hint">'+t("vdNot")+'</div><div class="rp-donem rpa-s" id="vd-tab">'+[["met","vdMet"],["kuyu","vdKuyu"],["sapma","vdSapma"]].map(function(x){
+    return '<button type="button" data-vd="'+x[0]+'" class="'+(RPA.tab===x[0]?"on":"")+'">'+t(x[1])+' · '+(T0[x[0]].length-1)+'</button>'; }).join("")+'</div>';
+  if(bos) h+='<div class="hint rpa-s">'+t(RPA.tab==="met"&&py.gunluk===false?"vdGunKapali":RPA.tab==="sapma"&&py.olcum===false?"vdOlcumKapali":"vdBos")+'</div>';
+  else h+='<div class="scroll rpa-s"><table id="vd-tablo"><thead><tr>'+T1[0].map(function(b){ return '<th'+(sayiS.test(b)?' class="n"':'')+'>'+b+'</th>'; }).join("")+'</tr></thead><tbody>'+gos.map(function(r){ return '<tr>'+r.map(function(c,i){ return '<td'+(sayiS.test(T1[0][i])?' class="n"':'')+'>'+esc(c===""?"—":c)+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>'+
+    '<div class="hint">'+t("vdSatir",{n:T1.length-1})+(T1.length-1>gos.length?' · '+t("vdIlk",{n:gos.length}):'')+'</div>';
+  var hep=T0.met.length+T0.kuyu.length+T0.sapma.length>3;
+  h+='<div class="rpa-d">'+(bos?'':'<button class="btn" type="button" id="vd-csv">'+t("vdCsv")+'</button>')+(hep?'<button class="btn ghost" type="button" id="vd-excel">'+t("vdExcel")+'</button>':'')+'<span class="hint">'+t("vdBicim")+'</span></div><div id="rpa-msg"></div></div>';
+  $("#rp-arac").innerHTML=h;
+  $$("#vd-tab button").forEach(function(b){ b.addEventListener("click",function(){ RPA.tab=b.dataset.vd; veriCiz(); }); });
+  if($("#vd-csv")) $("#vd-csv").addEventListener("click",function(){ Dosya.indir(rpaAd({met:"Drilling",kuyu:"Collar",sapma:"Survey"}[RPA.tab])+".csv", Dosya.csv(T1)); });
+  if($("#vd-excel")) $("#vd-excel").addEventListener("click",function(){
+    var say=function(tb){ return tb.map(function(r,i){ return i?r.map(function(c,j){ return c!==""&&sayiS.test(tb[0][j])?Number(c):c; }):r; }); };
+    Dosya.excel(rpaAd("Data")+".xlsx",[["Drilling",say(T0.met)],["Collar",say(T0.kuyu)],["Survey",say(T0.sapma)]]).catch(function(e){ msg($("#rpa-msg"),esc(Dosya.hata(e,DIL==="en")),"err"); }); });
+}
+function faturaCiz(){
+  var f=RPA.fatura, h='<div class="rpa"><h4>'+t("fkBas")+'</h4><div class="hint">'+t("fkNot")+'</div><div class="rpa-d"><label class="btn ghost sm" for="fk-dosya">'+t("fkSec")+'</label><input type="file" id="fk-dosya" class="rpa-g" accept=".xlsx,.xls,.csv,.txt,text/csv"><b>'+esc(RPA.ad||t("fkSecilmedi"))+'</b>'+(f?'<span class="hint">'+t("fkOkundu",{n:f.satirlar.length})+(f.sayfa?' · '+esc(f.sayfa):'')+'</span>':'')+'</div>', K=null;
+  if(f){
+    K=Dosya.karsilastir(f,RPA.v.ozet||[]); var fk=K.filter(function(x){ return x.sonuc!=="tutuyor"; }), top=function(a){ return K.reduce(function(s,x){ return s+(x[a]||0); },0); }, s=function(x){ return x==null?"—":tl(x); }, d=function(x){ return (x>0?"+":x<0?"−":"")+tl(Math.abs(x)); };
+    K=fk.concat(K.filter(function(x){ return x.sonuc==="tutuyor"; }));   /* farklı olanlar üstte */
+    h+='<div class="msg '+(fk.length?"warn":"ok")+'" id="fk-ozet" style="margin-top:10px">'+(fk.length?t("fkFarkVar",{n:fk.length}):t("fkTamam"))+'</div>'+
+      '<div class="scroll rpa-s"><table id="fk-tablo"><thead><tr><th>'+t("fkKuyuH")+'</th><th>'+t("fkCapH")+'</th><th class="n">'+t("fkFaturada")+'</th><th class="n">'+t("fkOnayli")+'</th><th class="n">'+t("fkFark")+'</th><th>'+t("fkSonuc")+'</th></tr></thead><tbody>'+
+      K.map(function(x){ return '<tr data-sonuc="'+x.sonuc+'"><td><b>'+esc(x.kod)+'</b>'+(x.iptal?' <span class="hint">'+t("fkIptal")+'</span>':'')+'</td><td>'+(x.cap?esc(x.cap):t("fkHepsiCap"))+'</td><td class="n">'+s(x.fatura)+'</td><td class="n">'+s(x.onayli)+'</td><td class="n">'+d(x.fark)+'</td><td class="'+(x.sonuc==="tutuyor"?"rpa-i":"rpa-k")+'">'+t("fk_"+x.sonuc)+'</td></tr>'; }).join("")+
+      '</tbody><tfoot><tr><td><b>'+t("fkToplam")+'</b></td><td></td><td class="n"><b>'+tl(top("fatura"))+'</b></td><td class="n"><b>'+tl(top("onayli"))+'</b></td><td class="n"><b>'+d(Math.round((top("fatura")-top("onayli"))*100)/100)+'</b></td><td></td></tr></tfoot></table></div>'+
+      (f.oncekiAy||f.atlanan?'<div class="hint" id="fk-atla">'+[f.oncekiAy?t("fkOnceki",{n:f.oncekiAy}):"",f.atlanan?t("fkAtla",{n:f.atlanan}):""].filter(Boolean).join(" ")+'</div>':'');
+  }
+  h+='<div class="rpa-d">'+(f?'<button class="btn" type="button" id="fk-indir">'+t("fkIndir")+'</button>':'')+'<span class="hint">'+t("fkYalniz")+'</span></div><div id="rpa-msg"></div></div>';
+  $("#rp-arac").innerHTML=h;
+  $("#fk-dosya").addEventListener("change",function(){ var o=this.files&&this.files[0]; if(!o) return; msg($("#rpa-msg"),t("fkOkuyor"));
+    Dosya.oku(o).then(function(l){ if(RPA.tur!=="fatura") return; RPA.ad=o.name; RPA.fatura=Dosya.fatura(l); if(!RPA.v) return; faturaCiz(); if(!RPA.fatura) msg($("#rpa-msg"),esc(t("fkTanimadi")),"err"); },
+      function(e){ msg($("#rpa-msg"),esc(Dosya.hata(e,DIL==="en")),"err"); }); });
+  if($("#fk-indir")) $("#fk-indir").addEventListener("click",function(){ var b=[[t("fkKuyuH"),t("fkCapH"),t("fkFaturada"),t("fkOnayli"),t("fkFark"),t("fkSonuc")]].concat(K.map(function(x){ return [x.kod,x.cap||t("fkHepsiCap"),x.fatura==null?"":x.fatura,x.onayli==null?"":x.onayli,x.fark,t("fk_"+x.sonuc)+(x.iptal?" · "+t("fkIptal"):"")]; }));
+    Dosya.excel(rpaAd(t("fkBas"))+".xlsx",[[t("fkBas"),b]]).catch(function(e){ msg($("#rpa-msg"),esc(Dosya.hata(e,DIL==="en")),"err"); }); });
+}
+$("#btn-rp-veri").addEventListener("click",function(){ rpaAc("veri"); });
+$("#btn-rp-fatura").addEventListener("click",function(){ rpaAc("fatura"); });
+["#rp-gun","#rp-bas","#rp-bit"].forEach(function(s){ $(s).addEventListener("change",rpaYukle); });
+$$("#rp-donem button").forEach(function(b){ b.addEventListener("click",rpaYukle); });
+$("#f-proj").addEventListener("change",function(){ RPA.v=null; RPA.anahtar=""; RPA.fatura=null; RPA.ad=""; rpaYukle(); });
 })();
 </script>
 </body>
