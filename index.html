@@ -2920,8 +2920,8 @@ body.kule .done-card .btn{min-height:68px;font-size:22px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- Vardiya kartı: saha ve yönetici aynı dosyayı yüklüyor (63. dosya). -->
-<script src="kart.js?v=106.46"></script>
-<script src="kart-duzenle.js?v=106.46"></script>
+<script src="kart.js?v=106.47"></script>
+<script src="kart-duzenle.js?v=106.47"></script>
 <script>
 (function(){
 "use strict";
@@ -3054,22 +3054,39 @@ function obAll(){ return tx("readonly").then(function(s){ return new Promise(fun
 /* 106.46: /sondor adresinde kuyruk hesaba özel. Tablet kapatılıp kuleye yeni tablet hesabı açılınca eski hesabın kuyruğunda bekleyen
    vardiya cihazda kalıyor, hiç gönderilmiyordu. Tabletin kuyruğunun adı saklanır; hesap değişince kayıtlar yeni kuyruğa taşınır. */
 function kuyrukAdi(yalnizYoksa){ try{ if(!(yalnizYoksa && DEPO.getItem("sp_kule_kuyruk"))) DEPO.setItem("sp_kule_kuyruk", dbAdi()); }catch(e){} }
+/* 106.47: bu cihazdaki öbür sondör kuyrukları; adı saklanmadan (106.46 öncesi) kapatılmış tabletinki de bulunur */
+function oburKuyruklar(){
+  var ad = {}, yeni = dbAdi(); try{ var s = DEPO.getItem("sp_kule_kuyruk"); if(s) ad[s] = 1; }catch(e){}
+  return Promise.resolve(PYER && indexedDB.databases ? indexedDB.databases() : []).then(function(l){
+    l.forEach(function(d){ if(String(d.name).indexOf("sondaj-panel-" + PYER + "-") === 0) ad[d.name] = ad[d.name] || 2; }); }, function(){})
+  .then(function(){ delete ad[yeni]; return ad; });
+}
+function kuyrukAc(ad, is){ return new Promise(function(res, rej){
+  var r = indexedDB.open(ad, 1); r.onerror = function(){ rej(r.error); };
+  r.onupgradeneeded = function(){ r.result.createObjectStore("outbox", {keyPath:"id"}); };
+  r.onsuccess = function(){ var D = r.result, q = D.transaction("outbox").objectStore("outbox").getAll();
+    q.onerror = function(){ D.close(); rej(q.error); };
+    q.onsuccess = function(){ Promise.resolve(is(q.result || [], D)).then(function(x){ D.close(); res(x); }, function(e){ D.close(); rej(e); }); }; }; }); }
 function kuyrukTasi(){
   if(!kuleMi()) return Promise.resolve();
-  var eski = null, yeni = dbAdi(); try{ eski = DEPO.getItem("sp_kule_kuyruk"); }catch(e){}
-  if(!eski || eski === yeni){ kuyrukAdi(); return Promise.resolve(); }
-  return new Promise(function(res, rej){
-    var r = indexedDB.open(eski, 1); r.onerror = function(){ rej(r.error); };
-    r.onupgradeneeded = function(){ r.result.createObjectStore("outbox", {keyPath:"id"}); };
-    r.onsuccess = function(){ var D = r.result, q = D.transaction("outbox").objectStore("outbox").getAll();
-      q.onerror = function(){ D.close(); rej(q.error); };
-      q.onsuccess = function(){ var l = q.result || [];
-        tx("readwrite").then(function(s){ return new Promise(function(o, h){ var t = s.transaction; t.oncomplete = o; t.onabort = t.onerror = function(){ h(t.error); };
+  var kule = (MASTER.profile || {}).machine_id;
+  return oburKuyruklar().then(function(ad){ return Promise.all(Object.keys(ad).map(function(k){
+    return kuyrukAc(k, function(l, D){
+      /* adı saklı olmayan kuyruk ancak tabletin yazdığı ve bu kulenin vardiyalarıysa alınır */
+      var v = l.filter(function(i){ return i.kind === "shift"; });
+      if(!l.length || (ad[k] === 2 && !(v.length && l.every(function(i){ return i.santiye; }) && v.every(function(i){ return (i.payload || {}).machine_id === kule; })))) return;
+      return tx("readwrite").then(function(s){ return new Promise(function(o, h){ var t = s.transaction; t.oncomplete = o; t.onabort = t.onerror = function(){ h(t.error); };
           l.forEach(function(i){ delete i.hata; s.put(i); }); }); })
         .then(function(){ return new Promise(function(o, h){ var t = D.transaction("outbox", "readwrite"), s = t.objectStore("outbox"); t.oncomplete = o; t.onabort = t.onerror = function(){ h(t.error); };
-          l.forEach(function(i){ s.delete(i.id); }); }); })   /* önce yenisine yazılır, sonra eskisinden silinir */
-        .then(function(){ D.close(); kuyrukAdi(); res(); }, function(e){ D.close(); rej(e); }); }; }; })
+          l.forEach(function(i){ s.delete(i.id); }); }); });   /* önce yenisine yazılır, sonra eskisinden silinir */
+    }); })); }).then(function(){ kuyrukAdi(); })
   .catch(function(e){ console.warn(e); });   /* taşınamazsa kayıt eski yerinde durur, sonraki açılışta yeniden denenir */
+}
+/* kurulum ekranı: cihazda başka şantiyenin kulesinden gönderilmemiş vardiya varsa merkez yeni tabletten kabul etmez */
+var KUR_BEKLEYEN = [];
+function kurBekleyen(){
+  return oburKuyruklar().then(function(ad){ ad[dbAdi()] = 1; return Promise.all(Object.keys(ad).map(function(k){ return kuyrukAc(k, function(l){ return l; }); })); })
+    .then(function(h){ KUR_BEKLEYEN = [].concat.apply([], h).filter(function(i){ return i.kind === "shift" && i.santiye; }); }).catch(function(e){ KUR_BEKLEYEN = []; console.warn(e); });
 }
 function obDel(id){ return tx("readwrite").then(function(s){ return new Promise(function(res,rej){
   var q=s.delete(id); q.onsuccess=function(){res();}; q.onerror=function(){rej(q.error);}; }); }); }
@@ -3424,15 +3441,18 @@ $("#kur-devam").addEventListener("click", function(){
       return kurCikis().then(function(){ throw new Error(sef ? "Şantiyenizde kule yok." : "Tanımlı kule yok."); }); }
     $("#kur-kule").innerHTML = l.map(function(x){
       return '<option value="' + esc(x.id) + '">' + esc(x.kod) + ' · ' + esc(x.santiye || "şantiyede değil") + (x.tablet ? ' · tableti var' : '') + '</option>'; }).join("");
-    kurUyari();
+    kurUyari(); kurBekleyen().then(kurUyari);
     $("#kur-1").hidden = true; $("#kur-2").hidden = false; $("#kur-pass").value = ""; msg($("#kur-msg"), "");
   }).catch(function(e){ msg($("#kur-msg"), (e && e.message) || String(e), "err"); })
     .then(function(){ b.disabled = false; });
 });
 function kurUyari(){
   var x = ((KUR && KUR.kuleler) || []).filter(function(y){ return y.id === $("#kur-kule").value; })[0] || {};
-  $("#kur-uyari").hidden = !x.tablet;
-  $("#kur-uyari").textContent = x.tablet ? "Bu kulenin başka bir tableti var. Bu cihazı bağlarsanız eski tablet kapanır." : "";
+  var b = KUR_BEKLEYEN.filter(function(i){ return i.santiye !== x.proje; }), y = [];
+  if(x.tablet) y.push("Bu kulenin başka bir tableti var. Bu cihazı bağlarsanız eski tablet kapanır.");
+  if(b.length){ var m = (b[0].payload || {}).machine_id, k = ((KUR && KUR.kuleler) || []).filter(function(z){ return z.id === m; })[0];
+    y.push("Bu cihazda " + (k ? k.kod + " kulesinden" : "başka bir kuleden") + " gönderilmemiş " + b.length + " vardiya var. Önce " + (k ? k.kod + " kulesine" : "o kuleye") + " kurun ki gönderilsin; başka şantiyenin kulesine kurulursa cihazda bekler, gitmez."); }
+  $("#kur-uyari").hidden = !y.length; $("#kur-uyari").textContent = y.join(" ");
 }
 $("#kur-kule").addEventListener("change", kurUyari);
 $("#kur-bagla").addEventListener("click", function(){
@@ -11648,7 +11668,7 @@ $$("#tabs button").forEach(function(b){
    Para birimi, hafta sonu günleri, bakım aralığı gibi FİRMA ayarları
    yönetici ekranında kalır; şef firmanın ayarını değiştiremez.
    ============================================================ */
-var SURUM = "106.46";
+var SURUM = "106.47";
 var ROL_AD = {rig_device:"Kule tableti", site_chief:"Şantiye şefi", manager:"Yönetici", tenant_admin:"Firma yöneticisi",
   owner:"Patron", accountant:"Mali işler (eski)", employer:"İşveren", platform_admin:"Platform yöneticisi"};
 function rolAdi(p){ p = p || {}; return p.rol_adi || ROL_AD[p.role] || p.role || "—"; }
